@@ -82,17 +82,25 @@ import com.byagowi.persiancalendar.global.showQibla
 import com.byagowi.persiancalendar.global.showTrueNorth
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.above_ground
+import com.byagowi.persiancalendar.shared.generated.resources.below_ground
 import com.byagowi.persiancalendar.shared.generated.resources.compass
 import com.byagowi.persiancalendar.shared.generated.resources.compass_traditional_directions
+import com.byagowi.persiancalendar.shared.generated.resources.compass_traditional_directions_result
 import com.byagowi.persiancalendar.shared.generated.resources.east
+import com.byagowi.persiancalendar.shared.generated.resources.empty
 import com.byagowi.persiancalendar.shared.generated.resources.help
 import com.byagowi.persiancalendar.shared.generated.resources.ic_level
 import com.byagowi.persiancalendar.shared.generated.resources.level
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.north
+import com.byagowi.persiancalendar.shared.generated.resources.north_east
+import com.byagowi.persiancalendar.shared.generated.resources.north_west
 import com.byagowi.persiancalendar.shared.generated.resources.qibla
 import com.byagowi.persiancalendar.shared.generated.resources.show_sun_and_moon_path_in_24_hours
 import com.byagowi.persiancalendar.shared.generated.resources.south
+import com.byagowi.persiancalendar.shared.generated.resources.south_east
+import com.byagowi.persiancalendar.shared.generated.resources.south_west
 import com.byagowi.persiancalendar.shared.generated.resources.true_north
 import com.byagowi.persiancalendar.shared.generated.resources.west
 import com.byagowi.persiancalendar.ui.common.AngleDisplay
@@ -249,46 +257,48 @@ fun SharedTransitionScope.CompassScreen(
                             context.preferences.edit { putBoolean(PREF_SHOW_QIBLA_IN_COMPASS, it) }
                         }
                         if (isAstronomicalExtraFeaturesEnabled && language.isPersianOrDari) {
-                            var value by remember { mutableStateOf<String?>(null) }
+                            var showResult by remember { mutableStateOf(false) }
                             AppDropdownMenuItem(
-                                {
+                                text = {
                                     Crossfade(
-                                        targetState = value
-                                            ?: stringResource(Res.string.compass_traditional_directions),
+                                        targetState = if (showResult) {
+                                            val dayOfMonth = today.toIslamicDate().dayOfMonth
+                                            stringResource(
+                                                Res.string.compass_traditional_directions_result,
+                                                stringResource(
+                                                    when (dayOfMonth) {
+                                                        1, 9, 17, 25 -> Res.string.east
+                                                        2, 10, 18, 26 -> Res.string.north_east
+                                                        3, 11, 19, 27 -> Res.string.north
+                                                        4, 12, 20, 28 -> Res.string.north_west
+                                                        5, 13, 21, 29 -> Res.string.west
+                                                        6, 14, 22, 30 -> Res.string.south_west
+                                                        7, 15, 23 -> Res.string.south
+                                                        8, 16, 24 -> Res.string.south_east
+                                                        else -> Res.string.empty
+                                                    },
+                                                ),
+                                                stringResource(
+                                                    when (dayOfMonth) {
+                                                        1, 11, 21 -> Res.string.east
+                                                        2, 12, 22 -> Res.string.south_east
+                                                        3, 13, 23 -> Res.string.south
+                                                        4, 14, 24 -> Res.string.south_west
+                                                        5, 15, 25 -> Res.string.west
+                                                        6, 16, 26 -> Res.string.north_west
+                                                        7, 17, 27 -> Res.string.north
+                                                        8, 18, 28 -> Res.string.north_east
+                                                        9, 19, 29 -> Res.string.below_ground
+                                                        10, 20, 30 -> Res.string.above_ground
+                                                        else -> Res.string.empty
+                                                    },
+                                                ),
+                                            )
+                                        } else stringResource(Res.string.compass_traditional_directions),
                                         Modifier.animateContentSize(appContentSizeAnimationSpec),
                                     ) { Text(it) }
                                 },
-                            ) {
-                                val dayOfMonth = today.toIslamicDate().dayOfMonth
-                                val mazbureh = when (dayOfMonth) {
-                                    1, 9, 17, 25 -> R.string.east
-                                    2, 10, 18, 26 -> R.string.north_east
-                                    3, 11, 19, 27 -> R.string.north
-                                    4, 12, 20, 28 -> R.string.north_west
-                                    5, 13, 21, 29 -> R.string.west
-                                    6, 14, 22, 30 -> R.string.south_west
-                                    7, 15, 23 -> R.string.south
-                                    8, 16, 24 -> R.string.south_east
-                                    else -> return@AppDropdownMenuItem
-                                }
-                                val mazkureh = when (dayOfMonth) {
-                                    1, 11, 21 -> R.string.east
-                                    2, 12, 22 -> R.string.south_east
-                                    3, 13, 23 -> R.string.south
-                                    4, 14, 24 -> R.string.south_west
-                                    5, 15, 25 -> R.string.west
-                                    6, 16, 26 -> R.string.north_west
-                                    7, 17, 27 -> R.string.north
-                                    8, 18, 28 -> R.string.north_east
-                                    9, 19, 29 -> R.string.below_ground
-                                    10, 20, 30 -> R.string.above_ground
-                                    else -> return@AppDropdownMenuItem
-                                }
-                                value = if (value == null) resources.getString(
-                                    R.string.compass_traditional_directions_result,
-                                    resources.getString(mazbureh), resources.getString(mazkureh),
-                                ) else null
-                            }
+                            ) { showResult = !showResult }
                         }
                         if (BuildConfig.DEVELOPMENT) AppDropdownMenuItem({ Text("Do a rotation") }) {
                             closeMenu()

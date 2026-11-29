@@ -475,7 +475,7 @@
     <string name="north_west">شمال غرب</string>
     <string name="south_east">جنوب شرق</string>
     <string name="south_west">جنوب غرب</string>
-    <string name="below_ground">تحت الارض</string>
-    <string name="above_ground">فوق الارض</string>
+    <string name="below_ground">تحت‌الارض</string>
+    <string name="above_ground">فوق‌الارض</string>
     <string name="holiday_title">تعطیلی رسمی به مناسبت %1$s</string>
 </resources>

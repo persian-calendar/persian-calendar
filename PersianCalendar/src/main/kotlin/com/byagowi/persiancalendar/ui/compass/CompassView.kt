@@ -43,6 +43,11 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.showQibla
 import com.byagowi.persiancalendar.global.showTrueNorth
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.east
+import com.byagowi.persiancalendar.shared.generated.resources.north
+import com.byagowi.persiancalendar.shared.generated.resources.south
+import com.byagowi.persiancalendar.shared.generated.resources.west
 import com.byagowi.persiancalendar.ui.calendar.detectZoom
 import com.byagowi.persiancalendar.ui.common.SolarDraw
 import com.byagowi.persiancalendar.ui.theme.animateColor
@@ -50,6 +55,7 @@ import com.byagowi.persiancalendar.ui.theme.resolveAndroidCustomTypeface
 import com.byagowi.persiancalendar.ui.utils.dp
 import com.byagowi.persiancalendar.ui.utils.getDrawableOrFallback
 import com.byagowi.persiancalendar.utils.toObserver
+import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
 import kotlin.math.cbrt
 import kotlin.math.min
@@ -64,7 +70,17 @@ fun Compass(
     modifier: Modifier = Modifier,
 ) {
     val resources = LocalResources.current
-    val compassView = remember { CompassView(resources) }
+    val directions = (0..<24).map {
+        when {
+            it == 0 -> stringResource(Res.string.north)
+            it == 6 -> stringResource(Res.string.east)
+            it == 12 -> stringResource(Res.string.south)
+            it == 18 -> stringResource(Res.string.west)
+            it % 3 == 0 -> numeral.format(it * 15) + "°" // Draw the text every alternate 45deg
+            else -> ""
+        }
+    }
+    val compassView = remember(directions) { CompassView(resources, directions) }
     compassView.declination = declination
     compassView.isShowQibla = showQibla
     compassView.isTrueNorth = showTrueNorth
@@ -104,7 +120,7 @@ fun Compass(
     }
 }
 
-private class CompassView(private val resources: Resources) {
+private class CompassView(private val resources: Resources, private val directions: List<String>) {
     var isTrueNorth: Boolean = true
     var declination = 0f
     fun trueNorth(angle: Float) = angle + if (isTrueNorth) declination else 0f
@@ -180,11 +196,6 @@ private class CompassView(private val resources: Resources) {
         it.color = Color.GRAY
         it.textAlign = Paint.Align.CENTER
     }
-    private val textSecondPaint = Paint(Paint.FAKE_BOLD_TEXT_FLAG).also {
-        it.color = Color.GRAY
-        it.alpha = 120
-        it.textAlign = Paint.Align.CENTER
-    }
     private val textStrokePaint = Paint(Paint.FAKE_BOLD_TEXT_FLAG).also {
         it.strokeWidth = 5 * dp
         it.style = Paint.Style.STROKE
@@ -216,7 +227,6 @@ private class CompassView(private val resources: Resources) {
     fun setScale(textSize: Float, strokeWidth: Float, scale: Float) {
         planetsPaint.textSize = textSize
         textPaint.textSize = textSize
-        textSecondPaint.textSize = textSize
         textStrokePaint.textSize = textSize
         northArrowPaint.alpha = ((100 * cbrt(scale)).roundToInt()).coerceIn(0, 255)
         qiblaPaint.strokeWidth = strokeWidth
@@ -242,33 +252,6 @@ private class CompassView(private val resources: Resources) {
         }
     }
 
-    private fun cardinalDirection(value: Int): String {
-        return when (value) {
-            0 -> "N"
-            6 -> "E"
-            12 -> "S"
-            18 -> "W"
-            else -> ""
-        }
-    }
-
-    private val directions = (0..<24).map {
-        when {
-            it % 6 == 0 -> if (language.isArabicScript) resources.getString(
-                when (it) {
-                    0 -> com.byagowi.persiancalendar.shared.R.string.north
-                    6 -> com.byagowi.persiancalendar.shared.R.string.east
-                    12 -> com.byagowi.persiancalendar.shared.R.string.south
-                    18 -> com.byagowi.persiancalendar.shared.R.string.west
-                    else -> com.byagowi.persiancalendar.shared.R.string.empty
-                },
-            ) else cardinalDirection(it)
-
-            it % 3 == 0 -> numeral.format(it * 15) + "°" // Draw the text every alternate 45deg
-            else -> ""
-        }
-    }
-
     private fun Canvas.drawDial() {
         // Draw the background
         drawCircle(cx, cy, radius, circlePaint)
@@ -277,7 +260,7 @@ private class CompassView(private val resources: Resources) {
         // facing the current bearing.
         val cardinalX = cx
         val cardinalY = cy - radius * .85f
-        val cardinalSecondY = cy - radius * .70f
+//        val cardinalSecondY = cy - radius * .70f
 
         // Draw the marker every 15 degrees and text every 45.
         repeat(24) {
@@ -285,10 +268,10 @@ private class CompassView(private val resources: Resources) {
                 drawLine(cx, cy - radius, cx, cy - radius * .975f, markerPaint)
                 // Draw the cardinal points
                 drawText(directions[it], cardinalX, cardinalY, textPaint)
-                if (language.isArabicScript && (it == 0 || it == 6 || it == 12 || it == 18)) {
-                    val label = cardinalDirection(it)
-                    drawText(label, cardinalX, cardinalSecondY, textSecondPaint)
-                }
+//                if (it == 0 || it == 6 || it == 12 || it == 18) {
+//                    val label = cardinalDirection(it)
+//                    drawText(label, cardinalX, cardinalSecondY, textSecondPaint)
+//                }
             }
         }
     }
