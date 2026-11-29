@@ -114,7 +114,7 @@ fun scheduleAlarms(context: Context) {
         val times = location.calculatePrayTimes(date)
         val offset = date.prayTimeOffsetMillis()
         enabledAlarms.forEachIndexed { index, prayer ->
-            if (prayer !in pending) return@forEachIndexed
+            if (prayer !in pending || !times[prayer].value.isFinite()) return@forEachIndexed
             val trigger = prayTimeInMillis(date, times[prayer], offset) - athanGap
             if (trigger >= now.timeInMillis) {
                 scheduleAlarm(context, prayer, trigger, index, Jdn(date.toCivilDate()))
