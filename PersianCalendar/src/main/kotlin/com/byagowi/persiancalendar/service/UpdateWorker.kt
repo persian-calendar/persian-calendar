@@ -44,5 +44,8 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
 internal fun nextDateUpdateMillis(now: GregorianCalendar): Long {
     val tomorrow = CivilDate(now.toCivilDate().toJdn() + 1)
-    return DeviceEventInterval.startOfDay(tomorrow, now.timeZone).timeInMillis + 1.seconds.inWholeMilliseconds
+    return DeviceEventInterval.startOfDay(
+        tomorrow,
+        now.timeZone,
+    ).timeInMillis + 1.seconds.inWholeMilliseconds
 }

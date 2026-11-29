@@ -56,9 +56,7 @@ fun GlobeView(
     // Keep recycling and uploads under one owner, including EGL context recreation.
     val textureOwner = remember { GlobeTextureOwner(bitmap, Bitmap::recycle) }
     val renderer = remember {
-        GLRenderer(onSurfaceCreated = { renderer ->
-            textureOwner.withTexture(renderer::loadTexture)
-        }).also {
+        GLRenderer(onSurfaceCreated = { textureOwner.withTexture(it::loadTexture) }).also {
             it.fragmentShader = globeFragmentShader
         }
     }

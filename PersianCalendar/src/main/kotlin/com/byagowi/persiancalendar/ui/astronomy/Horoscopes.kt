@@ -476,8 +476,17 @@ private fun YearHoroscopeDialogContent(
                             withEmoji = true,
                             isPersian = true,
                         )
-                        stringResource(Res.string.persian_year_equinox, numeral.format(persianYear), zodiac, cityName)
-                    } else stringResource(Res.string.march_equinox_in_city, cityName, numeral.format(gregorianYear)),
+                        stringResource(
+                            Res.string.persian_year_equinox,
+                            numeral.format(persianYear),
+                            zodiac,
+                            cityName,
+                        )
+                    } else stringResource(
+                        Res.string.march_equinox_in_city,
+                        cityName,
+                        numeral.format(gregorianYear),
+                    ),
                     gregorianCalendar.formatDateAndTime(withWeekDay = true) + run {
                         if (isMoonInScorpio(time)) spacedComma + stringResource(Res.string.moon_in_scorpio)
                         else ""

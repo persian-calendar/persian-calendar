@@ -40,8 +40,14 @@ class MainActivity : BaseActivity() {
             val viewIntent = Intent(Intent.ACTION_VIEW).setData(
                 ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId),
             )
-            listOf(CalendarContract.EXTRA_EVENT_BEGIN_TIME, CalendarContract.EXTRA_EVENT_END_TIME).forEach { key ->
-                if (launchIntent.hasExtra(key)) viewIntent.putExtra(key, launchIntent.getLongExtra(key, 0L))
+            listOf(
+                CalendarContract.EXTRA_EVENT_BEGIN_TIME,
+                CalendarContract.EXTRA_EVENT_END_TIME,
+            ).forEach { key ->
+                if (launchIntent.hasExtra(key)) viewIntent.putExtra(
+                    key,
+                    launchIntent.getLongExtra(key, 0L),
+                )
             }
             runCatching { startActivity(viewIntent) }.onFailure(logException)
             return finish()

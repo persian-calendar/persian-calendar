@@ -77,6 +77,7 @@ fun CoordinatesDialog(
             else -> value in -418.0..8_849.0 // Altitude, from Dead Sea to Mount Everest
         }
     }
+
     val parts = state.mapIndexed { index, field ->
         if (index == 2 && field.value.isEmpty()) 0.0
         else parseDouble(field.value)?.takeIf { isValidPart(it, index) }

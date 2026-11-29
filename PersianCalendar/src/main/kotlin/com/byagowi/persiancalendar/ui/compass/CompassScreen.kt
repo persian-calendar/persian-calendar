@@ -253,7 +253,8 @@ fun SharedTransitionScope.CompassScreen(
                             AppDropdownMenuItem(
                                 {
                                     Crossfade(
-                                        targetState = value ?: stringResource(Res.string.compass_traditional_directions),
+                                        targetState = value
+                                            ?: stringResource(Res.string.compass_traditional_directions),
                                         Modifier.animateContentSize(appContentSizeAnimationSpec),
                                     ) { Text(it) }
                                 },
@@ -373,8 +374,8 @@ fun SharedTransitionScope.CompassScreen(
                     AppIconButton(icon = infoIcon, title = stringResource(Res.string.help)) {
                         showSnackbarMessage(
                             resources.getString(
-                                if (sensorNotFound) com.byagowi.persiancalendar.shared.R.string.compass_not_found
-                                else com.byagowi.persiancalendar.shared.R.string.calibrate_compass_summary,
+                                if (sensorNotFound) R.string.compass_not_found
+                                else R.string.calibrate_compass_summary,
                             ),
                             SnackbarDuration.Long,
                         )
@@ -502,7 +503,7 @@ fun SharedTransitionScope.CompassScreen(
                     isListening = true
                 } else if (coordinates != null) {
                     showSnackbarMessage(
-                        resources.getString(com.byagowi.persiancalendar.shared.R.string.compass_not_found),
+                        resources.getString(R.string.compass_not_found),
                         SnackbarDuration.Short,
                     )
                     sensorNotFound = true

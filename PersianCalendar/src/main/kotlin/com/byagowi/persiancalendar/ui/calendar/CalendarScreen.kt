@@ -509,7 +509,7 @@ fun SharedTransitionScope.CalendarScreen(
                     }
                     if (released) {
                         if (isTap && isInSearch && change.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis && coordinates.isAttached && searchInputBounds?.contains(
-                                coordinates.localToWindow(change.position)
+                                coordinates.localToWindow(change.position),
                             ) == false
                         ) {
                             isInSearch = false

@@ -220,11 +220,17 @@ fun SharedTransitionScope.CalendarsOverview(
                 MoonInScorpioState.Borji -> stringResource(Res.string.moon_in_scorpio_sign)
                 MoonInScorpioState.Falaki -> stringResource(Res.string.moon_in_scorpio_constellation)
                 is MoonInScorpioState.Start -> {
-                    stringResource(Res.string.moon_enters_scorpio, moonInScorpioState.clock.toFormattedString())
+                    stringResource(
+                        Res.string.moon_enters_scorpio,
+                        moonInScorpioState.clock.toFormattedString(),
+                    )
                 }
 
                 is MoonInScorpioState.End -> {
-                    stringResource(Res.string.moon_leaves_scorpio, moonInScorpioState.clock.toFormattedString())
+                    stringResource(
+                        Res.string.moon_leaves_scorpio,
+                        moonInScorpioState.clock.toFormattedString(),
+                    )
                 }
 
                 else -> ""
