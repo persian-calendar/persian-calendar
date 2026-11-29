@@ -2,12 +2,18 @@ package com.byagowi.persiancalendar.ui.calendar
 
 import android.Manifest
 import android.app.ActivityManager
+import android.content.BroadcastReceiver
 import android.content.ComponentCallbacks2
 import android.content.ContentUris
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.database.ContentObserver
 import android.os.CancellationSignal
+import android.os.Handler
+import android.os.Looper
 import android.provider.CalendarContract
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -84,7 +90,8 @@ private data class CalendarProviderResult<T>(
 
 /** Only the RESUMED collector owns resume reloads; recomposition never starts another owner. */
 @Composable
-fun <T> rememberCalendarProviderQuery(
+private fun <T> rememberCalendarProviderQueryInternal(
+    cache: DeviceCalendarEventsCache,
     key: Any?,
     empty: T,
     debounceMillis: Long = 0,
@@ -92,7 +99,7 @@ fun <T> rememberCalendarProviderQuery(
     refreshKey: Any? = Unit,
     permissionGranted: () -> Boolean = { true },
     query: (CancellationSignal) -> T,
-): CalendarProviderState<T> = rememberCalendarProviderRequest(empty) {
+): CalendarProviderState<T> = rememberCalendarProviderRequest(cache, empty) {
     CalendarProviderRequest(
         key, refreshKey, enabled, permissionGranted(), debounceMillis,
         prepareQuery = { query },
@@ -101,13 +108,13 @@ fun <T> rememberCalendarProviderQuery(
 
 @Composable
 private fun <T> rememberCalendarProviderRequest(
+    cache: DeviceCalendarEventsCache,
     empty: T,
     requestFactory: () -> CalendarProviderRequest<T>,
 ): CalendarProviderState<T> {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val providerRevision = LocalCalendarProviderRevision.current
     val latestRequest by rememberUpdatedState(requestFactory)
-    val latestRevision by rememberUpdatedState(providerRevision)
+    val latestRevision by rememberUpdatedState(cache.revision)
     val latestEmpty by rememberUpdatedState(empty)
     var stored by remember(lifecycle) { mutableStateOf<CalendarProviderResult<T>?>(null) }
     val currentRequest = requestFactory()
@@ -303,7 +310,6 @@ private data class DeviceEventsEnvironment(
     val settings: DeviceCalendarQuerySettings,
     val permissionGranted: Boolean,
     val revision: Int,
-    val refreshToken: Int,
     val generation: Int,
 ) {
     val canQuery get() = settings.enabled && permissionGranted
@@ -382,12 +388,20 @@ class DeviceCalendarEventsCache internal constructor(
     private var preloadDays = 0
     private var activePreloadRequest: DeviceEventsRequest? = null
     private var trimGeneration by mutableIntStateOf(0)
+    private var revisionState by mutableIntStateOf(0)
+    private var providerObservation: (() -> Unit)? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var pendingInvalidation: Runnable? = null
+
+    /** Combined provider-change and explicit-refresh revision, observed by query consumers. */
+    val revision: Int get() = revisionState
 
     init {
         context.registerComponentCallbacks(this)
     }
 
     internal fun dispose() {
+        stopProviderObservation()
         context.unregisterComponentCallbacks(this)
         cancelRequests()
         entries.clear()
@@ -485,18 +499,24 @@ class DeviceCalendarEventsCache internal constructor(
     internal fun update(
         settings: DeviceCalendarQuerySettings,
         permissionGranted: Boolean,
-        revision: Int,
-        refreshToken: Int,
     ) {
         val previous = environment
-        if (previous != null && previous.settings == settings && previous.permissionGranted == permissionGranted && previous.revision == revision && previous.refreshToken == refreshToken) return
+        if (previous != null && previous.settings == settings && previous.permissionGranted == permissionGranted && previous.revision == revisionState) return
         environment = DeviceEventsEnvironment(
             settings = settings,
             permissionGranted = permissionGranted,
-            revision = revision,
-            refreshToken = refreshToken,
+            revision = revisionState,
             generation = (previous?.generation ?: 0) + 1,
         )
+        cancelRequests()
+        requestPreloadedDeviceEvents()
+    }
+
+    /** Invalidates cached device events and all other consumers of the provider revision. */
+    fun refresh() {
+        revisionState++
+        val current = environment ?: return
+        environment = current.copy(revision = revisionState, generation = current.generation + 1)
         cancelRequests()
         requestPreloadedDeviceEvents()
     }
@@ -513,6 +533,7 @@ class DeviceCalendarEventsCache internal constructor(
         activityManager?.getMemoryInfo(memoryInfo)
         memoryPolicy.onResume(lowMemory = activityManager == null || memoryInfo.lowMemory)
         isResumed = true
+        startProviderObservation()
         // Pausing cancels in-flight requests, including a first load which has not published
         // anything yet, so every generation is invalidated to reissue the active requests.
         // Provider change notifications do not run while paused either, so cached results may
@@ -521,15 +542,80 @@ class DeviceCalendarEventsCache internal constructor(
         if (!memoryPolicy.preloadingAllowed) trim(protectPreload = false)
         continuation.invokeOnCancellation {
             isResumed = false
+            stopProviderObservation()
             cancelRequests()
         }
         requestPreloadedDeviceEvents()
     }
 
     private fun invalidate() {
+        revisionState++
         val current = environment ?: return
-        environment = current.copy(generation = current.generation + 1)
+        environment = current.copy(revision = revisionState, generation = current.generation + 1)
         cancelRequests()
+    }
+
+    private fun scheduleInvalidation() {
+        if (!isResumed || environment?.canQuery != true) return
+        pendingInvalidation?.let(mainHandler::removeCallbacks)
+        val runnable = Runnable {
+            pendingInvalidation = null
+            if (isResumed) invalidate()
+        }
+        pendingInvalidation = runnable
+        mainHandler.postDelayed(runnable, 100L)
+    }
+
+    private fun startProviderObservation() {
+        if (providerObservation != null) return
+        val observer = object : ContentObserver(mainHandler) {
+            override fun onChange(selfChange: Boolean) = scheduleInvalidation()
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                when (intent.action) {
+                    Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED,
+                    Intent.ACTION_TIMEZONE_CHANGED,
+                        -> scheduleInvalidation()
+                }
+            }
+        }
+        var observing = false
+        var receiving = false
+        providerObservation = {
+            pendingInvalidation?.let(mainHandler::removeCallbacks)
+            pendingInvalidation = null
+            if (observing) runCatching {
+                context.contentResolver.unregisterContentObserver(observer)
+            }.onFailure(logException)
+            if (receiving) runCatching {
+                context.unregisterReceiver(receiver)
+            }.onFailure(logException)
+        }
+        runCatching {
+            context.contentResolver.registerContentObserver(
+                CalendarContract.CONTENT_URI, true, observer,
+            )
+            observing = true
+        }.onFailure(logException)
+        runCatching {
+            ContextCompat.registerReceiver(
+                context,
+                receiver,
+                IntentFilter().apply {
+                    addAction(Intent.ACTION_DATE_CHANGED)
+                    addAction(Intent.ACTION_TIME_CHANGED)
+                    addAction(Intent.ACTION_TIMEZONE_CHANGED)
+                },
+                ContextCompat.RECEIVER_EXPORTED,
+            )
+            receiving = true
+        }.onFailure(logException)
+    }
+
+    private fun stopProviderObservation() {
+        providerObservation?.invoke()
+        providerObservation = null
     }
 
     private fun stateOf(
@@ -714,25 +800,53 @@ class DeviceCalendarEventsCache internal constructor(
         requests.clear()
         activePreloadRequest = null
     }
+
+    /** Generic device-calendar provider query bounded by this manager's invalidation revision. */
+    @Composable
+    fun <T> rememberProviderQuery(
+        key: Any?,
+        empty: T,
+        debounceMillis: Long = 0,
+        enabled: Boolean = true,
+        refreshKey: Any? = Unit,
+        permissionGranted: () -> Boolean = { true },
+        query: (CancellationSignal) -> T,
+    ): CalendarProviderState<T> = rememberCalendarProviderQueryInternal(
+        this,
+        key,
+        empty,
+        debounceMillis,
+        enabled,
+        refreshKey,
+        permissionGranted,
+        query,
+    )
+
+    /** Observes and caches the device-calendar search results for this manager. */
+    @Composable
+    fun rememberDeviceCalendarSearch(
+        searchTerm: String?,
+        today: Jdn,
+    ): CalendarProviderState<List<CalendarEvent.DeviceCalendarEvent>> =
+        rememberDeviceCalendarSearchInternal(searchTerm, today, this)
 }
 
 /**
- * Creates a [DeviceCalendarEventsCache] whose cached ranges are invalidated by [refreshToken] or
- * a provider change; the most recently preloaded range is reloaded after an invalidation.
+ * Creates a [DeviceCalendarEventsCache]. It owns provider-change observation and exposes a single
+ * [DeviceCalendarEventsCache.revision] for every device-calendar consumer.
  */
 @Composable
-fun rememberDeviceCalendarEventsCache(refreshToken: Int): DeviceCalendarEventsCache {
+fun rememberDeviceCalendarEventsCache(): DeviceCalendarEventsCache {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val providerRevision = LocalCalendarProviderRevision.current
     val cache = remember(context, scope) { DeviceCalendarEventsCache(context, scope) }
     DisposableEffect(cache) { onDispose { cache.dispose() } }
     // Settings are snapshot-backed, so sample them here and never inside the query.
     val settings = deviceCalendarQuerySettings()
     val permissionGranted = context.hasCalendarPermission()
-    LaunchedEffect(cache, settings, permissionGranted, providerRevision, refreshToken) {
-        cache.update(settings, permissionGranted, providerRevision, refreshToken)
+    LaunchedEffect(cache, settings, permissionGranted) {
+        cache.update(settings, permissionGranted)
     }
     LaunchedEffect(cache, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { cache.runWhileResumed() }
@@ -741,12 +855,13 @@ fun rememberDeviceCalendarEventsCache(refreshToken: Int): DeviceCalendarEventsCa
 }
 
 @Composable
-fun rememberDeviceCalendarSearch(
+private fun rememberDeviceCalendarSearchInternal(
     searchTerm: String?,
     today: Jdn,
+    cache: DeviceCalendarEventsCache,
 ): CalendarProviderState<List<CalendarEvent.DeviceCalendarEvent>> {
     val context = LocalContext.current.applicationContext
-    return rememberCalendarProviderRequest(emptyList()) {
+    return rememberCalendarProviderRequest(cache, emptyList()) {
         val settings = deviceCalendarQuerySettings()
         CalendarProviderRequest(
             key = listOf(searchTerm, today, settings),

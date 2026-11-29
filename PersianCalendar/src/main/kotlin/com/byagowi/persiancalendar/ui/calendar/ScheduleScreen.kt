@@ -93,7 +93,6 @@ import kotlin.time.Duration.Companion.days
 @Composable
 fun SharedTransitionScope.ScheduleScreen(
     deviceCalendarEventsCache: DeviceCalendarEventsCache,
-    refreshCalendar: () -> Unit,
     commandBringDay: (Jdn) -> Unit,
     initiallySelectedDay: Jdn,
     navigateUp: () -> Unit,
@@ -278,7 +277,7 @@ fun SharedTransitionScope.ScheduleScreen(
             val circleTextStyle =
                 if (!mainCalendarNumeral.isArabicIndicVariants || customFontName != null) MaterialTheme.typography.titleMedium
                 else MaterialTheme.typography.titleLarge
-            val viewEvent = viewEvent(refreshCalendar)
+            val viewEvent = viewEvent(deviceCalendarEventsCache::refresh)
             deviceCalendarEventsCache.preloadDeviceEvents(preloadRange.first, preloadRange.second)
             LazyColumn(
                 state = listState,

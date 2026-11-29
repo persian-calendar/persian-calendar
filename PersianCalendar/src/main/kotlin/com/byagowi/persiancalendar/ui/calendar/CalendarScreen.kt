@@ -280,7 +280,6 @@ import kotlin.time.Duration.Companion.days
 @Composable
 fun SharedTransitionScope.CalendarScreen(
     deviceCalendarEventsCache: DeviceCalendarEventsCache,
-    refreshCalendar: () -> Unit,
     bringDayCommand: Jdn?,
     clearBringDayCommand: () -> Unit,
     openNavigationRail: () -> Unit,
@@ -317,8 +316,8 @@ fun SharedTransitionScope.CalendarScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     var addAction by remember { mutableStateOf({}) }
-    val addEvent = addEvent(refreshCalendar, snackbarHostState)
-    val viewEvent = viewEvent(refreshCalendar)
+    val addEvent = addEvent(deviceCalendarEventsCache::refresh, snackbarHostState)
+    val viewEvent = viewEvent(deviceCalendarEventsCache::refresh)
     val isLandscape = isLandscape()
 
     val density = LocalDensity.current
@@ -566,6 +565,7 @@ fun SharedTransitionScope.CalendarScreen(
                     if (isInSearchValue) Search(
                         closeSearch = { isInSearch = false },
                         today = today,
+                        deviceCalendarEventsCache = deviceCalendarEventsCache,
                     ) { event ->
                         val date = event.date
                         val calendar = date.calendar
@@ -1268,6 +1268,7 @@ private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
 private fun Search(
     closeSearch: () -> Unit,
     today: Jdn,
+    deviceCalendarEventsCache: DeviceCalendarEventsCache,
     bringEvent: (CalendarEvent<*>) -> Unit,
 ) {
     var alpha by rememberSaveable { mutableFloatStateOf(1f) }
@@ -1280,7 +1281,7 @@ private fun Search(
     val enabledEvents = remember(key1 = today) { repository.getEnabledEvents(today) }
     val textFieldState = rememberTextFieldState()
     val searchTerm = textFieldState.text.toString()
-    val deviceResults = rememberDeviceCalendarSearch(searchTerm, today)
+    val deviceResults = deviceCalendarEventsCache.rememberDeviceCalendarSearch(searchTerm, today)
     val items = remember(searchTerm, deviceResults, enabledEvents) {
         if (searchTerm.isBlank()) return@remember emptyList()
         val regex = createSearchRegex(searchTerm)

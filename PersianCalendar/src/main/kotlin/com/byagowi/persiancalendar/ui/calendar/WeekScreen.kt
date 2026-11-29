@@ -176,7 +176,6 @@ import kotlin.math.roundToInt
 @Composable
 fun SharedTransitionScope.WeekScreen(
     deviceCalendarEventsCache: DeviceCalendarEventsCache,
-    refreshCalendar: () -> Unit,
     commandBringDay: (Jdn) -> Unit,
     initiallySelectedDay: Jdn,
     navigateUp: () -> Unit,
@@ -207,8 +206,8 @@ fun SharedTransitionScope.WeekScreen(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
-    val addEvent = addEvent(refreshCalendar, snackbarHostState)
-    val viewEvent = viewEvent(refreshCalendar)
+    val addEvent = addEvent(deviceCalendarEventsCache::refresh, snackbarHostState)
+    val viewEvent = viewEvent(deviceCalendarEventsCache::refresh)
     val density = LocalDensity.current
     val hasWeeksPager =
         LocalWindowInfo.current.containerSize.height > with(density) { 600.dp.toPx() }

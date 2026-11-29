@@ -102,7 +102,6 @@ fun SharedTransitionScope.MonthScreen(
     initiallySelectedDay: Jdn,
     today: Jdn,
     deviceCalendarEventsCache: DeviceCalendarEventsCache,
-    refreshCalendar: () -> Unit,
     commandBringDay: (Jdn) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -119,7 +118,7 @@ fun SharedTransitionScope.MonthScreen(
         }
     }
     val focusedDate = focusedJdn on mainCalendar
-    val viewEvent = viewEvent(refreshCalendar)
+    val viewEvent = viewEvent(deviceCalendarEventsCache::refresh)
     val isLandscape = isLandscape()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()

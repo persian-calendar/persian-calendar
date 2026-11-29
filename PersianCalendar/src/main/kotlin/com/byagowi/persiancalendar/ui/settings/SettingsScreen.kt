@@ -115,6 +115,7 @@ import com.byagowi.persiancalendar.ui.about.IconsDemoDialog
 import com.byagowi.persiancalendar.ui.about.ScheduleAlarm
 import com.byagowi.persiancalendar.ui.about.ShapesDemoDialog
 import com.byagowi.persiancalendar.ui.about.TypographyDemoDialog
+import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuCheckableItem
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
@@ -158,6 +159,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SharedTransitionScope.SettingsScreen(
     openNavigationRail: () -> Unit,
+    deviceEventsCache: DeviceCalendarEventsCache,
     navigateToMap: () -> Unit,
     initialTab: SettingsTab,
     destination: String?,
@@ -277,6 +279,7 @@ fun SharedTransitionScope.SettingsScreen(
                                 destination,
                                 destinationItem,
                                 navigateToMap,
+                                deviceEventsCache,
                             )
                         }
 //                        if (pagerState.currentPage == index) {
@@ -301,6 +304,7 @@ enum class SettingsTab(
         destination: String?,
         destinationItem: String?,
         navigateToMap: () -> Unit,
+        deviceEventsCache: DeviceCalendarEventsCache,
     ) -> Unit,
 ) {
     InterfaceCalendar(
@@ -308,7 +312,7 @@ enum class SettingsTab(
         filledIcon = paletteIcon,
         firstTitle = Res.string.pref_interface,
         secondTitle = Res.string.calendar,
-        content = { listState, disableStickyHeader, destination, destinationItem, _ ->
+        content = { listState, disableStickyHeader, destination, destinationItem, _, deviceEventsCache ->
             settingsSection(
                 canScrollBackward = listState.canScrollBackward,
                 disableStickyHeader = disableStickyHeader,
@@ -318,7 +322,7 @@ enum class SettingsTab(
                 canScrollBackward = listState.canScrollBackward,
                 disableStickyHeader = disableStickyHeader,
                 title = Res.string.calendar,
-            ) { CalendarSettings(destination, destinationItem) }
+            ) { CalendarSettings(destination, destinationItem, deviceEventsCache) }
         },
     ),
     WidgetNotification(
@@ -326,7 +330,7 @@ enum class SettingsTab(
         filledIcon = widgetsIcon,
         firstTitle = Res.string.pref_notification,
         secondTitle = Res.string.pref_widget,
-        content = { listState, disableStickyHeader, _, _, _ ->
+        content = { listState, disableStickyHeader, _, _, _, _ ->
             settingsSection(
                 canScrollBackward = listState.canScrollBackward,
                 disableStickyHeader = disableStickyHeader,
@@ -344,7 +348,7 @@ enum class SettingsTab(
         filledIcon = locationOnIcon,
         firstTitle = Res.string.location,
         secondTitle = Res.string.athan,
-        content = { listState, disableStickyHeader, destination, _, navigateToMap ->
+        content = { listState, disableStickyHeader, destination, _, navigateToMap, _ ->
             settingsSection(
                 canScrollBackward = listState.canScrollBackward,
                 disableStickyHeader = disableStickyHeader,

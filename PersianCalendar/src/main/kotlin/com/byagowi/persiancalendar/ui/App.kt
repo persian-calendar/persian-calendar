@@ -37,7 +37,6 @@ import androidx.compose.material3.WideNavigationRailState
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -99,11 +98,9 @@ import com.byagowi.persiancalendar.ui.about.DeviceInformationScreen
 import com.byagowi.persiancalendar.ui.about.LicensesScreen
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyScreen
 import com.byagowi.persiancalendar.ui.calendar.CalendarScreen
-import com.byagowi.persiancalendar.ui.calendar.LocalCalendarProviderRevision
 import com.byagowi.persiancalendar.ui.calendar.ScheduleScreen
 import com.byagowi.persiancalendar.ui.calendar.WeekScreen
 import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreen
-import com.byagowi.persiancalendar.ui.calendar.rememberCalendarProviderRevision
 import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.compass.CompassScreen
@@ -136,16 +133,13 @@ import org.jetbrains.compose.resources.stringResource
 fun App(intentStartDestination: String?, initialJdn: Jdn? = null, finish: () -> Unit) {
     val backStack = rememberNavBackStack(Screen.fromName(intentStartDestination))
     val railState = rememberWideNavigationRailState()
-    var refreshToken by rememberSaveable { mutableIntStateOf(0) }
-    val refreshCalendar: () -> Unit = { ++refreshToken }
     // Display time and provider invalidation have different lifetimes and causes.
     val now by rememberAppClock()
     val today = remember(now) { Jdn.today() }
-    val providerRevision = rememberCalendarProviderRevision()
+    val deviceEventsCache = rememberDeviceCalendarEventsCache()
     LockOrientationForCompassAndLevel(backStack)
     AppNavigationRail(now, railState, backStack, finish)
-    CompositionLocalProvider(LocalCalendarProviderRevision provides (providerRevision + refreshToken)) {
-        SharedTransitionLayout {
+    SharedTransitionLayout {
             var bringDayCommand by rememberSaveable { mutableStateOf(initialJdn) }
             val commandBringDay: (Jdn) -> Unit = { day -> bringDayCommand = day }
             val coroutineScope = rememberCoroutineScope()
@@ -168,7 +162,6 @@ fun App(intentStartDestination: String?, initialJdn: Jdn? = null, finish: () -> 
                 )
             }
 
-            val deviceEventsCache = rememberDeviceCalendarEventsCache(refreshToken)
             NavDisplay(
                 backStack = backStack,
                 onBack = navigateUp,
@@ -179,8 +172,7 @@ fun App(intentStartDestination: String?, initialJdn: Jdn? = null, finish: () -> 
                     entry<Screen.Calendar> {
                         CalendarScreen(
                             deviceCalendarEventsCache = deviceEventsCache,
-                            refreshCalendar = refreshCalendar,
-                            bringDayCommand = bringDayCommand,
+                                bringDayCommand = bringDayCommand,
                             clearBringDayCommand = { bringDayCommand = null },
                             openNavigationRail = openNavigationRail,
                             navigateToHolidaysSettings = navigateToHolidaysSettings,
@@ -208,15 +200,13 @@ fun App(intentStartDestination: String?, initialJdn: Jdn? = null, finish: () -> 
                             initiallySelectedDay = it.day,
                             today = today,
                             deviceCalendarEventsCache = deviceEventsCache,
-                            refreshCalendar = refreshCalendar,
-                            commandBringDay = commandBringDay,
+                                commandBringDay = commandBringDay,
                         )
                     }
                     entry<Screen.Schedule> {
                         ScheduleScreen(
                             deviceCalendarEventsCache = deviceEventsCache,
-                            refreshCalendar = refreshCalendar,
-                            commandBringDay = commandBringDay,
+                                commandBringDay = commandBringDay,
                             navigateToHolidaysSettings = navigateToHolidaysSettings,
                             navigateUp = navigateUp,
                             initiallySelectedDay = it.day,
@@ -226,8 +216,7 @@ fun App(intentStartDestination: String?, initialJdn: Jdn? = null, finish: () -> 
                     entry<Screen.Week> {
                         WeekScreen(
                             deviceCalendarEventsCache = deviceEventsCache,
-                            refreshCalendar = refreshCalendar,
-                            commandBringDay = commandBringDay,
+                                commandBringDay = commandBringDay,
                             navigateToHolidaysSettings = navigateToHolidaysSettings,
                             initiallySelectedDay = it.day,
                             navigateUp = navigateUp,
@@ -286,6 +275,7 @@ fun App(intentStartDestination: String?, initialJdn: Jdn? = null, finish: () -> 
                     entry<Screen.Settings> {
                         SettingsScreen(
                             openNavigationRail = openNavigationRail,
+                            deviceEventsCache = deviceEventsCache,
                             navigateToMap = { backStack += Screen.Map(fromSettings = true) },
                             initialTab = it.tab,
                             destination = it.settings,
@@ -303,7 +293,6 @@ fun App(intentStartDestination: String?, initialJdn: Jdn? = null, finish: () -> 
                     entry<Screen.Device> { DeviceInformationScreen(navigateUp = navigateUp) }
                 },
             )
-        }
     }
 }
 

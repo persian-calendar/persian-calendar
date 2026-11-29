@@ -114,7 +114,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.week_start
 import com.byagowi.persiancalendar.shared.generated.resources.week_start_summary
 import com.byagowi.persiancalendar.ui.about.EnableInDeviceCalendar
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
-import com.byagowi.persiancalendar.ui.calendar.rememberCalendarProviderQuery
+import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.common.AskForCalendarPermissionDialog
 import com.byagowi.persiancalendar.ui.icons.material.filled.settingsIcon
@@ -137,6 +137,7 @@ import java.util.TimeZone
 fun CalendarSettings(
     destination: String?,
     destinationItem: String?,
+    deviceEventsCache: DeviceCalendarEventsCache,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -180,11 +181,11 @@ fun CalendarSettings(
                     var showEventsSettingsDialog by rememberSaveable { mutableStateOf(false) }
                     Row {
                         AnimatedVisibility(
-                            isShowDeviceCalendarEvents && resolveDeviceCalendars {}.orEmpty()
+                            isShowDeviceCalendarEvents && resolveDeviceCalendars(deviceEventsCache) {}.orEmpty()
                                 .isNotEmpty(),
                         ) { FilledSettingsButton { showEventsSettingsDialog = true } }
                     }
-                    if (showEventsSettingsDialog) EventsSettingsDialog {
+                    if (showEventsSettingsDialog) EventsSettingsDialog(deviceEventsCache) {
                         showEventsSettingsDialog = false
                     }
                 },
@@ -333,7 +334,10 @@ private data class CalendarsEntry(
 )
 
 @Composable
-private fun EventsSettingsDialog(onDismissRequest: () -> Unit) {
+private fun EventsSettingsDialog(
+    deviceEventsCache: DeviceCalendarEventsCache,
+    onDismissRequest: () -> Unit,
+) {
     val context = LocalContext.current
     val idsToExclude = remember {
         buildList { eventCalendarsIdsToExclude.forEach { add(it) } }.toMutableStateList()
@@ -342,7 +346,7 @@ private fun EventsSettingsDialog(onDismissRequest: () -> Unit) {
         buildList { eventCalendarsIdsAsHoliday.forEach { add(it) } }.toMutableStateList()
     }
     var showHolidaysToggles by rememberSaveable { mutableStateOf(holidaysIds.isNotEmpty()) }
-    val calendars = resolveDeviceCalendars {
+    val calendars = resolveDeviceCalendars(deviceEventsCache) {
         showUnsupportedActionToast(context)
         onDismissRequest()
     }
@@ -456,9 +460,12 @@ private fun EventsSettingsDialog(onDismissRequest: () -> Unit) {
 }
 
 @Composable
-private fun resolveDeviceCalendars(onFailure: (Throwable) -> Unit): Map<String, List<CalendarsEntry>>? {
+private fun resolveDeviceCalendars(
+    deviceEventsCache: DeviceCalendarEventsCache,
+    onFailure: (Throwable) -> Unit,
+): Map<String, List<CalendarsEntry>>? {
     val context = LocalContext.current.applicationContext
-    val result = rememberCalendarProviderQuery<Map<String, List<CalendarsEntry>>?>(
+    val result = deviceEventsCache.rememberProviderQuery<Map<String, List<CalendarsEntry>>?>(
         key = context,
         empty = null,
         permissionGranted = {
