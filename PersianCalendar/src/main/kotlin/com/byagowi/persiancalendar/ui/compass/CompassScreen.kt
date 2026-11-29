@@ -80,11 +80,12 @@ import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.showQibla
 import com.byagowi.persiancalendar.global.showTrueNorth
-import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.above_ground
 import com.byagowi.persiancalendar.shared.generated.resources.below_ground
+import com.byagowi.persiancalendar.shared.generated.resources.calibrate_compass_summary
 import com.byagowi.persiancalendar.shared.generated.resources.compass
+import com.byagowi.persiancalendar.shared.generated.resources.compass_not_found
 import com.byagowi.persiancalendar.shared.generated.resources.compass_traditional_directions
 import com.byagowi.persiancalendar.shared.generated.resources.compass_traditional_directions_result
 import com.byagowi.persiancalendar.shared.generated.resources.east
@@ -173,8 +174,6 @@ fun SharedTransitionScope.CompassScreen(
         coroutineScope.launch { snackbarHostState.showSnackbar(message, duration = duration) }
     }
 
-    val resources = LocalResources.current
-
     val angle = rememberSaveable { mutableFloatStateOf(0f) }
     val qiblaHeading = coordinates?.toEarthPosition()
         ?.toEarthHeading(EarthPosition(QIBLA_LATITUDE, QIBLA_LONGITUDE))
@@ -191,6 +190,13 @@ fun SharedTransitionScope.CompassScreen(
             } ?: 0f
         }
     }
+
+    val compassNotFoundString by rememberUpdatedState(
+        stringResource(Res.string.compass_not_found),
+    )
+    val calibrateCompassSummaryString by rememberUpdatedState(
+        stringResource(Res.string.calibrate_compass_summary),
+    )
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -383,11 +389,8 @@ fun SharedTransitionScope.CompassScreen(
                     Spacer(Modifier.weight(1f))
                     AppIconButton(icon = infoIcon, title = stringResource(Res.string.help)) {
                         showSnackbarMessage(
-                            resources.getString(
-                                if (sensorNotFound) R.string.compass_not_found
-                                else R.string.calibrate_compass_summary,
-                            ),
-                            SnackbarDuration.Long,
+                            if (sensorNotFound) compassNotFoundString else calibrateCompassSummaryString,
+                            duration = SnackbarDuration.Long,
                         )
                     }
                     Spacer(Modifier.width(4.dp))
@@ -512,10 +515,7 @@ fun SharedTransitionScope.CompassScreen(
                     )?.show()
                     isListening = true
                 } else if (coordinates != null) {
-                    showSnackbarMessage(
-                        resources.getString(R.string.compass_not_found),
-                        SnackbarDuration.Short,
-                    )
+                    showSnackbarMessage(compassNotFoundString, duration = SnackbarDuration.Short)
                     sensorNotFound = true
                 }
             } else if (event == Lifecycle.Event.ON_PAUSE) unregisterListeners()
