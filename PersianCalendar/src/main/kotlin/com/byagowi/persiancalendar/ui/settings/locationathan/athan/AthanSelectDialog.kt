@@ -30,7 +30,6 @@ import androidx.core.content.edit
 import com.byagowi.persiancalendar.PREF_ATHAN_NAME
 import com.byagowi.persiancalendar.PREF_ATHAN_URI
 import com.byagowi.persiancalendar.R
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.service.invalidateAthanChannel
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.abdulbasit
@@ -52,6 +51,7 @@ import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.showUnsupportedActionToast
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
+import com.byagowi.persiancalendar.shared.R as SharedR
 
 @Composable
 fun AthanSelectDialog(
@@ -154,9 +154,9 @@ fun AthanSelectDialog(
                             "audio/x-wav", // wav
                         ),
                     )
-                    if (language.isPersianOrDari) Toast.makeText(
+                    Toast.makeText(
                         context,
-                        "پرونده‌ای صوتی، برای نمونه «mp3»، انتخاب کنید",
+                        SharedR.string.select_audio_file,
                         Toast.LENGTH_LONG,
                     )?.show()
                 }.onFailure(logException).onFailure {

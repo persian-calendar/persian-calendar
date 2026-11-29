@@ -22,10 +22,10 @@ import com.byagowi.persiancalendar.PREF_NOTIFY_DATE_LOCK_SCREEN
 import com.byagowi.persiancalendar.global.isLargeDayNumberOnNotification
 import com.byagowi.persiancalendar.global.isNotifyDate
 import com.byagowi.persiancalendar.global.isNotifyDateOnLockScreen
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.enable_notify
 import com.byagowi.persiancalendar.shared.generated.resources.large_day_number_on_notification
+import com.byagowi.persiancalendar.shared.generated.resources.large_day_number_summary
 import com.byagowi.persiancalendar.shared.generated.resources.notify_date
 import com.byagowi.persiancalendar.shared.generated.resources.notify_date_lock_screen
 import com.byagowi.persiancalendar.shared.generated.resources.notify_date_lock_screen_summary
@@ -75,10 +75,7 @@ fun NotificationSettings(modifier: Modifier = Modifier) {
                     key = PREF_LARGE_DAY_NUMBER_ON_NOTIFICATION,
                     value = isLargeDayNumberOnNotification,
                     title = stringResource(Res.string.large_day_number_on_notification),
-                    summary = when {
-                        language.isPersianOrDari -> "نمایش روز ماه به صورت عددی بزرگ در اعلان برنامه"
-                        else -> null
-                    },
+                    summary = stringResource(Res.string.large_day_number_summary),
                 )
             }
         }

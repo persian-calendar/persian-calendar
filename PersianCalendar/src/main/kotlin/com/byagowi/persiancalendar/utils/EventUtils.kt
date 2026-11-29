@@ -23,6 +23,7 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
+import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.common.AskForCalendarPermissionDialog
 import com.byagowi.persiancalendar.ui.utils.bringMarketPage
 import kotlinx.coroutines.launch
@@ -103,9 +104,9 @@ fun addEvent(
             if (isGranted) runCatching { addEvent.launch(data) }.onFailure(logException).onFailure {
                 if (language.isPersianOrDari) coroutineScope.launch {
                     if (snackbarHostState.showSnackbar(
-                            "جهت افزودن رویداد نیاز است از نصب و فعال بودن تقویم گوگل اطمینان حاصل کنید",
+                            context.getString(R.string.google_calendar_required),
                             duration = SnackbarDuration.Long,
-                            actionLabel = "نصب",
+                            actionLabel = context.getString(R.string.install),
                             withDismissAction = true,
                         ) == SnackbarResult.ActionPerformed
                     ) context.bringMarketPage("com.google.android.calendar")

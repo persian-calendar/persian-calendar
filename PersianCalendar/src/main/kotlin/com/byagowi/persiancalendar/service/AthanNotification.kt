@@ -23,7 +23,6 @@ import com.byagowi.persiancalendar.global.athanVibration
 import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.coordinates
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.ui.icons.material.filled.brightness4Icon
@@ -38,6 +37,7 @@ import com.byagowi.persiancalendar.utils.setDirection
 import com.byagowi.persiancalendar.utils.stringResId
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.byagowi.persiancalendar.shared.R as SharedR
 
 fun startAthanNotification(context: Context, prayTime: PrayTime) {
     debugLog("Alarms: startAthanNotification for $prayTime")
@@ -86,15 +86,15 @@ fun startAthanNotification(context: Context, prayTime: PrayTime) {
     }
 
     val prayTimeName = context.getString(prayTime.stringResId).let {
-        if (!language.isPersianOrDari) return@let it
         val athanGap = (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull()
             ?: .0).roundToInt()
-        if (athanGap <= 0) return@let "اذان $it"
-        context.resources.getQuantityString(
+        if (athanGap <= 0) return@let context.getString(SharedR.string.prayer_athan, it)
+        val minutes = context.resources.getQuantityString(
             com.byagowi.persiancalendar.shared.R.plurals.minutes,
             abs(athanGap),
             numeral.format(abs(athanGap)),
-        ) + " پیش از اذان " + it
+        )
+        context.getString(SharedR.string.before_prayer_athan, minutes, it)
     }
     val title = if (cityName == null) prayTimeName
     else "$prayTimeName$spacedComma${

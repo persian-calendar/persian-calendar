@@ -47,10 +47,10 @@ import com.byagowi.persiancalendar.global.athanVibration
 import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.highLatitudesMethod
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.service.invalidateAthanChannel
+import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.asr_hanafi_juristic
 import com.byagowi.persiancalendar.shared.generated.resources.athan_alarm
@@ -165,9 +165,9 @@ fun AthanSettings(
                 updateStoredPreference(context)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LaunchedEffect(Unit) {
-                if (language.isPersianOrDari) Toast.makeText(
+                Toast.makeText(
                     context,
-                    "جهت عملکرد صحیح اذان برنامه به دسترسی اعلان نیاز دارد.",
+                    R.string.athan_notification_permission,
                     Toast.LENGTH_LONG,
                 )?.show()
                 launcher.launch(Manifest.permission.POST_NOTIFICATIONS)

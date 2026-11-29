@@ -416,7 +416,7 @@ fun configureCalendarsAndLoadEvents(context: Context) {
     debugLog("Utils: configureCalendarsAndLoadEvents is called")
     val preferences = context.preferences
     IslamicDate.islamicOffset = getIslamicCalendarOffset(preferences)
-    eventsRepository_.value = EventsRepository(preferences, language)
+    eventsRepository_.value = EventsRepository(preferences, language, resources = context.resources)
 }
 
 private fun getIslamicCalendarOffset(preferences: SharedPreferences): Int {

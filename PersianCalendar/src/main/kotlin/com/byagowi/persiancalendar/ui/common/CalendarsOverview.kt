@@ -94,12 +94,15 @@ import com.byagowi.persiancalendar.shared.generated.resources.days_distance
 import com.byagowi.persiancalendar.shared.generated.resources.end_of_year_diff
 import com.byagowi.persiancalendar.shared.generated.resources.iran_time
 import com.byagowi.persiancalendar.shared.generated.resources.month
-import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio
+import com.byagowi.persiancalendar.shared.generated.resources.moon_enters_scorpio
+import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio_constellation
+import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio_sign
+import com.byagowi.persiancalendar.shared.generated.resources.moon_leaves_scorpio
 import com.byagowi.persiancalendar.shared.generated.resources.season
+import com.byagowi.persiancalendar.shared.generated.resources.solar_zodiac
 import com.byagowi.persiancalendar.shared.generated.resources.start_of_year_diff
 import com.byagowi.persiancalendar.shared.generated.resources.week
 import com.byagowi.persiancalendar.shared.generated.resources.year
-import com.byagowi.persiancalendar.shared.generated.resources.zodiac
 import com.byagowi.persiancalendar.ui.astronomy.LunarAge
 import com.byagowi.persiancalendar.ui.astronomy.Tithi
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
@@ -213,19 +216,19 @@ fun SharedTransitionScope.CalendarsOverview(
 
         val moonInScorpioState = if (showMoonInScorpio) moonInScorpioState(jdn) else null
         AnimatedVisibility(moonInScorpioState != null) {
-            val text = if (language.isPersianOrDari) when (moonInScorpioState) {
-                MoonInScorpioState.Borji -> "قمر در برج عقرب"
-                MoonInScorpioState.Falaki -> "قمر در صورت فلکی عقرب"
+            val text = when (moonInScorpioState) {
+                MoonInScorpioState.Borji -> stringResource(Res.string.moon_in_scorpio_sign)
+                MoonInScorpioState.Falaki -> stringResource(Res.string.moon_in_scorpio_constellation)
                 is MoonInScorpioState.Start -> {
-                    "${moonInScorpioState.clock.toFormattedString()} ورود قمر به برج عقرب"
+                    stringResource(Res.string.moon_enters_scorpio, moonInScorpioState.clock.toFormattedString())
                 }
 
                 is MoonInScorpioState.End -> {
-                    "${moonInScorpioState.clock.toFormattedString()} خروج قمر از صورت فلکی عقرب"
+                    stringResource(Res.string.moon_leaves_scorpio, moonInScorpioState.clock.toFormattedString())
                 }
 
                 else -> ""
-            } else stringResource(Res.string.moon_in_scorpio)
+            }
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -269,8 +272,7 @@ fun SharedTransitionScope.CalendarsOverview(
         AnimatedVisibility(
             ((isExpanded && isAstronomicalExtraFeaturesEnabled)) && !persianDate.isOldEra,
         ) {
-            val zodiacString =
-                if (language.isPersianOrDari) "برج شمسی" else stringResource(Res.string.zodiac)
+            val zodiacString = stringResource(Res.string.solar_zodiac)
             val borji = PersianDate.borjiFromJdn(jdn.value)
             val zodiac = Zodiac.entries.getOrNull(borji.month - 1) ?: Zodiac.ARIES
             val zodiacTitle = language.dm.format(

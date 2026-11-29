@@ -478,4 +478,37 @@
         <item quantity="one">%1$s year</item>
         <item quantity="other">%1$s years</item>
     </plurals>
+    <string name="zodiac_sign">Zodiac sign</string>
+    <string name="constellation">Constellation</string>
+    <string name="solar_zodiac">Solar zodiac</string>
+    <string name="set_location">Set location</string>
+    <string name="show_moon_in_scorpio_summary">Show the Moon in Scorpio on the calendar</string>
+    <string name="scorpio_symbol">Astrological symbol for Scorpio</string>
+    <string name="system_theme_summary">Follow the device’s dark mode and wallpaper colors</string>
+    <string name="select_font_file">Choose a TTF or OTF font file</string>
+    <string name="select_audio_file">Choose an audio file, such as an MP3</string>
+    <string name="athan_notification_permission">Notification permission is needed for the athan alarm to work.</string>
+    <string name="large_day_number_summary">Show the day of the month as a large number in the notification</string>
+    <string name="hide_prayer_times">Hide prayer times</string>
+    <string name="moon_in_scorpio_sign">Moon in the sign of Scorpio</string>
+    <string name="moon_in_scorpio_constellation">Moon in the constellation of Scorpius</string>
+    <string name="moon_enters_scorpio">%1$s Moon enters the sign of Scorpio</string>
+    <string name="moon_leaves_scorpio">%1$s Moon leaves the constellation of Scorpius</string>
+    <string name="persian_year_equinox">Start of Solar Hijri year %1$s, %2$s, in %3$s</string>
+    <string name="march_equinox_in_city">%1$s, March equinox of %2$s CE</string>
+    <string name="prayer_athan">%1$s athan</string>
+    <string name="before_prayer_athan">%1$s before the %2$s athan</string>
+    <string name="google_calendar_required">To add an event, make sure Google Calendar is installed and enabled.</string>
+    <string name="install">Install</string>
+    <string name="device_event_source">This personal event comes from the calendar installed on your device.</string>
+    <string name="compass_traditional_directions">Mazbureh/Mazkureh</string>
+    <string name="compass_traditional_directions_result">Mazbureh: %1$s\nMazkureh: %2$s</string>
+    <string name="north_east">Northeast</string>
+    <string name="north_west">Northwest</string>
+    <string name="south_east">Southeast</string>
+    <string name="south_west">Southwest</string>
+    <string name="below_ground">Below ground</string>
+    <string name="above_ground">Above ground</string>
+    <string name="iran_holiday_title">Public holiday for %1$s</string>
+    <string name="afghan_holiday_title">Public holiday for %1$s</string>
 </resources>

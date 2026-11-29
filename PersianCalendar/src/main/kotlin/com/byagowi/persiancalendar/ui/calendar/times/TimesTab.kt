@@ -43,8 +43,8 @@ import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.location
 import com.byagowi.persiancalendar.shared.generated.resources.more
+import com.byagowi.persiancalendar.shared.generated.resources.set_location
 import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.ui.calendar.TabEditButton
 import com.byagowi.persiancalendar.ui.common.ExpandArrow
@@ -115,9 +115,7 @@ fun SharedTransitionScope.TimesTab(
                         interactionSource = null,
                         onClickLabel = stringResource(Res.string.more),
                         onClick = { isExpanded = !isExpanded },
-                        onLongClickLabel = if (language.isPersianOrDari) "تنظیم مکان" else {
-                            stringResource(Res.string.location)
-                        },
+                        onLongClickLabel = stringResource(Res.string.set_location),
                         onLongClick = { navigateToSettingsLocationTab() },
                     ),
                 )

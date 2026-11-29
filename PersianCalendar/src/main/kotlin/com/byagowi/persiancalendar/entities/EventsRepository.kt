@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar.entities
 
 import android.content.SharedPreferences
+import android.content.res.Resources
 import androidx.annotation.VisibleForTesting
 import com.byagowi.persiancalendar.AFGHANISTAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
@@ -13,6 +14,7 @@ import com.byagowi.persiancalendar.generated.nepaliEvents
 import com.byagowi.persiancalendar.generated.persianEvents
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.weekEnds
+import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.utils.calendar
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import io.github.persiancalendar.calendar.AbstractDate
@@ -25,11 +27,13 @@ import java.util.TimeZone
 data class EventsRepository(
     private val enabledTypes: Set<String> = emptySet(),
     private val language: Language,
+    private val resources: Resources? = null,
 ) {
     constructor(
         preferences: SharedPreferences, language: Language,
         enabledTypes: Set<String> = getEnabledTypes(preferences, language),
-    ) : this(enabledTypes, language)
+        resources: Resources? = null,
+    ) : this(enabledTypes, language, resources)
 
     val afghanistanHolidays = AFGHANISTAN_HOLIDAYS_KEY in enabledTypes
     val afghanistanOthers = AFGHANISTAN_OTHERS_KEY in enabledTypes
@@ -168,10 +172,11 @@ data class EventsRepository(
         val isHoliday = determineIsHoliday(record)
         val originalTitle = record.title
         val title = when {
-            record.isHoliday && record.source == EventSource.Iran -> "تعطیلی رسمی به مناسبت "
-            record.isHoliday && (record.source == EventSource.Afghanistan && language.isPersianOrDari) -> "رخصتی به مناسبت "
-            else -> ""
-        } + originalTitle
+            !record.isHoliday -> originalTitle
+            record.source == EventSource.Iran -> resources?.getString(R.string.iran_holiday_title, originalTitle)
+            record.source == EventSource.Afghanistan -> resources?.getString(R.string.afghan_holiday_title, originalTitle)
+            else -> originalTitle
+        } ?: originalTitle
         val metadata = record.metadata + (ORIGINAL_TITLE to originalTitle)
         val source = record.source
         (when (calendar) {

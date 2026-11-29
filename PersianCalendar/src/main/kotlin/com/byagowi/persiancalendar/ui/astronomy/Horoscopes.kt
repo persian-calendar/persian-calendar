@@ -85,7 +85,9 @@ import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.black_moon
 import com.byagowi.persiancalendar.shared.generated.resources.horoscope
 import com.byagowi.persiancalendar.shared.generated.resources.kilometer
+import com.byagowi.persiancalendar.shared.generated.resources.march_equinox_in_city
 import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio
+import com.byagowi.persiancalendar.shared.generated.resources.persian_year_equinox
 import com.byagowi.persiancalendar.shared.generated.resources.select_year
 import com.byagowi.persiancalendar.shared.generated.resources.year_name
 import com.byagowi.persiancalendar.tehranCoordinates
@@ -465,14 +467,15 @@ private fun YearHoroscopeDialogContent(
                 val resources = LocalResources.current
                 val lines = listOfNotNull(
                     if (language.isPersianOrDari) {
-                        "لحظهٔ تحویل سال " + numeral.format(persianYear) + spacedComma + ChineseZodiac.fromPersianCalendar(
+                        val zodiac = ChineseZodiac.fromPersianCalendar(
                             PersianDate(persianYear, 1, 1),
                         ).format(
                             resources,
                             withEmoji = true,
                             isPersian = true,
-                        ) + spacedComma + "شمسی در $cityName"
-                    } else "$cityName, March equinox of " + numeral.format(gregorianYear) + " CE",
+                        )
+                        stringResource(Res.string.persian_year_equinox, numeral.format(persianYear), zodiac, cityName)
+                    } else stringResource(Res.string.march_equinox_in_city, cityName, numeral.format(gregorianYear)),
                     gregorianCalendar.formatDateAndTime(withWeekDay = true) + run {
                         if (isMoonInScorpio(time)) spacedComma + stringResource(Res.string.moon_in_scorpio)
                         else ""

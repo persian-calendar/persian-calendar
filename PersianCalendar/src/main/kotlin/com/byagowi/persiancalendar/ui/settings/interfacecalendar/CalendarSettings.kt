@@ -101,9 +101,11 @@ import com.byagowi.persiancalendar.shared.generated.resources.events_summary
 import com.byagowi.persiancalendar.shared.generated.resources.hijri_offset
 import com.byagowi.persiancalendar.shared.generated.resources.hijri_offset_summary
 import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio
+import com.byagowi.persiancalendar.shared.generated.resources.scorpio_symbol
 import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events_summary
+import com.byagowi.persiancalendar.shared.generated.resources.show_moon_in_scorpio_summary
 import com.byagowi.persiancalendar.shared.generated.resources.week_ends
 import com.byagowi.persiancalendar.shared.generated.resources.week_ends_summary
 import com.byagowi.persiancalendar.shared.generated.resources.week_number
@@ -235,13 +237,13 @@ fun CalendarSettings(
                                     positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
                                         TooltipAnchorPosition.Above,
                                     ),
-                                    tooltip = { PlainTooltip { Text("نشان عقرب در ستاره‌شناسی") } },
+                                    tooltip = { PlainTooltip { Text(stringResource(Res.string.scorpio_symbol)) } },
                                     state = tooltipState,
                                     enableUserInput = false,
-                                    modifier = if (language.isPersianOrDari) Modifier.clickable(
+                                    modifier = Modifier.clickable(
                                         indication = null,
                                         interactionSource = null,
-                                    ) { coroutine.launch { tooltipState.show() } } else Modifier,
+                                    ) { coroutine.launch { tooltipState.show() } },
                                 ) {
                                     Text(
                                         Zodiac.SCORPIO.symbol,
@@ -257,7 +259,7 @@ fun CalendarSettings(
                             }
                         }
                     },
-                    summary = if (language.isPersianOrDari) "نمایش قمر در عقرب در تقویم" else null,
+                    summary = stringResource(Res.string.show_moon_in_scorpio_summary),
                 )
             }
         }

@@ -58,10 +58,10 @@ import com.byagowi.persiancalendar.global.customImageName
 import com.byagowi.persiancalendar.global.isBoldFont
 import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.isRedHolidays
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.systemDarkTheme
 import com.byagowi.persiancalendar.global.systemLightTheme
 import com.byagowi.persiancalendar.global.userSetTheme
+import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.bold_text
@@ -71,6 +71,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.more
 import com.byagowi.persiancalendar.shared.generated.resources.remove
 import com.byagowi.persiancalendar.shared.generated.resources.select_font
 import com.byagowi.persiancalendar.shared.generated.resources.skin
+import com.byagowi.persiancalendar.shared.generated.resources.system_theme_summary
 import com.byagowi.persiancalendar.shared.generated.resources.theme_dark
 import com.byagowi.persiancalendar.shared.generated.resources.theme_light
 import com.byagowi.persiancalendar.ui.common.AppDialog
@@ -154,8 +155,8 @@ fun ThemeDialog(
                 Spacer(Modifier.width(SettingsHorizontalPaddingItem.dp))
                 Column(Modifier.padding(end = 16.dp)) {
                     Text(stringResource(entry.title))
-                    if (!showMore && entry == Theme.SYSTEM_DEFAULT && language.isPersianOrDari && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Text(
-                        text = "براساس حالت تاریک و رنگ‌بندی پس‌زمینه دستگاه",
+                    if (!showMore && entry == Theme.SYSTEM_DEFAULT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Text(
+                        text = stringResource(Res.string.system_theme_summary),
                         color = LocalContentColor.current.copy(alpha = AppBlendAlpha),
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -289,9 +290,9 @@ private fun ColumnScope.FontPicker(
                                     else it
                                 }.toTypedArray(),
                             )
-                            if (language.isPersianOrDari) Toast.makeText(
+                            Toast.makeText(
                                 context,
-                                "پرونده‌ای در قالب ttf یا otf انتخاب کنید",
+                                R.string.select_font_file,
                                 Toast.LENGTH_LONG,
                             )?.show()
                         }.onFailure(logException).onFailure {

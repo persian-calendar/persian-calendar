@@ -162,6 +162,12 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import com.byagowi.persiancalendar.shared.R as SharedR
+
+private fun PrayTime.widgetTitle(context: Context): String {
+    val name = context.getString(stringResId)
+    return if (isAthan) context.getString(SharedR.string.prayer_athan, name) else name
+}
 
 private val useDefaultPriority
     get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isNotifyDateOnLockScreen
@@ -1434,8 +1440,7 @@ fun create4x2RemoteViews(
             remoteViews.setTextViewText(
                 textHolderViewId,
                 buildString {
-                    if (language.isPersianOrDari && prayTime.isAthan) append("اذان ")
-                    appendLine(context.getString(prayTime.stringResId))
+                    appendLine(prayTime.widgetTitle(context))
                     append(timeClock.toFormattedString(printAmPm = false))
                 },
             )
@@ -1841,10 +1846,7 @@ private data class NotificationData(
                             ) { (headViewId, timeViewId), prayTime ->
                                 it.setTextViewText(
                                     headViewId,
-                                    buildString {
-                                        if (language.isPersianOrDari && prayTime.isAthan) append("اذان ")
-                                        append(context.getString(prayTime.stringResId))
-                                    },
+                                    prayTime.widgetTitle(context),
                                 )
                                 it.setTextViewText(
                                     timeViewId,

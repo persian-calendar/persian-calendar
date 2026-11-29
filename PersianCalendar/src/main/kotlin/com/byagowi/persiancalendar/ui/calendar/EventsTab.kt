@@ -88,6 +88,7 @@ import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.days
+import com.byagowi.persiancalendar.shared.generated.resources.device_event_source
 import com.byagowi.persiancalendar.shared.generated.resources.horoscope
 import com.byagowi.persiancalendar.shared.generated.resources.hours
 import com.byagowi.persiancalendar.shared.generated.resources.minutes
@@ -307,7 +308,7 @@ private fun DayEventContent(
                     }
                     val text = listOfNotNull(
                         when {
-                            event is CalendarEvent.DeviceCalendarEvent -> "این رویداد شخصی از تقویم دستگاه می‌آید، تقویمی که پیش از این برنامه به‌صورت پیش‌فرض نصب بوده است."
+                            event is CalendarEvent.DeviceCalendarEvent -> stringResource(Res.string.device_event_source)
                             event.source == EventSource.Afghanistan -> "افغانستان"
                             event.source == EventSource.International -> "بین‌المللی"
                             event.source == EventSource.AncientIran -> "ممکن است در برخی منابع این رویداد در روز دیگری آورده شده باشد ولی در تقویم‌های رسمی معتبر این رویدادها با منطق ماه‌های تقویم جلالی (ماه‌های ۳۰روزه) و نه تقویم خورشیدی فعلی آورده می‌شود."

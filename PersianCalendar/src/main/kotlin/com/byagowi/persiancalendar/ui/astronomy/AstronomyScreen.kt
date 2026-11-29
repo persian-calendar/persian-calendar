@@ -795,10 +795,7 @@ private fun Header(
                         .formatDateAndTime()
                     val isSolar = title == R.string.solar_eclipse
                     val type = resources.getString(eclipseTypeTitleRes(isSolar, kind))
-                    when {
-                        language.isPersianOrDari -> "$type بعدی"
-                        else -> resources.getString(R.string.next_x, type)
-                    } + spacedColon + formattedDate
+                    resources.getString(R.string.next_x, type) + spacedColon + formattedDate
                 } + generateYearName(
                     resources = resources,
                     jdn = jdn,

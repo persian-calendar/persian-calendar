@@ -446,4 +446,37 @@
         <item quantity="one">%1$s سال</item>
         <item quantity="other">%1$s سال</item>
     </plurals>
+    <string name="zodiac_sign">برج</string>
+    <string name="constellation">صورت فلکی</string>
+    <string name="solar_zodiac">برج شمسی</string>
+    <string name="set_location">تنظیم مکان</string>
+    <string name="show_moon_in_scorpio_summary">نمایش قمر در عقرب در تقویم</string>
+    <string name="scorpio_symbol">نشان عقرب در ستاره‌شناسی</string>
+    <string name="system_theme_summary">براساس حالت تاریک و رنگ‌بندی پس‌زمینه دستگاه</string>
+    <string name="select_font_file">پرونده‌ای در قالب ttf یا otf انتخاب کنید</string>
+    <string name="select_audio_file">پرونده‌ای صوتی، برای نمونه «mp3»، انتخاب کنید</string>
+    <string name="athan_notification_permission">جهت عملکرد صحیح اذان برنامه به دسترسی اعلان نیاز دارد.</string>
+    <string name="large_day_number_summary">نمایش روز ماه به صورت عددی بزرگ در اعلان برنامه</string>
+    <string name="hide_prayer_times">عدم نمایش اوقات</string>
+    <string name="moon_in_scorpio_sign">قمر در برج عقرب</string>
+    <string name="moon_in_scorpio_constellation">قمر در صورت فلکی عقرب</string>
+    <string name="moon_enters_scorpio">%1$s ورود قمر به برج عقرب</string>
+    <string name="moon_leaves_scorpio">%1$s خروج قمر از صورت فلکی عقرب</string>
+    <string name="persian_year_equinox">لحظهٔ تحویل سال %1$s، %2$s، شمسی در %3$s</string>
+    <string name="march_equinox_in_city">%1$s، اعتدال مارس %2$s میلادی</string>
+    <string name="prayer_athan">اذان %1$s</string>
+    <string name="before_prayer_athan">%1$s پیش از اذان %2$s</string>
+    <string name="google_calendar_required">جهت افزودن رویداد نیاز است از نصب و فعال بودن تقویم گوگل اطمینان حاصل کنید</string>
+    <string name="install">نصب</string>
+    <string name="device_event_source">این رویداد شخصی از تقویم دستگاه می‌آید، تقویمی که پیش از این برنامه به‌صورت پیش‌فرض نصب بوده است.</string>
+    <string name="compass_traditional_directions">مزبوره/مذکوره</string>
+    <string name="compass_traditional_directions_result">مزبوره: %1$s\nمذکوره: %2$s</string>
+    <string name="north_east">شمال شرق</string>
+    <string name="north_west">شمال غرب</string>
+    <string name="south_east">جنوب شرق</string>
+    <string name="south_west">جنوب غرب</string>
+    <string name="below_ground">تحت الارض</string>
+    <string name="above_ground">فوق الارض</string>
+    <string name="iran_holiday_title">تعطیلی رسمی به مناسبت %1$s</string>
+    <string name="afghan_holiday_title">رخصتی به مناسبت %1$s</string>
 </resources>

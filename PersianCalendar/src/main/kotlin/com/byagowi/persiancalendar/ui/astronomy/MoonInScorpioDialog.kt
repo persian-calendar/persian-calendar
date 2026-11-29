@@ -46,17 +46,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
-import com.byagowi.persiancalendar.shared.generated.resources.astronomy
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
+import com.byagowi.persiancalendar.shared.generated.resources.constellation
 import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio
-import com.byagowi.persiancalendar.shared.generated.resources.tropical
+import com.byagowi.persiancalendar.shared.generated.resources.zodiac_sign
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.NumberEdit
@@ -94,12 +93,8 @@ fun MoonInScorpioDialog(
     val today = Jdn(now.toCivilDate())
     val currentYear = (today on mainCalendar).year
     val types = listOf(
-        run {
-            if (language.isPersianOrDari) "برج" else stringResource(Res.string.tropical)
-        } to Zodiac.SCORPIO.tropicalRange,
-        run {
-            if (language.isPersianOrDari) "صورت فلکی" else stringResource(Res.string.astronomy)
-        } to Zodiac.SCORPIO.iauRange,
+        stringResource(Res.string.zodiac_sign) to Zodiac.SCORPIO.tropicalRange,
+        stringResource(Res.string.constellation) to Zodiac.SCORPIO.iauRange,
     )
     val yearPagerState = rememberPagerState(initialPage = yearPages / 2, pageCount = { yearPages })
     val pendingConfirms = remember { mutableStateListOf<() -> Unit>() }

@@ -5,15 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.coordinates
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.coordinates
 import com.byagowi.persiancalendar.shared.generated.resources.gps_location
 import com.byagowi.persiancalendar.shared.generated.resources.gps_location_help
+import com.byagowi.persiancalendar.shared.generated.resources.hide_prayer_times
 import com.byagowi.persiancalendar.shared.generated.resources.location
 import com.byagowi.persiancalendar.shared.generated.resources.location_help
 import com.byagowi.persiancalendar.ui.settings.SettingsClickable
@@ -49,17 +48,11 @@ fun LocationSettings(
             )
         }
         AnimatedVisibility(
-            visible = coordinates != null && (language.isPersianOrDari || when (language) {
-                Language.EN_US, Language.EN_IR -> true
-                else -> false
-            }),
+            visible = coordinates != null,
         ) {
             val context = LocalContext.current
             SettingsClickable(
-                title = when {
-                    language.isPersianOrDari -> "عدم نمایش اوقات"
-                    else -> "Don't display times"
-                },
+                title = stringResource(Res.string.hide_prayer_times),
             ) { citiesStore["CUSTOM"]?.let { context.preferences.saveCity(it) } }
         }
     }

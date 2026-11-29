@@ -80,8 +80,10 @@ import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.showQibla
 import com.byagowi.persiancalendar.global.showTrueNorth
+import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.compass
+import com.byagowi.persiancalendar.shared.generated.resources.compass_traditional_directions
 import com.byagowi.persiancalendar.shared.generated.resources.east
 import com.byagowi.persiancalendar.shared.generated.resources.help
 import com.byagowi.persiancalendar.shared.generated.resources.ic_level
@@ -251,35 +253,40 @@ fun SharedTransitionScope.CompassScreen(
                             AppDropdownMenuItem(
                                 {
                                     Crossfade(
-                                        targetState = value ?: "مزبوره/مذکوره",
+                                        targetState = value ?: stringResource(Res.string.compass_traditional_directions),
                                         Modifier.animateContentSize(appContentSizeAnimationSpec),
                                     ) { Text(it) }
                                 },
                             ) {
                                 val dayOfMonth = today.toIslamicDate().dayOfMonth
-                                value = if (value == null) "مزبوره: " + when (dayOfMonth) {
-                                    1, 9, 17, 25 -> "شرق"
-                                    2, 10, 18, 26 -> "شمال شرق"
-                                    3, 11, 19, 27 -> "شمال"
-                                    4, 12, 20, 28 -> "شمال غرب"
-                                    5, 13, 21, 29 -> "غرب"
-                                    6, 14, 22, 30 -> "جنوب غرب"
-                                    7, 15, 23 -> "جنوب"
-                                    8, 16, 24 -> "جنوب شرق"
-                                    else -> ""
-                                } + "\nمذکوره: " + when (dayOfMonth) {
-                                    1, 11, 21 -> "شرق"
-                                    2, 12, 22 -> "جنوب شرق"
-                                    3, 13, 23 -> "جنوب"
-                                    4, 14, 24 -> "جنوب غرب"
-                                    5, 15, 25 -> "غرب"
-                                    6, 16, 26 -> "شمال غرب"
-                                    7, 17, 27 -> "شمال"
-                                    8, 18, 28 -> "شمال شرق"
-                                    9, 19, 29 -> "تحت الارض"
-                                    10, 20, 30 -> "فوق الارض"
-                                    else -> ""
-                                } else null
+                                val mazbureh = when (dayOfMonth) {
+                                    1, 9, 17, 25 -> R.string.east
+                                    2, 10, 18, 26 -> R.string.north_east
+                                    3, 11, 19, 27 -> R.string.north
+                                    4, 12, 20, 28 -> R.string.north_west
+                                    5, 13, 21, 29 -> R.string.west
+                                    6, 14, 22, 30 -> R.string.south_west
+                                    7, 15, 23 -> R.string.south
+                                    8, 16, 24 -> R.string.south_east
+                                    else -> return@AppDropdownMenuItem
+                                }
+                                val mazkureh = when (dayOfMonth) {
+                                    1, 11, 21 -> R.string.east
+                                    2, 12, 22 -> R.string.south_east
+                                    3, 13, 23 -> R.string.south
+                                    4, 14, 24 -> R.string.south_west
+                                    5, 15, 25 -> R.string.west
+                                    6, 16, 26 -> R.string.north_west
+                                    7, 17, 27 -> R.string.north
+                                    8, 18, 28 -> R.string.north_east
+                                    9, 19, 29 -> R.string.below_ground
+                                    10, 20, 30 -> R.string.above_ground
+                                    else -> return@AppDropdownMenuItem
+                                }
+                                value = if (value == null) resources.getString(
+                                    R.string.compass_traditional_directions_result,
+                                    resources.getString(mazbureh), resources.getString(mazkureh),
+                                ) else null
                             }
                         }
                         if (BuildConfig.DEVELOPMENT) AppDropdownMenuItem({ Text("Do a rotation") }) {
