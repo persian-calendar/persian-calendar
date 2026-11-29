@@ -16,6 +16,8 @@ import androidx.core.content.FileProvider
 import com.byagowi.persiancalendar.utils.logException
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.UUID
+import kotlin.time.Duration.Companion.days
 
 actual abstract class ShareFacilitator private actual constructor() {
     actual companion object {
@@ -60,10 +62,16 @@ actual abstract class ShareFacilitator private actual constructor() {
         fileName: String,
         crossinline action: (File) -> Unit,
     ): Uri {
+        val exports = File(cacheDir, "exports")
+        val now = System.currentTimeMillis()
+        exports.listFiles()?.filter { now - it.lastModified() > 7.days.inWholeMilliseconds }
+            ?.forEach { it.deleteRecursively() }
+        val directory = File(exports, UUID.randomUUID().toString())
+        directory.mkdirs()
         return FileProvider.getUriForFile(
             applicationContext,
             "$packageName.provider",
-            File(externalCacheDir, fileName).also(action),
+            File(directory, fileName).also(action),
         )
     }
 
