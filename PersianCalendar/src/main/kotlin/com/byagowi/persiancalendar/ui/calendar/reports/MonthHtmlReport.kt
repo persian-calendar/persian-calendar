@@ -174,7 +174,7 @@ private fun formatPrintEventsList(events: Map<Jdn, List<CalendarEvent<*>>>): Lis
         val holidays = getEventsTitle(
             events,
             holiday = true,
-            showDeviceCalendarEvents = false,
+            showDeviceCalendarEvents = true,
             insertRLM = false,
             addIsHoliday = true,
         )
