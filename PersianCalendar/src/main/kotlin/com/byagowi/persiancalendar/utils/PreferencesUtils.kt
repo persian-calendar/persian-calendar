@@ -76,16 +76,16 @@ fun SharedPreferences.saveLanguage(language: Language) = edit {
 
     when {
         language.isAfghanistanExclusive -> {
-            val enabledHolidays = EventsRepository(this@saveLanguage, language, emptySet())
-            if (enabledHolidays.isEmpty || enabledHolidays.onlyIranHolidaysIsEnabled) putStringSet(
+            val enabledHolidays = getStringSet(PREF_HOLIDAY_TYPES, null)
+            if (enabledHolidays == null || enabledHolidays == EventsRepository.iranDefault) putStringSet(
                 PREF_HOLIDAY_TYPES,
                 EventsRepository.afghanistanDefault,
             )
         }
 
         language.isIranExclusive || language.isUserAbleToReadPersian -> {
-            val enabledHolidays = EventsRepository(this@saveLanguage, language, emptySet())
-            if (enabledHolidays.isEmpty || enabledHolidays.onlyAfghanistanHolidaysIsEnabled) putStringSet(
+            val enabledHolidays = getStringSet(PREF_HOLIDAY_TYPES, null)
+            if (enabledHolidays == null || enabledHolidays == EventsRepository.afghanistanDefault) putStringSet(
                 PREF_HOLIDAY_TYPES,
                 EventsRepository.iranDefault,
             )
