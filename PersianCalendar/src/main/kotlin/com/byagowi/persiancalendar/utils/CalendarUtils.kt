@@ -527,7 +527,7 @@ fun otherCalendarFormat(
     return listOf(
         Jdn(calendar.createDate(yearViewYear, 1, 1)),
         Jdn(calendar.createDate(yearViewYear + 1, 1, 1)) - 1,
-    ).map { (it on otherCalendar).year }.joinToString(EN_DASH, transform = numeral::format)
+    ).joinToString(EN_DASH) { numeral.format((it on otherCalendar).year) }
 }
 
 fun dateStringOfOtherCalendars(jdn: Jdn, separator: String): String? {
