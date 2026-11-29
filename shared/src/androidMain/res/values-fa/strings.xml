@@ -466,7 +466,7 @@
     <string name="march_equinox_in_city">%1$s، اعتدال مارس %2$s میلادی</string>
     <string name="prayer_athan">اذان %1$s</string>
     <string name="before_prayer_athan">%1$s پیش از اذان %2$s</string>
-    <string name="google_calendar_required">جهت افزودن رویداد نیاز است از نصب و فعال بودن تقویم گوگل اطمینان حاصل کنید</string>
+    <string name="google_calendar_required">جهت افزودن رویداد نیاز است از نصب و فعال بودن تقویم گوگل اطمینان حاصل کنید.</string>
     <string name="install">نصب</string>
     <string name="device_event_source">این رویداد شخصی از تقویم دستگاه می‌آید، تقویمی که پیش از این برنامه به‌صورت پیش‌فرض نصب بوده است.</string>
     <string name="compass_traditional_directions">مزبوره/مذکوره</string>

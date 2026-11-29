@@ -464,7 +464,7 @@
     <string name="install">Installer</string>
     <string name="device_event_source">Cet événement personnel provient du calendrier installé sur votre appareil.</string>
     <string name="compass_traditional_directions">Mazbureh/Mazkureh</string>
-    <string name="compass_traditional_directions_result">Mazbureh: %1$s\nMazkureh: %2$s</string>
+    <string name="compass_traditional_directions_result">Mazbureh\u00a0: %1$s\nMazkureh\u00a0: %2$s</string>
     <string name="north_east">Nord-est</string>
     <string name="north_west">Nord-ouest</string>
     <string name="south_east">Sud-est</string>

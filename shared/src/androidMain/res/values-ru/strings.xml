@@ -475,7 +475,7 @@
     <string name="moon_enters_scorpio">%1$s — Луна входит в знак Скорпиона</string>
     <string name="moon_leaves_scorpio">%1$s — Луна выходит из созвездия Скорпиона</string>
     <string name="persian_year_equinox">Начало %1$s года солнечной хиджры, %2$s, место — %3$s</string>
-    <string name="march_equinox_in_city">%1$s, мартовское равноденствие %2$s года н. э.</string>
+    <string name="march_equinox_in_city">%1$s, мартовское равноденствие %2$s года н. э</string>
     <string name="prayer_athan">Азан на %1$s</string>
     <string name="before_prayer_athan">За %1$s до азана на %2$s</string>
     <string name="google_calendar_required">Чтобы добавить событие, убедитесь, что Google Календарь установлен и включён.</string>

@@ -473,7 +473,7 @@
     <string name="moon_enters_scorpio">%1$s — Місяць входить у знак Скорпіона</string>
     <string name="moon_leaves_scorpio">%1$s — Місяць виходить із сузір’я Скорпіона</string>
     <string name="persian_year_equinox">Початок %1$s року сонячної гіджри, %2$s, місце — %3$s</string>
-    <string name="march_equinox_in_city">%1$s, березневе рівнодення %2$s року н. е.</string>
+    <string name="march_equinox_in_city">%1$s, березневе рівнодення %2$s року н. е</string>
     <string name="prayer_athan">Азан на %1$s</string>
     <string name="before_prayer_athan">За %1$s до азану на %2$s</string>
     <string name="google_calendar_required">Щоб додати подію, переконайтеся, що Google Календар установлено й увімкнено.</string>
