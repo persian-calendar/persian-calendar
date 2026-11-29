@@ -482,6 +482,5 @@
     <string name="south_west">Suroeste</string>
     <string name="below_ground">Bajo tierra</string>
     <string name="above_ground">Sobre el suelo</string>
-    <string name="iran_holiday_title">Festivo por %1$s</string>
-    <string name="afghan_holiday_title">Festivo por %1$s</string>
+    <string name="holiday_title">Festivo por %1$s</string>
 </resources>

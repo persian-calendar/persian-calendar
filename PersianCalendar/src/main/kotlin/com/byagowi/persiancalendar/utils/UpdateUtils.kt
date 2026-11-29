@@ -162,12 +162,6 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
-import com.byagowi.persiancalendar.shared.R as SharedR
-
-private fun PrayTime.widgetTitle(context: Context): String {
-    val name = context.getString(stringResId)
-    return if (isAthan) context.getString(SharedR.string.prayer_athan, name) else name
-}
 
 private val useDefaultPriority
     get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isNotifyDateOnLockScreen
@@ -1365,6 +1359,14 @@ private fun RemoteViews.setupTamilTimeSlot(clock: Clock, @IdRes id: Int) {
             if (language.isTamil) clock.timeSlot.tamilName else "",
         )
     }
+}
+
+private fun PrayTime.widgetTitle(context: Context): String {
+    val name = context.getString(stringResId)
+    return if (isAthan) context.getString(
+        com.byagowi.persiancalendar.shared.R.string.prayer_athan,
+        name,
+    ) else name
 }
 
 fun create4x2RemoteViews(

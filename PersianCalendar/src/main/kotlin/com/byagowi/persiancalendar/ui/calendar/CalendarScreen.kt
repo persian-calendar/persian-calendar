@@ -1188,7 +1188,7 @@ private fun SharedTransitionScope.CalendarsTab(
         if (PREF_SHOW_DEVICE_CALENDAR_EVENTS !in context.preferences) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ActivityCompat.checkSelfPermission(
                     context, Manifest.permission.POST_NOTIFICATIONS,
-                ) != PackageManager.PERMISSION_GRANTED && PREF_NOTIFY_IGNORED !in context.preferences && language.isUserAbleToReadPersian && today.isYearSupportedOnApp
+                ) != PackageManager.PERMISSION_GRANTED && PREF_NOTIFY_IGNORED !in context.preferences && today.isYearSupportedOnApp
             ) {
                 val launcher = rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestPermission(),

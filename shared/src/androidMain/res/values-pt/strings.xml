@@ -469,6 +469,5 @@
     <string name="south_west">Sudoeste</string>
     <string name="below_ground">Abaixo do solo</string>
     <string name="above_ground">Acima do solo</string>
-    <string name="iran_holiday_title">Feriado por ocasião de %1$s</string>
-    <string name="afghan_holiday_title">Feriado por ocasião de %1$s</string>
+    <string name="holiday_title">Feriado por ocasião de %1$s</string>
 </resources>

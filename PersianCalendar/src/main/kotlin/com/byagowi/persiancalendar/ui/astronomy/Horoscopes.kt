@@ -72,11 +72,13 @@ import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.LRM
 import com.byagowi.persiancalendar.NBSP
 import com.byagowi.persiancalendar.RLM
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.kabulCoordinates
@@ -466,7 +468,7 @@ private fun YearHoroscopeDialogContent(
                 )
                 val resources = LocalResources.current
                 val lines = listOfNotNull(
-                    if (language.isPersianOrDari) {
+                    if (mainCalendar == Calendar.SHAMSI || language.isUserAbleToReadPersian) {
                         val zodiac = ChineseZodiac.fromPersianCalendar(
                             PersianDate(persianYear, 1, 1),
                         ).format(

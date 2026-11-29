@@ -473,6 +473,5 @@
     <string name="south_west">باشووری ڕۆژئاوا</string>
     <string name="below_ground">ژێر زەوی</string>
     <string name="above_ground">سەر زەوی</string>
-    <string name="iran_holiday_title">پشووی فەرمی بە بۆنەی %1$s</string>
-    <string name="afghan_holiday_title">پشووی فەرمی بە بۆنەی %1$s</string>
+    <string name="holiday_title">پشووی فەرمی بە بۆنەی %1$s</string>
 </resources>

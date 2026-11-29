@@ -469,6 +469,5 @@
     <string name="south_west">தென்மேற்கு</string>
     <string name="below_ground">நிலத்தடியில்</string>
     <string name="above_ground">தரைக்கு மேலே</string>
-    <string name="iran_holiday_title">%1$s முன்னிட்டு பொது விடுமுறை</string>
-    <string name="afghan_holiday_title">%1$s முன்னிட்டு பொது விடுமுறை</string>
+    <string name="holiday_title">%1$s முன்னிட்டு பொது விடுமுறை</string>
 </resources>

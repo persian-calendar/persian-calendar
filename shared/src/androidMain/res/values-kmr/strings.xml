@@ -469,6 +469,5 @@
     <string name="south_west">Başûrê rojava</string>
     <string name="below_ground">Di bin erdê de</string>
     <string name="above_ground">Li ser erdê</string>
-    <string name="iran_holiday_title">Betlaneya fermî bi boneya %1$s</string>
-    <string name="afghan_holiday_title">Betlaneya fermî bi boneya %1$s</string>
+    <string name="holiday_title">Betlaneya fermî bi boneya %1$s</string>
 </resources>

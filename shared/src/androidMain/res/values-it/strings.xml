@@ -469,6 +469,5 @@
     <string name="south_west">Sud-ovest</string>
     <string name="below_ground">Sotto terra</string>
     <string name="above_ground">Sopra il suolo</string>
-    <string name="iran_holiday_title">Giorno festivo per %1$s</string>
-    <string name="afghan_holiday_title">Giorno festivo per %1$s</string>
+    <string name="holiday_title">Giorno festivo per %1$s</string>
 </resources>

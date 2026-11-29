@@ -487,6 +487,5 @@
     <string name="south_west">Південний захід</string>
     <string name="below_ground">Під землею</string>
     <string name="above_ground">Над землею</string>
-    <string name="iran_holiday_title">Офіційний вихідний з нагоди %1$s</string>
-    <string name="afghan_holiday_title">Офіційний вихідний з нагоди %1$s</string>
+    <string name="holiday_title">Офіційний вихідний з нагоди %1$s</string>
 </resources>

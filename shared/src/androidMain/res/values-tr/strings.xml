@@ -471,6 +471,5 @@
     <string name="south_west">Güneybatı</string>
     <string name="below_ground">Yer altında</string>
     <string name="above_ground">Yer üstünde</string>
-    <string name="iran_holiday_title">%1$s dolayısıyla resmî tatil</string>
-    <string name="afghan_holiday_title">%1$s dolayısıyla resmî tatil</string>
+    <string name="holiday_title">%1$s dolayısıyla resmî tatil</string>
 </resources>

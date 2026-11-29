@@ -509,6 +509,5 @@
     <string name="south_west">Southwest</string>
     <string name="below_ground">Below ground</string>
     <string name="above_ground">Above ground</string>
-    <string name="iran_holiday_title">Public holiday for %1$s</string>
-    <string name="afghan_holiday_title">Public holiday for %1$s</string>
+    <string name="holiday_title">Public holiday for %1$s</string>
 </resources>

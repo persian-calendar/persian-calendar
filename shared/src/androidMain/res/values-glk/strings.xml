@@ -473,6 +473,5 @@
     <string name="south_west">جنوب غرب</string>
     <string name="below_ground">زمینˇ جیر</string>
     <string name="above_ground">زمینˇ جؤر</string>
-    <string name="iran_holiday_title">%1$s مناسبتˇ واسی رسمی تعطیلی</string>
-    <string name="afghan_holiday_title">%1$s مناسبتˇ واسی رسمی تعطیلی</string>
+    <string name="holiday_title">%1$s مناسبتˇ واسی رسمی تعطیلی</string>
 </resources>

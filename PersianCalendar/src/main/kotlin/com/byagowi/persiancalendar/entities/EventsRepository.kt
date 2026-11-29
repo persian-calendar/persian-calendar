@@ -24,10 +24,11 @@ import io.github.persiancalendar.calendar.NepaliDate
 import io.github.persiancalendar.calendar.PersianDate
 import java.util.TimeZone
 
-data class EventsRepository(
-    private val enabledTypes: Set<String> = emptySet(),
+class EventsRepository(
+    enabledTypes: Set<String> = emptySet(),
     private val language: Language,
-    private val resources: Resources? = null,
+    // TODO: Make this not null and pass resources everywhere to the constructor
+    resources: Resources? = null,
 ) {
     constructor(
         preferences: SharedPreferences, language: Language,
@@ -83,16 +84,16 @@ data class EventsRepository(
     @VisibleForTesting
     val irregularCalendarEventsStore = IrregularCalendarEventsStore(this)
     private val persianCalendarEvents = PersianCalendarEventsStore(
-        createEventsList(persianEvents, Calendar.SHAMSI),
+        createEventsList(persianEvents, Calendar.SHAMSI, resources),
     )
     private val islamicCalendarEvents = IslamicCalendarEventsStore(
-        createEventsList(islamicEvents, Calendar.ISLAMIC),
+        createEventsList(islamicEvents, Calendar.ISLAMIC, resources),
     )
     private val gregorianCalendarEvents = GregorianCalendarEventsStore(
-        createEventsList(gregorianEvents, Calendar.GREGORIAN),
+        createEventsList(gregorianEvents, Calendar.GREGORIAN, resources),
     )
     private val nepaliCalendarEvents = NepaliCalendarEventsStore(
-        createEventsList(nepaliEvents, Calendar.NEPALI),
+        createEventsList(nepaliEvents, Calendar.NEPALI, resources),
     )
 
     fun getEvents(jdn: Jdn, deviceEvents: DeviceCalendarEventsStore): List<CalendarEvent<*>> {
@@ -166,17 +167,17 @@ data class EventsRepository(
     }
 
     private inline fun <reified T : CalendarEvent<out AbstractDate>> createEventsList(
-        events: List<CalendarRecord>, calendar: Calendar,
+        events: List<CalendarRecord>, calendar: Calendar, resources: Resources?,
     ): List<T> = events.mapNotNull { record ->
         if (skipEvent(record, calendar)) return@mapNotNull null
         val isHoliday = determineIsHoliday(record)
         val originalTitle = record.title
         val title = when {
             !record.isHoliday -> originalTitle
-            record.source == EventSource.Iran -> resources?.getString(R.string.iran_holiday_title, originalTitle)
-            record.source == EventSource.Afghanistan -> resources?.getString(R.string.afghan_holiday_title, originalTitle)
-            else -> originalTitle
-        } ?: originalTitle
+            record.source == EventSource.Iran && language.isPersian -> "تعطیلی رسمی به مناسبت $originalTitle"
+            record.source == EventSource.Afghanistan && language.isDari -> "رخصتی به مناسبت $originalTitle"
+            else -> resources?.getString(R.string.holiday_title, originalTitle) ?: originalTitle
+        }
         val metadata = record.metadata + (ORIGINAL_TITLE to originalTitle)
         val source = record.source
         (when (calendar) {

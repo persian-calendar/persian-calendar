@@ -173,8 +173,8 @@
     <string name="about_email_sum">ارسال رایانامهٔ شخصی برای نویسنده‌های برنامه برای موارد پاسخ داده‌نشده در راهنما</string>
     <string name="about_no_client">برنامه‌ای جهت ارسال رایانامه نصب نیست</string>
     <string name="about_developers">توسعه‌دهندگان (ترتیب تصادفی)</string>
-    <string name="previous_x">%1$s قبل</string>
-    <string name="next_x">%1$s بعد</string>
+    <string name="previous_x">%1$s قبلی</string>
+    <string name="next_x">%1$s بعدی</string>
     <string name="week_days_name_column">ستون %1$s در جدول روزها</string>
     <string name="equivalent_to">برابر با</string>
     <string name="nth_week_of_year">هفتهٔ %1$s سال</string>
@@ -477,6 +477,5 @@
     <string name="south_west">جنوب غرب</string>
     <string name="below_ground">تحت الارض</string>
     <string name="above_ground">فوق الارض</string>
-    <string name="iran_holiday_title">تعطیلی رسمی به مناسبت %1$s</string>
-    <string name="afghan_holiday_title">رخصتی به مناسبت %1$s</string>
+    <string name="holiday_title">تعطیلی رسمی به مناسبت %1$s</string>
 </resources>

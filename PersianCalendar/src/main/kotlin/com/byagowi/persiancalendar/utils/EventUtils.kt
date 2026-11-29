@@ -21,12 +21,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
-import com.byagowi.persiancalendar.shared.R
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.google_calendar_required
+import com.byagowi.persiancalendar.shared.generated.resources.install
 import com.byagowi.persiancalendar.ui.common.AskForCalendarPermissionDialog
 import com.byagowi.persiancalendar.ui.utils.bringMarketPage
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import java.util.Date
 import java.util.GregorianCalendar
 import kotlin.time.Duration.Companion.hours
@@ -99,18 +101,20 @@ fun addEvent(
     var addEventData by remember { mutableStateOf<AddEventData?>(null) }
 
     addEventData?.let { data ->
+        val googleCalendarRequiredString = stringResource(Res.string.google_calendar_required)
+        val installButtonString = stringResource(Res.string.install)
         AskForCalendarPermissionDialog { isGranted ->
             refreshCalendarAfterActivityResult(lifecycle, refreshCalendar)
             if (isGranted) runCatching { addEvent.launch(data) }.onFailure(logException).onFailure {
-                if (language.isPersianOrDari) coroutineScope.launch {
+                coroutineScope.launch {
                     if (snackbarHostState.showSnackbar(
-                            context.getString(R.string.google_calendar_required),
+                            message = googleCalendarRequiredString,
                             duration = SnackbarDuration.Long,
-                            actionLabel = context.getString(R.string.install),
+                            actionLabel = installButtonString,
                             withDismissAction = true,
                         ) == SnackbarResult.ActionPerformed
                     ) context.bringMarketPage("com.google.android.calendar")
-                } else showUnsupportedActionToast(context)
+                }
             }
             addEventData = null
         }

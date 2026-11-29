@@ -472,6 +472,5 @@
     <string name="south_west">جنوب مغرب</string>
     <string name="below_ground">زیر زمین</string>
     <string name="above_ground">سطح زمین سے اوپر</string>
-    <string name="iran_holiday_title">%1$s کے موقع پر عام تعطیل</string>
-    <string name="afghan_holiday_title">%1$s کے موقع پر عام تعطیل</string>
+    <string name="holiday_title">%1$s کے موقع پر عام تعطیل</string>
 </resources>

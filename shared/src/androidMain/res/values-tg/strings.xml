@@ -471,6 +471,5 @@
     <string name="south_west">Ҷанубу ғарб</string>
     <string name="below_ground">Зери замин</string>
     <string name="above_ground">Болои замин</string>
-    <string name="iran_holiday_title">Рӯзи истироҳат ба муносибати %1$s</string>
-    <string name="afghan_holiday_title">Рӯзи истироҳат ба муносибати %1$s</string>
+    <string name="holiday_title">Рӯзи истироҳат ба муносибати %1$s</string>
 </resources>

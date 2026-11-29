@@ -469,6 +469,5 @@
     <string name="south_west">جنوب مغرب</string>
     <string name="below_ground">زمین تھلے</string>
     <string name="above_ground">زمین توں اُتے</string>
-    <string name="iran_holiday_title">%1$s دے موقعے تے عام چھٹی</string>
-    <string name="afghan_holiday_title">%1$s دے موقعے تے عام چھٹی</string>
+    <string name="holiday_title">%1$s دے موقعے تے عام چھٹی</string>
 </resources>

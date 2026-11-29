@@ -530,6 +530,5 @@
     <string name="south_west">الجنوب الغربي</string>
     <string name="below_ground">تحت الأرض</string>
     <string name="above_ground">فوق الأرض</string>
-    <string name="iran_holiday_title">عطلة رسمية بمناسبة %1$s</string>
-    <string name="afghan_holiday_title">عطلة رسمية بمناسبة %1$s</string>
+    <string name="holiday_title">عطلة رسمية بمناسبة %1$s</string>
 </resources>

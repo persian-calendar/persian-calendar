@@ -471,6 +471,5 @@
     <string name="south_west">سوېل لوېدیځ</string>
     <string name="below_ground">تر ځمکې لاندې</string>
     <string name="above_ground">له ځمکې پورته</string>
-    <string name="iran_holiday_title">د %1$s په مناسبت عمومي رخصتي</string>
-    <string name="afghan_holiday_title">د %1$s په مناسبت عمومي رخصتي</string>
+    <string name="holiday_title">د %1$s په مناسبت عمومي رخصتي</string>
 </resources>

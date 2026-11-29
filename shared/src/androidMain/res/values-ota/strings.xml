@@ -469,6 +469,5 @@
     <string name="south_west">گونەی باتی</string>
     <string name="below_ground">تحت الارض</string>
     <string name="above_ground">فوق الارض</string>
-    <string name="iran_holiday_title">%1$s مناسبتيله رسمی تعطیل</string>
-    <string name="afghan_holiday_title">%1$s مناسبتيله رسمی تعطیل</string>
+    <string name="holiday_title">%1$s مناسبتيله رسمی تعطیل</string>
 </resources>

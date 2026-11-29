@@ -460,6 +460,5 @@
     <string name="south_west">西南</string>
     <string name="below_ground">地下</string>
     <string name="above_ground">地上</string>
-    <string name="iran_holiday_title">因%1$s放假</string>
-    <string name="afghan_holiday_title">因%1$s放假</string>
+    <string name="holiday_title">因%1$s放假</string>
 </resources>

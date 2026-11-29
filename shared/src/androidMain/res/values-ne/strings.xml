@@ -471,6 +471,5 @@
     <string name="south_west">दक्षिणपश्चिम</string>
     <string name="below_ground">जमिनमुनि</string>
     <string name="above_ground">जमिनमाथि</string>
-    <string name="iran_holiday_title">%1$s को अवसरमा सार्वजनिक बिदा</string>
-    <string name="afghan_holiday_title">%1$s को अवसरमा सार्वजनिक बिदा</string>
+    <string name="holiday_title">%1$s को अवसरमा सार्वजनिक बिदा</string>
 </resources>

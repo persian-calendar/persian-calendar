@@ -39,6 +39,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.default_athan
 import com.byagowi.persiancalendar.shared.generated.resources.entezar
 import com.byagowi.persiancalendar.shared.generated.resources.moazzenzadeh
 import com.byagowi.persiancalendar.shared.generated.resources.more
+import com.byagowi.persiancalendar.shared.generated.resources.select_audio_file
 import com.byagowi.persiancalendar.shared.generated.resources.theme_default
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.utils.SettingsHorizontalPaddingItem
@@ -51,7 +52,6 @@ import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.showUnsupportedActionToast
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
-import com.byagowi.persiancalendar.shared.R as SharedR
 
 @Composable
 fun AthanSelectDialog(
@@ -117,6 +117,7 @@ fun AthanSelectDialog(
         modifier = modifier,
     ) {
         val resources = LocalResources.current
+        val selectAudioString = stringResource(Res.string.select_audio_file)
         (listOf(
             Res.string.default_athan to R.raw.special,
             Res.string.abdulbasit to R.raw.abdulbasit,
@@ -154,11 +155,7 @@ fun AthanSelectDialog(
                             "audio/x-wav", // wav
                         ),
                     )
-                    Toast.makeText(
-                        context,
-                        SharedR.string.select_audio_file,
-                        Toast.LENGTH_LONG,
-                    )?.show()
+                    Toast.makeText(context, selectAudioString, Toast.LENGTH_LONG)?.show()
                 }.onFailure(logException).onFailure {
                     showUnsupportedActionToast(context)
                 }.onFailure { onDismissRequest() }.let {}
