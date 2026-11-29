@@ -455,7 +455,7 @@
     <string name="moon_enters_scorpio">%1$s Eintritt des Mondes in das Zeichen Skorpion</string>
     <string name="moon_leaves_scorpio">%1$s Austritt des Mondes aus dem Sternbild Skorpion</string>
     <string name="persian_year_equinox">Beginn des Sonnenhidschra-Jahres %1$s, %2$s, in %3$s</string>
-    <string name="march_equinox_in_city">%1$s, März-Tagundnachtgleiche des Jahres %2$s n. Chr</string>
+    <string name="march_equinox_in_city">%1$s, März-Tagundnachtgleiche des Jahres %2$s n. Chr.</string>
     <string name="prayer_athan">Gebetsruf für %1$s</string>
     <string name="before_prayer_athan">%1$s vor dem Gebetsruf für %2$s</string>
     <string name="google_calendar_required">Zum Hinzufügen eines Termins muss Google Kalender installiert und aktiviert sein.</string>

@@ -455,7 +455,7 @@
     <string name="moon_enters_scorpio">%1$s — A Lua entra no signo de Escorpião</string>
     <string name="moon_leaves_scorpio">%1$s — A Lua sai da constelação de Escorpião</string>
     <string name="persian_year_equinox">Início do ano %1$s da Hégira solar, %2$s, em %3$s</string>
-    <string name="march_equinox_in_city">%1$s, equinócio de março do ano %2$s d.C</string>
+    <string name="march_equinox_in_city">%1$s, equinócio de março do ano %2$s d.C.</string>
     <string name="prayer_athan">Chamada à oração de %1$s</string>
     <string name="before_prayer_athan">%1$s antes da chamada à oração de %2$s</string>
     <string name="google_calendar_required">Para adicionar um evento, confirme que o Calendário Google está instalado e ativado.</string>

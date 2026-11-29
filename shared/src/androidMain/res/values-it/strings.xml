@@ -455,7 +455,7 @@
     <string name="moon_enters_scorpio">%1$s — La Luna entra nel segno dello Scorpione</string>
     <string name="moon_leaves_scorpio">%1$s — La Luna esce dalla costellazione dello Scorpione</string>
     <string name="persian_year_equinox">Inizio dell’anno %1$s dell’Egira solare, %2$s, a %3$s</string>
-    <string name="march_equinox_in_city">%1$s, equinozio di marzo dell’anno %2$s d.C</string>
+    <string name="march_equinox_in_city">%1$s, equinozio di marzo dell’anno %2$s d.C.</string>
     <string name="prayer_athan">Chiamata alla preghiera di %1$s</string>
     <string name="before_prayer_athan">%1$s prima della chiamata alla preghiera di %2$s</string>
     <string name="google_calendar_required">Per aggiungere un evento, verifica che Google Calendar sia installato e attivo.</string>
