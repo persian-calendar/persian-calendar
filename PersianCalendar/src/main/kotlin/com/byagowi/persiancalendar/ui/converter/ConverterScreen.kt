@@ -377,7 +377,7 @@ private fun Calculator(
         // running this inside a runCatching block is absolutely important
         eval(input)
     }.getOrElse { it.message }.orEmpty()
-    LaunchedEffect(key1 = Unit) {
+    LaunchedEffect(result) {
         onShareActionChange { shareFacilitator -> shareFacilitator.shareText(result) }
         onResetActionChange { input = "" }
     }
