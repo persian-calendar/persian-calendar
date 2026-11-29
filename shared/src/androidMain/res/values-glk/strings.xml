@@ -474,4 +474,5 @@
     <string name="below_ground">زمینˇ جیر</string>
     <string name="above_ground">زمینˇ جؤر</string>
     <string name="holiday_title">%1$s مناسبتˇ واسی رسمی تعطیلی</string>
+    <string name="qr_input_too_long">متن QR کد واسه خیلی درازه.</string>
 </resources>

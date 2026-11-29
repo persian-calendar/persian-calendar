@@ -470,4 +470,5 @@
     <string name="below_ground">Di bin erdê de</string>
     <string name="above_ground">Li ser erdê</string>
     <string name="holiday_title">Betlaneya fermî bi boneya %1$s</string>
+    <string name="qr_input_too_long">Nivîs ji bo kodeke QR pir dirêj e.</string>
 </resources>

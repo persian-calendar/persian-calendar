@@ -461,4 +461,5 @@
     <string name="below_ground">地下</string>
     <string name="above_ground">地上</string>
     <string name="holiday_title">因%1$s放假</string>
+    <string name="qr_input_too_long">文本过长，无法生成二维码。</string>
 </resources>

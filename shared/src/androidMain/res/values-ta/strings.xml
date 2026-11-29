@@ -470,4 +470,5 @@
     <string name="below_ground">நிலத்தடியில்</string>
     <string name="above_ground">தரைக்கு மேலே</string>
     <string name="holiday_title">%1$s முன்னிட்டு பொது விடுமுறை</string>
+    <string name="qr_input_too_long">QR குறியீட்டிற்கு உரை மிகவும் நீளமாக உள்ளது.</string>
 </resources>

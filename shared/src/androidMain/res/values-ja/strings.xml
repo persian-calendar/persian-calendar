@@ -461,4 +461,5 @@
     <string name="below_ground">地下</string>
     <string name="above_ground">地上</string>
     <string name="holiday_title">%1$sに伴う祝日</string>
+    <string name="qr_input_too_long">QR コードに収めるにはテキストが長すぎます。</string>
 </resources>

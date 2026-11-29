@@ -472,4 +472,5 @@
     <string name="below_ground">Зери замин</string>
     <string name="above_ground">Болои замин</string>
     <string name="holiday_title">Рӯзи истироҳат ба муносибати %1$s</string>
+    <string name="qr_input_too_long">Матн барои рамзи QR хеле дароз аст.</string>
 </resources>

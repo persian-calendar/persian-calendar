@@ -77,6 +77,7 @@ import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
+import com.byagowi.persiancalendar.shared.generated.resources.qr_input_too_long
 import com.byagowi.persiancalendar.shared.generated.resources.return_to_today
 import com.byagowi.persiancalendar.shared.generated.resources.sample_inputs
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
@@ -126,6 +127,7 @@ fun SharedTransitionScope.ConverterScreen(
 ) {
     var screenMode by rememberSaveable { mutableStateOf(initialScreenMode) }
     var resetButtonVisibility by remember { mutableStateOf(false) }
+    var qrInputFits by remember { mutableStateOf(true) }
     var shareAction by remember { mutableStateOf<(ShareFacilitator) -> Unit>({}) }
     val shareFacilitator = ShareFacilitator.create(stringResource(screenMode.titleRes))
     var resetAction by remember { mutableStateOf({}) }
@@ -169,7 +171,7 @@ fun SharedTransitionScope.ConverterScreen(
                             onClick = { pendingConfirms.forEach { it() } },
                         )
                     }
-                    AnimatedVisibility(visible = !anyPendingConfirm) {
+                    AnimatedVisibility(visible = !anyPendingConfirm && (screenMode != ConverterScreenMode.QR_CODE || qrInputFits)) {
                         ShareActionButton(action = { shareAction(shareFacilitator) })
                     }
                 },
@@ -249,6 +251,7 @@ fun SharedTransitionScope.ConverterScreen(
                         AnimatedVisibility(visible = isQrCode) {
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 QrCode(
+                                    onCapacityChange = { qrInputFits = it },
                                     onShareActionChange = { if (isQrCode) shareAction = it },
                                     onResetActionChange = { if (isQrCode) resetAction = it },
                                     onResetButtonVisibilityChange = {
@@ -430,6 +433,7 @@ private fun Calculator(
 
 @Composable
 private fun QrCode(
+    onCapacityChange: (Boolean) -> Unit,
     onShareActionChange: ((ShareFacilitator) -> Unit) -> Unit,
     onResetActionChange: (() -> Unit) -> Unit,
     onResetButtonVisibilityChange: (Boolean) -> Unit,
@@ -462,8 +466,12 @@ private fun QrCode(
     }
 
     @Composable
-    fun Qr() = Crossfade(targetState = input) { text ->
-        QrView(text, onShareActionChange = onShareActionChange)
+    fun Qr() {
+        val fits = remember(input) { input.length <= 2953 && input.encodeToByteArray().size <= 2953 }
+        LaunchedEffect(fits) { onCapacityChange(fits) }
+        if (fits) Crossfade(targetState = input) { text ->
+            QrView(text, onShareActionChange = onShareActionChange)
+        } else Text(stringResource(Res.string.qr_input_too_long))
     }
 
     if (isLandscape()) Row(Modifier.padding(horizontal = 24.dp)) {

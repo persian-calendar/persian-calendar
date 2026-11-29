@@ -510,4 +510,5 @@
     <string name="below_ground">Below ground</string>
     <string name="above_ground">Above ground</string>
     <string name="holiday_title">Public holiday for %1$s</string>
+    <string name="qr_input_too_long">Text is too long for a QR code.</string>
 </resources>

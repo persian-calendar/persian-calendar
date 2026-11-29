@@ -472,4 +472,5 @@
     <string name="below_ground">Sous terre</string>
     <string name="above_ground">Au-dessus du sol</string>
     <string name="holiday_title">Jour férié à l’occasion de %1$s</string>
+    <string name="qr_input_too_long">Le texte est trop long pour un code QR.</string>
 </resources>

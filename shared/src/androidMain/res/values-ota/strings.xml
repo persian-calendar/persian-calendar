@@ -470,4 +470,5 @@
     <string name="below_ground">تحت الارض</string>
     <string name="above_ground">فوق الارض</string>
     <string name="holiday_title">%1$s مناسبتيله رسمی تعطیل</string>
+    <string name="qr_input_too_long">متن QR كودو ایچون پك اوزوندور.</string>
 </resources>
