@@ -3,6 +3,7 @@ package com.byagowi.persiancalendar.ui
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -24,11 +25,15 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.tooling.preview.devices.WearDevices
 import com.byagowi.persiancalendar.LocaleUtils
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.today
-import io.github.persiancalendar.calendar.CivilDate
-import io.github.persiancalendar.calendar.IslamicDate
-import io.github.persiancalendar.calendar.PersianDate
+
+@Composable
+private fun PickerState.rememberSelectedIndex(): Int {
+    val index by remember(this) { derivedStateOf { selectedOptionIndex } }
+    return index
+}
 
 @Composable
 fun ConverterScreen(todayJdn: Jdn, modifier: Modifier = Modifier) {
@@ -41,7 +46,7 @@ fun ConverterScreen(todayJdn: Jdn, modifier: Modifier = Modifier) {
     val calendarPickerState = rememberSaveable(saver = PickerState.Saver) {
         PickerState(3, 0, false)
     }
-    val calendarIndex by remember { derivedStateOf { calendarPickerState.selectedOptionIndex } }
+    val calendarIndex = calendarPickerState.rememberSelectedIndex()
     val yearsLimit = 200
     val yearPickerState = rememberSaveable(
         calendarIndex, yearsLimit, saver = PickerState.Saver,
@@ -49,36 +54,21 @@ fun ConverterScreen(todayJdn: Jdn, modifier: Modifier = Modifier) {
     val monthPickerState = rememberSaveable(
         calendarIndex, today[calendarIndex].month, saver = PickerState.Saver,
     ) { PickerState(12, today[calendarIndex].month - 1) }
-    var daysOnMonth by rememberSaveable { mutableIntStateOf(31) }
-    val dayPickerState = rememberSaveable(
-        calendarIndex, daysOnMonth, today[calendarIndex].dayOfMonth, saver = PickerState.Saver,
-    ) { PickerState(daysOnMonth, today[calendarIndex].dayOfMonth - 1) }
-    val currentJdn = run {
-        val year by remember {
-            derivedStateOf { yearPickerState.selectedOptionIndex - yearsLimit / 2 + today[calendarIndex].year }
-        }
-        val month by remember { derivedStateOf { monthPickerState.selectedOptionIndex + 1 } }
-        val day by remember { derivedStateOf { dayPickerState.selectedOptionIndex + 1 } }
-        val date = when (calendarIndex) {
-            0 -> PersianDate(year, month, day)
-            1 -> CivilDate(year, month, day)
-            else -> IslamicDate(year, month, day)
-        }
-        val currentMonth = when (date) {
-            is PersianDate -> PersianDate(date.year, date.month, 1)
-            is CivilDate -> CivilDate(date.year, date.month, 1)
-            is IslamicDate -> IslamicDate(date.year, date.month, 1)
-            else -> date
-        }.toJdn()
-        val nextMonthDate = when (date) {
-            is PersianDate -> date.monthStartOfMonthsDistance(1)
-            is CivilDate -> date.monthStartOfMonthsDistance(1)
-            is IslamicDate -> date.monthStartOfMonthsDistance(1)
-            else -> date
-        }.toJdn()
-        daysOnMonth = (nextMonthDate - currentMonth).toInt()
-        Jdn(date)
+    val year = yearPickerState.rememberSelectedIndex() - yearsLimit / 2 + today[calendarIndex].year
+    val month = monthPickerState.rememberSelectedIndex() + 1
+    val calendar = when (calendarIndex) {
+        0 -> Calendar.SHAMSI
+        1 -> Calendar.GREGORIAN
+        else -> Calendar.ISLAMIC
     }
+    val days = calendar.getMonthLength(year, month)
+    val dayPickerState = rememberSaveable(calendarIndex, saver = PickerState.Saver) {
+        PickerState(days, (today[calendarIndex].dayOfMonth - 1).coerceAtMost(days - 1))
+    }
+    SideEffect {
+        if (dayPickerState.numberOfOptions != days) dayPickerState.numberOfOptions = days
+    }
+    val currentJdn = Jdn(calendar, year, month, (dayPickerState.rememberSelectedIndex() + 1).coerceAtMost(days))
 
     ScreenScaffold(modifier) {
         val pickerStates = listOf(
