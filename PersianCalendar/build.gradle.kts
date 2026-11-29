@@ -6,7 +6,9 @@ plugins {
     id("io.github.persiancalendar.appbuildplugin")
 }
 
-val gitInfo = providers.of(io.github.persiancalendar.gradle.GitInfoValueSource::class) {}.get()
+val buildRevision = providers.gradleProperty("buildRevision")
+    .orElse(providers.of(io.github.persiancalendar.gradle.GitInfoValueSource::class) {})
+    .map { it.replace('/', '-') }
 
 android {
     compileSdk { version = release(37) { minorApiLevel = 2 } }
@@ -55,7 +57,7 @@ android {
             "ota",
             "in",
         )
-        base.archivesName.set("PersianCalendar-$versionName-$gitInfo")
+        base.archivesName.set("PersianCalendar-$versionName")
     }
 
     signingConfigs {
@@ -70,7 +72,6 @@ android {
     buildTypes {
         create("nightly") {
             signingConfig = signingConfigs.getByName("nightly")
-            versionNameSuffix = "-${defaultConfig.versionName}-$gitInfo-nightly"
             applicationIdSuffix = ".nightly"
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             isMinifyEnabled = true
@@ -79,7 +80,7 @@ android {
         }
 
         debug {
-            versionNameSuffix = "-${defaultConfig.versionName}-$gitInfo"
+            versionNameSuffix = "-debug"
             buildConfigField("boolean", "DEVELOPMENT", "true")
             applicationIdSuffix = ".debug"
         }
@@ -137,6 +138,21 @@ android {
             // Useless complain we don't care about
             "SyntheticAccessor",
         )
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val buildType = variant.buildType
+        if (buildType == "nightly" || buildType == "release") {
+            val version = android.defaultConfig.versionName
+            variant.outputs.forEach { output ->
+                output.outputFileName.set(buildRevision.map { "PersianCalendar-$version-$it-$buildType.apk" })
+                if (buildType == "nightly") {
+                    output.versionName.set(buildRevision.map { "$version-$it-nightly" })
+                }
+            }
+        }
     }
 }
 

@@ -51,7 +51,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          ./gradlew assembleNightly
+          ./gradlew assembleNightly -PbuildRevision="${GITHUB_SHA:0:12}"
           apk_path="$(find . -type f -iname '*.apk' -print -quit)"
           apk_kb=$(( ($(wc -c <"$apk_path") + 1023) / 1024 ))
 
