@@ -1346,16 +1346,20 @@ private fun Search(
                                 }
                                 .fillMaxWidth()
                                 .padding(vertical = 20.dp, horizontal = 24.dp),
+                            contentAlignment = Alignment.Center,
                         ) {
                             AnimatedContent(
                                 targetState = it.title,
                                 transitionSpec = appCrossfadeSpec,
                             ) { title ->
-                                Text(
-                                    title,
-                                    modifier = Modifier.align(Alignment.CenterStart),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
+                                val titleDirection = title.directionality ?: LocalLayoutDirection.current
+                                CompositionLocalProvider(LocalLayoutDirection provides titleDirection) {
+                                    Text(
+                                        title,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                }
                             }
                         }
                     }

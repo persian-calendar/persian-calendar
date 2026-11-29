@@ -150,7 +150,7 @@ fun eventColor(event: CalendarEvent<*>): Color {
 fun eventTextColor(color: Int): Int = eventTextColor(Color(color)).toArgb()
 fun eventTextColor(color: Color): Color = if (color.isLight) Color.Black else Color.White
 
-private val String.directionality
+val String.directionality
     get() = this.firstNotNullOfOrNull {
         when (Character.getDirectionality(it)) {
             Character.DIRECTIONALITY_RIGHT_TO_LEFT -> LayoutDirection.Rtl
