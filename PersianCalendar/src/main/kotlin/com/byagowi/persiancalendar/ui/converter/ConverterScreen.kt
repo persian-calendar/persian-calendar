@@ -314,7 +314,7 @@ private fun TimeZones(
     }
     val difference = run {
         val distance =
-            (secondTimeZone?.rawOffset ?: 0).milliseconds - (firstTimeZone?.rawOffset
+            (secondTimeZone?.getOffset(clock.longValue) ?: 0).milliseconds - (firstTimeZone?.getOffset(clock.longValue)
                 ?: 0).milliseconds
         Clock(abs(distance.inWholeMinutes / 60.0)).asRemainingTime(LocalResources.current)
     }
@@ -739,7 +739,7 @@ private fun TimeZoneClock(
                     onTimeZoneChange(zones[it])
                 },
                 label = {
-                    val hoursFraction = (zones[it].rawOffset).milliseconds / 1.hours
+                    val hoursFraction = (zones[it].getOffset(clock.longValue)).milliseconds / 1.hours
                     val (h, m) = Clock(abs(hoursFraction)).toHoursAndMinutesPair()
                     val sign = if (hoursFraction < 0) "-" else "+"
                     val offset = "%s%02d:%02d".format(Locale.ENGLISH, sign, h, m)
