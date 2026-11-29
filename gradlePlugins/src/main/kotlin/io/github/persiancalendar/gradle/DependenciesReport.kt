@@ -1,10 +1,12 @@
 package io.github.persiancalendar.gradle
 
 import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
 import org.gradle.api.artifacts.component.ModuleComponentSelector
 import org.gradle.api.artifacts.component.ProjectComponentSelector
 import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
@@ -76,7 +78,13 @@ abstract class DependenciesReport : DefaultTask() {
 
 private fun resolvedDependencies(component: ResolvedComponentResult): List<ResolvedDependencyResult> =
     component.dependencies
-        .filterIsInstance<ResolvedDependencyResult>()
+        .map { dependency ->
+            when (dependency) {
+                is ResolvedDependencyResult -> dependency
+                is UnresolvedDependencyResult -> throw GradleException("Unresolved dependency: ${dependency.requested}", dependency.failure)
+                else -> throw GradleException("Unknown dependency: $dependency")
+            }
+        }
         .sortedWith(compareBy { dependencySortKey(it) })
 
 private fun labelOf(dependency: ResolvedDependencyResult): String =
