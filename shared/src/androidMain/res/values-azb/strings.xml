@@ -446,4 +446,37 @@
         <item quantity="one">%1$s ایل</item>
         <item quantity="other">%1$s ایل</item>
     </plurals>
+    <string name="zodiac_sign">بورج</string>
+    <string name="constellation">اولدوز توپاسی</string>
+    <string name="solar_zodiac">گونش بورجو</string>
+    <string name="set_location">یئری سئچ</string>
+    <string name="show_moon_in_scorpio_summary">تقویمده آیین عقرب بورجوندا اولدوغونو گؤستر</string>
+    <string name="scorpio_symbol">عقرب بورجونون نجوم علامتی</string>
+    <string name="system_theme_summary">قورغونون قارانلیق مودونو و آرخا پلان رنگلرینی ایشلت</string>
+    <string name="select_font_file">TTF یا OTF فونت فایلی سئچین</string>
+    <string name="select_audio_file">MP3 کیمی بیر سس فایلی سئچین</string>
+    <string name="athan_notification_permission">اذان زنگینین ایشلمه‌سی اوچون بیلدیریش ایجازه‌سی لازیمدیر.</string>
+    <string name="large_day_number_summary">بیلدیریشده آیین گونونو بؤیوک رقم‌له گؤستر</string>
+    <string name="hide_prayer_times">نماز واختلارینی گیزلت</string>
+    <string name="moon_in_scorpio_sign">آی عقرب بورجوندادیر</string>
+    <string name="moon_in_scorpio_constellation">آی عقرب اولدوز توپاسیندادیر</string>
+    <string name="moon_enters_scorpio">%1$s آی عقرب بورجونا گیریر</string>
+    <string name="moon_leaves_scorpio">%1$s آی عقرب اولدوز توپاسیندان چیخیر</string>
+    <string name="persian_year_equinox">%3$s شهرین‌ده %1$s هجری شمسی ایلینین باشلانغیجی، %2$s</string>
+    <string name="march_equinox_in_city">%1$s، میلادی %2$s ایلینین مارس اعتدالی</string>
+    <string name="prayer_athan">%1$s اذانی</string>
+    <string name="before_prayer_athan">%2$s اذانیندان %1$s قاباق</string>
+    <string name="google_calendar_required">حادثه آرتیرماق اوچون گوگل تقویمینین قورولدوغونا و فعال اولدوغونا امین اولون.</string>
+    <string name="install">قور</string>
+    <string name="device_event_source">بو شخصی حادثه قورغونوزدا قورولموش تقویمدن گلیر.</string>
+    <string name="compass_traditional_directions">مزبوره/مذکوره</string>
+    <string name="compass_traditional_directions_result">مزبوره: %1$s\nمذکوره: %2$s</string>
+    <string name="north_east">شیمال شرقی</string>
+    <string name="north_west">شیمال غربی</string>
+    <string name="south_east">جنوب شرقی</string>
+    <string name="south_west">جنوب غربی</string>
+    <string name="below_ground">یئرین آلتیندا</string>
+    <string name="above_ground">یئرین اوستونده</string>
+    <string name="iran_holiday_title">%1$s مناسبتی ایله رسمی تعطیل</string>
+    <string name="afghan_holiday_title">%1$s مناسبتی ایله رسمی تعطیل</string>
 </resources>

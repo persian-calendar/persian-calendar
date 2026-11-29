@@ -442,4 +442,37 @@
         <item quantity="one">%1$s سال</item>
         <item quantity="other">%1$s سال</item>
     </plurals>
+    <string name="zodiac_sign">بُرج</string>
+    <string name="constellation">ستاره‌ئونˇ دسته</string>
+    <string name="solar_zodiac">خورشیدی بُرج</string>
+    <string name="set_location">جا ره معلوم بوکونید</string>
+    <string name="show_moon_in_scorpio_summary">تقویمˇ میئن قمر در عقرب ره نیشان بیدید</string>
+    <string name="scorpio_symbol">عقربˇ برجˇ نجومی نشؤن</string>
+    <string name="system_theme_summary">دستگاهˇ تاریک حالت ؤ پس‌زمینه‌رنگؤن ره به کار بیرید</string>
+    <string name="select_font_file">TTF یا OTF فونتˇ فایل ره واچینید</string>
+    <string name="select_audio_file">یه صدا فایل، مثلاً MP3، واچینید</string>
+    <string name="athan_notification_permission">اذانˇ زنگˇ کار کودنˇ واسی اعلانˇ اجازه لازمه.</string>
+    <string name="large_day_number_summary">اعلانˇ میئن ماهˇ روز ره گته عدد همرأ نیشان بیدید</string>
+    <string name="hide_prayer_times">نمازˇ وقتؤن ره پنهان بوکونید</string>
+    <string name="moon_in_scorpio_sign">ما دِله عقربˇ برجه</string>
+    <string name="moon_in_scorpio_constellation">ما دِله عقربˇ ستاره‌ئونˇ دسته‌یه</string>
+    <string name="moon_enters_scorpio">%1$s ما عقربˇ برجˇ میئن شونه</string>
+    <string name="moon_leaves_scorpio">%1$s ما عقربˇ ستاره‌ئونˇ دسته جه بیرون آیه</string>
+    <string name="persian_year_equinox">%3$s دله %1$s هجری شمسی سالˇ سر، %2$s</string>
+    <string name="march_equinox_in_city">%1$s، %2$s میلادي سالˇ مارسˇ اعتدال</string>
+    <string name="prayer_athan">%1$s اذان</string>
+    <string name="before_prayer_athan">%1$s پیش از %2$s اذان</string>
+    <string name="google_calendar_required">رویدادˇ اضافه کودنˇ واسی مطمئن ببید گوگل تقویم نصب ؤ فعال ایسّه.</string>
+    <string name="install">نصب بوکونید</string>
+    <string name="device_event_source">ای شخصی رویداد شیمی دستگاهˇ تقویم جه آیه.</string>
+    <string name="compass_traditional_directions">مزبوره/مذکوره</string>
+    <string name="compass_traditional_directions_result">مزبوره: %1$s\nمذکوره: %2$s</string>
+    <string name="north_east">شۊمال شرق</string>
+    <string name="north_west">شۊمال غرب</string>
+    <string name="south_east">جنوب شرق</string>
+    <string name="south_west">جنوب غرب</string>
+    <string name="below_ground">زمینˇ جیر</string>
+    <string name="above_ground">زمینˇ جؤر</string>
+    <string name="iran_holiday_title">%1$s مناسبتˇ واسی رسمی تعطیلی</string>
+    <string name="afghan_holiday_title">%1$s مناسبتˇ واسی رسمی تعطیلی</string>
 </resources>

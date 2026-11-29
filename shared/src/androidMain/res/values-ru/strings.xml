@@ -458,4 +458,37 @@
         <item quantity="many">%1$s лет</item>
         <item quantity="other">%1$s лет</item>
     </plurals>
+    <string name="zodiac_sign">Знак зодиака</string>
+    <string name="constellation">Созвездие</string>
+    <string name="solar_zodiac">Солнечный зодиак</string>
+    <string name="set_location">Задать местоположение</string>
+    <string name="show_moon_in_scorpio_summary">Показывать Луну в Скорпионе в календаре</string>
+    <string name="scorpio_symbol">Астрологический символ Скорпиона</string>
+    <string name="system_theme_summary">Использовать тёмную тему и цвета обоев устройства</string>
+    <string name="select_font_file">Выберите файл шрифта TTF или OTF</string>
+    <string name="select_audio_file">Выберите аудиофайл, например MP3</string>
+    <string name="athan_notification_permission">Для сигнала азана требуется разрешение на отправку уведомлений.</string>
+    <string name="large_day_number_summary">Показывать число месяца крупным шрифтом в уведомлении</string>
+    <string name="hide_prayer_times">Скрыть время молитв</string>
+    <string name="moon_in_scorpio_sign">Луна в знаке Скорпиона</string>
+    <string name="moon_in_scorpio_constellation">Луна в созвездии Скорпиона</string>
+    <string name="moon_enters_scorpio">%1$s — Луна входит в знак Скорпиона</string>
+    <string name="moon_leaves_scorpio">%1$s — Луна выходит из созвездия Скорпиона</string>
+    <string name="persian_year_equinox">Начало %1$s года солнечной хиджры, %2$s, место — %3$s</string>
+    <string name="march_equinox_in_city">%1$s, мартовское равноденствие %2$s года н. э.</string>
+    <string name="prayer_athan">Азан на %1$s</string>
+    <string name="before_prayer_athan">За %1$s до азана на %2$s</string>
+    <string name="google_calendar_required">Чтобы добавить событие, убедитесь, что Google Календарь установлен и включён.</string>
+    <string name="install">Установить</string>
+    <string name="device_event_source">Это личное событие из календаря, установленного на устройстве.</string>
+    <string name="compass_traditional_directions">Мазбуре/Мазкуре</string>
+    <string name="compass_traditional_directions_result">Мазбуре: %1$s\nМазкуре: %2$s</string>
+    <string name="north_east">Северо-восток</string>
+    <string name="north_west">Северо-запад</string>
+    <string name="south_east">Юго-восток</string>
+    <string name="south_west">Юго-запад</string>
+    <string name="below_ground">Под землёй</string>
+    <string name="above_ground">Над землёй</string>
+    <string name="iran_holiday_title">Официальный выходной по случаю %1$s</string>
+    <string name="afghan_holiday_title">Официальный выходной по случаю %1$s</string>
 </resources>

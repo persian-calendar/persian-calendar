@@ -438,4 +438,37 @@
         <item quantity="one">%1$s سال</item>
         <item quantity="other">%1$s سال</item>
     </plurals>
+    <string name="zodiac_sign">برج</string>
+    <string name="constellation">تاریاں دا جھرمٹ</string>
+    <string name="solar_zodiac">شمسی برج</string>
+    <string name="set_location">تھاں مقرر کرو</string>
+    <string name="show_moon_in_scorpio_summary">کیلنڈر وچ چن دا برج عقرب وچ ہونا وکھاؤ</string>
+    <string name="scorpio_symbol">برج عقرب دا نجومی نشان</string>
+    <string name="system_theme_summary">آلے دا گُوڑھا موڈ تے وال پیپر دے رنگ ورتو</string>
+    <string name="select_font_file">TTF یا OTF فونٹ دی فائل چُنو</string>
+    <string name="select_audio_file">کوئی آواز دی فائل چُنو، جیویں MP3</string>
+    <string name="athan_notification_permission">اذان دا الارم چلاؤن لئی اطلاع دی اجازت چاہیدی اے۔</string>
+    <string name="large_day_number_summary">اطلاع وچ مہینے دی تریخ وڈے ہندسیاں وچ وکھاؤ</string>
+    <string name="hide_prayer_times">نماز دے ویلے لُکاؤ</string>
+    <string name="moon_in_scorpio_sign">چن برج عقرب وچ اے</string>
+    <string name="moon_in_scorpio_constellation">چن عقرب دے تاریاں دے جھرمٹ وچ اے</string>
+    <string name="moon_enters_scorpio">%1$s چن برج عقرب وچ وڑدا اے</string>
+    <string name="moon_leaves_scorpio">%1$s چن عقرب دے تاریاں دے جھرمٹ توں نکلدا اے</string>
+    <string name="persian_year_equinox">%3$s وچ شمسی ہجری سال %1$s دی شروعات، %2$s</string>
+    <string name="march_equinox_in_city">%1$s، سال %2$s عیسوی دے مارچ دا اعتدال</string>
+    <string name="prayer_athan">%1$s دی اذان</string>
+    <string name="before_prayer_athan">%2$s دی اذان توں %1$s پہلاں</string>
+    <string name="google_calendar_required">کوئی واقعہ شامل کرن لئی ویکھ لو کہ گوگل کیلنڈر نصب تے چالو اے۔</string>
+    <string name="install">نصب کرو</string>
+    <string name="device_event_source">ایہہ ذاتی واقعہ تہاڈے آلے تے نصب کیلنڈر توں آیا اے۔</string>
+    <string name="compass_traditional_directions">مزبورہ/مذکورہ</string>
+    <string name="compass_traditional_directions_result">مزبورہ: %1$s\nمذکورہ: %2$s</string>
+    <string name="north_east">شمال مشرق</string>
+    <string name="north_west">شمال مغرب</string>
+    <string name="south_east">جنوب مشرق</string>
+    <string name="south_west">جنوب مغرب</string>
+    <string name="below_ground">زمین تھلے</string>
+    <string name="above_ground">زمین توں اُتے</string>
+    <string name="iran_holiday_title">%1$s دے موقعے تے عام چھٹی</string>
+    <string name="afghan_holiday_title">%1$s دے موقعے تے عام چھٹی</string>
 </resources>

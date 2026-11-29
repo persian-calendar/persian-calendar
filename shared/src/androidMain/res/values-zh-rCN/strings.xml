@@ -429,4 +429,37 @@
     <plurals name="years">
         <item quantity="other">%1$s 年</item>
     </plurals>
+    <string name="zodiac_sign">黄道十二宫</string>
+    <string name="constellation">星座</string>
+    <string name="solar_zodiac">太阳黄道十二宫</string>
+    <string name="set_location">设置位置</string>
+    <string name="show_moon_in_scorpio_summary">在日历中显示月亮位于天蝎座的时间</string>
+    <string name="scorpio_symbol">天蝎宫的占星符号</string>
+    <string name="system_theme_summary">跟随设备的深色模式和壁纸配色</string>
+    <string name="select_font_file">选择 TTF 或 OTF 字体文件</string>
+    <string name="select_audio_file">选择音频文件，例如 MP3 文件</string>
+    <string name="athan_notification_permission">宣礼闹钟需要通知权限才能正常工作。</string>
+    <string name="large_day_number_summary">在通知中用大号数字显示当月日期</string>
+    <string name="hide_prayer_times">隐藏礼拜时间</string>
+    <string name="moon_in_scorpio_sign">月亮位于天蝎宫</string>
+    <string name="moon_in_scorpio_constellation">月亮位于天蝎座</string>
+    <string name="moon_enters_scorpio">%1$s 月亮进入天蝎宫</string>
+    <string name="moon_leaves_scorpio">%1$s 月亮离开天蝎座</string>
+    <string name="persian_year_equinox">%3$s的太阳希吉来历%1$s年伊始（%2$s）</string>
+    <string name="march_equinox_in_city">%1$s，公元%2$s年三月的春分</string>
+    <string name="prayer_athan">%1$s宣礼</string>
+    <string name="before_prayer_athan">%2$s宣礼前%1$s</string>
+    <string name="google_calendar_required">要添加日程，请确保已安装并启用 Google 日历。</string>
+    <string name="install">安装</string>
+    <string name="device_event_source">此个人日程来自设备上安装的日历。</string>
+    <string name="compass_traditional_directions">马兹布雷/马兹库雷</string>
+    <string name="compass_traditional_directions_result">马兹布雷: %1$s\n马兹库雷: %2$s</string>
+    <string name="north_east">东北</string>
+    <string name="north_west">西北</string>
+    <string name="south_east">东南</string>
+    <string name="south_west">西南</string>
+    <string name="below_ground">地下</string>
+    <string name="above_ground">地上</string>
+    <string name="iran_holiday_title">因%1$s放假</string>
+    <string name="afghan_holiday_title">因%1$s放假</string>
 </resources>

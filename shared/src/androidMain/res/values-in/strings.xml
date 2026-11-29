@@ -429,4 +429,37 @@
     <plurals name="years">
         <item quantity="other">%1$s tahun</item>
     </plurals>
+    <string name="zodiac_sign">Tanda zodiak</string>
+    <string name="constellation">Rasi bintang</string>
+    <string name="solar_zodiac">Zodiak matahari</string>
+    <string name="set_location">Atur lokasi</string>
+    <string name="show_moon_in_scorpio_summary">Tampilkan Bulan di Skorpio pada kalender</string>
+    <string name="scorpio_symbol">Simbol astrologi Skorpio</string>
+    <string name="system_theme_summary">Ikuti mode gelap dan warna wallpaper perangkat</string>
+    <string name="select_font_file">Pilih berkas fon TTF atau OTF</string>
+    <string name="select_audio_file">Pilih berkas audio, misalnya MP3</string>
+    <string name="athan_notification_permission">Izin notifikasi diperlukan agar alarm azan berfungsi.</string>
+    <string name="large_day_number_summary">Tampilkan tanggal sebagai angka besar di notifikasi</string>
+    <string name="hide_prayer_times">Sembunyikan waktu salat</string>
+    <string name="moon_in_scorpio_sign">Bulan berada di tanda Skorpio</string>
+    <string name="moon_in_scorpio_constellation">Bulan berada di rasi Skorpio</string>
+    <string name="moon_enters_scorpio">%1$s Bulan memasuki tanda Skorpio</string>
+    <string name="moon_leaves_scorpio">%1$s Bulan meninggalkan rasi Skorpio</string>
+    <string name="persian_year_equinox">Awal tahun Hijriah Syamsiah %1$s, %2$s, di %3$s</string>
+    <string name="march_equinox_in_city">%1$s, ekuinoks Maret tahun %2$s M</string>
+    <string name="prayer_athan">Azan %1$s</string>
+    <string name="before_prayer_athan">%1$s sebelum azan %2$s</string>
+    <string name="google_calendar_required">Untuk menambahkan acara, pastikan Google Kalender sudah terpasang dan aktif.</string>
+    <string name="install">Instal</string>
+    <string name="device_event_source">Acara pribadi ini berasal dari kalender yang terpasang di perangkat Anda.</string>
+    <string name="compass_traditional_directions">Mazbureh/Mazkureh</string>
+    <string name="compass_traditional_directions_result">Mazbureh: %1$s\nMazkureh: %2$s</string>
+    <string name="north_east">Timur laut</string>
+    <string name="north_west">Barat laut</string>
+    <string name="south_east">Tenggara</string>
+    <string name="south_west">Barat daya</string>
+    <string name="below_ground">Di bawah tanah</string>
+    <string name="above_ground">Di atas tanah</string>
+    <string name="iran_holiday_title">Hari libur nasional untuk %1$s</string>
+    <string name="afghan_holiday_title">Hari libur nasional untuk %1$s</string>
 </resources>

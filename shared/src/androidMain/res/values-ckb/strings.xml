@@ -442,4 +442,37 @@
         <item quantity="one">%1$s ساڵ</item>
         <item quantity="other">%1$s ساڵ</item>
     </plurals>
+    <string name="zodiac_sign">بورج</string>
+    <string name="constellation">کۆمەڵەئەستێرە</string>
+    <string name="solar_zodiac">بورجی خۆری</string>
+    <string name="set_location">شوێن دیاری بکە</string>
+    <string name="show_moon_in_scorpio_summary">بوونی مانگ لە دووپشک لە ڕۆژژمێردا پیشان بدە</string>
+    <string name="scorpio_symbol">هێمای ئەستێرەناسیی بورجی دووپشک</string>
+    <string name="system_theme_summary">دۆخی تاریک و ڕەنگەکانی وێنەی پاشبنەمای ئامێرەکە بەکاربهێنە</string>
+    <string name="select_font_file">فایلێکی فۆنتی TTF یان OTF هەڵبژێرە</string>
+    <string name="select_audio_file">فایلێکی دەنگی وەک MP3 هەڵبژێرە</string>
+    <string name="athan_notification_permission">بۆ کارکردنی ئاگادارکەرەوەی بانگ، مۆڵەتی ئاگادارکردنەوە پێویستە.</string>
+    <string name="large_day_number_summary">ڕۆژی مانگ بە ژمارەی گەورە لە ئاگادارکردنەوەکەدا پیشان بدە</string>
+    <string name="hide_prayer_times">کاتەکانی نوێژ بشارەوە</string>
+    <string name="moon_in_scorpio_sign">مانگ لە بورجی دووپشکدایە</string>
+    <string name="moon_in_scorpio_constellation">مانگ لە کۆمەڵەئەستێرەی دووپشکدایە</string>
+    <string name="moon_enters_scorpio">%1$s مانگ دەچێتە بورجی دووپشک</string>
+    <string name="moon_leaves_scorpio">%1$s مانگ لە کۆمەڵەئەستێرەی دووپشک دەردەچێت</string>
+    <string name="persian_year_equinox">سەرەتای ساڵی %1$sی کۆچیی خۆری، %2$s، لە %3$s</string>
+    <string name="march_equinox_in_city">%1$s، یەکسانیی شەو و ڕۆژی ئازاری ساڵی %2$sی زایینی</string>
+    <string name="prayer_athan">بانگی %1$s</string>
+    <string name="before_prayer_athan">%1$s پێش بانگی %2$s</string>
+    <string name="google_calendar_required">بۆ زیادکردنی ڕووداوێک، دڵنیابە کە ڕۆژژمێری گووگڵ دامەزراوە و چالاکە.</string>
+    <string name="install">دامەزراندن</string>
+    <string name="device_event_source">ئەم ڕووداوە کەسییە لەو ڕۆژژمێرەوە هاتووە کە لەسەر ئامێرەکەت دامەزراوە.</string>
+    <string name="compass_traditional_directions">مەزبوورە/مەزکوورە</string>
+    <string name="compass_traditional_directions_result">مەزبوورە: %1$s\nمەزکوورە: %2$s</string>
+    <string name="north_east">باکووری ڕۆژهەڵات</string>
+    <string name="north_west">باکووری ڕۆژئاوا</string>
+    <string name="south_east">باشووری ڕۆژهەڵات</string>
+    <string name="south_west">باشووری ڕۆژئاوا</string>
+    <string name="below_ground">ژێر زەوی</string>
+    <string name="above_ground">سەر زەوی</string>
+    <string name="iran_holiday_title">پشووی فەرمی بە بۆنەی %1$s</string>
+    <string name="afghan_holiday_title">پشووی فەرمی بە بۆنەی %1$s</string>
 </resources>

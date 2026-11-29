@@ -499,4 +499,37 @@
         <item quantity="many">%1$s سنة</item>
         <item quantity="other">%1$s عام</item>
     </plurals>
+    <string name="zodiac_sign">برج فلكي</string>
+    <string name="constellation">كوكبة</string>
+    <string name="solar_zodiac">البرج الشمسي</string>
+    <string name="set_location">تعيين الموقع</string>
+    <string name="show_moon_in_scorpio_summary">عرض وجود القمر في العقرب في التقويم</string>
+    <string name="scorpio_symbol">الرمز الفلكي لبرج العقرب</string>
+    <string name="system_theme_summary">اتباع الوضع الداكن وألوان خلفية الجهاز</string>
+    <string name="select_font_file">اختر ملف خط بصيغة TTF أو OTF</string>
+    <string name="select_audio_file">اختر ملفًا صوتيًا مثل MP3</string>
+    <string name="athan_notification_permission">يلزم إذن الإشعارات ليعمل منبّه الأذان.</string>
+    <string name="large_day_number_summary">عرض يوم الشهر برقم كبير في الإشعار</string>
+    <string name="hide_prayer_times">إخفاء مواقيت الصلاة</string>
+    <string name="moon_in_scorpio_sign">القمر في برج العقرب</string>
+    <string name="moon_in_scorpio_constellation">القمر في كوكبة العقرب</string>
+    <string name="moon_enters_scorpio">%1$s دخول القمر برج العقرب</string>
+    <string name="moon_leaves_scorpio">%1$s خروج القمر من كوكبة العقرب</string>
+    <string name="persian_year_equinox">بداية السنة الهجرية الشمسية %1$s، %2$s، في %3$s</string>
+    <string name="march_equinox_in_city">%1$s، اعتدال مارس سنة %2$s ميلادية</string>
+    <string name="prayer_athan">أذان %1$s</string>
+    <string name="before_prayer_athan">قبل أذان %2$s بـ %1$s</string>
+    <string name="google_calendar_required">لإضافة حدث، تأكّد من تثبيت تقويم Google وتفعيله.</string>
+    <string name="install">تثبيت</string>
+    <string name="device_event_source">هذا الحدث الشخصي من التقويم المثبّت على جهازك.</string>
+    <string name="compass_traditional_directions">مزبورة/مذكورة</string>
+    <string name="compass_traditional_directions_result">مزبورة: %1$s\nمذكورة: %2$s</string>
+    <string name="north_east">الشمال الشرقي</string>
+    <string name="north_west">الشمال الغربي</string>
+    <string name="south_east">الجنوب الشرقي</string>
+    <string name="south_west">الجنوب الغربي</string>
+    <string name="below_ground">تحت الأرض</string>
+    <string name="above_ground">فوق الأرض</string>
+    <string name="iran_holiday_title">عطلة رسمية بمناسبة %1$s</string>
+    <string name="afghan_holiday_title">عطلة رسمية بمناسبة %1$s</string>
 </resources>

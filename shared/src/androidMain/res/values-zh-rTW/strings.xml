@@ -429,4 +429,37 @@
     <plurals name="years">
         <item quantity="other">%1$s 年</item>
     </plurals>
+    <string name="zodiac_sign">黃道十二宮</string>
+    <string name="constellation">星座</string>
+    <string name="solar_zodiac">太陽黃道十二宮</string>
+    <string name="set_location">設定位置</string>
+    <string name="show_moon_in_scorpio_summary">在日曆中顯示月亮位於天蠍座的時間</string>
+    <string name="scorpio_symbol">天蠍宮的占星符號</string>
+    <string name="system_theme_summary">配合裝置的深色模式和桌布配色</string>
+    <string name="select_font_file">選擇 TTF 或 OTF 字型檔</string>
+    <string name="select_audio_file">選擇音訊檔，例如 MP3 檔</string>
+    <string name="athan_notification_permission">宣禮鬧鐘需要通知權限才能正常運作。</string>
+    <string name="large_day_number_summary">在通知中以大字顯示當月日期</string>
+    <string name="hide_prayer_times">隱藏禮拜時間</string>
+    <string name="moon_in_scorpio_sign">月亮位於天蠍宮</string>
+    <string name="moon_in_scorpio_constellation">月亮位於天蠍座</string>
+    <string name="moon_enters_scorpio">%1$s 月亮進入天蠍宮</string>
+    <string name="moon_leaves_scorpio">%1$s 月亮離開天蠍座</string>
+    <string name="persian_year_equinox">%3$s的太陽希吉來曆%1$s年伊始（%2$s）</string>
+    <string name="march_equinox_in_city">%1$s，西元%2$s年三月的春分</string>
+    <string name="prayer_athan">%1$s宣禮</string>
+    <string name="before_prayer_athan">%2$s宣禮前%1$s</string>
+    <string name="google_calendar_required">如要新增活動，請確認已安裝並啟用 Google 日曆。</string>
+    <string name="install">安裝</string>
+    <string name="device_event_source">此個人活動來自裝置上安裝的日曆。</string>
+    <string name="compass_traditional_directions">馬茲布雷/馬茲庫雷</string>
+    <string name="compass_traditional_directions_result">馬茲布雷: %1$s\n馬茲庫雷: %2$s</string>
+    <string name="north_east">東北</string>
+    <string name="north_west">西北</string>
+    <string name="south_east">東南</string>
+    <string name="south_west">西南</string>
+    <string name="below_ground">地下</string>
+    <string name="above_ground">地上</string>
+    <string name="iran_holiday_title">因%1$s放假</string>
+    <string name="afghan_holiday_title">因%1$s放假</string>
 </resources>

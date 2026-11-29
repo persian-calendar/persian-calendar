@@ -451,4 +451,37 @@
         <item quantity="one">%1$s año</item>
         <item quantity="other">%1$s años</item>
     </plurals>
+    <string name="zodiac_sign">Signo del zodiaco</string>
+    <string name="constellation">Constelación</string>
+    <string name="solar_zodiac">Zodiaco solar</string>
+    <string name="set_location">Establecer ubicación</string>
+    <string name="show_moon_in_scorpio_summary">Mostrar la Luna en Escorpio en el calendario</string>
+    <string name="scorpio_symbol">Símbolo astrológico de Escorpio</string>
+    <string name="system_theme_summary">Usar el modo oscuro y los colores del fondo de pantalla del dispositivo</string>
+    <string name="select_font_file">Elegir un archivo de fuente TTF u OTF</string>
+    <string name="select_audio_file">Elegir un archivo de audio, por ejemplo, un MP3</string>
+    <string name="athan_notification_permission">La alarma de la llamada a la oración necesita permiso para mostrar notificaciones.</string>
+    <string name="large_day_number_summary">Mostrar el día del mes en números grandes en la notificación</string>
+    <string name="hide_prayer_times">Ocultar los horarios de oración</string>
+    <string name="moon_in_scorpio_sign">Luna en el signo de Escorpio</string>
+    <string name="moon_in_scorpio_constellation">Luna en la constelación de Escorpio</string>
+    <string name="moon_enters_scorpio">%1$s — La Luna entra en el signo de Escorpio</string>
+    <string name="moon_leaves_scorpio">%1$s — La Luna sale de la constelación de Escorpio</string>
+    <string name="persian_year_equinox">Inicio del año %1$s de la hégira solar, %2$s, en %3$s</string>
+    <string name="march_equinox_in_city">%1$s, equinoccio de marzo del año %2$s d. C.</string>
+    <string name="prayer_athan">Llamada a la oración de %1$s</string>
+    <string name="before_prayer_athan">%1$s antes de la llamada a la oración de %2$s</string>
+    <string name="google_calendar_required">Para añadir un evento, comprueba que Google Calendar esté instalado y habilitado.</string>
+    <string name="install">Instalar</string>
+    <string name="device_event_source">Este evento personal procede del calendario instalado en tu dispositivo.</string>
+    <string name="compass_traditional_directions">Mazbureh/Mazkureh</string>
+    <string name="compass_traditional_directions_result">Mazbureh: %1$s\nMazkureh: %2$s</string>
+    <string name="north_east">Noreste</string>
+    <string name="north_west">Noroeste</string>
+    <string name="south_east">Sureste</string>
+    <string name="south_west">Suroeste</string>
+    <string name="below_ground">Bajo tierra</string>
+    <string name="above_ground">Sobre el suelo</string>
+    <string name="iran_holiday_title">Festivo por %1$s</string>
+    <string name="afghan_holiday_title">Festivo por %1$s</string>
 </resources>

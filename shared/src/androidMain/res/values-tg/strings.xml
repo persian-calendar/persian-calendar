@@ -440,4 +440,37 @@
         <item quantity="one">%1$s сол</item>
         <item quantity="other">%1$s сол</item>
     </plurals>
+    <string name="zodiac_sign">Бурҷ</string>
+    <string name="constellation">Бурҷи ситораҳо</string>
+    <string name="solar_zodiac">Бурҷи офтобӣ</string>
+    <string name="set_location">Муайян кардани макон</string>
+    <string name="show_moon_in_scorpio_summary">Дар тақвим будани Моҳро дар Ақраб нишон диҳед</string>
+    <string name="scorpio_symbol">Аломати нуҷумии бурҷи Ақраб</string>
+    <string name="system_theme_summary">Реҷаи тира ва рангҳои тасвири заминаи дастгоҳро истифода баред</string>
+    <string name="select_font_file">Файли ҳарфии TTF ё OTF-ро интихоб кунед</string>
+    <string name="select_audio_file">Файли садоӣ, масалан MP3-ро интихоб кунед</string>
+    <string name="athan_notification_permission">Барои кори ҳушдори азон иҷозати огоҳиномаҳо лозим аст.</string>
+    <string name="large_day_number_summary">Рӯзи моҳро дар огоҳинома бо рақами калон нишон диҳед</string>
+    <string name="hide_prayer_times">Пинҳон кардани вақтҳои намоз</string>
+    <string name="moon_in_scorpio_sign">Моҳ дар бурҷи Ақраб аст</string>
+    <string name="moon_in_scorpio_constellation">Моҳ дар бурҷи ситораҳои Ақраб аст</string>
+    <string name="moon_enters_scorpio">%1$s Моҳ ба бурҷи Ақраб медарояд</string>
+    <string name="moon_leaves_scorpio">%1$s Моҳ аз бурҷи ситораҳои Ақраб мебарояд</string>
+    <string name="persian_year_equinox">Оғози соли %1$s ҳиҷрии шамсӣ, %2$s, дар %3$s</string>
+    <string name="march_equinox_in_city">%1$s, эътидоли моҳи марти соли %2$s милодӣ</string>
+    <string name="prayer_athan">Азони %1$s</string>
+    <string name="before_prayer_athan">%1$s пеш аз азони %2$s</string>
+    <string name="google_calendar_required">Барои илова кардани рӯйдод бовар ҳосил кунед, ки Тақвими Google насб ва фаъол аст.</string>
+    <string name="install">Насб кардан</string>
+    <string name="device_event_source">Ин рӯйдоди шахсӣ аз тақвими дар дастгоҳи шумо насбшуда гирифта шудааст.</string>
+    <string name="compass_traditional_directions">Мазбура/Мазкура</string>
+    <string name="compass_traditional_directions_result">Мазбура: %1$s\nМазкура: %2$s</string>
+    <string name="north_east">Шимолу шарқ</string>
+    <string name="north_west">Шимолу ғарб</string>
+    <string name="south_east">Ҷанубу шарқ</string>
+    <string name="south_west">Ҷанубу ғарб</string>
+    <string name="below_ground">Зери замин</string>
+    <string name="above_ground">Болои замин</string>
+    <string name="iran_holiday_title">Рӯзи истироҳат ба муносибати %1$s</string>
+    <string name="afghan_holiday_title">Рӯзи истироҳат ба муносибати %1$s</string>
 </resources>

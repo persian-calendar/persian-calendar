@@ -438,4 +438,37 @@
         <item quantity="one">%1$s ییل</item>
         <item quantity="other">%1$s ییل</item>
     </plurals>
+    <string name="zodiac_sign">برج</string>
+    <string name="constellation">صورت فلکیه</string>
+    <string name="solar_zodiac">برج شمسی</string>
+    <string name="set_location">موقعی تعیین ایت</string>
+    <string name="show_moon_in_scorpio_summary">تقویمدە قمرڭ عقربدە اولدوغنی گوستر</string>
+    <string name="scorpio_symbol">برج عقربڭ علم احکام نجوم علامتی</string>
+    <string name="system_theme_summary">جهازڭ قارانلق طورنی و خلفیه رنگلرینی استعمال ایت</string>
+    <string name="select_font_file">TTF یاخود OTF خط دوسیه‌سی انتخاب ایدڭ</string>
+    <string name="select_audio_file">MP3 مثالنده بر صوت دوسیه‌سی انتخاب ایدڭ</string>
+    <string name="athan_notification_permission">اذان تنبیهینڭ ایشله‌مه‌سی ایچون اشعار اذنی لازمدر.</string>
+    <string name="large_day_number_summary">اشعارده آیڭ گوننی بویوک رقم ایله گوستر</string>
+    <string name="hide_prayer_times">نماز وقتلرینی گیزله</string>
+    <string name="moon_in_scorpio_sign">قمر برج عقربدەدر</string>
+    <string name="moon_in_scorpio_constellation">قمر صورت عقربدەدر</string>
+    <string name="moon_enters_scorpio">%1$s قمر برج عقربە داخل اولور</string>
+    <string name="moon_leaves_scorpio">%1$s قمر صورت عقربدن خارج اولور</string>
+    <string name="persian_year_equinox">%3$s محلندە %1$s هجری شمسی سنه‌سینڭ ابتداسی، %2$s</string>
+    <string name="march_equinox_in_city">%1$s، میلادی %2$s سنه‌سینڭ مارت اعتدالی</string>
+    <string name="prayer_athan">%1$s اذانی</string>
+    <string name="before_prayer_athan">%2$s اذانندن %1$s مقدّم</string>
+    <string name="google_calendar_required">بر واقعه علاوه ایتمك ایچون گوگل تقویمینڭ نصب و فعال اولدیغندن امین اولڭ.</string>
+    <string name="install">نصب ایت</string>
+    <string name="device_event_source">ایشبو شخصی واقعه جهازڭزده نصب اولنان تقویمدن گلر.</string>
+    <string name="compass_traditional_directions">مزبوره/مذکوره</string>
+    <string name="compass_traditional_directions_result">مزبوره: %1$s\nمذکوره: %2$s</string>
+    <string name="north_east">قوزەی دوغو</string>
+    <string name="north_west">قوزەی باتی</string>
+    <string name="south_east">گونەی دوغو</string>
+    <string name="south_west">گونەی باتی</string>
+    <string name="below_ground">تحت الارض</string>
+    <string name="above_ground">فوق الارض</string>
+    <string name="iran_holiday_title">%1$s مناسبتيله رسمی تعطیل</string>
+    <string name="afghan_holiday_title">%1$s مناسبتيله رسمی تعطیل</string>
 </resources>

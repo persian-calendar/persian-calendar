@@ -440,4 +440,37 @@
         <item quantity="one">%1$s کال</item>
         <item quantity="other">%1$s کاله</item>
     </plurals>
+    <string name="zodiac_sign">برج</string>
+    <string name="constellation">ستوريزه ټولګه</string>
+    <string name="solar_zodiac">لمریز برج</string>
+    <string name="set_location">ځای وټاکئ</string>
+    <string name="show_moon_in_scorpio_summary">په کلیز کې په لړم کې د سپوږمۍ شتون وښایئ</string>
+    <string name="scorpio_symbol">د لړم د برج نښه</string>
+    <string name="system_theme_summary">د وسیلې تیاره بڼه او د شالید رنګونه وکاروئ</string>
+    <string name="select_font_file">د TTF یا OTF لیکبڼې دوتنه وټاکئ</string>
+    <string name="select_audio_file">د MP3 په څېر یوه غږیزه دوتنه وټاکئ</string>
+    <string name="athan_notification_permission">د اذان د زنګ لپاره د خبرتیاوو اجازه اړینه ده.</string>
+    <string name="large_day_number_summary">د میاشتې ورځ په خبرتیا کې په لویو شمېرو وښایئ</string>
+    <string name="hide_prayer_times">د لمانځه وختونه پټ کړئ</string>
+    <string name="moon_in_scorpio_sign">سپوږمۍ د لړم په برج کې ده</string>
+    <string name="moon_in_scorpio_constellation">سپوږمۍ د لړم په ستوریزه ټولګه کې ده</string>
+    <string name="moon_enters_scorpio">%1$s سپوږمۍ د لړم برج ته ننوځي</string>
+    <string name="moon_leaves_scorpio">%1$s سپوږمۍ د لړم له ستوریزې ټولګې وځي</string>
+    <string name="persian_year_equinox">په %3$s کې د %1$s لمریز هجري کال پیل، %2$s</string>
+    <string name="march_equinox_in_city">%1$s، د %2$s میلادي کال د مارچ اعتدال</string>
+    <string name="prayer_athan">د %1$s اذان</string>
+    <string name="before_prayer_athan">د %2$s له اذان څخه %1$s مخکې</string>
+    <string name="google_calendar_required">د پېښې زیاتولو لپاره ډاډ ترلاسه کړئ چې ګوګل کلیز نصب او فعال دی.</string>
+    <string name="install">نصب کړئ</string>
+    <string name="device_event_source">دا شخصي پېښه ستاسو پر وسیله له نصب شوي کلیز څخه ده.</string>
+    <string name="compass_traditional_directions">مزبوره/مذکوره</string>
+    <string name="compass_traditional_directions_result">مزبوره: %1$s\nمذکوره: %2$s</string>
+    <string name="north_east">شمال ختیځ</string>
+    <string name="north_west">شمال لوېدیځ</string>
+    <string name="south_east">سوېل ختیځ</string>
+    <string name="south_west">سوېل لوېدیځ</string>
+    <string name="below_ground">تر ځمکې لاندې</string>
+    <string name="above_ground">له ځمکې پورته</string>
+    <string name="iran_holiday_title">د %1$s په مناسبت عمومي رخصتي</string>
+    <string name="afghan_holiday_title">د %1$s په مناسبت عمومي رخصتي</string>
 </resources>

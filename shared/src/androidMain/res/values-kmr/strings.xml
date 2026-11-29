@@ -438,4 +438,37 @@
         <item quantity="one">%1$s sal</item>
         <item quantity="other">%1$s sal</item>
     </plurals>
+    <string name="zodiac_sign">Burc</string>
+    <string name="constellation">Komika stêrkan</string>
+    <string name="solar_zodiac">Burca rojê</string>
+    <string name="set_location">Cih diyar bike</string>
+    <string name="show_moon_in_scorpio_summary">Di salnameyê de nîşan bide kengî Heyv di Dûpişkê de ye</string>
+    <string name="scorpio_symbol">Nîşana stêrnasiyê ya Dûpişkê</string>
+    <string name="system_theme_summary">Moda tarî û rengên wêneyê paşxaneyê yên cîhazê bi kar bîne</string>
+    <string name="select_font_file">Peleke curetîpan a TTF an OTF hilbijêre</string>
+    <string name="select_audio_file">Peleke dengî, wek MP3, hilbijêre</string>
+    <string name="athan_notification_permission">Ji bo ku alarma bangê bixebite, destûra agahdariyan pêwîst e.</string>
+    <string name="large_day_number_summary">Roja mehê di agahdariyê de bi hejmareke mezin nîşan bide</string>
+    <string name="hide_prayer_times">Demên nimêjê veşêre</string>
+    <string name="moon_in_scorpio_sign">Heyv di burca Dûpişkê de ye</string>
+    <string name="moon_in_scorpio_constellation">Heyv di komika stêrkan a Dûpişkê de ye</string>
+    <string name="moon_enters_scorpio">%1$s Heyv dikeve burca Dûpişkê</string>
+    <string name="moon_leaves_scorpio">%1$s Heyv ji komika stêrkan a Dûpişkê derdikeve</string>
+    <string name="persian_year_equinox">Destpêka sala koçî ya rojî %1$s, %2$s, li %3$s</string>
+    <string name="march_equinox_in_city">%1$s, wekheviya Adarê ya sala %2$s ya zayînî</string>
+    <string name="prayer_athan">Banga %1$s</string>
+    <string name="before_prayer_athan">%1$s berî banga %2$s</string>
+    <string name="google_calendar_required">Ji bo lêzêdekirina bûyerê, piştrast bibe ku Salnameya Google hatiye sazkirin û çalak e.</string>
+    <string name="install">Saz bike</string>
+    <string name="device_event_source">Ev bûyera kesane ji salnameya ku li ser cîhaza te hatiye sazkirin tê.</string>
+    <string name="compass_traditional_directions">Mezbûre/Mezkûre</string>
+    <string name="compass_traditional_directions_result">Mezbûre: %1$s\nMezkûre: %2$s</string>
+    <string name="north_east">Bakurê rojhilat</string>
+    <string name="north_west">Bakurê rojava</string>
+    <string name="south_east">Başûrê rojhilat</string>
+    <string name="south_west">Başûrê rojava</string>
+    <string name="below_ground">Di bin erdê de</string>
+    <string name="above_ground">Li ser erdê</string>
+    <string name="iran_holiday_title">Betlaneya fermî bi boneya %1$s</string>
+    <string name="afghan_holiday_title">Betlaneya fermî bi boneya %1$s</string>
 </resources>

@@ -440,4 +440,37 @@
         <item quantity="one">%1$s वर्ष</item>
         <item quantity="other">%1$s वर्षहरू</item>
     </plurals>
+    <string name="zodiac_sign">राशि</string>
+    <string name="constellation">तारामण्डल</string>
+    <string name="solar_zodiac">सौर राशि</string>
+    <string name="set_location">स्थान तोक्नुहोस्</string>
+    <string name="show_moon_in_scorpio_summary">पात्रोमा चन्द्रमा वृश्चिकमा भएको समय देखाउनुहोस्</string>
+    <string name="scorpio_symbol">वृश्चिक राशिको ज्योतिषीय चिह्न</string>
+    <string name="system_theme_summary">यन्त्रको गाढा मोड र वालपेपरका रङहरू प्रयोग गर्नुहोस्</string>
+    <string name="select_font_file">TTF वा OTF फन्ट फाइल छान्नुहोस्</string>
+    <string name="select_audio_file">MP3 जस्तो अडियो फाइल छान्नुहोस्</string>
+    <string name="athan_notification_permission">अजानको अलार्म चल्न सूचनाको अनुमति चाहिन्छ।</string>
+    <string name="large_day_number_summary">सूचनामा महिनाको गते ठूलो अङ्कमा देखाउनुहोस्</string>
+    <string name="hide_prayer_times">नमाजको समय लुकाउनुहोस्</string>
+    <string name="moon_in_scorpio_sign">चन्द्रमा वृश्चिक राशिमा छ</string>
+    <string name="moon_in_scorpio_constellation">चन्द्रमा वृश्चिक तारामण्डलमा छ</string>
+    <string name="moon_enters_scorpio">%1$s चन्द्रमा वृश्चिक राशिमा प्रवेश गर्छ</string>
+    <string name="moon_leaves_scorpio">%1$s चन्द्रमा वृश्चिक तारामण्डलबाट बाहिरिन्छ</string>
+    <string name="persian_year_equinox">%3$s मा सौर हिजरी वर्ष %1$s को सुरुवात, %2$s</string>
+    <string name="march_equinox_in_city">%1$s, ईस्वी संवत् %2$s को मार्च विषुव</string>
+    <string name="prayer_athan">%1$s को अजान</string>
+    <string name="before_prayer_athan">%2$s को अजानभन्दा %1$s अघि</string>
+    <string name="google_calendar_required">कार्यक्रम थप्न Google पात्रो स्थापना गरिएको र सक्रिय रहेको सुनिश्चित गर्नुहोस्।</string>
+    <string name="install">स्थापना गर्नुहोस्</string>
+    <string name="device_event_source">यो व्यक्तिगत कार्यक्रम तपाईंको यन्त्रमा स्थापित पात्रोबाट आएको हो।</string>
+    <string name="compass_traditional_directions">मजबुरे/मजकुरे</string>
+    <string name="compass_traditional_directions_result">मजबुरे: %1$s\nमजकुरे: %2$s</string>
+    <string name="north_east">उत्तरपूर्व</string>
+    <string name="north_west">उत्तरपश्चिम</string>
+    <string name="south_east">दक्षिणपूर्व</string>
+    <string name="south_west">दक्षिणपश्चिम</string>
+    <string name="below_ground">जमिनमुनि</string>
+    <string name="above_ground">जमिनमाथि</string>
+    <string name="iran_holiday_title">%1$s को अवसरमा सार्वजनिक बिदा</string>
+    <string name="afghan_holiday_title">%1$s को अवसरमा सार्वजनिक बिदा</string>
 </resources>

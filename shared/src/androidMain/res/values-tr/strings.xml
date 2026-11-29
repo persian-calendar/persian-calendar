@@ -440,4 +440,37 @@
         <item quantity="one">%1$s yıl</item>
         <item quantity="other">%1$s yıl</item>
     </plurals>
+    <string name="zodiac_sign">Burç</string>
+    <string name="constellation">Takımyıldız</string>
+    <string name="solar_zodiac">Güneş burcu</string>
+    <string name="set_location">Konumu ayarla</string>
+    <string name="show_moon_in_scorpio_summary">Takvimde Ay’ın Akrep’te olduğu zamanı göster</string>
+    <string name="scorpio_symbol">Akrep burcunun astrolojik simgesi</string>
+    <string name="system_theme_summary">Cihazın koyu modunu ve duvar kâğıdı renklerini kullan</string>
+    <string name="select_font_file">TTF veya OTF yazı tipi dosyası seçin</string>
+    <string name="select_audio_file">MP3 gibi bir ses dosyası seçin</string>
+    <string name="athan_notification_permission">Ezan alarmının çalışması için bildirim izni gerekir.</string>
+    <string name="large_day_number_summary">Bildirimde ayın gününü büyük rakamlarla göster</string>
+    <string name="hide_prayer_times">Namaz vakitlerini gizle</string>
+    <string name="moon_in_scorpio_sign">Ay Akrep burcunda</string>
+    <string name="moon_in_scorpio_constellation">Ay Akrep Takımyıldızı’nda</string>
+    <string name="moon_enters_scorpio">%1$s — Ay Akrep burcuna giriyor</string>
+    <string name="moon_leaves_scorpio">%1$s — Ay Akrep Takımyıldızı’ndan çıkıyor</string>
+    <string name="persian_year_equinox">%3$s için Hicrî Şemsî %1$s yılının başlangıcı, %2$s</string>
+    <string name="march_equinox_in_city">%1$s, MS %2$s Mart ekinoksu</string>
+    <string name="prayer_athan">%1$s ezanı</string>
+    <string name="before_prayer_athan">%2$s ezanından %1$s önce</string>
+    <string name="google_calendar_required">Etkinlik eklemek için Google Takvim’in yüklü ve etkin olduğundan emin olun.</string>
+    <string name="install">Yükle</string>
+    <string name="device_event_source">Bu kişisel etkinlik cihazınızda yüklü takvimden geliyor.</string>
+    <string name="compass_traditional_directions">Mezbure/Mezkûre</string>
+    <string name="compass_traditional_directions_result">Mezbure: %1$s\nMezkûre: %2$s</string>
+    <string name="north_east">Kuzeydoğu</string>
+    <string name="north_west">Kuzeybatı</string>
+    <string name="south_east">Güneydoğu</string>
+    <string name="south_west">Güneybatı</string>
+    <string name="below_ground">Yer altında</string>
+    <string name="above_ground">Yer üstünde</string>
+    <string name="iran_holiday_title">%1$s dolayısıyla resmî tatil</string>
+    <string name="afghan_holiday_title">%1$s dolayısıyla resmî tatil</string>
 </resources>

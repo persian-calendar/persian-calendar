@@ -440,4 +440,37 @@
         <item quantity="one">%1$s année</item>
         <item quantity="other">%1$s années</item>
     </plurals>
+    <string name="zodiac_sign">Signe du zodiaque</string>
+    <string name="constellation">Constellation</string>
+    <string name="solar_zodiac">Zodiaque solaire</string>
+    <string name="set_location">Définir le lieu</string>
+    <string name="show_moon_in_scorpio_summary">Afficher la Lune en Scorpion dans le calendrier</string>
+    <string name="scorpio_symbol">Symbole astrologique du Scorpion</string>
+    <string name="system_theme_summary">Utiliser le mode sombre et les couleurs du fond d’écran de l’appareil</string>
+    <string name="select_font_file">Choisir un fichier de police TTF ou OTF</string>
+    <string name="select_audio_file">Choisir un fichier audio, par exemple un MP3</string>
+    <string name="athan_notification_permission">L’autorisation d’envoyer des notifications est nécessaire pour l’alarme de l’appel à la prière.</string>
+    <string name="large_day_number_summary">Afficher le jour du mois en gros caractères dans la notification</string>
+    <string name="hide_prayer_times">Masquer les horaires de prière</string>
+    <string name="moon_in_scorpio_sign">Lune dans le signe du Scorpion</string>
+    <string name="moon_in_scorpio_constellation">Lune dans la constellation du Scorpion</string>
+    <string name="moon_enters_scorpio">%1$s — La Lune entre dans le signe du Scorpion</string>
+    <string name="moon_leaves_scorpio">%1$s — La Lune quitte la constellation du Scorpion</string>
+    <string name="persian_year_equinox">Début de l’année %1$s du calendrier de l’Hégire solaire, %2$s, à %3$s</string>
+    <string name="march_equinox_in_city">%1$s, équinoxe de mars de l’an %2$s de notre ère</string>
+    <string name="prayer_athan">Appel à la prière de %1$s</string>
+    <string name="before_prayer_athan">%1$s avant l’appel à la prière de %2$s</string>
+    <string name="google_calendar_required">Pour ajouter un événement, vérifiez que Google Agenda est installé et activé.</string>
+    <string name="install">Installer</string>
+    <string name="device_event_source">Cet événement personnel provient du calendrier installé sur votre appareil.</string>
+    <string name="compass_traditional_directions">Mazbureh/Mazkureh</string>
+    <string name="compass_traditional_directions_result">Mazbureh: %1$s\nMazkureh: %2$s</string>
+    <string name="north_east">Nord-est</string>
+    <string name="north_west">Nord-ouest</string>
+    <string name="south_east">Sud-est</string>
+    <string name="south_west">Sud-ouest</string>
+    <string name="below_ground">Sous terre</string>
+    <string name="above_ground">Au-dessus du sol</string>
+    <string name="iran_holiday_title">Jour férié à l’occasion de %1$s</string>
+    <string name="afghan_holiday_title">Jour férié à l’occasion de %1$s</string>
 </resources>

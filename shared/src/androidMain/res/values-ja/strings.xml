@@ -429,4 +429,37 @@
     <plurals name="years">
         <item quantity="other">%1$s 年</item>
     </plurals>
+    <string name="zodiac_sign">黄道十二宮</string>
+    <string name="constellation">星座</string>
+    <string name="solar_zodiac">太陽の黄道十二宮</string>
+    <string name="set_location">位置を設定</string>
+    <string name="show_moon_in_scorpio_summary">カレンダーに月がさそり座にある期間を表示</string>
+    <string name="scorpio_symbol">天蠍宮の占星術記号</string>
+    <string name="system_theme_summary">端末のダークモードと壁紙の色に合わせる</string>
+    <string name="select_font_file">TTF または OTF のフォントファイルを選択</string>
+    <string name="select_audio_file">MP3 などの音声ファイルを選択</string>
+    <string name="athan_notification_permission">アザーンのアラームを鳴らすには通知の許可が必要です。</string>
+    <string name="large_day_number_summary">通知に日付の日を大きな数字で表示</string>
+    <string name="hide_prayer_times">礼拝時刻を非表示</string>
+    <string name="moon_in_scorpio_sign">月は天蠍宮にあります</string>
+    <string name="moon_in_scorpio_constellation">月はさそり座にあります</string>
+    <string name="moon_enters_scorpio">%1$s 月が天蠍宮に入ります</string>
+    <string name="moon_leaves_scorpio">%1$s 月がさそり座を出ます</string>
+    <string name="persian_year_equinox">%3$sでの太陽ヒジュラ暦%1$s年の始まり（%2$s）</string>
+    <string name="march_equinox_in_city">%1$s、西暦%2$s年3月の春分</string>
+    <string name="prayer_athan">%1$sのアザーン</string>
+    <string name="before_prayer_athan">%2$sのアザーンの%1$s前</string>
+    <string name="google_calendar_required">予定を追加するには、Google カレンダーがインストールされ、有効になっていることを確認してください。</string>
+    <string name="install">インストール</string>
+    <string name="device_event_source">この個人の予定は、端末にインストールされているカレンダーのものです。</string>
+    <string name="compass_traditional_directions">マズブーレ/マズクーレ</string>
+    <string name="compass_traditional_directions_result">マズブーレ: %1$s\nマズクーレ: %2$s</string>
+    <string name="north_east">北東</string>
+    <string name="north_west">北西</string>
+    <string name="south_east">南東</string>
+    <string name="south_west">南西</string>
+    <string name="below_ground">地下</string>
+    <string name="above_ground">地上</string>
+    <string name="iran_holiday_title">%1$sに伴う祝日</string>
+    <string name="afghan_holiday_title">%1$sに伴う祝日</string>
 </resources>

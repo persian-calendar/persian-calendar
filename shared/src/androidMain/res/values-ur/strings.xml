@@ -441,4 +441,37 @@
         <item quantity="one">%1$s سال</item>
         <item quantity="other">%1$s سال</item>
     </plurals>
+    <string name="zodiac_sign">برج</string>
+    <string name="constellation">مجمع النجوم</string>
+    <string name="solar_zodiac">شمسی برج</string>
+    <string name="set_location">مقام مقرر کریں</string>
+    <string name="show_moon_in_scorpio_summary">تقویم میں قمر در عقرب دکھائیں</string>
+    <string name="scorpio_symbol">برج عقرب کی نجومی علامت</string>
+    <string name="system_theme_summary">آلے کے ڈارک موڈ اور وال پیپر کے رنگ استعمال کریں</string>
+    <string name="select_font_file">TTF یا OTF فونٹ فائل منتخب کریں</string>
+    <string name="select_audio_file">کوئی آڈیو فائل منتخب کریں، مثلاً MP3</string>
+    <string name="athan_notification_permission">اذان کا الارم چلانے کے لیے اطلاعات کی اجازت درکار ہے۔</string>
+    <string name="large_day_number_summary">اطلاع میں مہینے کی تاریخ بڑے ہندسوں میں دکھائیں</string>
+    <string name="hide_prayer_times">نماز کے اوقات چھپائیں</string>
+    <string name="moon_in_scorpio_sign">چاند برج عقرب میں ہے</string>
+    <string name="moon_in_scorpio_constellation">چاند مجمع النجوم عقرب میں ہے</string>
+    <string name="moon_enters_scorpio">%1$s چاند برج عقرب میں داخل ہوتا ہے</string>
+    <string name="moon_leaves_scorpio">%1$s چاند مجمع النجوم عقرب سے نکلتا ہے</string>
+    <string name="persian_year_equinox">%3$s میں شمسی ہجری سال %1$s، %2$s کا آغاز</string>
+    <string name="march_equinox_in_city">%1$s، مارچ %2$s عیسوی کا اعتدال</string>
+    <string name="prayer_athan">%1$s کی اذان</string>
+    <string name="before_prayer_athan">%2$s کی اذان سے %1$s پہلے</string>
+    <string name="google_calendar_required">واقعہ شامل کرنے کے لیے یقینی بنائیں کہ گوگل کیلنڈر نصب اور فعال ہے۔</string>
+    <string name="install">نصب کریں</string>
+    <string name="device_event_source">یہ ذاتی واقعہ آپ کے آلے پر نصب تقویم سے آیا ہے۔</string>
+    <string name="compass_traditional_directions">مزبورہ/مذکورہ</string>
+    <string name="compass_traditional_directions_result">مزبورہ: %1$s\nمذکورہ: %2$s</string>
+    <string name="north_east">شمال مشرق</string>
+    <string name="north_west">شمال مغرب</string>
+    <string name="south_east">جنوب مشرق</string>
+    <string name="south_west">جنوب مغرب</string>
+    <string name="below_ground">زیر زمین</string>
+    <string name="above_ground">سطح زمین سے اوپر</string>
+    <string name="iran_holiday_title">%1$s کے موقع پر عام تعطیل</string>
+    <string name="afghan_holiday_title">%1$s کے موقع پر عام تعطیل</string>
 </resources>

@@ -438,4 +438,37 @@
         <item quantity="one">%1$s ஆண்டு</item>
         <item quantity="other">%1$s ஆண்டுகள்</item>
     </plurals>
+    <string name="zodiac_sign">இராசி</string>
+    <string name="constellation">விண்மீன் குழாம்</string>
+    <string name="solar_zodiac">சூரிய இராசி</string>
+    <string name="set_location">இருப்பிடத்தை அமை</string>
+    <string name="show_moon_in_scorpio_summary">நிலவு விருச்சிகத்தில் இருக்கும் காலத்தை நாட்காட்டியில் காட்டு</string>
+    <string name="scorpio_symbol">விருச்சிக இராசியின் சோதிடக் குறியீடு</string>
+    <string name="system_theme_summary">சாதனத்தின் இருண்ட பயன்முறையையும் பின்னணிப் படத்தின் நிறங்களையும் பயன்படுத்து</string>
+    <string name="select_font_file">TTF அல்லது OTF எழுத்துருக் கோப்பைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="select_audio_file">MP3 போன்ற ஓர் ஒலிக்கோப்பைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="athan_notification_permission">தொழுகை அழைப்புக்கான அலாரம் செயல்பட அறிவிப்பு அனுமதி தேவை.</string>
+    <string name="large_day_number_summary">அறிவிப்பில் மாதத்தின் தேதியைப் பெரிய எண்ணாகக் காட்டு</string>
+    <string name="hide_prayer_times">தொழுகை நேரங்களை மறை</string>
+    <string name="moon_in_scorpio_sign">விருச்சிக இராசியில் நிலவு</string>
+    <string name="moon_in_scorpio_constellation">விருச்சிக விண்மீன் குழாமில் நிலவு</string>
+    <string name="moon_enters_scorpio">%1$s நிலவு விருச்சிக இராசிக்குள் நுழைகிறது</string>
+    <string name="moon_leaves_scorpio">%1$s நிலவு விருச்சிக விண்மீன் குழாமிலிருந்து வெளியேறுகிறது</string>
+    <string name="persian_year_equinox">%3$s நகரில் சூரிய ஹிஜ்ரி ஆண்டு %1$s தொடக்கம், %2$s</string>
+    <string name="march_equinox_in_city">%1$s, பொ.ஆ. %2$s மார்ச் சமநாள்</string>
+    <string name="prayer_athan">%1$s தொழுகை அழைப்பு</string>
+    <string name="before_prayer_athan">%2$s தொழுகை அழைப்புக்கு %1$s முன்பு</string>
+    <string name="google_calendar_required">நிகழ்வைச் சேர்க்க, Google Calendar நிறுவப்பட்டு இயக்கப்பட்டுள்ளதை உறுதிசெய்யவும்.</string>
+    <string name="install">நிறுவு</string>
+    <string name="device_event_source">இந்தத் தனிப்பட்ட நிகழ்வு உங்கள் சாதனத்தில் நிறுவப்பட்டுள்ள நாட்காட்டியிலிருந்து வந்தது.</string>
+    <string name="compass_traditional_directions">மஸ்பூரே/மஸ்கூரே</string>
+    <string name="compass_traditional_directions_result">மஸ்பூரே: %1$s\nமஸ்கூரே: %2$s</string>
+    <string name="north_east">வடகிழக்கு</string>
+    <string name="north_west">வடமேற்கு</string>
+    <string name="south_east">தென்கிழக்கு</string>
+    <string name="south_west">தென்மேற்கு</string>
+    <string name="below_ground">நிலத்தடியில்</string>
+    <string name="above_ground">தரைக்கு மேலே</string>
+    <string name="iran_holiday_title">%1$s முன்னிட்டு பொது விடுமுறை</string>
+    <string name="afghan_holiday_title">%1$s முன்னிட்டு பொது விடுமுறை</string>
 </resources>
