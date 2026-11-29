@@ -122,8 +122,9 @@ fun QrView(
                     0f, 0f, size.toFloat(), size.toFloat(),
                     Paint().also { it.color = surfaceColor },
                 )
-                canvas.scale(1 - 64f / size)
-                drawQr(canvas, size.toFloat())
+                val margin = 4f * size / (qr.size + 8)
+                canvas.translate(margin, margin)
+                drawQr(canvas, size - 2 * margin)
             }
             shareFacilitator.shareImageBitmap(imageBitmap)
         }
