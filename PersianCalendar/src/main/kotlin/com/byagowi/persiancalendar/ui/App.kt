@@ -129,7 +129,7 @@ import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun App(intentStartDestination: String?, initialJdn: Jdn? = null, finish: () -> Unit) {
+fun App(intentStartDestination: String?, initialJdn: Jdn? = null, newIntentCount: Int = 0, finish: () -> Unit) {
     val backStack = rememberNavBackStack(Screen.fromName(intentStartDestination))
     val railState = rememberWideNavigationRailState()
     // Display time and provider invalidation have different lifetimes and causes.
@@ -140,6 +140,12 @@ fun App(intentStartDestination: String?, initialJdn: Jdn? = null, finish: () -> 
     AppNavigationRail(now, railState, backStack, finish)
     SharedTransitionLayout {
         var bringDayCommand by rememberSaveable { mutableStateOf(initialJdn) }
+        LaunchedEffect(newIntentCount) {
+            if (newIntentCount > 0 && initialJdn != null) {
+                if (backStack.lastOrNull() != Screen.Calendar) backStack.add(Screen.Calendar)
+                bringDayCommand = initialJdn
+            }
+        }
         val commandBringDay: (Jdn) -> Unit = { day -> bringDayCommand = day }
         val coroutineScope = rememberCoroutineScope()
         val openNavigationRail: () -> Unit = { coroutineScope.launch { railState.expand() } }

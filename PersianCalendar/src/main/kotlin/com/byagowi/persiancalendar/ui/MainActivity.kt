@@ -27,6 +27,14 @@ import com.byagowi.persiancalendar.utils.startWorker
 import com.byagowi.persiancalendar.utils.update
 
 class MainActivity : BaseActivity() {
+    private val newIntentCount = mutableIntStateOf(0)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        ++newIntentCount.intValue
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Just to make sure we have an initial transparent system bars
         // They are tweaked later with project's theme matching values
@@ -73,7 +81,7 @@ class MainActivity : BaseActivity() {
                 }
 
                 val initialJdn = initialDayFromIntent(intent)
-                App(intent?.action, initialJdn, ::finish)
+                App(intent?.action, initialJdn, newIntentCount.intValue, ::finish)
             }
         }
 
