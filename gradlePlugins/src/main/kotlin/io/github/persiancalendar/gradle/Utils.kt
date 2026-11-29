@@ -10,18 +10,19 @@ import java.io.File
 internal fun generatedAppSourceDir(project: Project): Provider<Directory> =
     project.layout.buildDirectory.dir("generated/source/appsrc/main")
 
-internal data class GitResult(val output: String, val exitCode: Int)
+internal data class GitResult(val output: String, val exitCode: Int, val diagnostic: String)
 
 internal fun ExecOperations.gitResult(dir: File?, vararg args: String): GitResult {
     val out = ByteArrayOutputStream()
+    val errors = ByteArrayOutputStream()
     val result = this.exec {
         if (dir != null) workingDir(dir)
         commandLine(listOf("git") + args)
         standardOutput = out
-        errorOutput = ByteArrayOutputStream()
+        errorOutput = errors
         isIgnoreExitValue = true
     }
-    return GitResult(out.toString().trimEnd(), result.exitValue)
+    return GitResult(out.toString().trimEnd(), result.exitValue, errors.toString().trimEnd())
 }
 
 internal fun ExecOperations.git(dir: File?, vararg args: String): String =
