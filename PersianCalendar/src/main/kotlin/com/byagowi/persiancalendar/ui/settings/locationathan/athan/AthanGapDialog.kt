@@ -25,6 +25,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.athan_gap_summary
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.utils.preferences
+import com.byagowi.persiancalendar.utils.validAthanGap
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -37,22 +38,23 @@ fun AthanGapDialog(
     var minutes by rememberSaveable {
         mutableStateOf(
             context.preferences.getString(PREF_ATHAN_GAP, null)?.let {
-                val numeral = numeral.parseDouble(it) ?: return@let "0"
+                val numeral = numeral.parseDouble(it).validAthanGap() ?: return@let "0"
                 if (numeral % 1.0 == 0.0) "${numeral.roundToInt()}" else it
             } ?: "0",
         )
     }
+    val gap = numeral.parseDouble(minutes).validAthanGap()
     AppDialog(
         modifier = modifier,
         title = { Text(stringResource(Res.string.athan_gap_summary)) },
         onDismissRequest = onDismissRequest,
         confirmButton = {
             TextButton(
+                enabled = gap != null,
                 onClick = {
                     onDismissRequest()
-                    val value = numeral.parseDouble(minutes)
-                    if (value != null) context.preferences.edit {
-                        putString(PREF_ATHAN_GAP, "$value")
+                    if (gap != null) context.preferences.edit {
+                        putString(PREF_ATHAN_GAP, "$gap")
                     }
                 },
             ) { Text(stringResource(Res.string.accept)) }
@@ -64,7 +66,7 @@ fun AthanGapDialog(
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             TextField(
                 modifier = Modifier.fillMaxWidth(),
-                isError = numeral.parseDouble(minutes) == null,
+                isError = gap == null,
                 value = numeral.format(minutes, isInEdit = true),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 onValueChange = { minutes = it },

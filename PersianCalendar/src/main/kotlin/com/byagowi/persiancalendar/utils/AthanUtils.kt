@@ -94,9 +94,11 @@ fun getEnabledAlarms(context: Context): Set<PrayTime> {
         .splitFilterNotEmpty(",").mapNotNull { PrayTime.fromName(it) }.toSet()
 }
 
+internal fun Double?.validAthanGap() = this?.takeIf { it in -1440.0..1440.0 }
+
 fun scheduleAlarms(context: Context) {
     val enabledAlarms = getEnabledAlarms(context).takeIf { it.isNotEmpty() } ?: return
-    val athanGap = (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull()
+    val athanGap = (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull().validAthanGap()
         ?: .0).minutes.inWholeMilliseconds
 
     val date = GregorianCalendar()
