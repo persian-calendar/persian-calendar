@@ -749,14 +749,13 @@ class DeviceCalendarEventsCache internal constructor(
                 }
             }
         }
-        val error = result.exceptionOrNull()
-        return when {
-            error == null -> CalendarProviderState(
+        return when (val error = result.exceptionOrNull()) {
+            null -> CalendarProviderState(
                 result.getOrThrow(), CalendarProviderStatus.Ready,
             )
 
-            error is CancellationException -> null
-            error is SecurityException -> CalendarProviderState(
+            is CancellationException -> null
+            is SecurityException -> CalendarProviderState(
                 emptyResult, CalendarProviderStatus.PermissionDenied, error,
             )
 
