@@ -41,7 +41,7 @@ class MonthTileService : TileService() {
         events: MutableList<EventBuilders.TileInteractionEvent?>,
     ): ListenableFuture<Void?> {
         if (events.any { it?.eventType == EventBuilders.TileInteractionEvent.ENTER }) {
-            getUpdater(this).requestUpdate(MainTileService::class.java)
+            getUpdater(this).requestUpdate(MonthTileService::class.java)
         }
         return super.onRecentInteractionEventsAsync(events)
     }
