@@ -55,10 +55,18 @@ class EventsTest {
         )
 
         assertEquals(
-            1, repository.getEvents(Jdn(PersianDate(1400, 12, 24)), DeviceCalendarEventsStore.empty()).size,
+            1,
+            repository.getEvents(
+                Jdn(PersianDate(1400, 12, 24)),
+                DeviceCalendarEventsStore.empty(),
+            ).size,
         )
         assertEquals(
-            1, repository.getEvents(Jdn(PersianDate(1400, 12, 14)), DeviceCalendarEventsStore.empty()).size,
+            1,
+            repository.getEvents(
+                Jdn(PersianDate(1400, 12, 14)),
+                DeviceCalendarEventsStore.empty(),
+            ).size,
         )
     }
 

@@ -37,7 +37,7 @@ class QrTests {
                     val second = !result[row * 2, it]
                     if (first) (if (second) "█" else "▀") else (if (second) "▄" else " ")
                 } + "█"
-            }
+            },
         )
     }
 }

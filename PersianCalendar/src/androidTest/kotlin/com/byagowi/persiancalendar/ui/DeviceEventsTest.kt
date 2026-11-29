@@ -35,12 +35,21 @@ class DeviceEventsTest {
             color = "", time = null,
         )
         val intent = Intent().withOccurrence(occurrence)
-        assertEquals(occurrence.interval.beginMillis, intent.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, -1))
-        assertEquals(occurrence.interval.endMillis, intent.getLongExtra(CalendarContract.EXTRA_EVENT_END_TIME, -1))
+        assertEquals(
+            occurrence.interval.beginMillis,
+            intent.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, -1),
+        )
+        assertEquals(
+            occurrence.interval.endMillis,
+            intent.getLongExtra(CalendarContract.EXTRA_EVENT_END_TIME, -1),
+        )
 
         val deviceEvents = DeviceCalendarEventsStore(listOf(occurrence))
         (12..14).forEach { day ->
-            assertSame(occurrence, repository.getEvents(Jdn(CivilDate(2026, 10, day)), deviceEvents).single())
+            assertSame(
+                occurrence,
+                repository.getEvents(Jdn(CivilDate(2026, 10, day)), deviceEvents).single(),
+            )
         }
         assertTrue(repository.getEvents(Jdn(CivilDate(2026, 10, 15)), deviceEvents).isEmpty())
         val annual = CalendarEvent.GregorianCalendarEvent(
@@ -52,7 +61,10 @@ class DeviceEventsTest {
                 CivilDate(year, 10, 12), repository.irregularCalendarEventsStore, deviceEvents,
             )
             assertTrue(events.any { it === annual })
-            assertEquals(if (year == 2026) 1 else 0, events.count { it is CalendarEvent.DeviceCalendarEvent })
+            assertEquals(
+                if (year == 2026) 1 else 0,
+                events.count { it is CalendarEvent.DeviceCalendarEvent },
+            )
         }
     }
 }
