@@ -44,10 +44,11 @@ internal sealed interface Value {
         fun detailedFormat(): String {
             if (unit != "s") return toString()
             return buildString {
-                var remaining = value
+                if (value < 0) append('-')
+                var remaining = kotlin.math.abs(value)
                 for ((symbol, seconds) in timeUnits) {
-                    if (isNotEmpty()) append(' ')
-                    append(formatNumber(floor(remaining / seconds)))
+                    if (length > 1) append(' ')
+                    append(formatNumber(if (symbol == "s") remaining else floor(remaining / seconds)))
                     append(symbol)
                     remaining %= seconds
                 }
