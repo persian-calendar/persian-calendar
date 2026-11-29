@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.global.configureCalendarsAndLoadEvents
 import com.byagowi.persiancalendar.global.updateStoredPreference
+import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.settings.SettingsScreen
 import com.byagowi.persiancalendar.ui.settings.SettingsTab
 import com.byagowi.persiancalendar.utils.preferences
@@ -27,6 +28,7 @@ class SettingsLanguageSwitchCrashTest {
         composeTestRule.setContent {
             NavigationMock {
                 SettingsScreen(
+                    deviceEventsCache = rememberDeviceCalendarEventsCache(),
                     openNavigationRail = {},
                     navigateToMap = {},
                     initialTab = SettingsTab.InterfaceCalendar,

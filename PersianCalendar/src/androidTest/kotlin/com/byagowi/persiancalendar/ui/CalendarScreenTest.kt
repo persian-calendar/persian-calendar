@@ -21,8 +21,7 @@ class CalendarScreenTest {
         composeTestRule.setContent {
             NavigationMock {
                 CalendarScreen(
-                    deviceCalendarEventsCache = rememberDeviceCalendarEventsCache(0),
-                    refreshCalendar = {},
+                    deviceCalendarEventsCache = rememberDeviceCalendarEventsCache(),
                     bringDayCommand = null,
                     clearBringDayCommand = {},
                     openNavigationRail = {},

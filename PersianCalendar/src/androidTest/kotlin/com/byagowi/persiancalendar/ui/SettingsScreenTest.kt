@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar.ui
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.settings.SettingsScreen
 import com.byagowi.persiancalendar.ui.settings.SettingsTab
 import org.junit.Rule
@@ -15,11 +16,12 @@ class SettingsScreenTest {
         composeTestRule.setContent {
             NavigationMock {
                 SettingsScreen(
-                    {},
-                    {},
-                    SettingsTab.InterfaceCalendar,
-                    "",
-                    "",
+                    deviceEventsCache = rememberDeviceCalendarEventsCache(),
+                    openNavigationRail = {},
+                    navigateToMap = {},
+                    initialTab = SettingsTab.InterfaceCalendar,
+                    destination = "",
+                    destinationItem = "",
                 )
             }
         }
@@ -30,11 +32,12 @@ class SettingsScreenTest {
         composeTestRule.setContent {
             NavigationMock {
                 SettingsScreen(
-                    {},
-                    {},
-                    SettingsTab.WidgetNotification,
-                    "",
-                    "",
+                    deviceEventsCache = rememberDeviceCalendarEventsCache(),
+                    openNavigationRail = {},
+                    navigateToMap = {},
+                    initialTab = SettingsTab.WidgetNotification,
+                    destination = "",
+                    destinationItem = "",
                 )
             }
         }
@@ -45,11 +48,12 @@ class SettingsScreenTest {
         composeTestRule.setContent {
             NavigationMock {
                 SettingsScreen(
-                    {},
-                    {},
-                    SettingsTab.LocationAthan,
-                    "",
-                    "",
+                    deviceEventsCache = rememberDeviceCalendarEventsCache(),
+                    openNavigationRail = {},
+                    navigateToMap = {},
+                    initialTab = SettingsTab.LocationAthan,
+                    destination = "",
+                    destinationItem = "",
                 )
             }
         }
