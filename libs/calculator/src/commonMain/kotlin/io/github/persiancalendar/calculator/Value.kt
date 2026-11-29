@@ -43,13 +43,19 @@ internal sealed interface Value {
 
         fun detailedFormat(): String {
             if (unit != "s") return toString()
-            return timeUnits.toList().fold("" to value) { (result, reminder), unit ->
-                // Through formatNumber rather than toInt(), which saturates: a billion days
-                // used to come out as 2147483647 d.
-                result + formatNumber(floor(reminder / unit.second)) + unit.first + " " to
-                        reminder % unit.second
-            }.first.trim() + "\n" + timeUnits.map { "${formatNumber(value / it.value)} ${it.key}" }
-                .joinToString("\n")
+            return buildString {
+                var remaining = value
+                for ((symbol, seconds) in timeUnits) {
+                    if (isNotEmpty()) append(' ')
+                    append(formatNumber(floor(remaining / seconds)))
+                    append(symbol)
+                    remaining %= seconds
+                }
+                for ((symbol, seconds) in timeUnits) {
+                    append('\n')
+                    append("${formatNumber(value / seconds)} $symbol")
+                }
+            }
         }
     }
 
