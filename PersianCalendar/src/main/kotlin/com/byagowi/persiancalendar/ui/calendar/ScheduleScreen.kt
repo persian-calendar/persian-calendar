@@ -208,7 +208,8 @@ fun SharedTransitionScope.ScheduleScreen(
 
                         fun showPrintReport(isWholeYear: Boolean = false) {
                             closeMenu()
-                            val date = firstVisibleItemJdn on mainCalendar
+                            val visibleDate = firstVisibleItemJdn on mainCalendar
+                            val date = mainCalendar.createDate(visibleDate.year, visibleDate.month, 1)
                             val settings = deviceCalendarQuerySettings()
                             val dates =
                                 if (isWholeYear) (1..date.calendar.getYearMonths(date.year)).map {
