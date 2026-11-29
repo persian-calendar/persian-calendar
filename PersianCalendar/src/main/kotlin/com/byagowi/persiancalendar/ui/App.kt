@@ -39,7 +39,6 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -140,159 +139,161 @@ fun App(intentStartDestination: String?, initialJdn: Jdn? = null, finish: () -> 
     LockOrientationForCompassAndLevel(backStack)
     AppNavigationRail(now, railState, backStack, finish)
     SharedTransitionLayout {
-            var bringDayCommand by rememberSaveable { mutableStateOf(initialJdn) }
-            val commandBringDay: (Jdn) -> Unit = { day -> bringDayCommand = day }
-            val coroutineScope = rememberCoroutineScope()
-            val openNavigationRail: () -> Unit = { coroutineScope.launch { railState.expand() } }
-            val navigateUp: () -> Unit = {
-                // Don't simplify this and make sure it's used in NavDisplay's onBack.
-                if (backStack.size < 2) finish() else backStack.removeLastOrNull()
-            }
-            val navigateToHolidaysSettings: (String?) -> Unit = { item ->
-                backStack += Screen.Settings(
-                    tab = SettingsTab.InterfaceCalendar,
-                    settings = PREF_HOLIDAY_TYPES,
-                    settingsItem = item,
-                )
-            }
-            val navigateToCalendarsPrioritySettings = {
-                backStack += Screen.Settings(
-                    tab = SettingsTab.InterfaceCalendar,
-                    settings = PREF_MAIN_CALENDAR_KEY,
-                )
-            }
-
-            NavDisplay(
-                backStack = backStack,
-                onBack = navigateUp,
-                predictivePopTransitionSpec = {
-                    ContentTransform(fadeIn(), fadeOut())
-                },
-                entryProvider = entryProvider {
-                    entry<Screen.Calendar> {
-                        CalendarScreen(
-                            deviceCalendarEventsCache = deviceEventsCache,
-                                bringDayCommand = bringDayCommand,
-                            clearBringDayCommand = { bringDayCommand = null },
-                            openNavigationRail = openNavigationRail,
-                            navigateToHolidaysSettings = navigateToHolidaysSettings,
-                            navigateToSettingsLocationTabSetAthanAlarm = {
-                                backStack += Screen.Settings(
-                                    tab = SettingsTab.LocationAthan,
-                                    settings = PREF_ATHAN_ALARM,
-                                )
-                            },
-                            navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
-                            navigateToSchedule = { day -> backStack += Screen.Schedule(day = day) },
-                            navigateToWeek = { day -> backStack += Screen.Week(day = day) },
-                            navigateToMonthView = { day -> backStack += Screen.Month(day = day) },
-                            navigateToSettingsLocationTab = {
-                                backStack += Screen.Settings(tab = SettingsTab.LocationAthan)
-                            },
-                            navigateToAstronomy = { day -> backStack += Screen.Astronomy(day = day) },
-                            today = today,
-                            now = now,
-                        )
-                    }
-                    entry<Screen.Month> {
-                        MonthScreen(
-                            navigateUp = navigateUp,
-                            initiallySelectedDay = it.day,
-                            today = today,
-                            deviceCalendarEventsCache = deviceEventsCache,
-                                commandBringDay = commandBringDay,
-                        )
-                    }
-                    entry<Screen.Schedule> {
-                        ScheduleScreen(
-                            deviceCalendarEventsCache = deviceEventsCache,
-                                commandBringDay = commandBringDay,
-                            navigateToHolidaysSettings = navigateToHolidaysSettings,
-                            navigateUp = navigateUp,
-                            initiallySelectedDay = it.day,
-                            today = today,
-                        )
-                    }
-                    entry<Screen.Week> {
-                        WeekScreen(
-                            deviceCalendarEventsCache = deviceEventsCache,
-                                commandBringDay = commandBringDay,
-                            navigateToHolidaysSettings = navigateToHolidaysSettings,
-                            initiallySelectedDay = it.day,
-                            navigateUp = navigateUp,
-                            today = today,
-                            now = now,
-                        )
-                    }
-                    entry<Screen.Converter> {
-                        ConverterScreen(
-                            openNavigationRail = openNavigationRail,
-                            navigateToAstronomy = { day -> backStack += Screen.Astronomy(day = day) },
-                            navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
-                            noBackStackAction = navigateUp.takeIf { backStack.size < 2 },
-                            today = today,
-                        )
-                    }
-                    entry<Screen.Compass> {
-                        CompassScreen(
-                            openNavigationRail = openNavigationRail,
-                            navigateToLevel = { backStack += Screen.Level },
-                            navigateToMap = { backStack += Screen.Map() },
-                            navigateToSettingsLocationTab = {
-                                backStack += Screen.Settings(tab = SettingsTab.LocationAthan)
-                            },
-                            noBackStackAction = navigateUp.takeIf { backStack.size < 2 },
-                            today = today,
-                            now = now,
-                        )
-                    }
-                    entry<Screen.Level> {
-                        LevelScreen(
-                            navigateUp = navigateUp,
-                            navigateToCompass = { backStack += Screen.Compass },
-                        )
-                    }
-                    entry<Screen.Astronomy> {
-                        AstronomyScreen(
-                            openNavigationRail = openNavigationRail,
-                            navigateToMap = { time -> backStack += Screen.Map(time = time) },
-                            initialTime = rememberSaveable {
-                                it.day?.toGregorianCalendar()?.timeInMillis
-                                    ?: System.currentTimeMillis()
-                            },
-                            today = today,
-                            noBackStackAction = navigateUp.takeIf { backStack.size < 2 },
-                        )
-                    }
-                    entry<Screen.Map> {
-                        MapScreen(
-                            navigateUp = navigateUp,
-                            fromSettings = it.fromSettings,
-                            initialTime = remember { it.time ?: System.currentTimeMillis() },
-                            today = today,
-                        )
-                    }
-                    entry<Screen.Settings> {
-                        SettingsScreen(
-                            openNavigationRail = openNavigationRail,
-                            deviceEventsCache = deviceEventsCache,
-                            navigateToMap = { backStack += Screen.Map(fromSettings = true) },
-                            initialTab = it.tab,
-                            destination = it.settings,
-                            destinationItem = it.settingsItem,
-                        )
-                    }
-                    entry<Screen.About> {
-                        AboutScreen(
-                            openNavigationRail = openNavigationRail,
-                            navigateToLicenses = { backStack += Screen.Licenses },
-                            navigateToDeviceInformation = { backStack += Screen.Device },
-                        )
-                    }
-                    entry<Screen.Licenses> { LicensesScreen(navigateUp = navigateUp) }
-                    entry<Screen.Device> { DeviceInformationScreen(navigateUp = navigateUp) }
-                },
+        var bringDayCommand by rememberSaveable { mutableStateOf(initialJdn) }
+        val commandBringDay: (Jdn) -> Unit = { day -> bringDayCommand = day }
+        val coroutineScope = rememberCoroutineScope()
+        val openNavigationRail: () -> Unit = { coroutineScope.launch { railState.expand() } }
+        val navigateUp: () -> Unit = {
+            // Don't simplify this and make sure it's used in NavDisplay's onBack.
+            if (backStack.size < 2) finish() else backStack.removeLastOrNull()
+        }
+        val navigateToHolidaysSettings: (String?) -> Unit = { item ->
+            backStack += Screen.Settings(
+                tab = SettingsTab.InterfaceCalendar,
+                settings = PREF_HOLIDAY_TYPES,
+                settingsItem = item,
             )
+        }
+        val navigateToCalendarsPrioritySettings = {
+            backStack += Screen.Settings(
+                tab = SettingsTab.InterfaceCalendar,
+                settings = PREF_MAIN_CALENDAR_KEY,
+            )
+        }
+        NavDisplay(
+            backStack = backStack,
+            onBack = navigateUp,
+            predictivePopTransitionSpec = {
+                ContentTransform(
+                    targetContentEnter = fadeIn(),
+                    initialContentExit = fadeOut(),
+                )
+            },
+            entryProvider = entryProvider {
+                entry<Screen.Calendar> {
+                    CalendarScreen(
+                        deviceCalendarEventsCache = deviceEventsCache,
+                        bringDayCommand = bringDayCommand,
+                        clearBringDayCommand = { bringDayCommand = null },
+                        openNavigationRail = openNavigationRail,
+                        navigateToHolidaysSettings = navigateToHolidaysSettings,
+                        navigateToSettingsLocationTabSetAthanAlarm = {
+                            backStack += Screen.Settings(
+                                tab = SettingsTab.LocationAthan,
+                                settings = PREF_ATHAN_ALARM,
+                            )
+                        },
+                        navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
+                        navigateToSchedule = { day -> backStack += Screen.Schedule(day = day) },
+                        navigateToWeek = { day -> backStack += Screen.Week(day = day) },
+                        navigateToMonthView = { day -> backStack += Screen.Month(day = day) },
+                        navigateToSettingsLocationTab = {
+                            backStack += Screen.Settings(tab = SettingsTab.LocationAthan)
+                        },
+                        navigateToAstronomy = { day -> backStack += Screen.Astronomy(day = day) },
+                        today = today,
+                        now = now,
+                    )
+                }
+                entry<Screen.Month> {
+                    MonthScreen(
+                        navigateUp = navigateUp,
+                        initiallySelectedDay = it.day,
+                        today = today,
+                        deviceCalendarEventsCache = deviceEventsCache,
+                        commandBringDay = commandBringDay,
+                    )
+                }
+                entry<Screen.Schedule> {
+                    ScheduleScreen(
+                        deviceCalendarEventsCache = deviceEventsCache,
+                        commandBringDay = commandBringDay,
+                        navigateToHolidaysSettings = navigateToHolidaysSettings,
+                        navigateUp = navigateUp,
+                        initiallySelectedDay = it.day,
+                        today = today,
+                    )
+                }
+                entry<Screen.Week> {
+                    WeekScreen(
+                        deviceCalendarEventsCache = deviceEventsCache,
+                        commandBringDay = commandBringDay,
+                        navigateToHolidaysSettings = navigateToHolidaysSettings,
+                        initiallySelectedDay = it.day,
+                        navigateUp = navigateUp,
+                        today = today,
+                        now = now,
+                    )
+                }
+                entry<Screen.Converter> {
+                    ConverterScreen(
+                        openNavigationRail = openNavigationRail,
+                        navigateToAstronomy = { day -> backStack += Screen.Astronomy(day = day) },
+                        navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
+                        noBackStackAction = navigateUp.takeIf { backStack.size < 2 },
+                        today = today,
+                    )
+                }
+                entry<Screen.Compass> {
+                    CompassScreen(
+                        openNavigationRail = openNavigationRail,
+                        navigateToLevel = { backStack += Screen.Level },
+                        navigateToMap = { backStack += Screen.Map() },
+                        navigateToSettingsLocationTab = {
+                            backStack += Screen.Settings(tab = SettingsTab.LocationAthan)
+                        },
+                        noBackStackAction = navigateUp.takeIf { backStack.size < 2 },
+                        today = today,
+                        now = now,
+                    )
+                }
+                entry<Screen.Level> {
+                    LevelScreen(
+                        navigateUp = navigateUp,
+                        navigateToCompass = { backStack += Screen.Compass },
+                    )
+                }
+                entry<Screen.Astronomy> {
+                    AstronomyScreen(
+                        openNavigationRail = openNavigationRail,
+                        navigateToMap = { time -> backStack += Screen.Map(time = time) },
+                        initialTime = rememberSaveable {
+                            it.day?.toGregorianCalendar()?.timeInMillis
+                                ?: System.currentTimeMillis()
+                        },
+                        today = today,
+                        noBackStackAction = navigateUp.takeIf { backStack.size < 2 },
+                    )
+                }
+                entry<Screen.Map> {
+                    MapScreen(
+                        navigateUp = navigateUp,
+                        fromSettings = it.fromSettings,
+                        initialTime = remember { it.time ?: System.currentTimeMillis() },
+                        today = today,
+                    )
+                }
+                entry<Screen.Settings> {
+                    SettingsScreen(
+                        openNavigationRail = openNavigationRail,
+                        deviceEventsCache = deviceEventsCache,
+                        navigateToMap = { backStack += Screen.Map(fromSettings = true) },
+                        initialTab = it.tab,
+                        destination = it.settings,
+                        destinationItem = it.settingsItem,
+                    )
+                }
+                entry<Screen.About> {
+                    AboutScreen(
+                        openNavigationRail = openNavigationRail,
+                        navigateToLicenses = { backStack += Screen.Licenses },
+                        navigateToDeviceInformation = { backStack += Screen.Device },
+                    )
+                }
+                entry<Screen.Licenses> { LicensesScreen(navigateUp = navigateUp) }
+                entry<Screen.Device> { DeviceInformationScreen(navigateUp = navigateUp) }
+            },
+        )
     }
 }
 
