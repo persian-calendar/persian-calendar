@@ -58,15 +58,8 @@ private fun qr(
 
     val finalVersion = version ?: (1..40).firstOrNull {
         val rsBlocks = QrRsBlock.getRsBlocks(it, finalErrorCorrectionLevel)
-        val buffer = QrBitBuffer()
-
-        buffer.put(4, 4)
-        buffer.put(data.size, QrUtil.getSizeInBits(it))
-        buffer.putBytes(data)
-
-        val totalDataCount = rsBlocks.sumOf(Rs::dataCount)
-
-        buffer.sizeInBits <= totalDataCount * 8
+        val requiredBits = 4 + QrUtil.getSizeInBits(it) + 8L * data.size
+        requiredBits <= rsBlocks.sumOf(Rs::dataCount) * 8
     } ?: return run {
         if (errorCorrectionLevel == null) qr(input, ErrorCorrectionLevel.L, null)
         else Bitmap(0)
