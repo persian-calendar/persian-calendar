@@ -877,7 +877,7 @@ private fun rememberDeviceCalendarSearchInternal(
                 }
                 val query: (CancellationSignal) -> List<CalendarEvent.DeviceCalendarEvent> =
                     { signal ->
-                        val events = readDeviceEvents(
+                        readDeviceEvents(
                             context,
                             start,
                             730.days,
@@ -885,10 +885,7 @@ private fun rememberDeviceCalendarSearchInternal(
                             searchTerm,
                             settings,
                             signal,
-                        )
-                        val (upcoming, past) = events.partition { it.interval.beginMillis >= now }
-                        (upcoming.sortedBy { it.interval.beginMillis } + past.sortedByDescending { it.interval.beginMillis }).take(
-                            100,
+                            searchNowMillis = now,
                         )
                     }
                 query

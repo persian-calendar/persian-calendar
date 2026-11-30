@@ -189,6 +189,7 @@ internal fun readDeviceEvents(
     searchTerm: String? = null,
     settings: DeviceCalendarQuerySettings = deviceCalendarQuerySettings(),
     cancellationSignal: CancellationSignal? = null,
+    searchNowMillis: Long = System.currentTimeMillis(),
 ): List<CalendarEvent.DeviceCalendarEvent> {
     cancellationSignal?.throwIfCanceled()
     if (!settings.enabled) return emptyList()
@@ -243,7 +244,7 @@ internal fun readDeviceEvents(
             CalendarContract.Instances.BEGIN + " ASC",
             cancellationSignal,
         )?.use { cursor ->
-            generateSequence {
+            val matches = generateSequence {
                 cancellationSignal?.throwIfCanceled()
                 if (cursor.moveToNext()) cursor else null
             }.filter {
@@ -277,9 +278,9 @@ internal fun readDeviceEvents(
                 )
             }.filter {
                 it.interval.overlaps(startingDate.toCivilDate(), endingDate.toCivilDate())
-                // Search ranks upcoming occurrences before past ones at the call site. Do not
-                // discard those occurrences here simply because the provider sorts oldest first.
-            }.take(if (searchTerm.isNullOrBlank()) limit else Int.MAX_VALUE).toList()
+            }
+            if (searchTerm.isNullOrBlank()) matches.take(limit).toList()
+            else matches.rankedMatches(limit, searchNowMillis) { it.interval.beginMillis }
         } ?: emptyList()
     }
     cancellationSignal?.throwIfCanceled()
@@ -289,6 +290,23 @@ internal fun readDeviceEvents(
         ) != PackageManager.PERMISSION_GRANTED
     ) return emptyList()
     return events
+}
+
+/** Input is ordered by start time ascending, as requested from the provider. */
+internal inline fun <T> Sequence<T>.rankedMatches(limit: Int, now: Long, begin: (T) -> Long): List<T> {
+    if (limit <= 0) return emptyList()
+    val past = ArrayDeque<T>()
+    val upcoming = mutableListOf<T>()
+    for (match in this) {
+        if (begin(match) < now) {
+            if (past.size == limit) past.removeFirst()
+            past.addLast(match)
+        } else {
+            upcoming.add(match)
+            if (upcoming.size == limit) break
+        }
+    }
+    return upcoming + past.asReversed().take(limit - upcoming.size)
 }
 
 internal data class DeviceCalendarQuerySettings(
@@ -352,19 +370,16 @@ fun Context.searchDeviceCalendarEvents(searchTerm: String?): List<CalendarEvent.
     val now = System.currentTimeMillis()
     val startDate = Date().toGregorianCalendar().apply { add(GregorianCalendar.YEAR, -1) }
     val duration = (365L * 2L).days // 1 year backwards + 1 year forward
-    val events = runCatching {
+    return runCatching {
         readDeviceEvents(
             context = this,
             startingDate = startDate,
             duration = duration,
             searchTerm = searchTerm,
             limit = 100,
+            searchNowMillis = now,
         )
     }.onFailure(logException).getOrDefault(emptyList())
-    val (upcoming, past) = events.partition { it.start.timeInMillis >= now }
-    val sortedUpcoming = upcoming.sortedBy { it.start.timeInMillis }
-    val sortedPast = past.sortedByDescending { it.start.timeInMillis }
-    return (sortedUpcoming + sortedPast).take(100)
 }
 
 fun getEventsTitle(

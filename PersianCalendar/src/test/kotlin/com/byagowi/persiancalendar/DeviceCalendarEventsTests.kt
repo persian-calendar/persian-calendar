@@ -3,6 +3,7 @@ package com.byagowi.persiancalendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.DeviceEventInterval
+import com.byagowi.persiancalendar.utils.rankedMatches
 import io.github.persiancalendar.calendar.CivilDate
 import java.text.SimpleDateFormat
 import java.util.GregorianCalendar
@@ -17,6 +18,16 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class DeviceCalendarEventsTests {
+    @Test
+    fun searchRankingStopsWhenFull() {
+        val times = sequence {
+            yieldAll(1..8)
+            org.junit.Assert.fail("read beyond the final upcoming match")
+        }
+        assertEquals(listOf(7, 8), times.rankedMatches(2, 7L, Int::toLong))
+        assertEquals(listOf(8, 7, 6), (1..8).asSequence().rankedMatches(3, 8L, Int::toLong))
+    }
+
     @Test
     fun `query padding does not consume the eligible result limit`() {
         val first = CivilDate(2026, 10, 12)
