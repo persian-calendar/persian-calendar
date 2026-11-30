@@ -5,6 +5,17 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class Tests {
+    @Test
+    fun coordinatesOutsideTheSymbolAreBlank() {
+        val qr = Qr("test")
+        for (i in 0..<qr.size) {
+            assertEquals(false, qr[i, -1])
+            assertEquals(false, qr[i, qr.size])
+            assertEquals(false, qr[-1, i])
+            assertEquals(false, qr[qr.size, i])
+        }
+    }
+
 
     @Test
     fun `basic qr test`() {

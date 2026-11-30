@@ -19,8 +19,7 @@ internal class Bitmap(val size: Int) {
     }
 
     fun getOrFalse(x: Int, y: Int): Boolean {
-        val index = x * size + y
-        return index in data.indices && data[index]
+        return x in 0..<size && y in 0..<size && data[x * size + y]
     }
 }
 
