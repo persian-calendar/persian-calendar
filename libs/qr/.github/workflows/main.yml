@@ -19,7 +19,7 @@ jobs:
         include:
           - os: ubuntu-latest
             gradle-tasks: jvmTest jsNodeTest linuxX64Test
-          - os: macos-14
+          - os: macos-latest
             gradle-tasks: macosArm64Test
           - os: windows-latest
             gradle-tasks: mingwX64Test
