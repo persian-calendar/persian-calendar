@@ -1058,6 +1058,8 @@ private val monthWidgetCells = listOf(
 )
 
 private var mapWidgetCache: WeakReference<Bitmap>? = null
+private var mapWidgetCachedSize = 0
+private var mapWidgetCachedRadius = 0f
 private var mapWidgetCacheTimestamp = 0L
 private var mapWidgetCurrentColor: Int? = null
 private var mapWidgetCacheCoordinates: Coordinates? = null
@@ -1104,6 +1106,7 @@ fun createMapRemoteViews(context: Context, size: DpSize?, now: Long): RemoteView
         min(width / 2, height).roundToInt()
     }
     if (mapWidgetCache != null && when {
+            mapWidgetCachedSize != mapSize || mapWidgetCachedRadius != roundPixelSize -> true
             mapWidgetCurrentColor != foregroundColor -> true
             now - mapWidgetCacheTimestamp > 1.minutes.inWholeMilliseconds -> true
             mapWidgetCacheCoordinates != coordinates -> true
@@ -1132,6 +1135,8 @@ fun createMapRemoteViews(context: Context, size: DpSize?, now: Long): RemoteView
         }
     }.also {
         mapWidgetCache = WeakReference(it)
+        mapWidgetCachedSize = mapSize
+        mapWidgetCachedRadius = roundPixelSize
         mapWidgetCacheTimestamp = now
         mapWidgetCurrentColor = foregroundColor
         mapWidgetCacheCoordinates = coordinates
