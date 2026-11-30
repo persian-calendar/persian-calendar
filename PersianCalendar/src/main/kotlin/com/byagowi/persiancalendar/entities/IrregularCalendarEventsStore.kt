@@ -55,8 +55,8 @@ class IrregularCalendarEventsStore(private val eventsRepository: EventsRepositor
             val originalTitle =
                 (event["title"] as? String).debugAssertNotNull ?: return@mapNotNull null
             val title = "$originalTitle (${numeral.format(year)})"
-            val isHoliday = (event["holiday"] as? Boolean).debugAssertNotNull ?: false
             val source = EventSource.entries.firstOrNull { it.name == event["type"] }
+            val isHoliday = eventsRepository.determineIsHoliday(source, event["holiday"] == true)
             val metadata = event + (EventsRepository.ORIGINAL_TITLE to originalTitle)
             when (date) {
                 is PersianDate -> {

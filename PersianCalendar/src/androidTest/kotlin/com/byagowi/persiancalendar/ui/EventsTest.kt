@@ -35,6 +35,15 @@ class EventsTest {
     }
 
     @Test
+    fun irregularObservanceRemainsVisibleWhenIranianHolidaysAreOff() {
+        val repository = EventsRepository(setOf(EventsRepository.IRAN_OTHERS_KEY), Language.FA)
+        val events = repository.irregularCalendarEventsStore
+            .getEventsList<CalendarEvent.IslamicCalendarEvent>(1400, Calendar.ISLAMIC)
+        val observance = events.single { it.date.month == 2 && "امام رضا" in it.title }
+        assertEquals(false, observance.isHoliday)
+    }
+
+    @Test
     fun testAncientIranEventsRepository() {
         val repository = EventsRepository(setOf(EventsRepository.IRAN_ANCIENT_KEY), Language.FA)
         assertEquals(IslamicDate.useUmmAlQura, false)

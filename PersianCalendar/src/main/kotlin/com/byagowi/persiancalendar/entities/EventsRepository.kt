@@ -69,10 +69,10 @@ class EventsRepository(
     }
 
     // Don't mark holidays as holiday if holiday isn't enabled explicitly
-    private fun determineIsHoliday(record: CalendarRecord) = when (record.source) {
+    internal fun determineIsHoliday(source: EventSource?, holiday: Boolean) = when (source) {
         EventSource.Iran if !iranHolidays -> false
         EventSource.Afghanistan if !afghanistanHolidays -> false
-        else -> record.isHoliday
+        else -> holiday
     }
 
     init {
@@ -170,7 +170,7 @@ class EventsRepository(
         events: List<CalendarRecord>, calendar: Calendar, resources: Resources?,
     ): List<T> = events.mapNotNull { record ->
         if (skipEvent(record, calendar)) return@mapNotNull null
-        val isHoliday = determineIsHoliday(record)
+        val isHoliday = determineIsHoliday(record.source, record.isHoliday)
         val originalTitle = record.title
         val title = when {
             !record.isHoliday -> originalTitle
