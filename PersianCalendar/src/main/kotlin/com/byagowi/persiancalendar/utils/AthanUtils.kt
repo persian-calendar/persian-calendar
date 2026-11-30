@@ -31,6 +31,7 @@ import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.PrayTime.Companion.get
+import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.service.AlarmWorker
@@ -68,6 +69,12 @@ fun startAthan(context: Context, prayTime: PrayTime, intendedTime: Long?, prayer
         return
     }
 
+    // Cancellation can race with an alarm or worker already dispatched at the old location.
+    if (prayerDay != null) {
+        val times = coordinates?.calculatePrayTimes(prayerDay.toGregorianCalendar()) ?: return
+        if (!times[prayTime].value.isFinite()) return
+    }
+
     // skips if already called through either WorkManager or AlarmManager
     val preferences = context.preferences
     val lastPlayedAthanKey = preferences.getString(LAST_PLAYED_ATHAN_KEY, null)
@@ -97,12 +104,18 @@ fun getEnabledAlarms(context: Context): Set<PrayTime> {
 
 internal fun Double?.validAthanGap() = this?.takeIf { it in -1440.0..1440.0 }
 
+@Synchronized
 fun scheduleAlarms(context: Context) {
-    val enabledAlarms = getEnabledAlarms(context).takeIf { it.isNotEmpty() } ?: return
+    val enabledAlarms = getEnabledAlarms(context)
+    val scheduleState = context.getSharedPreferences("scheduled-prayers", Context.MODE_PRIVATE)
+    // Older versions assigned these same numeric slots by selection order.
+    val previousSlots = scheduleState.getStringSet("slots", null)
+        ?: PrayTime.entries.indices.map(Int::toString).toSet()
+    val scheduledSlots = mutableSetOf<String>()
     val athanGap = (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull().validAthanGap()
         ?: .0).minutes.inWholeMilliseconds
 
-    val location = coordinates ?: return
+    val location = coordinates
     val now = GregorianCalendar()
     val pending = enabledAlarms.toMutableSet()
     // Offsets can move a prayer across midnight in either direction.
@@ -110,19 +123,32 @@ fun scheduleAlarms(context: Context) {
         timeInMillis = now.timeInMillis
         add(GregorianCalendar.DATE, -1)
     }
-    repeat(4) {
+    for (dayOffset in 0..<4) {
+        if (pending.isEmpty() || location == null) break
         val times = location.calculatePrayTimes(date)
         val offset = date.prayTimeOffsetMillis()
-        enabledAlarms.forEachIndexed { index, prayer ->
-            if (prayer !in pending || !times[prayer].value.isFinite()) return@forEachIndexed
+        enabledAlarms.forEach { prayer ->
+            if (prayer !in pending || !times[prayer].value.isFinite()) return@forEach
             val trigger = prayTimeInMillis(date, times[prayer], offset) - athanGap
             if (trigger >= now.timeInMillis) {
-                scheduleAlarm(context, prayer, trigger, index, Jdn(date.toCivilDate()))
+                scheduleAlarm(context, prayer, trigger, prayer.ordinal, Jdn(date.toCivilDate()))
+                scheduledSlots += prayer.ordinal.toString()
                 pending.remove(prayer)
             }
         }
-        if (pending.isEmpty()) return
         date.add(GregorianCalendar.DATE, 1)
+    }
+    val manager = context.getSystemService<AlarmManager>()
+    for (slot in previousSlots - scheduledSlots) {
+        WorkManager.getInstance(context).cancelUniqueWork(ALARM_TAG + slot)
+        val intent = Intent(context, BroadcastReceivers::class.java).setAction(BROADCAST_ALARM)
+        PendingIntent.getBroadcast(
+            context, ALARMS_BASE_ID + slot.toInt(), intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        )?.let { manager?.cancel(it) }
+    }
+    if (!scheduleState.contains("slots") || scheduledSlots != previousSlots) {
+        scheduleState.edit { putStringSet("slots", scheduledSlots) }
     }
 }
 
