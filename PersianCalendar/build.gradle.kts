@@ -57,7 +57,7 @@ android {
             "ota",
             "in",
         )
-        base.archivesName.set("PersianCalendar-$versionName")
+        base.archivesName = "PersianCalendar-$versionName"
     }
 
     signingConfigs {
@@ -147,9 +147,9 @@ androidComponents {
         if (buildType == "nightly" || buildType == "release") {
             val version = android.defaultConfig.versionName
             variant.outputs.forEach { output ->
-                output.outputFileName.set(buildRevision.map { "PersianCalendar-$version-$it-$buildType.apk" })
+                output.outputFileName = buildRevision.map { "PersianCalendar-$version-$it-$buildType.apk" }
                 if (buildType == "nightly") {
-                    output.versionName.set(buildRevision.map { "$version-$it-nightly" })
+                    output.versionName = buildRevision.map { "$version-$it-nightly" }
                 }
             }
         }
@@ -158,7 +158,7 @@ androidComponents {
 
 kotlin {
     compilerOptions {
-        allWarningsAsErrors.set(true)
+        allWarningsAsErrors = true
     }
 }
 

@@ -13,16 +13,27 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.DeclarationCheckers
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.ExpressionCheckers
+import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirExpressionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirFunctionCallChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirPropertyAccessExpressionChecker
 import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
+import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
+import org.jetbrains.kotlin.fir.expressions.FirNamedArgumentExpression
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
+import org.jetbrains.kotlin.fir.expressions.FirVariableAssignment
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.types.ConeFlexibleType
 import org.jetbrains.kotlin.fir.types.isMarkedNullable
@@ -34,6 +45,12 @@ class PlatformTypeCheckers(session: FirSession) : FirAdditionalCheckersExtension
     override val expressionCheckers: ExpressionCheckers = object : ExpressionCheckers() {
         override val functionCallCheckers = setOf(PlatformTypeFunctionCallChecker)
         override val propertyAccessExpressionCheckers = setOf(PlatformTypePropertyAccessChecker)
+        override val variableAssignmentCheckers = setOf(PlatformTypeAssignmentChecker)
+        override val returnExpressionCheckers = setOf(PlatformTypeReturnChecker)
+    }
+
+    override val declarationCheckers: DeclarationCheckers = object : DeclarationCheckers() {
+        override val propertyCheckers = setOf(PlatformTypePropertyChecker)
     }
 }
 
@@ -43,6 +60,7 @@ private object PlatformTypeFunctionCallChecker :
     override fun check(expression: FirFunctionCall) {
         if (expression.isNullAwareExtension(context.session)) return
         reportIfPlatformReceiver(expression.explicitReceiver, reporter)
+        reportPlatformArguments(expression, reporter)
     }
 }
 
@@ -52,6 +70,76 @@ private object PlatformTypePropertyAccessChecker :
     override fun check(expression: FirPropertyAccessExpression) {
         if (expression.isNullAwareExtension(context.session)) return
         reportIfPlatformReceiver(expression.explicitReceiver, reporter)
+    }
+}
+
+private object PlatformTypeAssignmentChecker :
+    FirExpressionChecker<FirVariableAssignment>(MppCheckerKind.Common) {
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun check(expression: FirVariableAssignment) {
+        val targetType = expression.lValue.resolvedType
+        if (targetType.isMarkedNullable || targetType is ConeFlexibleType) return
+        reportPlatformValue(expression.rValue, "assigned to a non-null variable", reporter)
+    }
+}
+
+private object PlatformTypeReturnChecker :
+    FirExpressionChecker<FirReturnExpression>(MppCheckerKind.Common) {
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun check(expression: FirReturnExpression) {
+        val returnType = expression.target.labeledElement.symbol.resolvedReturnType
+        if (returnType.isMarkedNullable || returnType is ConeFlexibleType) return
+        reportPlatformValue(
+            expression.result,
+            "returned from a non-null function `${expression.target.labeledElement.symbol.callableId.callableName}`",
+            reporter,
+        )
+    }
+}
+
+private object PlatformTypePropertyChecker :
+    FirDeclarationChecker<FirProperty>(MppCheckerKind.Common) {
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun check(declaration: FirProperty) {
+        // Inferred platform types are already checked at their consuming expression.
+        if (declaration.returnTypeRef.source == null) return
+        val propertyType = declaration.symbol.resolvedReturnType
+        if (propertyType.isMarkedNullable || propertyType is ConeFlexibleType) return
+        reportPlatformValue(
+            declaration.initializer,
+            "assigned to non-null property `${declaration.name}`",
+            reporter,
+        )
+    }
+}
+
+@OptIn(SymbolInternals::class)
+context(context: CheckerContext)
+private fun reportPlatformArguments(
+    expression: FirFunctionCall,
+    reporter: DiagnosticReporter,
+) {
+    val symbol = expression.toResolvedCallableSymbol(context.session) as? FirFunctionSymbol<*> ?: return
+    // Java parameter names are synthetic and Java declarations do not express Kotlin nullability.
+    if (symbol.origin is FirDeclarationOrigin.Java || symbol.fir.source == null) return
+    val parameters = symbol.valueParameterSymbols
+    var positionalIndex = 0
+    for (argument in expression.argumentList.arguments) {
+        val named = argument as? FirNamedArgumentExpression
+        if (named?.isSpread == true) continue
+        val value = named?.expression ?: argument
+        val parameter: FirValueParameterSymbol = if (named != null) {
+            parameters.firstOrNull { it.name == named.name } ?: continue
+        } else {
+            parameters.getOrNull(positionalIndex++) ?: continue
+        }
+        val parameterType = parameter.resolvedReturnType
+        if (parameterType.isMarkedNullable || parameterType is ConeFlexibleType) continue
+        reportPlatformValue(
+            value,
+            "argument to non-null parameter `${parameter.name}`",
+            reporter,
+        )
     }
 }
 
@@ -66,20 +154,29 @@ context(context: CheckerContext)
 private fun reportIfPlatformReceiver(
     receiver: FirExpression?,
     reporter: DiagnosticReporter,
+) = reportPlatformValue(receiver, "dereference", reporter)
+
+context(context: CheckerContext)
+private fun reportPlatformValue(
+    value: FirExpression?,
+    usage: String,
+    reporter: DiagnosticReporter,
 ) {
-    if (receiver == null) return
-    if (receiver.resolvedType !is ConeFlexibleType) return
-    val symbol = receiver.callableSymbol(context.session) ?: return
+    if (value == null) return
+    if (value.resolvedType !is ConeFlexibleType) return
+    val symbol = value.callableSymbol(context.session) ?: return
     if (symbol.resolvedAnnotationClassIds.any { it in NON_NULL_ANNOTATIONS }) return
     val callableKey = symbol.callableId.toString().replace('/', '.')
     if (callableKey.startsWith("kotlin.")) return
     if (callableKey.startsWith("_synthetic.")) return
     if (callableKey in ALWAYS_NON_NULL) return
     reporter.reportOn(
-        receiver.source,
+        value.source,
         PlatformTypeDiagnostic.factory,
         buildString {
-            append("Java platform type dereference: `")
+            append("Java platform type ")
+            append(usage)
+            append(": `")
             append(callableKey)
             append("` is used without a null check.\n")
             append("The Java declaration has no compiler-visible @NonNull annotation, so Kotlin sees a platform type.\n")
@@ -121,7 +218,7 @@ private object PlatformTypeDiagnostic {
     }
 
     val factory: KtDiagnosticFactory1<String> = KtDiagnosticFactory1(
-        "JAVA_PLATFORM_TYPE_DEREFERENCE",
+        "JAVA_PLATFORM_TYPE",
         Severity.ERROR,
         SourceElementPositioningStrategies.DEFAULT,
         PsiElement::class,
@@ -140,6 +237,8 @@ private val ALWAYS_NON_NULL = setOf(
     "java.lang.Class.getDeclaredField",
     "java.lang.Class.getDeclaredMethod",
     "java.lang.Class.getMethod",
+    "java.util.Locale.forLanguageTag",
+    "android.content.Context.getSharedPreferences",
     "java.nio.ByteBuffer.allocateDirect",
     "java.nio.ByteBuffer.asFloatBuffer",
     "java.nio.ByteBuffer.order",

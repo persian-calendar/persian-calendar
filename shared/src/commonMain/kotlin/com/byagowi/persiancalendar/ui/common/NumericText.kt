@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -393,7 +394,7 @@ fun NumericText(
     // The digits being replaced are read during composition and stored afterwards, so
     // each transition is planned against what it is actually replacing.
     var replaced by remember { mutableStateOf(glyphs) }
-    var replacedValue by remember { mutableStateOf(value) }
+    var replacedValue by remember { mutableIntStateOf(value) }
     val plan = remember(glyphs, cascadeMillis, direction, shape) {
         planTransition(glyphs, replaced, replacedValue, value, direction, shape, cascadeMillis)
     }

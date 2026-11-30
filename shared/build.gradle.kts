@@ -19,7 +19,7 @@ kotlin {
     jvmToolchain(21)
 
     compilerOptions {
-        allWarningsAsErrors.set(true)
+        allWarningsAsErrors = true
     }
 
     android {

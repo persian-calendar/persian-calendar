@@ -240,8 +240,10 @@ fun YearView(
                                             ),
                                     ) {
                                         drawIntoCanvas { canvas ->
+                                            val painter = dayPainter[this.size.height]
+                                                ?: return@drawIntoCanvas
                                             renderMonthWidget(
-                                                dayPainter = dayPainter[this.size.height],
+                                                dayPainter = painter,
                                                 width = size.width,
                                                 canvas = canvas.nativeCanvas,
                                                 today = today,

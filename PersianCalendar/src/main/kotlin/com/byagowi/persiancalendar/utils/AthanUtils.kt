@@ -110,7 +110,6 @@ internal fun Double?.validAthanGap() = this?.takeIf { it in -1440.0..1440.0 }
 fun scheduleAlarms(context: Context) {
     val enabledAlarms = getEnabledAlarms(context)
     val scheduleState = context.getSharedPreferences("scheduled-prayers", Context.MODE_PRIVATE)
-        ?: null.debugAssertNotNull ?: return
     // Older versions assigned these same numeric slots by selection order.
     val previousSlots = scheduleState.getStringSet("slots", null)
         ?: PrayTime.entries.indices.map(Int::toString).toSet()

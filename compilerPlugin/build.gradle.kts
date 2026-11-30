@@ -9,7 +9,7 @@ dependencies {
 kotlin {
     jvmToolchain(21)
     compilerOptions {
-        allWarningsAsErrors.set(true)
+        allWarningsAsErrors = true
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
     }
 }
