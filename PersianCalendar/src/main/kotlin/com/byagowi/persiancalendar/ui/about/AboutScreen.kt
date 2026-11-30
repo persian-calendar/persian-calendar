@@ -84,10 +84,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.generated.faq
 import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.about
@@ -102,6 +104,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.help
 import com.byagowi.persiancalendar.shared.generated.resources.licenses
 import com.byagowi.persiancalendar.shared.generated.resources.more
 import com.byagowi.persiancalendar.shared.generated.resources.version
+import com.byagowi.persiancalendar.shared.generated.resources.year_version
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.ExpandArrow
 import com.byagowi.persiancalendar.ui.common.NavigationOpenNavigationRailIcon
@@ -219,10 +222,11 @@ private fun Header(modifier: Modifier = Modifier) {
                             if ("-" in BuildConfig.VERSION_NAME) BuildConfig.VERSION_NAME
                             else numeral.format(BuildConfig.VERSION_NAME, skipSeparators = true)
                         append(stringResource(Res.string.version, version))
-                        if (language.isUserAbleToReadPersian) {
+                        if (language.isUserAbleToReadPersian || mainCalendar == Calendar.SHAMSI) {
                             appendLine()
                             append(
-                                "نسخهٔ سال %s-%s".format(
+                                stringResource(
+                                    Res.string.year_version,
                                     numeral.format(supportedYearOfIranCalendar - 1),
                                     numeral.format(supportedYearOfIranCalendar),
                                 ),

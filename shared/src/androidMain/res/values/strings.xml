@@ -511,4 +511,19 @@
     <string name="above_ground">Above ground</string>
     <string name="holiday_title">Public holiday for %1$s</string>
     <string name="qr_input_too_long">Text is too long for a QR code.</string>
+    <string name="year_version">Year version %1$s-%2$s</string>
+    <string name="prayer_times_settings_hint">If you want prayer times to be shown, configure this section.</string>
+    <string name="sacred_month">Sacred month</string>
+    <string name="astronomy_rahu">Rāhu</string>
+    <string name="astronomy_ketu">Ketu</string>
+    <string name="astronomy_hatysa">Hatysa</string>
+    <string name="astronomy_alula_borealis">Alula Borealis</string>
+    <string name="astronomy_ascendant">Ascendant</string>
+    <string name="astronomy_descendant">Descendant</string>
+    <string name="planetary_hour_greatest_inauspicious">Greatest Inauspicious</string>
+    <string name="planetary_hour_greatest_auspicious">Greatest Auspicious</string>
+    <string name="planetary_hour_lesser_inauspicious">Lesser Inauspicious</string>
+    <string name="planetary_hour_auspicious">Auspicious</string>
+    <string name="planetary_hour_lesser_auspicious">Lesser Auspicious</string>
+    <string name="planetary_hour_mixed">Mixed</string>
 </resources>

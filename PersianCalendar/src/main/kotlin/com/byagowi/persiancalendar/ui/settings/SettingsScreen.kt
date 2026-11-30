@@ -100,6 +100,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.calendar
 import com.byagowi.persiancalendar.shared.generated.resources.dynamic_icon
 import com.byagowi.persiancalendar.shared.generated.resources.live_wallpaper_settings
 import com.byagowi.persiancalendar.shared.generated.resources.location
+import com.byagowi.persiancalendar.shared.generated.resources.prayer_times_settings_hint
 import com.byagowi.persiancalendar.shared.generated.resources.pref_interface
 import com.byagowi.persiancalendar.shared.generated.resources.pref_notification
 import com.byagowi.persiancalendar.shared.generated.resources.pref_ui
@@ -354,9 +355,7 @@ enum class SettingsTab(
                 disableStickyHeader = disableStickyHeader,
                 title = Res.string.location,
                 subtitle = {
-                    if (language.isUserAbleToReadPersian && coordinates == null) {
-                        "اگر مایلید اوقات نمایش داده شود این بخش را تنظیم کنید"
-                    } else null
+                    if (coordinates == null) stringResource(Res.string.prayer_times_settings_hint) else null
                 },
             ) { LocationSettings(navigateToMap = navigateToMap) }
             settingsSection(

@@ -84,6 +84,12 @@ import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.kabulCoordinates
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
+import com.byagowi.persiancalendar.shared.generated.resources.astronomy_alula_borealis
+import com.byagowi.persiancalendar.shared.generated.resources.astronomy_ascendant
+import com.byagowi.persiancalendar.shared.generated.resources.astronomy_descendant
+import com.byagowi.persiancalendar.shared.generated.resources.astronomy_hatysa
+import com.byagowi.persiancalendar.shared.generated.resources.astronomy_ketu
+import com.byagowi.persiancalendar.shared.generated.resources.astronomy_rahu
 import com.byagowi.persiancalendar.shared.generated.resources.black_moon
 import com.byagowi.persiancalendar.shared.generated.resources.horoscope
 import com.byagowi.persiancalendar.shared.generated.resources.kilometer
@@ -554,13 +560,13 @@ private fun AscendantZodiac(
     val extras = (listOf(
         meanApogee(time) to /*"⚸" + */stringResource(Res.string.black_moon),
         // North Node / Dragon's Head (ascending node, Rāhu) — Moon crosses going north
-        ascendingNode to (if (language.isArabicScript) "رأس" else "Rāhu"),
+        ascendingNode to stringResource(Res.string.astronomy_rahu),
         // South Node / Dragon's Tail (descending node, Ketu) — Moon crosses going south
-        (ascendingNode + 180).mod(360f) to (if (language.isArabicScript) "ذنب" else "Ketu"),
+        (ascendingNode + 180).mod(360f) to stringResource(Res.string.astronomy_ketu),
         // Hatysa (ι Orionis Aa) = نير السيف "Bright one of the Sword"
-        nairAlSaif(time) to (if (language.isArabicScript) "نیرالسیف" else "Hatysa"),
+        nairAlSaif(time) to stringResource(Res.string.astronomy_hatysa),
         // Alula Borealis (ν UMa) = الأولى الشمالية "The First Northern [Spring]"
-        alulaBorealis(time) to (if (language.isArabicScript) "الأولى الشمالية" else "Alula Borealis"),
+        alulaBorealis(time) to stringResource(Res.string.astronomy_alula_borealis),
     ) /*+ run {
         Lot.entries.map { lot -> lot.calculate(houses[0], isDiurnal(houses, time), time) to lot.title() }
     }*/).map { (longitude, title) -> Triple(Zodiac.fromTropical(longitude), longitude, title) }
@@ -585,8 +591,8 @@ private fun AscendantZodiac(
         val text = buildAnnotatedString {
             appendAngle(
                 title = when (i) {
-                    0 -> (if (language.isArabicScript) "طالع" else "Ascendant") + "\n"
-                    6 -> (if (language.isArabicScript) "غارب" else "Descendant") + "\n"
+                    0 -> stringResource(Res.string.astronomy_ascendant) + "\n"
+                    6 -> stringResource(Res.string.astronomy_descendant) + "\n"
                     else -> ""
                 } + house,
                 value = houses[i],

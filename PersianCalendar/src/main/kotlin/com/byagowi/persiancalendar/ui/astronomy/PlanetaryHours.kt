@@ -24,9 +24,16 @@ import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.global.cityName
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.spacedComma
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.astronomy_ascendant
+import com.byagowi.persiancalendar.shared.generated.resources.planetary_hour_auspicious
+import com.byagowi.persiancalendar.shared.generated.resources.planetary_hour_greatest_auspicious
+import com.byagowi.persiancalendar.shared.generated.resources.planetary_hour_greatest_inauspicious
+import com.byagowi.persiancalendar.shared.generated.resources.planetary_hour_lesser_auspicious
+import com.byagowi.persiancalendar.shared.generated.resources.planetary_hour_lesser_inauspicious
+import com.byagowi.persiancalendar.shared.generated.resources.planetary_hour_mixed
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.icons.material.filled.brightness7Icon
 import com.byagowi.persiancalendar.ui.icons.material.filled.nightlightRoundIcon
@@ -37,22 +44,23 @@ import com.byagowi.persiancalendar.utils.titleStringRes
 import com.byagowi.persiancalendar.utils.toCivilDate
 import io.github.cosinekitty.astronomy.Body
 import io.github.persiancalendar.praytimes.Coordinates
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
 import kotlin.time.Duration.Companion.days
 
 @VisibleForTesting
-data class Planet(val body: Body, val en: String, val fa: String)
+data class Planet(val body: Body, val stringRes: StringResource)
 
 // https://en.wikipedia.org/wiki/Planetary_hours
 private val chaldeanOrder = listOf(
-    Planet(Body.Saturn, en = "Greatest Inauspicious", fa = "نحس اکبر"),
-    Planet(Body.Jupiter, en = "Greatest Auspicious", fa = "سعد اکبر"),
-    Planet(Body.Mars, en = "Lesser Inauspicious", fa = "نحس اصغر"),
-    Planet(Body.Sun, en = "Auspicious", fa = "سعد"),
-    Planet(Body.Venus, en = "Lesser Auspicious", fa = "سعد اصغر"),
-    Planet(Body.Mercury, en = "Mixed", fa = "ممترج"),
-    Planet(Body.Moon, en = "Ascendant", fa = "طالع"),
+    Planet(Body.Saturn, stringRes = Res.string.planetary_hour_greatest_inauspicious),
+    Planet(Body.Jupiter, stringRes = Res.string.planetary_hour_greatest_auspicious),
+    Planet(Body.Mars, stringRes = Res.string.planetary_hour_lesser_inauspicious),
+    Planet(Body.Sun, stringRes = Res.string.planetary_hour_auspicious),
+    Planet(Body.Venus, stringRes = Res.string.planetary_hour_lesser_auspicious),
+    Planet(Body.Mercury, stringRes = Res.string.planetary_hour_mixed),
+    Planet(Body.Moon, stringRes = Res.string.astronomy_ascendant),
 )
 
 // This is different level of sky that is used in Astronomy screen in geocentric mode,
@@ -188,7 +196,7 @@ fun PlanetaryHoursDialog(
                     modifier = Modifier.weight(1f),
                 )
                 AutoSizedText(
-                    text = if (language.isArabicScript) row.planet.fa else row.planet.en,
+                    text = stringResource(row.planet.stringRes),
                     modifier = Modifier.weight(1f),
                 )
             }

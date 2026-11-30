@@ -87,7 +87,7 @@ internal fun claimPrayer(
     delivered: SharedPreferences, previous: SharedPreferences, prayer: PrayTime, day: Jdn,
 ): Boolean {
     if (delivered.getJdnOrNull(prayer.name) == day) return false
-    if (!delivered.contains(prayer.name) && previous.getString(LAST_PLAYED_ATHAN_KEY, null) == prayer.name &&
+    if (prayer.name !in delivered && previous.getString(LAST_PLAYED_ATHAN_KEY, null) == prayer.name &&
         previous.getJdnOrNull(LAST_PLAYED_ATHAN_JDN) == day
     ) return false
     delivered.edit { putJdn(prayer.name, day) }
@@ -110,6 +110,7 @@ internal fun Double?.validAthanGap() = this?.takeIf { it in -1440.0..1440.0 }
 fun scheduleAlarms(context: Context) {
     val enabledAlarms = getEnabledAlarms(context)
     val scheduleState = context.getSharedPreferences("scheduled-prayers", Context.MODE_PRIVATE)
+        ?: null.debugAssertNotNull ?: return
     // Older versions assigned these same numeric slots by selection order.
     val previousSlots = scheduleState.getStringSet("slots", null)
         ?: PrayTime.entries.indices.map(Int::toString).toSet()
@@ -149,7 +150,7 @@ fun scheduleAlarms(context: Context) {
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
         )?.let { manager?.cancel(it) }
     }
-    if (!scheduleState.contains("slots") || scheduledSlots != previousSlots) {
+    if ("slots" !in scheduleState || scheduledSlots != previousSlots) {
         scheduleState.edit { putStringSet("slots", scheduledSlots) }
     }
 }

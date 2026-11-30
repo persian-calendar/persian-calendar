@@ -249,8 +249,10 @@ fun SharedTransitionScope.ConverterScreen(
                     run {
                         val isQrCode = screenMode == ConverterScreenMode.QR_CODE
                         AnimatedVisibility(visible = isQrCode) {
+                            val originalLayoutDirection = LocalLayoutDirection.current
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 QrCode(
+                                    originalLayoutDirection = originalLayoutDirection,
                                     onCapacityChange = { qrInputFits = it },
                                     onShareActionChange = { if (isQrCode) shareAction = it },
                                     onResetActionChange = { if (isQrCode) resetAction = it },
@@ -438,6 +440,7 @@ private fun QrCode(
     onResetActionChange: (() -> Unit) -> Unit,
     onResetButtonVisibilityChange: (Boolean) -> Unit,
     maxHorizontalHeight: Dp,
+    originalLayoutDirection: LayoutDirection,
 ) {
     var input by rememberSaveable { mutableStateOf("https://example.com") }
     LaunchedEffect(key1 = Unit) { onResetActionChange { input = "" } }
@@ -462,7 +465,11 @@ private fun QrCode(
                 }
             },
             modifier = modifier.padding(top = 16.dp),
-        ) { Text(stringResource(Res.string.sample_inputs)) }
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides originalLayoutDirection) {
+                Text(stringResource(Res.string.sample_inputs))
+            }
+        }
     }
 
     @Composable
@@ -471,7 +478,9 @@ private fun QrCode(
         LaunchedEffect(fits) { onCapacityChange(fits) }
         if (fits) Crossfade(targetState = input) { text ->
             QrView(text, onShareActionChange = onShareActionChange)
-        } else Text(stringResource(Res.string.qr_input_too_long))
+        } else CompositionLocalProvider(LocalLayoutDirection provides originalLayoutDirection) {
+            Text(stringResource(Res.string.qr_input_too_long))
+        }
     }
 
     if (isLandscape()) Row(Modifier.padding(horizontal = 24.dp)) {

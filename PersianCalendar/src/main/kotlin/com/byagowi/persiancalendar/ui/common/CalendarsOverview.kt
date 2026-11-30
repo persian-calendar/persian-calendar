@@ -98,6 +98,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.moon_enters_scorpi
 import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio_constellation
 import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio_sign
 import com.byagowi.persiancalendar.shared.generated.resources.moon_leaves_scorpio
+import com.byagowi.persiancalendar.shared.generated.resources.sacred_month
 import com.byagowi.persiancalendar.shared.generated.resources.season
 import com.byagowi.persiancalendar.shared.generated.resources.solar_zodiac
 import com.byagowi.persiancalendar.shared.generated.resources.start_of_year_diff
@@ -542,9 +543,8 @@ private fun HandleSacredMonth(
     date: AbstractDate,
     content: @Composable () -> Unit,
 ) {
-    val displaySacredness = isExpanded && date is IslamicDate && date.isSacredMonths && run {
-        isAstronomicalExtraFeaturesEnabled && language.isUserAbleToReadPersian
-    }
+    val displaySacredness =
+        isExpanded && date is IslamicDate && date.isSacredMonths && isAstronomicalExtraFeaturesEnabled
     val backgroundColor by animateColor(
         if (displaySacredness) MaterialTheme.colorScheme.error.copy(alpha = .1f)
         else Color.Transparent,
@@ -553,7 +553,7 @@ private fun HandleSacredMonth(
     val coroutine = rememberCoroutineScope()
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text("ماه حرام") } },
+        tooltip = { PlainTooltip { Text(stringResource(Res.string.sacred_month)) } },
         state = tooltipState,
         enableUserInput = false,
         modifier = Modifier

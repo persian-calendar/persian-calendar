@@ -23,6 +23,8 @@ import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.PrayTime.Companion.get
 import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.prayer_athan
 import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.nextTimeColor
@@ -81,9 +83,8 @@ fun SharedTransitionScope.Times(
                     AnimatedContent(
                         targetState = buildString {
                             if ((anyAthanEnabled || isExpanded) && language.isPersian && prayTime.isAthan) {
-                                append("اذان ")
-                            }
-                            append(stringResource(prayTime.stringRes))
+                                append(stringResource(Res.string.prayer_athan, stringResource(prayTime.stringRes)))
+                            } else append(stringResource(prayTime.stringRes))
                         },
                         transitionSpec = appCrossfadeSpec,
                     ) { text -> Text(text, color = textColor) }
