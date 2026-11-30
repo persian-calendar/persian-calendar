@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.CalendarEvent
-import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.PrayTime.Companion.get
@@ -37,6 +36,8 @@ import com.byagowi.persiancalendar.utils.eventKey
 import com.byagowi.persiancalendar.utils.getEnabledAlarms
 import com.byagowi.persiancalendar.utils.jdnActionKey
 import com.byagowi.persiancalendar.utils.monthName
+import com.byagowi.persiancalendar.utils.prayTimeInMillis
+import com.byagowi.persiancalendar.utils.prayTimeOffsetMillis
 import com.byagowi.persiancalendar.utils.readTwoWeekDeviceEvents
 import com.byagowi.persiancalendar.utils.withOccurrence
 import io.github.persiancalendar.calendar.AbstractDate
@@ -54,7 +55,7 @@ private class EventsViewFactory(
     val widthCells: Int,
 ) : RemoteViewsService.RemoteViewsFactory {
     private object Spacer
-    private object NextTime
+    private data class NextTime(val title: String, val color: Int)
     private data class Header(
         val day: Jdn,
         val date: AbstractDate,
@@ -71,13 +72,12 @@ private class EventsViewFactory(
         val first: Boolean,
     )
 
-    private val enabledAlarms = getEnabledAlarms(context)
-
     @Volatile
     private var items: List<Any> = emptyList()
 
     private fun loadItems(): List<Any> = run {
         val today = Jdn.today()
+        val nextPrayer = getNextEnabledTime(getEnabledAlarms(context))
         val deviceEvents = context.readTwoWeekDeviceEvents(today)
         val days = (today..<today + 14).toList()
         val dates = days.map { it on mainCalendar }
@@ -93,7 +93,7 @@ private class EventsViewFactory(
                 if (events.isEmpty() && shiftWorkTitle == null && i == 0) {
                     add(nothingScheduledString)
                 } else addAll(events)
-                if (enabledAlarms.isNotEmpty() && i == 0) add(NextTime)
+                if (nextPrayer != null && i == 0) add(nextPrayer)
             }
             val date = dates[i]
             val secondaryDate = secondaryDates?.let { it[i] }
@@ -177,8 +177,8 @@ private class EventsViewFactory(
 
         val item = (entry as? Item).debugAssertNotNull ?: return row
         val event = item.value as? CalendarEvent<*>
-        val backgroundColor = if (item.value == NextTime) {
-            val (title, color) = getNextEnabledTime(enabledAlarms)
+        val backgroundColor = if (item.value is NextTime) {
+            val (title, color) = item.value
             row.setTextViewText(R.id.event, title)
             row.setViewVisibility(R.id.event_time, View.GONE)
             color
@@ -274,13 +274,26 @@ private class EventsViewFactory(
         return row
     }
 
-    private fun getNextEnabledTime(enabledAlarms: Set<PrayTime>): Pair<String, Int> {
-        if (enabledAlarms.isEmpty()) return "" to 0
-        val time = GregorianCalendar()
-        val now = Clock(time)
-        return coordinates?.calculatePrayTimes(time)?.let { times ->
-            val next = enabledAlarms.firstOrNull { times[it] > now } ?: enabledAlarms.first()
-            prayTimesTitles[next].orEmpty() + spacedColon + times[next].toFormattedString() to next.tint.toArgb()
-        } ?: ("" to 0)
+    private fun getNextEnabledTime(enabledAlarms: Set<PrayTime>): NextTime? {
+        if (enabledAlarms.isEmpty()) return null
+        val location = coordinates ?: return null
+        val date = GregorianCalendar()
+        val now = date.timeInMillis
+        repeat(2) {
+            val times = location.calculatePrayTimes(date)
+            val offset = date.prayTimeOffsetMillis()
+            val next = enabledAlarms.mapNotNull { prayer ->
+                val clock = times[prayer]
+                if (!clock.value.isFinite()) return@mapNotNull null
+                val instant = prayTimeInMillis(date, clock, offset)
+                if (instant > now) prayer to instant else null
+            }.minByOrNull { it.second }?.first
+            if (next != null) {
+                val title = prayTimesTitles[next].orEmpty() + spacedColon + times[next].toFormattedString()
+                return NextTime(title, next.tint.toArgb())
+            }
+            date.add(GregorianCalendar.DAY_OF_MONTH, 1)
+        }
+        return null
     }
 }
