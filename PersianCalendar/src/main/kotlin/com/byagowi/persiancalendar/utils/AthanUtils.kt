@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.res.Resources
 import android.net.Uri
 import androidx.annotation.RawRes
@@ -76,20 +77,21 @@ fun startAthan(context: Context, prayTime: PrayTime, intendedTime: Long?, prayer
     }
 
     // skips if already called through either WorkManager or AlarmManager
-    val preferences = context.preferences
-    val lastPlayedAthanKey = preferences.getString(LAST_PLAYED_ATHAN_KEY, null)
-    val lastPlayedAthanJdn = preferences.getJdnOrNull(LAST_PLAYED_ATHAN_JDN)
-    val today = prayerDay ?: Jdn.today()
-    if (lastPlayedAthanJdn == today && lastPlayedAthanKey == prayTime.name) {
-        debugLog("Alarms: skipped $prayTime for played already")
-        return
-    }
-    preferences.edit {
-        putString(LAST_PLAYED_ATHAN_KEY, prayTime.name)
-        putJdn(LAST_PLAYED_ATHAN_JDN, today)
-    }
+    val day = prayerDay ?: Jdn.today()
+    val delivered = context.getSharedPreferences("delivered-prayers", Context.MODE_PRIVATE)
+    if (claimPrayer(delivered, context.preferences, prayTime, day)) startAthanBody(context, prayTime)
+}
 
-    startAthanBody(context, prayTime)
+@Synchronized
+internal fun claimPrayer(
+    delivered: SharedPreferences, previous: SharedPreferences, prayer: PrayTime, day: Jdn,
+): Boolean {
+    if (delivered.getJdnOrNull(prayer.name) == day) return false
+    if (!delivered.contains(prayer.name) && previous.getString(LAST_PLAYED_ATHAN_KEY, null) == prayer.name &&
+        previous.getJdnOrNull(LAST_PLAYED_ATHAN_JDN) == day
+    ) return false
+    delivered.edit { putJdn(prayer.name, day) }
+    return true
 }
 
 private fun startAthanBody(context: Context, prayTime: PrayTime) {
