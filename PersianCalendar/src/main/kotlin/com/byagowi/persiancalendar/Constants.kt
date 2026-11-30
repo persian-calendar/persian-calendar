@@ -143,6 +143,7 @@ const val MONTH_NEXT_COMMAND = "MONTH_NEXT_COMMAND"
 const val BROADCAST_RESTART_APP = "BROADCAST_RESTART_APP"
 const val BROADCAST_UPDATE_APP = "BROADCAST_UPDATE_APP"
 const val KEY_EXTRA_PRAYER = "prayer_name"
+const val KEY_EXTRA_PRAYER_DAY = "prayer_day"
 const val KEY_EXTRA_PRAYER_TIME = "prayer_time"
 
 const val NBSP = "\u00A0"

@@ -472,4 +472,5 @@
     <string name="below_ground">जमिनमुनि</string>
     <string name="above_ground">जमिनमाथि</string>
     <string name="holiday_title">%1$s को अवसरमा सार्वजनिक बिदा</string>
+    <string name="qr_input_too_long">QR कोडका लागि पाठ धेरै लामो छ।</string>
 </resources>

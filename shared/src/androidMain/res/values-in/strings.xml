@@ -461,4 +461,5 @@
     <string name="below_ground">Di bawah tanah</string>
     <string name="above_ground">Di atas tanah</string>
     <string name="holiday_title">Hari libur nasional untuk %1$s</string>
+    <string name="qr_input_too_long">Teks terlalu panjang untuk kode QR.</string>
 </resources>

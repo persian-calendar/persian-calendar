@@ -10,10 +10,12 @@ import com.byagowi.persiancalendar.BROADCAST_ALARM
 import com.byagowi.persiancalendar.BROADCAST_RESTART_APP
 import com.byagowi.persiancalendar.BROADCAST_UPDATE_APP
 import com.byagowi.persiancalendar.KEY_EXTRA_PRAYER
+import com.byagowi.persiancalendar.KEY_EXTRA_PRAYER_DAY
 import com.byagowi.persiancalendar.KEY_EXTRA_PRAYER_TIME
 import com.byagowi.persiancalendar.MONTH_NEXT_COMMAND
 import com.byagowi.persiancalendar.MONTH_PREV_COMMAND
 import com.byagowi.persiancalendar.MONTH_RESET_COMMAND
+import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.utils.AddEventData
 import com.byagowi.persiancalendar.utils.debugLog
@@ -52,7 +54,8 @@ class BroadcastReceivers : BroadcastReceiver() {
                 val key = PrayTime.fromName(intent.getStringExtra(KEY_EXTRA_PRAYER)) ?: return
                 val intendedTime = intent.getLongExtra(KEY_EXTRA_PRAYER_TIME, 0).takeIf { it != 0L }
                 debugLog("Alarms: AlarmManager for $key")
-                startAthan(context, key, intendedTime)
+                val prayerDay = intent.getLongExtra(KEY_EXTRA_PRAYER_DAY, 0L).takeIf { it != 0L }?.let(::Jdn)
+                startAthan(context, key, intendedTime, prayerDay)
             }
 
             else -> {

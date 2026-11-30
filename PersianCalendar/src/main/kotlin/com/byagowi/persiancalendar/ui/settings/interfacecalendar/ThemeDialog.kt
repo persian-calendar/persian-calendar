@@ -354,7 +354,7 @@ private fun ColumnScope.ImagePicker(showMore: Boolean) {
                     OutlinedIconButton(
                         onClick = {
                             context.preferences.edit { remove(PREF_CUSTOM_IMAGE_NAME) }
-                            File(context.filesDir, STORED_FONT_NAME).delete()
+                            File(context.filesDir, STORED_IMAGE_NAME).delete()
                         },
                     ) { Icon(deleteIcon, stringResource(Res.string.remove)) }
                 }

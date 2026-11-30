@@ -1645,6 +1645,7 @@ private fun updateNotification(
 ) {
     if (!isNotifyDate) {
         val notificationManager = context.getSystemService<NotificationManager>()
+        latestPostedNotification = null
         notificationManager?.cancel(NOTIFICATION_ID_LOW_PRIORITY)
         notificationManager?.cancel(NOTIFICATION_ID_DEFAULT_PRIORITY)
         return
@@ -1875,6 +1876,7 @@ private data class NotificationData(
 
         if (BuildConfig.DEVELOPMENT) builder.setWhen(System.currentTimeMillis())
 
+        notificationManager.cancel(if (notificationId == NOTIFICATION_ID_DEFAULT_PRIORITY) NOTIFICATION_ID_LOW_PRIORITY else NOTIFICATION_ID_DEFAULT_PRIORITY)
         notificationManager.notify(notificationId, builder.build())
         return true
     }

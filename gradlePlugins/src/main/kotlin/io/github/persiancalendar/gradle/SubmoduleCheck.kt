@@ -103,7 +103,11 @@ abstract class SubmoduleCheck : DefaultTask() {
         logger.lifecycle("Submodule check passed.")
     }
 
-    private fun git(dir: File, vararg args: String): String = execOperations.git(dir, *args)
+    private fun git(dir: File, vararg args: String): String {
+        val result = gitResult(dir, *args)
+        if (result.exitCode != 0) throw GradleException("git ${args.joinToString(" ")} failed in $dir: ${result.diagnostic}")
+        return result.output
+    }
 
     private fun gitResult(dir: File, vararg args: String): GitResult =
         execOperations.gitResult(dir, *args)

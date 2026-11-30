@@ -470,4 +470,5 @@
     <string name="below_ground">زمین تھلے</string>
     <string name="above_ground">زمین توں اُتے</string>
     <string name="holiday_title">%1$s دے موقعے تے عام چھٹی</string>
+    <string name="qr_input_too_long">QR کوڈ لئی لکھت بہت لمبی اے۔</string>
 </resources>

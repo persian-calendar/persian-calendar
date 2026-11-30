@@ -35,6 +35,7 @@ import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.setDirection
 import com.byagowi.persiancalendar.utils.stringResId
+import com.byagowi.persiancalendar.utils.validAthanGap
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -85,7 +86,7 @@ fun startAthanNotification(context: Context, prayTime: PrayTime) {
     }
 
     val prayTimeName = context.getString(prayTime.stringResId).let {
-        val athanGap = (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull()
+        val athanGap = (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull().validAthanGap()
             ?: .0).roundToInt()
         if (athanGap <= 0) return@let context.getString(
             com.byagowi.persiancalendar.shared.R.string.prayer_athan, it,

@@ -3,6 +3,7 @@ package com.byagowi.persiancalendar.entities
 import android.content.res.Resources
 import androidx.annotation.PluralsRes
 import androidx.collection.IntIntPair
+import com.byagowi.persiancalendar.EN_DASH
 import com.byagowi.persiancalendar.global.amString
 import com.byagowi.persiancalendar.global.clockIn24
 import com.byagowi.persiancalendar.global.language
@@ -43,6 +44,7 @@ value class Clock(val value: Double/*A real number, usually [0-24), portion of a
     }
 
     fun toBasicFormatString(withSeconds: Boolean = false): String {
+        if (!value.isFinite()) return EN_DASH
         val (hours, minutes, seconds) = toHoursMinutesSecondsTriplet()
         return if (withSeconds) {
             linearFormat(hours, minutes, seconds)
@@ -56,6 +58,7 @@ value class Clock(val value: Double/*A real number, usually [0-24), portion of a
         printAmPm: Boolean = true,
         withSeconds: Boolean = false,
     ): String {
+        if (!value.isFinite()) return EN_DASH
         if (clockIn24) return toBasicFormatString(withSeconds = withSeconds)
         val (hours, minutes) = toHoursAndMinutesPair()
         val fixedHours = (hours % 12).takeIf { it != 0 } ?: 12

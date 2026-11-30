@@ -20,6 +20,7 @@ import com.byagowi.persiancalendar.ALARMS_BASE_ID
 import com.byagowi.persiancalendar.ALARM_TAG
 import com.byagowi.persiancalendar.BROADCAST_ALARM
 import com.byagowi.persiancalendar.KEY_EXTRA_PRAYER
+import com.byagowi.persiancalendar.KEY_EXTRA_PRAYER_DAY
 import com.byagowi.persiancalendar.KEY_EXTRA_PRAYER_TIME
 import com.byagowi.persiancalendar.LAST_PLAYED_ATHAN_JDN
 import com.byagowi.persiancalendar.LAST_PLAYED_ATHAN_KEY
@@ -52,7 +53,7 @@ fun getAthanUri(context: Context): Uri =
     (context.preferences.getString(PREF_ATHAN_URI, null)?.takeIf { it.isNotEmpty() }
         ?: context.resources.getRawUri(R.raw.special)).toUri()
 
-fun startAthan(context: Context, prayTime: PrayTime, intendedTime: Long?) {
+fun startAthan(context: Context, prayTime: PrayTime, intendedTime: Long?, prayerDay: Jdn? = null) {
     debugLog("Alarms: startAthan for $prayTime")
     if (intendedTime == null) return startAthanBody(context, prayTime)
     // if alarm is off by 15 minutes, just skip
@@ -71,7 +72,7 @@ fun startAthan(context: Context, prayTime: PrayTime, intendedTime: Long?) {
     val preferences = context.preferences
     val lastPlayedAthanKey = preferences.getString(LAST_PLAYED_ATHAN_KEY, null)
     val lastPlayedAthanJdn = preferences.getJdnOrNull(LAST_PLAYED_ATHAN_JDN)
-    val today = Jdn.today()
+    val today = prayerDay ?: Jdn.today()
     if (lastPlayedAthanJdn == today && lastPlayedAthanKey == prayTime.name) {
         debugLog("Alarms: skipped $prayTime for played already")
         return
@@ -94,25 +95,38 @@ fun getEnabledAlarms(context: Context): Set<PrayTime> {
         .splitFilterNotEmpty(",").mapNotNull { PrayTime.fromName(it) }.toSet()
 }
 
+internal fun Double?.validAthanGap() = this?.takeIf { it in -1440.0..1440.0 }
+
 fun scheduleAlarms(context: Context) {
     val enabledAlarms = getEnabledAlarms(context).takeIf { it.isNotEmpty() } ?: return
-    val athanGap = (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull()
+    val athanGap = (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull().validAthanGap()
         ?: .0).minutes.inWholeMilliseconds
 
-    val date = GregorianCalendar()
-    val calculationOffsetMillis = date.prayTimeOffsetMillis()
-    val prayTimes = coordinates?.calculatePrayTimes(date) ?: return
-    // convert spacedComma separated string to a set
-    enabledAlarms.forEachIndexed { i, prayTime ->
-        scheduleAlarm(
-            context, prayTime,
-            prayTimeInMillis(date, prayTimes[prayTime], calculationOffsetMillis) - athanGap,
-            i,
-        )
+    val location = coordinates ?: return
+    val now = GregorianCalendar()
+    val pending = enabledAlarms.toMutableSet()
+    // Offsets can move a prayer across midnight in either direction.
+    val date = GregorianCalendar(now.timeZone).apply {
+        timeInMillis = now.timeInMillis
+        add(GregorianCalendar.DATE, -1)
+    }
+    repeat(4) {
+        val times = location.calculatePrayTimes(date)
+        val offset = date.prayTimeOffsetMillis()
+        enabledAlarms.forEachIndexed { index, prayer ->
+            if (prayer !in pending || !times[prayer].value.isFinite()) return@forEachIndexed
+            val trigger = prayTimeInMillis(date, times[prayer], offset) - athanGap
+            if (trigger >= now.timeInMillis) {
+                scheduleAlarm(context, prayer, trigger, index, Jdn(date.toCivilDate()))
+                pending.remove(prayer)
+            }
+        }
+        if (pending.isEmpty()) return
+        date.add(GregorianCalendar.DATE, 1)
     }
 }
 
-private fun scheduleAlarm(context: Context, prayTime: PrayTime, timeInMillis: Long, i: Int) {
+private fun scheduleAlarm(context: Context, prayTime: PrayTime, timeInMillis: Long, i: Int, prayerDay: Jdn) {
     val remainedMillis = timeInMillis - System.currentTimeMillis()
     debugLog("Alarms: $prayTime in ${remainedMillis / 60000} minutes")
     if (remainedMillis < 0) return // Don't set alarm in past
@@ -121,6 +135,7 @@ private fun scheduleAlarm(context: Context, prayTime: PrayTime, timeInMillis: Lo
     run {
         val workerInputData = workDataOf(
             KEY_EXTRA_PRAYER_TIME to timeInMillis,
+            KEY_EXTRA_PRAYER_DAY to prayerDay.value,
             KEY_EXTRA_PRAYER to prayTime.name,
         )
         val alarmWorker = OneTimeWorkRequestBuilder<AlarmWorker>()
@@ -138,6 +153,7 @@ private fun scheduleAlarm(context: Context, prayTime: PrayTime, timeInMillis: Lo
         Intent(context, BroadcastReceivers::class.java)
             .putExtra(KEY_EXTRA_PRAYER, prayTime.name)
             .putExtra(KEY_EXTRA_PRAYER_TIME, timeInMillis)
+            .putExtra(KEY_EXTRA_PRAYER_DAY, prayerDay.value)
             .setAction(BROADCAST_ALARM),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )

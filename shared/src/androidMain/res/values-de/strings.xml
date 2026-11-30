@@ -470,4 +470,5 @@
     <string name="below_ground">Unter der Erde</string>
     <string name="above_ground">Über der Erde</string>
     <string name="holiday_title">Gesetzlicher Feiertag anlässlich von %1$s</string>
+    <string name="qr_input_too_long">Der Text ist zu lang für einen QR-Code.</string>
 </resources>

@@ -474,4 +474,5 @@
     <string name="below_ground">ژێر زەوی</string>
     <string name="above_ground">سەر زەوی</string>
     <string name="holiday_title">پشووی فەرمی بە بۆنەی %1$s</string>
+    <string name="qr_input_too_long">دەقەکە بۆ کۆدی QR زۆر درێژە.</string>
 </resources>

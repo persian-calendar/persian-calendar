@@ -473,4 +473,5 @@
     <string name="below_ground">زیر زمین</string>
     <string name="above_ground">سطح زمین سے اوپر</string>
     <string name="holiday_title">%1$s کے موقع پر عام تعطیل</string>
+    <string name="qr_input_too_long">متن QR کوڈ کے لیے بہت طویل ہے۔</string>
 </resources>

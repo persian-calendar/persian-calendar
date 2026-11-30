@@ -7,6 +7,7 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Environment
 import android.provider.Settings
+import android.system.Os
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContract
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -47,9 +49,13 @@ import com.byagowi.persiancalendar.ui.utils.SettingsItemHeight
 import com.byagowi.persiancalendar.ui.utils.getFileName
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.getRawUri
+import com.byagowi.persiancalendar.utils.importFileAtomically
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.showUnsupportedActionToast
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
 
@@ -60,12 +66,14 @@ fun AthanSelectDialog(
 ) {
     val context = LocalContext.current
 
+    val scope = rememberCoroutineScope()
+
     fun commonDialogCallback(uri: Uri?, action: (Uri) -> (Pair<String, Uri>?)) {
         onDismissRequest()
         uri ?: return
-        invalidateAthanChannel(context)
         val (title, uri) = runCatching { action(uri) }.onFailure(logException).getOrNull()
             .debugAssertNotNull ?: return
+        invalidateAthanChannel(context)
         context.preferences.edit {
             putString(PREF_ATHAN_NAME, title)
             putString(PREF_ATHAN_URI, uri.toString())
@@ -92,19 +100,28 @@ fun AthanSelectDialog(
     }
     val soundFilePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
-    ) {
-        commonDialogCallback(it) callback@{ uri ->
-            context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                val fileName = getFileName(context, uri) ?: return@callback null
-                fileName to FileProvider.getUriForFile(
-                    context.applicationContext,
-                    "${context.packageName}.provider",
-                    File(
-                        context.getExternalFilesDir(Environment.DIRECTORY_ALARMS),
-                        fileName,
-                    ).also { it.outputStream().use(inputStream::copyTo) },
-                )
+    ) { uri ->
+        if (uri != null) scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val directory = context.getExternalFilesDir(Environment.DIRECTORY_ALARMS)
+                        ?: return@runCatching null
+                    val target = File(directory, "custom-athan.audio")
+                    val title = getFileName(context, uri).orEmpty()
+                    val storedUri = FileProvider.getUriForFile(context, "${context.packageName}.provider", target)
+                    val input = context.contentResolver.openInputStream(uri) ?: return@runCatching null
+                    input.use {
+                        importFileAtomically(
+                            it, target, 32L * 1024 * 1024,
+                            replace = { staged, destination -> Os.rename(staged.path, destination.path) },
+                            validate = { staged -> staged.length() > 0 },
+                        ).getOrThrow()
+                    }
+                    title to storedUri
+                }.onFailure(logException).getOrNull()
             }
+            if (result == null) showUnsupportedActionToast(context)
+            else commonDialogCallback(uri) { result }
         }
     }
 

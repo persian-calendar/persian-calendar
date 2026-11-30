@@ -472,4 +472,5 @@
     <string name="below_ground">Yer altında</string>
     <string name="above_ground">Yer üstünde</string>
     <string name="holiday_title">%1$s dolayısıyla resmî tatil</string>
+    <string name="qr_input_too_long">Metin QR kodu için çok uzun.</string>
 </resources>

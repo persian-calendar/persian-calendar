@@ -14,6 +14,11 @@ import kotlin.test.assertEquals
 
 class PrayTimeTests {
     @Test
+    fun unavailableSunrise() {
+        assertEquals(EN_DASH, Clock(Double.NaN).toFormattedString())
+    }
+
+    @Test
     fun `smoke test different calculation methods`() {
         CalculationMethod.entries.forEach { method ->
             Coordinates(43.0, -80.0, 0.0).calculatePrayTimes(

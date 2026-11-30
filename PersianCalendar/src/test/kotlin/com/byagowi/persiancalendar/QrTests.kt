@@ -7,6 +7,12 @@ import kotlin.test.assertEquals
 
 class QrTests {
     @Test
+    fun oversizedPayload() {
+        assertEquals(0, Qr("x".repeat(2954)).size)
+        assertEquals(177, Qr("x".repeat(2953)).size)
+    }
+
+    @Test
     fun `basic qr test`() {
         val expected = """
 █▀▀▀▀▀▀▀█▀▀██▀██▀█▀▀▀██▀▀▀▀▀▀▀█

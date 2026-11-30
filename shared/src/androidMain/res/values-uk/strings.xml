@@ -488,4 +488,5 @@
     <string name="below_ground">Під землею</string>
     <string name="above_ground">Над землею</string>
     <string name="holiday_title">Офіційний вихідний з нагоди %1$s</string>
+    <string name="qr_input_too_long">Текст задовгий для QR-коду.</string>
 </resources>
