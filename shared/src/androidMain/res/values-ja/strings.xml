@@ -2,9 +2,9 @@
 <resources>
     <string name="code">ja</string>
     <string name="app_name">カレンダー</string>
-    <string name="widget_name">Persian Calendar</string>
-    <string name="widget_mini_name">Persian Calendar (mini)</string>
-    <string name="widget_age_name">Persian Calendar (age)</string>
+    <string name="widget_name">ペルシャ暦</string>
+    <string name="widget_mini_name">ペルシャ暦（ミニ）</string>
+    <string name="widget_age_name">ペルシャ暦（年齢）</string>
     <string name="close">閉じる</string>
     <string name="open">開く</string>
     <string name="accept">確認</string>
@@ -462,4 +462,19 @@
     <string name="above_ground">地上</string>
     <string name="holiday_title">%1$sに伴う祝日</string>
     <string name="qr_input_too_long">QR コードに収めるにはテキストが長すぎます。</string>
+    <string name="year_version">%1$s-%2$s年版</string>
+    <string name="prayer_times_settings_hint">礼拝時刻を表示するには、ここで設定してください。</string>
+    <string name="sacred_month">聖月</string>
+    <string name="astronomy_rahu">ラーフ</string>
+    <string name="astronomy_ketu">ケートゥ</string>
+    <string name="astronomy_hatysa">ハチサ</string>
+    <string name="astronomy_alula_borealis">アルラ・ボレアリス</string>
+    <string name="astronomy_ascendant">アセンダント</string>
+    <string name="astronomy_descendant">ディセンダント</string>
+    <string name="planetary_hour_greatest_inauspicious">大凶</string>
+    <string name="planetary_hour_greatest_auspicious">大吉</string>
+    <string name="planetary_hour_lesser_inauspicious">小凶</string>
+    <string name="planetary_hour_auspicious">吉</string>
+    <string name="planetary_hour_lesser_auspicious">小吉</string>
+    <string name="planetary_hour_mixed">吉凶混合</string>
 </resources>

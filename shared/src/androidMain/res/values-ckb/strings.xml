@@ -475,4 +475,19 @@
     <string name="above_ground">سەر زەوی</string>
     <string name="holiday_title">پشووی فەرمی بە بۆنەی %1$s</string>
     <string name="qr_input_too_long">دەقەکە بۆ کۆدی QR زۆر درێژە.</string>
+    <string name="year_version">وەشانی ساڵانی %1$s-%2$s</string>
+    <string name="prayer_times_settings_hint">بۆ پیشاندانی کاتەکانی نوێژ ئەم بەشە ڕێک بخە.</string>
+    <string name="sacred_month">مانگی حەرام</string>
+    <string name="astronomy_rahu">ڕاهوو</string>
+    <string name="astronomy_ketu">کێتوو</string>
+    <string name="astronomy_hatysa">هاتایسا</string>
+    <string name="astronomy_alula_borealis">ئالولای باکوور</string>
+    <string name="astronomy_ascendant">بەرجی هەڵهاتوو</string>
+    <string name="astronomy_descendant">بەرجی ئاوابوو</string>
+    <string name="planetary_hour_greatest_inauspicious">زۆر نەحس</string>
+    <string name="planetary_hour_greatest_auspicious">زۆر بەختەوەر</string>
+    <string name="planetary_hour_lesser_inauspicious">کەمێک نەحس</string>
+    <string name="planetary_hour_auspicious">بەختەوەر</string>
+    <string name="planetary_hour_lesser_auspicious">کەمێک بەختەوەر</string>
+    <string name="planetary_hour_mixed">تێکەڵ</string>
 </resources>

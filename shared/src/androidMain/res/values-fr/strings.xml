@@ -473,4 +473,19 @@
     <string name="above_ground">Au-dessus du sol</string>
     <string name="holiday_title">Jour férié à l’occasion de %1$s</string>
     <string name="qr_input_too_long">Le texte est trop long pour un code QR.</string>
+    <string name="year_version">Édition du calendrier %1$s-%2$s</string>
+    <string name="prayer_times_settings_hint">Configurez cette rubrique pour afficher les horaires de prière.</string>
+    <string name="sacred_month">Mois sacré</string>
+    <string name="astronomy_rahu">Rahu</string>
+    <string name="astronomy_ketu">Ketu</string>
+    <string name="astronomy_hatysa">Hatysa</string>
+    <string name="astronomy_alula_borealis">Alula Borealis</string>
+    <string name="astronomy_ascendant">Ascendant</string>
+    <string name="astronomy_descendant">Descendant</string>
+    <string name="planetary_hour_greatest_inauspicious">Très défavorable</string>
+    <string name="planetary_hour_greatest_auspicious">Très favorable</string>
+    <string name="planetary_hour_lesser_inauspicious">Plutôt défavorable</string>
+    <string name="planetary_hour_auspicious">Favorable</string>
+    <string name="planetary_hour_lesser_auspicious">Plutôt favorable</string>
+    <string name="planetary_hour_mixed">Mitigée</string>
 </resources>

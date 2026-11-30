@@ -471,4 +471,19 @@
     <string name="above_ground">Über der Erde</string>
     <string name="holiday_title">Gesetzlicher Feiertag anlässlich von %1$s</string>
     <string name="qr_input_too_long">Der Text ist zu lang für einen QR-Code.</string>
+    <string name="year_version">Kalenderausgabe %1$s-%2$s</string>
+    <string name="prayer_times_settings_hint">Hier können Sie die Anzeige der Gebetszeiten einrichten.</string>
+    <string name="sacred_month">Heiliger Monat</string>
+    <string name="astronomy_rahu">Rahu</string>
+    <string name="astronomy_ketu">Ketu</string>
+    <string name="astronomy_hatysa">Hatysa</string>
+    <string name="astronomy_alula_borealis">Alula Borealis</string>
+    <string name="astronomy_ascendant">Aszendent</string>
+    <string name="astronomy_descendant">Deszendent</string>
+    <string name="planetary_hour_greatest_inauspicious">Sehr ungünstig</string>
+    <string name="planetary_hour_greatest_auspicious">Sehr günstig</string>
+    <string name="planetary_hour_lesser_inauspicious">Leicht ungünstig</string>
+    <string name="planetary_hour_auspicious">Günstig</string>
+    <string name="planetary_hour_lesser_auspicious">Leicht günstig</string>
+    <string name="planetary_hour_mixed">Gemischt</string>
 </resources>

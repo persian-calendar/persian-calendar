@@ -474,4 +474,19 @@
     <string name="above_ground">سطح زمین سے اوپر</string>
     <string name="holiday_title">%1$s کے موقع پر عام تعطیل</string>
     <string name="qr_input_too_long">متن QR کوڈ کے لیے بہت طویل ہے۔</string>
+    <string name="year_version">%1$s-%2$s کا تقویمی ایڈیشن</string>
+    <string name="prayer_times_settings_hint">نماز کے اوقات دیکھنے کے لیے اس حصے کی ترتیبات مکمل کریں۔</string>
+    <string name="sacred_month">حرمت والا مہینہ</string>
+    <string name="astronomy_rahu">راہو</string>
+    <string name="astronomy_ketu">کیتو</string>
+    <string name="astronomy_hatysa">ہاتیسا</string>
+    <string name="astronomy_alula_borealis">الولا بوریالس</string>
+    <string name="astronomy_ascendant">طالع</string>
+    <string name="astronomy_descendant">غارب</string>
+    <string name="planetary_hour_greatest_inauspicious">نحسِ اکبر</string>
+    <string name="planetary_hour_greatest_auspicious">سعدِ اکبر</string>
+    <string name="planetary_hour_lesser_inauspicious">نحسِ اصغر</string>
+    <string name="planetary_hour_auspicious">سعد</string>
+    <string name="planetary_hour_lesser_auspicious">سعدِ اصغر</string>
+    <string name="planetary_hour_mixed">ملا جلا</string>
 </resources>

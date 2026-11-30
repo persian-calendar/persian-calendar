@@ -479,4 +479,19 @@
     <string name="above_ground">یئرین اوستونده</string>
     <string name="holiday_title">%1$s مناسبتی ایله رسمی تعطیل</string>
     <string name="qr_input_too_long">متن QR کودو اوچون چوخ اوزوندور.</string>
+    <string name="year_version">%1$s-%2$s ایللری اوچون نوسخه</string>
+    <string name="prayer_times_settings_hint">نماز واختلارینی گؤرمک اوچون بو بؤلمه‌نی تنظیم ائدین.</string>
+    <string name="sacred_month">حرام آی</string>
+    <string name="astronomy_rahu">رأس</string>
+    <string name="astronomy_ketu">ذنب</string>
+    <string name="astronomy_hatysa">نیّرالسیف</string>
+    <string name="astronomy_alula_borealis">الاولی الشمالیه</string>
+    <string name="astronomy_ascendant">طالع</string>
+    <string name="astronomy_descendant">غارب</string>
+    <string name="planetary_hour_greatest_inauspicious">بؤیوک نحس</string>
+    <string name="planetary_hour_greatest_auspicious">بؤیوک سعد</string>
+    <string name="planetary_hour_lesser_inauspicious">کیچیک نحس</string>
+    <string name="planetary_hour_auspicious">سعد</string>
+    <string name="planetary_hour_lesser_auspicious">کیچیک سعد</string>
+    <string name="planetary_hour_mixed">قاریشیق</string>
 </resources>

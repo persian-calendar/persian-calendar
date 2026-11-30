@@ -471,4 +471,19 @@
     <string name="above_ground">زمین توں اُتے</string>
     <string name="holiday_title">%1$s دے موقعے تے عام چھٹی</string>
     <string name="qr_input_too_long">QR کوڈ لئی لکھت بہت لمبی اے۔</string>
+    <string name="year_version">%1$s-%2$s دا کیلنڈر ایڈیشن</string>
+    <string name="prayer_times_settings_hint">نماز دے ویلے ویکھن لئی ایس حصے دیاں سیٹنگاں کرو۔</string>
+    <string name="sacred_month">حرمت والا مہینہ</string>
+    <string name="astronomy_rahu">راہو</string>
+    <string name="astronomy_ketu">کیتو</string>
+    <string name="astronomy_hatysa">ہاتیسا</string>
+    <string name="astronomy_alula_borealis">الولا بوریالس</string>
+    <string name="astronomy_ascendant">طالع</string>
+    <string name="astronomy_descendant">غارب</string>
+    <string name="planetary_hour_greatest_inauspicious">وڈا نحس</string>
+    <string name="planetary_hour_greatest_auspicious">وڈا سعد</string>
+    <string name="planetary_hour_lesser_inauspicious">چھوٹا نحس</string>
+    <string name="planetary_hour_auspicious">سعد</string>
+    <string name="planetary_hour_lesser_auspicious">چھوٹا سعد</string>
+    <string name="planetary_hour_mixed">رلیاں ملیاں</string>
 </resources>

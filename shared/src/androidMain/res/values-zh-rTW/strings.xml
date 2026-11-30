@@ -462,4 +462,19 @@
     <string name="above_ground">地上</string>
     <string name="holiday_title">因%1$s放假</string>
     <string name="qr_input_too_long">文字過長，無法產生 QR 碼。</string>
+    <string name="year_version">%1$s-%2$s 年版</string>
+    <string name="prayer_times_settings_hint">請在此設定，以顯示禮拜時間。</string>
+    <string name="sacred_month">禁月</string>
+    <string name="astronomy_rahu">羅睺</string>
+    <string name="astronomy_ketu">計都</string>
+    <string name="astronomy_hatysa">伐三</string>
+    <string name="astronomy_alula_borealis">下台一</string>
+    <string name="astronomy_ascendant">上升點</string>
+    <string name="astronomy_descendant">下降點</string>
+    <string name="planetary_hour_greatest_inauspicious">大凶</string>
+    <string name="planetary_hour_greatest_auspicious">大吉</string>
+    <string name="planetary_hour_lesser_inauspicious">小凶</string>
+    <string name="planetary_hour_auspicious">吉</string>
+    <string name="planetary_hour_lesser_auspicious">小吉</string>
+    <string name="planetary_hour_mixed">吉凶參半</string>
 </resources>

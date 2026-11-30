@@ -532,4 +532,19 @@
     <string name="above_ground">فوق الأرض</string>
     <string name="holiday_title">عطلة رسمية بمناسبة %1$s</string>
     <string name="qr_input_too_long">النص أطول من أن يتسع في رمز QR.</string>
+    <string name="year_version">إصدار التقويم للعامين %1$s-%2$s</string>
+    <string name="prayer_times_settings_hint">اضبط هذا القسم لعرض مواقيت الصلاة.</string>
+    <string name="sacred_month">شهر حرام</string>
+    <string name="astronomy_rahu">الرأس</string>
+    <string name="astronomy_ketu">الذنب</string>
+    <string name="astronomy_hatysa">نيّر السيف</string>
+    <string name="astronomy_alula_borealis">الأولى الشمالية</string>
+    <string name="astronomy_ascendant">الطالع</string>
+    <string name="astronomy_descendant">الغارب</string>
+    <string name="planetary_hour_greatest_inauspicious">النحس الأكبر</string>
+    <string name="planetary_hour_greatest_auspicious">السعد الأكبر</string>
+    <string name="planetary_hour_lesser_inauspicious">النحس الأصغر</string>
+    <string name="planetary_hour_auspicious">سعد</string>
+    <string name="planetary_hour_lesser_auspicious">السعد الأصغر</string>
+    <string name="planetary_hour_mixed">ممتزج</string>
 </resources>

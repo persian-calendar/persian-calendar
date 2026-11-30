@@ -64,7 +64,7 @@
     <string name="sunset_sun_view">Ғуруби офтоб</string>
     <string name="length_of_day">Рӯзи равшан</string>
     <string name="remaining_daylight">Боқимонда</string>
-    <string name="n_hours_minutes">%1$sh %2$sm</string>
+    <string name="n_hours_minutes">%1$s соат %2$s дақ</string>
     <string name="times">Вақтҳо</string>
     <string name="imsak">Имсак</string>
     <string name="fajr">Фаҷр</string>
@@ -473,4 +473,19 @@
     <string name="above_ground">Болои замин</string>
     <string name="holiday_title">Рӯзи истироҳат ба муносибати %1$s</string>
     <string name="qr_input_too_long">Матн барои рамзи QR хеле дароз аст.</string>
+    <string name="year_version">Нашри тақвим барои солҳои %1$s-%2$s</string>
+    <string name="prayer_times_settings_hint">Барои намоиши вақтҳои намоз ин бахшро танзим кунед.</string>
+    <string name="sacred_month">Моҳи ҳаром</string>
+    <string name="astronomy_rahu">Раҳу</string>
+    <string name="astronomy_ketu">Кету</string>
+    <string name="astronomy_hatysa">Ҳатиса</string>
+    <string name="astronomy_alula_borealis">Алула Бореалис</string>
+    <string name="astronomy_ascendant">Толеъ</string>
+    <string name="astronomy_descendant">Ғориб</string>
+    <string name="planetary_hour_greatest_inauspicious">Наҳси акбар</string>
+    <string name="planetary_hour_greatest_auspicious">Саъди акбар</string>
+    <string name="planetary_hour_lesser_inauspicious">Наҳси асғар</string>
+    <string name="planetary_hour_auspicious">Саъд</string>
+    <string name="planetary_hour_lesser_auspicious">Саъди асғар</string>
+    <string name="planetary_hour_mixed">Омехта</string>
 </resources>

@@ -471,4 +471,19 @@
     <string name="above_ground">தரைக்கு மேலே</string>
     <string name="holiday_title">%1$s முன்னிட்டு பொது விடுமுறை</string>
     <string name="qr_input_too_long">QR குறியீட்டிற்கு உரை மிகவும் நீளமாக உள்ளது.</string>
+    <string name="year_version">%1$s-%2$s ஆண்டுகளுக்கான நாட்காட்டிப் பதிப்பு</string>
+    <string name="prayer_times_settings_hint">தொழுகை நேரங்களைக் காட்ட இந்தப் பகுதியை அமைக்கவும்.</string>
+    <string name="sacred_month">புனித மாதம்</string>
+    <string name="astronomy_rahu">ராகு</string>
+    <string name="astronomy_ketu">கேது</string>
+    <string name="astronomy_hatysa">ஹடிசா</string>
+    <string name="astronomy_alula_borealis">அலுலா போரியாலிஸ்</string>
+    <string name="astronomy_ascendant">லக்னம்</string>
+    <string name="astronomy_descendant">அஸ்த லக்னம்</string>
+    <string name="planetary_hour_greatest_inauspicious">மிகவும் அசுபம்</string>
+    <string name="planetary_hour_greatest_auspicious">மிகவும் சுபம்</string>
+    <string name="planetary_hour_lesser_inauspicious">சற்றே அசுபம்</string>
+    <string name="planetary_hour_auspicious">சுபம்</string>
+    <string name="planetary_hour_lesser_auspicious">சற்றே சுபம்</string>
+    <string name="planetary_hour_mixed">கலப்பு</string>
 </resources>

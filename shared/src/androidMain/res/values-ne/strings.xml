@@ -473,4 +473,19 @@
     <string name="above_ground">जमिनमाथि</string>
     <string name="holiday_title">%1$s को अवसरमा सार्वजनिक बिदा</string>
     <string name="qr_input_too_long">QR कोडका लागि पाठ धेरै लामो छ।</string>
+    <string name="year_version">%1$s-%2$s को पात्रो संस्करण</string>
+    <string name="prayer_times_settings_hint">नमाजको समय देखाउन यो खण्डमा सेटिङ मिलाउनुहोस्।</string>
+    <string name="sacred_month">पवित्र महिना</string>
+    <string name="astronomy_rahu">राहु</string>
+    <string name="astronomy_ketu">केतु</string>
+    <string name="astronomy_hatysa">हाटिसा</string>
+    <string name="astronomy_alula_borealis">अलुला बोरियालिस</string>
+    <string name="astronomy_ascendant">लग्न</string>
+    <string name="astronomy_descendant">अस्तलग्न</string>
+    <string name="planetary_hour_greatest_inauspicious">अत्यन्त अशुभ</string>
+    <string name="planetary_hour_greatest_auspicious">अत्यन्त शुभ</string>
+    <string name="planetary_hour_lesser_inauspicious">केही अशुभ</string>
+    <string name="planetary_hour_auspicious">शुभ</string>
+    <string name="planetary_hour_lesser_auspicious">केही शुभ</string>
+    <string name="planetary_hour_mixed">मिश्रित</string>
 </resources>

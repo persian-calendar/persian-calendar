@@ -473,4 +473,19 @@
     <string name="above_ground">له ځمکې پورته</string>
     <string name="holiday_title">د %1$s په مناسبت عمومي رخصتي</string>
     <string name="qr_input_too_long">متن د QR کوډ لپاره ډېر اوږد دی.</string>
+    <string name="year_version">د %1$s-%2$s کلونو ګڼه</string>
+    <string name="prayer_times_settings_hint">د لمانځه د وختونو د ښودلو لپاره دا برخه تنظیم کړئ.</string>
+    <string name="sacred_month">حرامه میاشت</string>
+    <string name="astronomy_rahu">راهو</string>
+    <string name="astronomy_ketu">کېتو</string>
+    <string name="astronomy_hatysa">هاتېسا</string>
+    <string name="astronomy_alula_borealis">الولا بوریالیس</string>
+    <string name="astronomy_ascendant">راختونکی برج</string>
+    <string name="astronomy_descendant">لوېدونکی برج</string>
+    <string name="planetary_hour_greatest_inauspicious">ډېر بدمرغه</string>
+    <string name="planetary_hour_greatest_auspicious">ډېر نېکمرغه</string>
+    <string name="planetary_hour_lesser_inauspicious">لږ بدمرغه</string>
+    <string name="planetary_hour_auspicious">نېکمرغه</string>
+    <string name="planetary_hour_lesser_auspicious">لږ نېکمرغه</string>
+    <string name="planetary_hour_mixed">ګډ</string>
 </resources>

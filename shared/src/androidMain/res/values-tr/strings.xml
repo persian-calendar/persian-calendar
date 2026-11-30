@@ -473,4 +473,19 @@
     <string name="above_ground">Yer üstünde</string>
     <string name="holiday_title">%1$s dolayısıyla resmî tatil</string>
     <string name="qr_input_too_long">Metin QR kodu için çok uzun.</string>
+    <string name="year_version">%1$s-%2$s takvim baskısı</string>
+    <string name="prayer_times_settings_hint">Namaz vakitlerini görmek için bu bölümü ayarlayın.</string>
+    <string name="sacred_month">Haram ay</string>
+    <string name="astronomy_rahu">Rahu</string>
+    <string name="astronomy_ketu">Ketu</string>
+    <string name="astronomy_hatysa">Hatysa</string>
+    <string name="astronomy_alula_borealis">Alula Borealis</string>
+    <string name="astronomy_ascendant">Yükselen burç</string>
+    <string name="astronomy_descendant">Alçalan burç</string>
+    <string name="planetary_hour_greatest_inauspicious">Çok uğursuz</string>
+    <string name="planetary_hour_greatest_auspicious">Çok uğurlu</string>
+    <string name="planetary_hour_lesser_inauspicious">Biraz uğursuz</string>
+    <string name="planetary_hour_auspicious">Uğurlu</string>
+    <string name="planetary_hour_lesser_auspicious">Biraz uğurlu</string>
+    <string name="planetary_hour_mixed">Karışık</string>
 </resources>

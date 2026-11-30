@@ -491,4 +491,19 @@
     <string name="above_ground">Над землёй</string>
     <string name="holiday_title">Официальный выходной по случаю %1$s</string>
     <string name="qr_input_too_long">Текст слишком длинный для QR-кода.</string>
+    <string name="year_version">Издание календаря на %1$s-%2$s гг.</string>
+    <string name="prayer_times_settings_hint">Настройте этот раздел для отображения времени намаза.</string>
+    <string name="sacred_month">Запретный месяц</string>
+    <string name="astronomy_rahu">Раху</string>
+    <string name="astronomy_ketu">Кету</string>
+    <string name="astronomy_hatysa">Хатиса</string>
+    <string name="astronomy_alula_borealis">Алула Бореалис</string>
+    <string name="astronomy_ascendant">Асцендент</string>
+    <string name="astronomy_descendant">Десцендент</string>
+    <string name="planetary_hour_greatest_inauspicious">Крайне неблагоприятный</string>
+    <string name="planetary_hour_greatest_auspicious">Очень благоприятный</string>
+    <string name="planetary_hour_lesser_inauspicious">Умеренно неблагоприятный</string>
+    <string name="planetary_hour_auspicious">Благоприятный</string>
+    <string name="planetary_hour_lesser_auspicious">Умеренно благоприятный</string>
+    <string name="planetary_hour_mixed">Смешанный</string>
 </resources>

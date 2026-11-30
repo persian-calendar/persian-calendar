@@ -471,4 +471,19 @@
     <string name="above_ground">فوق الارض</string>
     <string name="holiday_title">%1$s مناسبتيله رسمی تعطیل</string>
     <string name="qr_input_too_long">متن QR كودو ایچون پك اوزوندور.</string>
+    <string name="year_version">%1$s-%2$s سنه‌لری نسخه‌سی</string>
+    <string name="prayer_times_settings_hint">اوقات صلاتی كورمك ایچون بو قسمی تنظیم ایدڭز.</string>
+    <string name="sacred_month">شهر حرام</string>
+    <string name="astronomy_rahu">رأس</string>
+    <string name="astronomy_ketu">ذنب</string>
+    <string name="astronomy_hatysa">نیّر السیف</string>
+    <string name="astronomy_alula_borealis">الاولی الشمالیه</string>
+    <string name="astronomy_ascendant">طالع</string>
+    <string name="astronomy_descendant">غارب</string>
+    <string name="planetary_hour_greatest_inauspicious">نحس اكبر</string>
+    <string name="planetary_hour_greatest_auspicious">سعد اكبر</string>
+    <string name="planetary_hour_lesser_inauspicious">نحس اصغر</string>
+    <string name="planetary_hour_auspicious">سعد</string>
+    <string name="planetary_hour_lesser_auspicious">سعد اصغر</string>
+    <string name="planetary_hour_mixed">ممتزج</string>
 </resources>

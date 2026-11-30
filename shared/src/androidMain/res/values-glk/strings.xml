@@ -475,4 +475,19 @@
     <string name="above_ground">زمینˇ جؤر</string>
     <string name="holiday_title">%1$s مناسبتˇ واسی رسمی تعطیلی</string>
     <string name="qr_input_too_long">متن QR کد واسه خیلی درازه.</string>
+    <string name="year_version">%1$s-%2$s سالانِ نسخه</string>
+    <string name="prayer_times_settings_hint">نمازِ وختان ره دیدن وسّه اَ بخش ره تنظیم بۊکونین.</string>
+    <string name="sacred_month">حرام ماه</string>
+    <string name="astronomy_rahu">رأس</string>
+    <string name="astronomy_ketu">ذنب</string>
+    <string name="astronomy_hatysa">نیرالسیف</string>
+    <string name="astronomy_alula_borealis">الاولی الشمالیه</string>
+    <string name="astronomy_ascendant">طالع</string>
+    <string name="astronomy_descendant">غارب</string>
+    <string name="planetary_hour_greatest_inauspicious">نحس اکبر</string>
+    <string name="planetary_hour_greatest_auspicious">سعد اکبر</string>
+    <string name="planetary_hour_lesser_inauspicious">نحس اصغر</string>
+    <string name="planetary_hour_auspicious">سعد</string>
+    <string name="planetary_hour_lesser_auspicious">سعد اصغر</string>
+    <string name="planetary_hour_mixed">آمیخته</string>
 </resources>
