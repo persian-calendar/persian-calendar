@@ -272,6 +272,7 @@ import com.byagowi.persiancalendar.utils.otherCalendarFormat
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.requestExactAlarmAccess
 import com.byagowi.persiancalendar.utils.viewEvent
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -563,6 +564,7 @@ fun SharedTransitionScope.CalendarScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     if (isInSearchValue) Search(
+                        coroutineScope = coroutineScope,
                         closeSearch = { isInSearch = false },
                         today = today,
                         deviceCalendarEventsCache = deviceCalendarEventsCache,
@@ -1266,6 +1268,7 @@ private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
 
 @Composable
 private fun Search(
+    coroutineScope: CoroutineScope,
     closeSearch: () -> Unit,
     today: Jdn,
     deviceCalendarEventsCache: DeviceCalendarEventsCache,
@@ -1313,7 +1316,12 @@ private fun Search(
                 AppIconButton(
                     icon = closeIcon,
                     title = stringResource(Res.string.close),
-                ) { closeSearch() }
+                ) {
+                    coroutineScope.launch {
+                        searchBarState.animateToCollapsed()
+                        closeSearch()
+                    }
+                }
             },
         )
     }
@@ -1341,6 +1349,7 @@ private fun Search(
                         Box(
                             Modifier
                                 .clickable {
+                                    coroutineScope.launch { searchBarState.animateToCollapsed() }
                                     closeSearch()
                                     bringEvent(it)
                                 }
