@@ -23,7 +23,6 @@ package com.byagowi.persiancalendar.ui.common
 
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -65,11 +64,7 @@ fun DrawerArrowDrawable(
     val path = remember { Path() }
     val contentColor = LocalContentColor.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Canvas(
-        modifier
-            .padding(16.dp)
-            .size(16.dp),
-    ) {
+    Canvas(modifier.size(24.dp)) {
         fillDrawerArrowPath(path, quirks, fraction, 1.dp.toPx(), barThickness)
         // Rotate the whole canvas if spinning, if not, rotate it 180 to get
         // the arrow pointing the other way for RTL.
