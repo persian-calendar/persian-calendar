@@ -547,4 +547,5 @@
     <string name="planetary_hour_auspicious">سعد</string>
     <string name="planetary_hour_lesser_auspicious">السعد الأصغر</string>
     <string name="planetary_hour_mixed">ممتزج</string>
+    <string name="reinstallation_may_is_needed">إذا تعذّر تفعيل الإشعارات، فقد تحتاج إلى إلغاء تثبيت التطبيق وإعادة تثبيته.</string>
 </resources>

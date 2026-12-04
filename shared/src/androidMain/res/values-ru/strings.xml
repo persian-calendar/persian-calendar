@@ -506,4 +506,5 @@
     <string name="planetary_hour_auspicious">Благоприятный</string>
     <string name="planetary_hour_lesser_auspicious">Умеренно благоприятный</string>
     <string name="planetary_hour_mixed">Смешанный</string>
+    <string name="reinstallation_may_is_needed">Если не удаётся включить уведомления, возможно, потребуется удалить и заново установить приложение.</string>
 </resources>

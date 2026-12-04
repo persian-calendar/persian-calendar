@@ -490,4 +490,5 @@
     <string name="planetary_hour_auspicious">بەختەوەر</string>
     <string name="planetary_hour_lesser_auspicious">کەمێک بەختەوەر</string>
     <string name="planetary_hour_mixed">تێکەڵ</string>
+    <string name="reinstallation_may_is_needed">ئەگەر نەتوانرێت ئاگادارکردنەوەکان چالاک بکرێن، لەوانەیە پێویست بە سڕینەوە و دووبارە دامەزراندنی ئەپەکە بکات.</string>
 </resources>

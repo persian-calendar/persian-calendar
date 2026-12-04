@@ -265,9 +265,7 @@ private fun ColumnScope.FontPicker(
                 context.preferences.edit {
                     putString(PREF_CUSTOM_FONT_NAME, "${Random.nextDouble()}/$fileName")
                 }
-            }.onFailure(logException).onFailure {
-                showUnsupportedActionToast(context)
-            }
+            }.onFailure(logException).onFailure { showUnsupportedActionToast(context) }
         }
     }
     AnimatedVisibility(visible = showMore || customFontToken != null) {

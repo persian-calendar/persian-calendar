@@ -486,4 +486,5 @@
     <string name="planetary_hour_auspicious">சுபம்</string>
     <string name="planetary_hour_lesser_auspicious">சற்றே சுபம்</string>
     <string name="planetary_hour_mixed">கலப்பு</string>
+    <string name="reinstallation_may_is_needed">அறிவிப்புகளை இயக்க முடியவில்லை என்றால், பயன்பாட்டை அகற்றி மீண்டும் நிறுவ வேண்டியிருக்கலாம்.</string>
 </resources>

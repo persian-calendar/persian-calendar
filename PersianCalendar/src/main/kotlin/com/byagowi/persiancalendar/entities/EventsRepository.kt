@@ -45,8 +45,6 @@ class EventsRepository(
     val nepalOthers = NEPAL_OTHERS_KEY in enabledTypes
     val international = INTERNATIONAL_KEY in enabledTypes
     val isEmpty = enabledTypes.isEmpty()
-    val onlyIranHolidaysIsEnabled = enabledTypes.size == 1 && iranHolidays
-    val onlyAfghanistanHolidaysIsEnabled = enabledTypes.size == 1 && afghanistanHolidays
 
     private fun skipEvent(record: CalendarRecord, calendar: Calendar): Boolean {
         return when (record.source) {

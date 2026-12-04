@@ -488,4 +488,5 @@
     <string name="planetary_hour_auspicious">Uğurlu</string>
     <string name="planetary_hour_lesser_auspicious">Biraz uğurlu</string>
     <string name="planetary_hour_mixed">Karışık</string>
+    <string name="reinstallation_may_is_needed">Bildirimler etkinleştirilemiyorsa uygulamayı kaldırıp yeniden yüklemeniz gerekebilir.</string>
 </resources>

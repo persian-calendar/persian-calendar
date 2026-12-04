@@ -477,4 +477,5 @@
     <string name="planetary_hour_auspicious">吉</string>
     <string name="planetary_hour_lesser_auspicious">小吉</string>
     <string name="planetary_hour_mixed">吉凶参半</string>
+    <string name="reinstallation_may_is_needed">如果无法启用通知，可能需要卸载并重新安装应用。</string>
 </resources>

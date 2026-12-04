@@ -489,4 +489,5 @@
     <string name="planetary_hour_auspicious">سعد</string>
     <string name="planetary_hour_lesser_auspicious">سعدِ اصغر</string>
     <string name="planetary_hour_mixed">ملا جلا</string>
+    <string name="reinstallation_may_is_needed">اگر اطلاعات فعال نہیں کی جا سکتیں تو ممکن ہے آپ کو ایپ حذف کر کے دوبارہ نصب کرنی پڑے۔</string>
 </resources>

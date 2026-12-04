@@ -477,4 +477,5 @@
     <string name="planetary_hour_auspicious">吉</string>
     <string name="planetary_hour_lesser_auspicious">小吉</string>
     <string name="planetary_hour_mixed">吉凶混合</string>
+    <string name="reinstallation_may_is_needed">通知を有効にできない場合は、アプリをアンインストールして再インストールする必要があるかもしれません。</string>
 </resources>

@@ -504,4 +504,5 @@
     <string name="planetary_hour_auspicious">Сприятлива</string>
     <string name="planetary_hour_lesser_auspicious">Помірно сприятлива</string>
     <string name="planetary_hour_mixed">Змішана</string>
+    <string name="reinstallation_may_is_needed">Якщо ввімкнути сповіщення неможливо, можливо, доведеться видалити та повторно встановити застосунок.</string>
 </resources>

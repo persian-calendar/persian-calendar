@@ -32,6 +32,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.method_russia
 import com.byagowi.persiancalendar.shared.generated.resources.method_singapore
 import com.byagowi.persiancalendar.shared.generated.resources.method_tehran
 import com.byagowi.persiancalendar.shared.generated.resources.none
+import com.byagowi.persiancalendar.shared.generated.resources.not_supported_action
 import io.github.cosinekitty.astronomy.EclipseKind
 import io.github.cosinekitty.astronomy.Observer
 import io.github.persiancalendar.praytimes.AsrMethod
@@ -40,7 +41,9 @@ import io.github.persiancalendar.praytimes.Coordinates
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import io.github.persiancalendar.praytimes.MidnightMethod
 import io.github.persiancalendar.praytimes.PrayTimes
+import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import java.util.GregorianCalendar
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.hours
@@ -81,11 +84,8 @@ fun Coordinates.toObserver() = Observer(this.latitude, this.longitude, this.elev
 fun Coordinates.toEarthPosition() = EarthPosition(this.latitude, this.longitude)
 
 fun showUnsupportedActionToast(context: Context) {
-    Toast.makeText(
-        context,
-        R.string.not_supported_action,
-        Toast.LENGTH_SHORT,
-    )?.show()
+    val title = runBlocking { getString(Res.string.not_supported_action) }
+    Toast.makeText(context, title, Toast.LENGTH_SHORT)?.show()
 }
 
 // The same order as https://praytimes.org/

@@ -494,4 +494,5 @@
     <string name="planetary_hour_auspicious">سعد</string>
     <string name="planetary_hour_lesser_auspicious">سعد اصغر</string>
     <string name="planetary_hour_mixed">ممترج</string>
+    <string name="reinstallation_may_is_needed">اگر امکان فعال‌سازی اعلان وجود ندارد احتمالاً نیاز باشد برنامه را حذف و مجدداً نصب کنید.</string>
 </resources>

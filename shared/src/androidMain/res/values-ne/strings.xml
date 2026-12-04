@@ -488,4 +488,5 @@
     <string name="planetary_hour_auspicious">शुभ</string>
     <string name="planetary_hour_lesser_auspicious">केही शुभ</string>
     <string name="planetary_hour_mixed">मिश्रित</string>
+    <string name="reinstallation_may_is_needed">यदि सूचना सक्षम गर्न सम्भव छैन भने, तपाईंले एप हटाएर पुनः स्थापना गर्नुपर्ने हुन सक्छ।</string>
 </resources>

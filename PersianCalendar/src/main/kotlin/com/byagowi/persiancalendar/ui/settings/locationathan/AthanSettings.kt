@@ -48,13 +48,13 @@ import com.byagowi.persiancalendar.global.highLatitudesMethod
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.service.invalidateAthanChannel
-import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.asr_hanafi_juristic
 import com.byagowi.persiancalendar.shared.generated.resources.athan_alarm
 import com.byagowi.persiancalendar.shared.generated.resources.athan_alarm_summary
 import com.byagowi.persiancalendar.shared.generated.resources.athan_gap
 import com.byagowi.persiancalendar.shared.generated.resources.athan_gap_summary
+import com.byagowi.persiancalendar.shared.generated.resources.athan_notification_permission
 import com.byagowi.persiancalendar.shared.generated.resources.athan_vibration_summary
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.custom_athan
@@ -65,6 +65,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.notification_athan
 import com.byagowi.persiancalendar.shared.generated.resources.pray_methods
 import com.byagowi.persiancalendar.shared.generated.resources.pray_methods_calculation
 import com.byagowi.persiancalendar.shared.generated.resources.preview
+import com.byagowi.persiancalendar.shared.generated.resources.reinstallation_may_is_needed
 import com.byagowi.persiancalendar.shared.generated.resources.vibration
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.preferencesUpdateToken
@@ -145,26 +146,23 @@ fun AthanSettings(
                 )
             }
             if (result) return true
+            val reinstallationMayIsNeededText =
+                stringResource(Res.string.reinstallation_may_is_needed)
             val launcher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestPermission(),
             ) { isGranted ->
                 if (!isGranted) {
-                    Toast.makeText(
-                        context,
-                        "اگر امکان فعال‌سازی اعلان وجود ندارد احتمالاً نیاز باشد برنامه را حذف و مجدداً نصب کنید.",
-                        Toast.LENGTH_LONG,
-                    )?.show()
+                    Toast.makeText(context, reinstallationMayIsNeededText, Toast.LENGTH_LONG)
+                        ?.show()
                     onDismissRequest()
                 }
                 result = true
                 updateStoredPreference(context)
             }
+            val athanNotificationPermissionText =
+                stringResource(Res.string.athan_notification_permission)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LaunchedEffect(Unit) {
-                Toast.makeText(
-                    context,
-                    R.string.athan_notification_permission,
-                    Toast.LENGTH_LONG,
-                )?.show()
+                Toast.makeText(context, athanNotificationPermissionText, Toast.LENGTH_LONG)?.show()
                 launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
             return false

@@ -526,4 +526,5 @@
     <string name="planetary_hour_auspicious">Auspicious</string>
     <string name="planetary_hour_lesser_auspicious">Lesser Auspicious</string>
     <string name="planetary_hour_mixed">Mixed</string>
+    <string name="reinstallation_may_is_needed">If notifications cannot be enabled, you may need to uninstall and reinstall the app.</string>
 </resources>

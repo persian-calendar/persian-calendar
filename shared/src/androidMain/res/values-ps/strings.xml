@@ -488,4 +488,5 @@
     <string name="planetary_hour_auspicious">نېکمرغه</string>
     <string name="planetary_hour_lesser_auspicious">لږ نېکمرغه</string>
     <string name="planetary_hour_mixed">ګډ</string>
+    <string name="reinstallation_may_is_needed">که د خبرتیاوو فعالول ممکن نه وي، کېدای شي اپلیکیشن لرې کړئ او بیا یې نصب کړئ.</string>
 </resources>

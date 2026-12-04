@@ -44,6 +44,7 @@ import com.byagowi.persiancalendar.global.showQibla
 import com.byagowi.persiancalendar.global.showTrueNorth
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.east
+import com.byagowi.persiancalendar.shared.generated.resources.kilometer
 import com.byagowi.persiancalendar.shared.generated.resources.north
 import com.byagowi.persiancalendar.shared.generated.resources.south
 import com.byagowi.persiancalendar.shared.generated.resources.west
@@ -85,8 +86,9 @@ fun Compass(
     val visiblePlanets = listOf(
         Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn,
     ).associateWith { stringResource(it.titleStringRes) }
-    val compassView = remember(directions, visiblePlanets) {
-        CompassView(resources, directions, visiblePlanets)
+    val kilometer = stringResource(Res.string.kilometer)
+    val compassView = remember(directions, visiblePlanets, kilometer) {
+        CompassView(resources, directions, visiblePlanets, kilometer)
     }
     compassView.declination = declination
     compassView.isShowQibla = showQibla
@@ -128,9 +130,10 @@ fun Compass(
 }
 
 private class CompassView(
-    private val resources: Resources,
+    resources: Resources,
     private val directions: List<String>,
     private val visiblePlanets: Map<Body, String>,
+    private val kilometer: String,
 ) {
     var isTrueNorth: Boolean = true
     var declination = 0f
@@ -347,9 +350,7 @@ private class CompassView(
             drawBitmap(kaaba, cx - kaaba.width / 2, cy - radius - kaaba.height / 2, null)
             val textCenter = cy - radius / 2
             withRotation(90f, cx, textCenter) {
-                val distance = numeral.formatLongNumber(qiblaHeading.km) + " " + run {
-                    resources.getString(com.byagowi.persiancalendar.shared.R.string.kilometer)
-                }
+                val distance = numeral.formatLongNumber(qiblaHeading.km) + " " + kilometer
                 drawText(distance, cx, textCenter + 4 * dp, textStrokePaint)
                 drawText(distance, cx, textCenter + 4 * dp, textPaint)
             }

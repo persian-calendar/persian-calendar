@@ -488,4 +488,5 @@
     <string name="planetary_hour_auspicious">Саъд</string>
     <string name="planetary_hour_lesser_auspicious">Саъди асғар</string>
     <string name="planetary_hour_mixed">Омехта</string>
+    <string name="reinstallation_may_is_needed">Агар фаъол кардани огоҳиномаҳо имконнопазир бошад, эҳтимол барномаро нест карда, аз нав насб кардан лозим шавад.</string>
 </resources>

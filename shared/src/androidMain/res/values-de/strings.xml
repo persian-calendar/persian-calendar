@@ -486,4 +486,5 @@
     <string name="planetary_hour_auspicious">Günstig</string>
     <string name="planetary_hour_lesser_auspicious">Leicht günstig</string>
     <string name="planetary_hour_mixed">Gemischt</string>
+    <string name="reinstallation_may_is_needed">Wenn Benachrichtigungen nicht aktiviert werden können, müssen Sie die App möglicherweise deinstallieren und neu installieren.</string>
 </resources>

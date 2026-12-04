@@ -28,6 +28,8 @@ import com.byagowi.persiancalendar.generated.timezones
 import com.byagowi.persiancalendar.generated.worldmap
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.kilometer
 import com.byagowi.persiancalendar.ui.common.SolarDraw
 import com.byagowi.persiancalendar.ui.utils.dp
 import com.byagowi.persiancalendar.ui.utils.getDrawableOrFallback
@@ -47,6 +49,7 @@ import io.github.cosinekitty.astronomy.rotationEqjEqd
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getString
 import java.util.GregorianCalendar
 import kotlin.math.atan2
 import kotlin.math.hypot
@@ -60,9 +63,7 @@ class MapDraw(
 ) {
     private val solarDraw = SolarDraw(resources)
     private val pinDrawable = resources.getDrawableOrFallback(R.drawable.ic_pin)
-    private val kilometerUnit = resources.getString(
-        com.byagowi.persiancalendar.shared.R.string.kilometer,
-    )
+    private val kilometerUnit = runBlocking { getString(Res.string.kilometer) }
 
     val mapScaleFactor = 16 // As the path bounds is 360x180 *16
     val mapWidth = 360 * mapScaleFactor

@@ -477,4 +477,5 @@
     <string name="planetary_hour_auspicious">Baik</string>
     <string name="planetary_hour_lesser_auspicious">Cukup baik</string>
     <string name="planetary_hour_mixed">Campuran</string>
+    <string name="reinstallation_may_is_needed">Jika notifikasi tidak dapat diaktifkan, Anda mungkin perlu menghapus instalan dan memasang ulang aplikasi.</string>
 </resources>

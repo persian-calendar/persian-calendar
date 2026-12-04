@@ -488,4 +488,5 @@
     <string name="planetary_hour_auspicious">Favorable</string>
     <string name="planetary_hour_lesser_auspicious">Plutôt favorable</string>
     <string name="planetary_hour_mixed">Mitigée</string>
+    <string name="reinstallation_may_is_needed">S’il n’est pas possible d’activer les notifications, vous devrez peut-être désinstaller puis réinstaller l’application.</string>
 </resources>
