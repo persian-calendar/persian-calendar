@@ -9,7 +9,6 @@ import android.widget.Toast
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import com.byagowi.persiancalendar.BuildConfig
-import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.utils.logException
 
 fun appStandbyStatus(context: Context): String? {
@@ -28,7 +27,13 @@ fun appStandbyStatus(context: Context): String? {
     }.getOrNull()
 }
 
-fun launchEmailIntent(context: Context, subject: String, message: String) {
+fun launchEmailIntent(
+    context: Context,
+    subject: String,
+    message: String,
+    chooserTitle: String,
+    noClientString: String,
+) {
     val bucket = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) "\nStandby Bucket: ${
         appStandbyStatus(context)
     }"
@@ -56,10 +61,8 @@ App Version Code: ${context.packageName} ${BuildConfig.VERSION_CODE} $bucket"""
         it.selector = selectorIntent
     }
     runCatching {
-        context.startActivity(
-            Intent.createChooser(emailIntent, context.getString(R.string.about_send_mail)),
-        )
+        context.startActivity(Intent.createChooser(emailIntent, chooserTitle))
     }.onFailure(logException).onFailure {
-        Toast.makeText(context, R.string.about_no_client, Toast.LENGTH_SHORT)?.show()
+        Toast.makeText(context, noClientString, Toast.LENGTH_SHORT)?.show()
     }
 }

@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.about_email_sum
+import com.byagowi.persiancalendar.shared.generated.resources.about_no_client
+import com.byagowi.persiancalendar.shared.generated.resources.about_send_mail
 import com.byagowi.persiancalendar.shared.generated.resources.app_name
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.continue_button
@@ -43,10 +45,12 @@ fun EmailDialog(
         confirmButton = {
             val context = LocalContext.current
             val subject by rememberUpdatedState(stringResource(Res.string.app_name))
+            val chooserTitle by rememberUpdatedState(stringResource(Res.string.about_send_mail))
+            val noClientTitle by rememberUpdatedState(stringResource(Res.string.about_no_client))
             TextButton(
                 onClick = {
                     onDismissRequest()
-                    launchEmailIntent(context, subject, message)
+                    launchEmailIntent(context, subject, message, chooserTitle, noClientTitle)
                 },
             ) { Text(stringResource(Res.string.continue_button)) }
         },
