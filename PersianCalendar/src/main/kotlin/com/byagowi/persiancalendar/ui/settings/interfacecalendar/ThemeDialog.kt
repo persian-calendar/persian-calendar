@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,7 +62,6 @@ import com.byagowi.persiancalendar.global.isRedHolidays
 import com.byagowi.persiancalendar.global.systemDarkTheme
 import com.byagowi.persiancalendar.global.systemLightTheme
 import com.byagowi.persiancalendar.global.userSetTheme
-import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.bold_text
@@ -70,6 +70,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.holidays_in_red
 import com.byagowi.persiancalendar.shared.generated.resources.more
 import com.byagowi.persiancalendar.shared.generated.resources.remove
 import com.byagowi.persiancalendar.shared.generated.resources.select_font
+import com.byagowi.persiancalendar.shared.generated.resources.select_font_file
 import com.byagowi.persiancalendar.shared.generated.resources.skin
 import com.byagowi.persiancalendar.shared.generated.resources.system_theme_summary
 import com.byagowi.persiancalendar.shared.generated.resources.theme_dark
@@ -272,6 +273,7 @@ private fun ColumnScope.FontPicker(
     AnimatedVisibility(visible = showMore || customFontToken != null) {
         Column(Modifier.padding(start = 24.dp)) {
             Row {
+                val selectFontTitle by rememberUpdatedState(stringResource(Res.string.select_font_file))
                 Button(
                     onClick = {
                         runCatching {
@@ -290,11 +292,7 @@ private fun ColumnScope.FontPicker(
                                     else it
                                 }.toTypedArray(),
                             )
-                            Toast.makeText(
-                                context,
-                                R.string.select_font_file,
-                                Toast.LENGTH_LONG,
-                            )?.show()
+                            Toast.makeText(context, selectFontTitle, Toast.LENGTH_LONG)?.show()
                         }.onFailure(logException).onFailure {
                             showUnsupportedActionToast(context)
                         }.getOrNull().debugAssertNotNull
