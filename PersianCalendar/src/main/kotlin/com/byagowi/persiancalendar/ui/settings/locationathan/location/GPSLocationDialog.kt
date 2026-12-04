@@ -141,7 +141,7 @@ fun GPSLocationDialog(
         }
     }
 
-    val enableLocationServices = stringResource(Res.string.enable_location_services)
+    val enableLocationServicesMessage = stringResource(Res.string.enable_location_services)
     DisposableEffect(Unit) {
         val locationListener = object : LocationListener {
             @Suppress("OVERRIDE_DEPRECATION")
@@ -159,7 +159,7 @@ fun GPSLocationDialog(
 
             override fun onProviderDisabled(provider: String) {
                 ++disabledProviders
-                if (disabledProviders >= 2) message = enableLocationServices
+                if (disabledProviders >= 2) message = enableLocationServicesMessage
             }
         }
 
