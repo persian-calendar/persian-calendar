@@ -13,7 +13,8 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
-import com.byagowi.persiancalendar.shared.R
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.day
 import com.byagowi.persiancalendar.ui.utils.isRtl
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
 import com.byagowi.persiancalendar.utils.monthName
@@ -40,9 +41,10 @@ import org.jetbrains.compose.resources.getString
 
 @CheckResult
 suspend fun prayTimeHtmlReport(resources: Resources, date: AbstractDate): String {
-    val calculationMethodName = if (calculationMethod != language.preferredCalculationMethod) {
+    val calculationMethodString = if (calculationMethod != language.preferredCalculationMethod) {
         getString(calculationMethod.title())
     } else null
+    val dayString = getString(Res.string.day)
     return createHTML().html {
         val coordinates = coordinates ?: return@html
         attributes["lang"] = language.language
@@ -72,7 +74,7 @@ suspend fun prayTimeHtmlReport(resources: Resources, date: AbstractDate): String
                 val prayTimeList = PrayTime.allTimes(calculationMethod.isJafari)
                 thead {
                     tr {
-                        th { +resources.getString(R.string.day) }
+                        th { +dayString }
                         prayTimeList.forEach { th { +resources.getString(it.stringResId) } }
                     }
                 }
@@ -89,11 +91,11 @@ suspend fun prayTimeHtmlReport(resources: Resources, date: AbstractDate): String
                         }
                     }
                 }
-                if (calculationMethodName != null) tfoot {
+                if (calculationMethodString != null) tfoot {
                     tr {
                         td {
                             colSpan = "10"
-                            +calculationMethodName
+                            +calculationMethodString
                         }
                     }
                 }
