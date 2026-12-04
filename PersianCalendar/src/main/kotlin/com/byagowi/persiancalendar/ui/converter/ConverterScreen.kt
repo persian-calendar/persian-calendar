@@ -47,6 +47,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -77,6 +78,7 @@ import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
+import com.byagowi.persiancalendar.shared.generated.resources.equivalent_to
 import com.byagowi.persiancalendar.shared.generated.resources.qr_input_too_long
 import com.byagowi.persiancalendar.shared.generated.resources.return_to_today
 import com.byagowi.persiancalendar.shared.generated.resources.sample_inputs
@@ -539,6 +541,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
         },
     )
 
+    val equivalentToString by rememberUpdatedState(stringResource(Res.string.equivalent_to))
     val resources = LocalResources.current
     LaunchedEffect(key1 = screenMode) {
         onResetActionChange {
@@ -562,7 +565,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
                             jdn = selectedDate,
                             date = selectedDate on calendar,
                         ),
-                        resources.getString(com.byagowi.persiancalendar.shared.R.string.equivalent_to),
+                        equivalentToString,
                         otherCalendars.joinToString(spacedComma) {
                             formatDate(date = selectedDate on it)
                         },
