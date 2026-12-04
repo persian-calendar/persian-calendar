@@ -2,7 +2,6 @@ package com.byagowi.persiancalendar.utils
 
 import android.content.Context
 import android.widget.Toast
-import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.PrayTime
@@ -12,6 +11,13 @@ import com.byagowi.persiancalendar.global.highLatitudesMethod
 import com.byagowi.persiancalendar.global.midnightMethod
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.eclipse_annular_solar
+import com.byagowi.persiancalendar.shared.generated.resources.eclipse_partial_lunar
+import com.byagowi.persiancalendar.shared.generated.resources.eclipse_partial_solar
+import com.byagowi.persiancalendar.shared.generated.resources.eclipse_penumbral_lunar
+import com.byagowi.persiancalendar.shared.generated.resources.eclipse_total_lunar
+import com.byagowi.persiancalendar.shared.generated.resources.eclipse_total_solar
+import com.byagowi.persiancalendar.shared.generated.resources.empty
 import com.byagowi.persiancalendar.shared.generated.resources.high_latitudes_angle_based
 import com.byagowi.persiancalendar.shared.generated.resources.high_latitudes_night_middle
 import com.byagowi.persiancalendar.shared.generated.resources.high_latitudes_one_seventh
@@ -102,20 +108,19 @@ fun CalculationMethod.title(): StringResource {
 // eclipses are reported by the library as annular or total. The two remaining
 // combinations are therefore impossible; assert them in debug and fall back to
 // an empty label in release instead of a null/crash if that contract is broken.
-@StringRes
-fun eclipseTypeTitleRes(isSolar: Boolean, kind: EclipseKind): Int = when {
+fun eclipseTypeTitleRes(isSolar: Boolean, kind: EclipseKind): StringResource = when {
     isSolar -> when (kind) {
-        EclipseKind.Annular -> R.string.eclipse_annular_solar
-        EclipseKind.Partial -> R.string.eclipse_partial_solar
-        EclipseKind.Total -> R.string.eclipse_total_solar
-        EclipseKind.Penumbral -> null.debugAssertNotNull ?: R.string.empty
+        EclipseKind.Annular -> Res.string.eclipse_annular_solar
+        EclipseKind.Partial -> Res.string.eclipse_partial_solar
+        EclipseKind.Total -> Res.string.eclipse_total_solar
+        EclipseKind.Penumbral -> null.debugAssertNotNull ?: Res.string.empty
     }
 
     else -> when (kind) {
-        EclipseKind.Partial -> R.string.eclipse_partial_lunar
-        EclipseKind.Penumbral -> R.string.eclipse_penumbral_lunar
-        EclipseKind.Total -> R.string.eclipse_total_lunar
-        EclipseKind.Annular -> null.debugAssertNotNull ?: R.string.empty
+        EclipseKind.Partial -> Res.string.eclipse_partial_lunar
+        EclipseKind.Penumbral -> Res.string.eclipse_penumbral_lunar
+        EclipseKind.Total -> Res.string.eclipse_total_lunar
+        EclipseKind.Annular -> null.debugAssertNotNull ?: Res.string.empty
     }
 }
 

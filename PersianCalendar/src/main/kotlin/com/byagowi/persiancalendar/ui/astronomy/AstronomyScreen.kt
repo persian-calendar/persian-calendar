@@ -102,7 +102,6 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
-import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.astronomy
 import com.byagowi.persiancalendar.shared.generated.resources.day
@@ -783,47 +782,36 @@ private fun Header(
                 val time = Time.fromMillisecondsSince1970(jdn.toGregorianCalendar().timeInMillis)
                 listOf(
                     if (observer != null) searchLocalSolarEclipse(time, observer).run {
-                        Triple(R.string.solar_eclipse, kind, peak.time)
+                        Triple(true, kind, peak.time)
                     } else searchGlobalSolarEclipse(time).run {
-                        Triple(R.string.solar_eclipse, kind, peak)
+                        Triple(true, kind, peak)
                     },
                     searchLunarEclipse(time).run {
-                        Triple(R.string.lunar_eclipse, kind, peak)
+                        Triple(false, kind, peak)
                     },
-                ).sortedBy { (_, _, peak) -> peak }.map { (title, kind, peak) ->
-                    val formattedDate = Date(peak.toMillisecondsSince1970()).toGregorianCalendar()
-                        .formatDateAndTime()
-                    val isSolar = title == R.string.solar_eclipse
-                    val type = resources.getString(eclipseTypeTitleRes(isSolar, kind))
-                    resources.getString(R.string.next_x, type) + spacedColon + formattedDate
-                } + generateYearName(
-                    resources = resources,
-                    jdn = jdn,
-                    withOldEraName = language.isPersianOrDari,
-                    withEmoji = true,
-                    timeInMillis = timeInMillis.longValue,
-                )
+                ).sortedBy { (_, _, peak) -> peak }
             },
         )
     }
 
     Column(modifier) {
-        (headerCache[jdn] ?: null.debugAssertNotNull)?.fastForEach { line ->
-            AnimatedContent(targetState = line, transitionSpec = appCrossfadeSpec) {
-                SelectionContainer {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
-                        softWrap = false,
-                        autoSize = TextAutoSize.StepBased(
-                            minFontSize = 9.sp,
-                            maxFontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                        ),
-                    )
-                }
-            }
+        val header = headerCache[jdn] ?: null.debugAssertNotNull ?: emptyList()
+        header.fastForEach { (isSolar, kind, peak) ->
+            val formattedDate = Date(peak.toMillisecondsSince1970()).toGregorianCalendar()
+                .formatDateAndTime()
+            val type = stringResource(eclipseTypeTitleRes(isSolar, kind))
+            AnimatedLine(
+                stringResource(Res.string.next_x, type) + spacedColon + formattedDate,
+            )
         }
+        AnimatedLine(
+            generateYearName(
+                jdn = jdn,
+                withOldEraName = language.isPersianOrDari,
+                withEmoji = true,
+                timeInMillis = timeInMillis.longValue,
+            ),
+        )
         Seasons(jdn, timeInMillis)
         AnimatedVisibility(visible = mode == AstronomyMode.EARTH) {
             Row(Modifier.padding(top = 8.dp)) {
@@ -850,6 +838,24 @@ private fun Header(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AnimatedLine(line: String) {
+    AnimatedContent(targetState = line, transitionSpec = appCrossfadeSpec) {
+        SelectionContainer {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 9.sp,
+                    maxFontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                ),
+            )
         }
     }
 }

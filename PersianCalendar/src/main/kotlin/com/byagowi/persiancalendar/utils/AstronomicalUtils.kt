@@ -1,7 +1,8 @@
 package com.byagowi.persiancalendar.utils
 
-import android.content.res.Resources
 import android.icu.util.ChineseCalendar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalResources
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
@@ -13,6 +14,7 @@ import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.chinese
 import com.byagowi.persiancalendar.shared.generated.resources.earth
 import com.byagowi.persiancalendar.shared.generated.resources.empty
 import com.byagowi.persiancalendar.shared.generated.resources.jupiter
@@ -20,11 +22,13 @@ import com.byagowi.persiancalendar.shared.generated.resources.mars
 import com.byagowi.persiancalendar.shared.generated.resources.mercury
 import com.byagowi.persiancalendar.shared.generated.resources.moon
 import com.byagowi.persiancalendar.shared.generated.resources.neptune
+import com.byagowi.persiancalendar.shared.generated.resources.persian_calendar_short
 import com.byagowi.persiancalendar.shared.generated.resources.pluto
 import com.byagowi.persiancalendar.shared.generated.resources.saturn
 import com.byagowi.persiancalendar.shared.generated.resources.sun
 import com.byagowi.persiancalendar.shared.generated.resources.uranus
 import com.byagowi.persiancalendar.shared.generated.resources.venus
+import com.byagowi.persiancalendar.shared.generated.resources.year_name
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import io.github.cosinekitty.astronomy.Aberration
@@ -40,6 +44,7 @@ import io.github.cosinekitty.astronomy.rotationEqdHor
 import io.github.cosinekitty.astronomy.search
 import io.github.cosinekitty.astronomy.sunPosition
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import java.util.Date
 import java.util.GregorianCalendar
 import java.util.TimeZone
@@ -116,14 +121,16 @@ fun moonInScorpioState(jdn: Jdn, setIranTime: Boolean = false): MoonInScorpioSta
     }
 }
 
+@Composable
 fun generateYearName(
-    resources: Resources,
     jdn: Jdn,
     withEmoji: Boolean,
     timeInMillis: Long? = null,
     withOldEraName: Boolean = false,
 ): String {
     val persianDate = jdn.toPersianDate()
+    val date = ChineseCalendar(Date(timeInMillis ?: jdn.toGregorianCalendar().timeInMillis))
+    val resources = LocalResources.current
     val yearNames = listOfNotNull(
         language.inParentheses.format(
             ChineseZodiac.fromPersianCalendar(persianDate).format(
@@ -132,24 +139,20 @@ fun generateYearName(
                 isPersian = language.isPersianOrDari,
                 withOldEraName = withOldEraName,
             ),
-            resources.getString(R.string.persian_calendar_short),
+            stringResource(Res.string.persian_calendar_short),
         ),
-        run {
-            val date = ChineseCalendar(
-                Date(timeInMillis ?: jdn.toGregorianCalendar().timeInMillis),
-            )
-            val year = date[ChineseCalendar.YEAR]
-            language.inParentheses.format(
-                ChineseZodiac.fromChineseCalendar(date).format(
-                    resources = resources,
-                    isPersian = false,
-                    withEmoji = withEmoji,
-                ),
-                resources.getString(R.string.chinese) + spacedComma + numeral.format(year),
-            )
-        },
+        language.inParentheses.format(
+            ChineseZodiac.fromChineseCalendar(date).format(
+                resources = resources,
+                isPersian = false,
+                withEmoji = withEmoji,
+            ),
+            stringResource(Res.string.chinese) + spacedComma + numeral.format(
+                date[ChineseCalendar.YEAR],
+            ),
+        ),
     ).let { if (language.isUserAbleToReadPersian) it else it.reversed() }.joinToString(" ")
-    return "${resources.getString(R.string.year_name)}$spacedColon$yearNames"
+    return "${stringResource(Res.string.year_name)}$spacedColon$yearNames"
 }
 
 // https://github.com/cosinekitty/astronomy/blob/0547aaf/demo/csharp/camera/camera.cs#L98

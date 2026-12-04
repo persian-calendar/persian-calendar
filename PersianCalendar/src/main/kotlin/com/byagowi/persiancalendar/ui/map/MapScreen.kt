@@ -147,7 +147,7 @@ fun SharedTransitionScope.MapScreen(
         val requestedTime = timeInMillis.longValue
         val requestedType = mapType
         // The displayed renderer stays untouched until a complete replacement is ready.
-        // withContext also prevents a cancelled request from publishing a stale result.
+        // withContext also prevents a canceled request from publishing a stale result.
         mapDraw = withContext(Dispatchers.Default) {
             MapDraw(resources).apply { updateMapAsync(requestedTime, requestedType) }
         }

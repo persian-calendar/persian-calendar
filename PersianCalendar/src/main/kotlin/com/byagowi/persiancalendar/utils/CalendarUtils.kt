@@ -141,7 +141,6 @@ fun getA11yDaySummary(
     if (withZodiac && showMoonInScorpio) {
         appendLine()
         appendLine()
-        appendLine(generateYearName(resources, jdn, withEmoji = false))
         if (isMoonInScorpio(jdn)) append(resources.getString(R.string.moon_in_scorpio))
     }
 }

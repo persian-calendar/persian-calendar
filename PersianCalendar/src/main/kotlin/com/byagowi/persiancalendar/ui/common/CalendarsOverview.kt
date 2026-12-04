@@ -268,7 +268,6 @@ fun SharedTransitionScope.CalendarsOverview(
         val persianDate = jdn.toPersianDate()
         AnimatedVisibility(isExpanded && isAstronomicalExtraFeaturesEnabled) {
             val yearName = generateYearName(
-                resources,
                 jdn,
                 withOldEraName = persianDate.isOldEra && language.isUserAbleToReadPersian,
                 withEmoji = true,
