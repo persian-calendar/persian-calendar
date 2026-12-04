@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,6 +39,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.abdulbasit
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.custom_athan
+import com.byagowi.persiancalendar.shared.generated.resources.custom_notification_is_set
 import com.byagowi.persiancalendar.shared.generated.resources.default_athan
 import com.byagowi.persiancalendar.shared.generated.resources.entezar
 import com.byagowi.persiancalendar.shared.generated.resources.moazzenzadeh
@@ -68,6 +71,10 @@ fun AthanSelectDialog(
 
     val scope = rememberCoroutineScope()
 
+    val customNotificationIsSetTitle by rememberUpdatedState(
+        stringResource(Res.string.custom_notification_is_set),
+    )
+
     fun commonDialogCallback(uri: Uri?, action: (Uri) -> (Pair<String, Uri>?)) {
         onDismissRequest()
         uri ?: return
@@ -78,11 +85,7 @@ fun AthanSelectDialog(
             putString(PREF_ATHAN_NAME, title)
             putString(PREF_ATHAN_URI, uri.toString())
         }
-        Toast.makeText(
-            context,
-            com.byagowi.persiancalendar.shared.R.string.custom_notification_is_set,
-            Toast.LENGTH_SHORT,
-        )?.show()
+        Toast.makeText(context, customNotificationIsSetTitle, Toast.LENGTH_SHORT)?.show()
     }
 
     val deviceRingtone = rememberLauncherForActivityResult(PickRingtoneContract()) {
@@ -92,11 +95,7 @@ fun AthanSelectDialog(
             val title: String? = ringtone.getTitle(context)
             title.orEmpty() to uri
         }
-        Toast.makeText(
-            context,
-            com.byagowi.persiancalendar.shared.R.string.custom_notification_is_set,
-            Toast.LENGTH_SHORT,
-        )?.show()
+        Toast.makeText(context, customNotificationIsSetTitle, Toast.LENGTH_SHORT)?.show()
     }
     val soundFilePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),

@@ -38,6 +38,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
@@ -65,9 +66,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.shared.R
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.incorrect_date
 import com.byagowi.persiancalendar.ui.theme.animateColor
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -292,10 +295,11 @@ fun NumberEdit(
     Box(modifier, contentAlignment = Alignment.Center) {
         val inError = resolveValue() == null
         val context = LocalContext.current
+        val incorrectDateTitle by rememberUpdatedState(stringResource(Res.string.incorrect_date))
         LaunchedEffect(inError) {
             if (textFieldState.text.isNotEmpty() && inError) Toast.makeText(
                 context,
-                R.string.incorrect_date,
+                incorrectDateTitle,
                 Toast.LENGTH_SHORT,
             )?.show()
         }
