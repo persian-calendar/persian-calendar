@@ -694,11 +694,9 @@ private fun SharedTransitionScope.ConverterAndDistance(
                 if (isPersian) ChineseZodiac.fromPersianCalendar(it.toPersianDate())
                 else ChineseZodiac.fromChineseCalendar(ChineseCalendar(it.toGregorianCalendar().time))
             }
-            val resources = LocalResources.current
             TextWithSlideAnimation(
-                zodiacs.joinToString(spacedComma) {
-                    it.format(resources, true, isPersian)
-                } + spacedColon + stringResource((zodiacs[0] compatibilityWith zodiacs[1]).title),
+                @Suppress("SimplifiableCallChain") zodiacs.map { it.format(true, isPersian) }
+                    .joinToString(spacedComma) + spacedColon + stringResource((zodiacs[0] compatibilityWith zodiacs[1]).title),
             )
         }
     }

@@ -51,7 +51,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -410,7 +409,6 @@ private fun YearHoroscopeDialogContent(
                 animationProgress.animateTo(if (animationProgress.value > .5f) 0f else 1f)
             }
         }
-        val resources = LocalResources.current
         val horoscopeString = stringResource(Res.string.horoscope)
         val yearNameString = stringResource(Res.string.year_name)
         val yearNameModifier = if (isTalkBackEnabled) Modifier.semantics {
@@ -432,7 +430,7 @@ private fun YearHoroscopeDialogContent(
                     .alpha(1 - animationProgress.value * .8f),
             )
             Text(
-                chineseZodiac.formatForHoroscope(resources, language.isPersianOrDari),
+                chineseZodiac.formatForHoroscope(language.isPersianOrDari),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.alpha(animationProgress.value * 1f),
             )
@@ -472,16 +470,11 @@ private fun YearHoroscopeDialogContent(
                     initialValue = persianYear,
                     onValueChange = onPagerValueChange,
                 )
-                val resources = LocalResources.current
                 val lines = listOfNotNull(
                     if (mainCalendar == Calendar.SHAMSI || language.isUserAbleToReadPersian) {
                         val zodiac = ChineseZodiac.fromPersianCalendar(
                             PersianDate(persianYear, 1, 1),
-                        ).format(
-                            resources,
-                            withEmoji = true,
-                            isPersian = true,
-                        )
+                        ).format(withEmoji = true, isPersian = true)
                         stringResource(
                             Res.string.persian_year_equinox,
                             numeral.format(persianYear),

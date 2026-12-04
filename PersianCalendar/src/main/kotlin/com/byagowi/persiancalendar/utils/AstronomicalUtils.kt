@@ -2,7 +2,6 @@ package com.byagowi.persiancalendar.utils
 
 import android.icu.util.ChineseCalendar
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalResources
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
@@ -130,11 +129,9 @@ fun generateYearName(
 ): String {
     val persianDate = jdn.toPersianDate()
     val date = ChineseCalendar(Date(timeInMillis ?: jdn.toGregorianCalendar().timeInMillis))
-    val resources = LocalResources.current
     val yearNames = listOfNotNull(
         language.inParentheses.format(
             ChineseZodiac.fromPersianCalendar(persianDate).format(
-                resources = resources,
                 withEmoji = withEmoji,
                 isPersian = language.isPersianOrDari,
                 withOldEraName = withOldEraName,
@@ -143,7 +140,6 @@ fun generateYearName(
         ),
         language.inParentheses.format(
             ChineseZodiac.fromChineseCalendar(date).format(
-                resources = resources,
                 isPersian = false,
                 withEmoji = withEmoji,
             ),

@@ -1,10 +1,20 @@
 package com.byagowi.persiancalendar.ui.astronomy
 
-import android.content.res.Resources
 import android.icu.util.ChineseCalendar
-import androidx.annotation.StringRes
-import com.byagowi.persiancalendar.shared.R
+import androidx.compose.runtime.Composable
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_dog
+import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_dragon
+import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_goat
+import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_horse
+import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_monkey
+import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_ox
+import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_pig
+import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_rabbit
+import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_rat
+import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_rooster
+import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_snake
+import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_tiger
 import com.byagowi.persiancalendar.shared.generated.resources.compatibility_best
 import com.byagowi.persiancalendar.shared.generated.resources.compatibility_better
 import com.byagowi.persiancalendar.shared.generated.resources.compatibility_neutral
@@ -17,6 +27,7 @@ import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac.FixedElement.WATER
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac.FixedElement.WOOD
 import io.github.persiancalendar.calendar.PersianDate
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * موش و بقر و پلنگ و خرگوش شمار - زان چار چو بگذری نهنگ آید و مار
@@ -27,39 +38,40 @@ import org.jetbrains.compose.resources.StringResource
  * See also: https://en.wikipedia.org/wiki/Chinese_zodiac#Signs
  */
 enum class ChineseZodiac(
-    @get:StringRes private val title: Int,
+    private val title: StringResource,
     private val emoji: String,
     private val arabicNameToUseInPersian: String,
     private val oldEraPersianName: String, // e.g. used in https://rc.majlis.ir/fa/law/show/91137
     private val persianSpecificEmoji: String? = null,
     private val persianSpecificTitle: String? = null,
 ) {
-    RAT(R.string.animal_year_name_rat, "🐀", "فاره", "سیچقان ئیل"),
-    OX(R.string.animal_year_name_ox, "🐂", "بقر", "اود ئیل"),
-    TIGER(R.string.animal_year_name_tiger, "🐅", "نمر", "بارس ئیل", "🐆", "پلنگ"),
-    RABBIT(R.string.animal_year_name_rabbit, "🐇", "ارنب", "تَوِشقان ئیل"),
-    DRAGON(R.string.animal_year_name_dragon, "🐲", "تمساح\n(ثعبان)", "لوی ئیل", "🐊", "نهنگ"),
-    SNAKE(R.string.animal_year_name_snake, "🐍", "حیه", "ئیلان ئیل"),
-    HORSE(R.string.animal_year_name_horse, "🐎", "فرس", "یونت ئیل"),
-    GOAT(R.string.animal_year_name_goat, "🐐", "غنم", "قُوی ئیل", "🐑", "گوسفند"),
-    MONKEY(R.string.animal_year_name_monkey, "🐒", "حمدونه\n(قرده)", "پیچی ئیل"),
-    ROOSTER(R.string.animal_year_name_rooster, "🐓", "دجاجه"/*?داقوی*/, "تُخاقوی ئیل", "🐔", "مرغ"),
-    DOG(R.string.animal_year_name_dog, "🐕", "کلب", "ایت ئیل"),
-    PIG(R.string.animal_year_name_pig, "🐖", "خنزیر", "تُنگوز ئیل");
+    RAT(Res.string.animal_year_name_rat, "🐀", "فاره", "سیچقان ئیل"),
+    OX(Res.string.animal_year_name_ox, "🐂", "بقر", "اود ئیل"),
+    TIGER(Res.string.animal_year_name_tiger, "🐅", "نمر", "بارس ئیل", "🐆", "پلنگ"),
+    RABBIT(Res.string.animal_year_name_rabbit, "🐇", "ارنب", "تَوِشقان ئیل"),
+    DRAGON(Res.string.animal_year_name_dragon, "🐲", "تمساح\n(ثعبان)", "لوی ئیل", "🐊", "نهنگ"),
+    SNAKE(Res.string.animal_year_name_snake, "🐍", "حیه", "ئیلان ئیل"),
+    HORSE(Res.string.animal_year_name_horse, "🐎", "فرس", "یونت ئیل"),
+    GOAT(Res.string.animal_year_name_goat, "🐐", "غنم", "قُوی ئیل", "🐑", "گوسفند"),
+    MONKEY(Res.string.animal_year_name_monkey, "🐒", "حمدونه\n(قرده)", "پیچی ئیل"),
+    ROOSTER(Res.string.animal_year_name_rooster, "🐓", "دجاجه"/*?داقوی*/, "تُخاقوی ئیل", "🐔", "مرغ"),
+    DOG(Res.string.animal_year_name_dog, "🐕", "کلب", "ایت ئیل"),
+    PIG(Res.string.animal_year_name_pig, "🐖", "خنزیر", "تُنگوز ئیل");
 
+    @Composable
     fun format(
-        resources: Resources,
         withEmoji: Boolean,
         isPersian: Boolean,
         withOldEraName: Boolean = false,
     ): String = buildString {
         if (withEmoji) append("${resolveEmoji(isPersian)} ")
-        append(resolveTitle(isPersian, resources))
+        append(resolveTitle(isPersian))
         if (withOldEraName) append(" «$oldEraPersianName»")
     }
 
-    fun formatForHoroscope(resources: Resources, isPersian: Boolean): String = buildString {
-        val resolvedName = resolveTitle(isPersian, resources)
+    @Composable
+    fun formatForHoroscope(isPersian: Boolean): String = buildString {
+        val resolvedName = resolveTitle(isPersian)
         if (isPersian) {
             appendLine(if (this@ChineseZodiac == MONKEY) "$resolvedName (شادی)" else resolvedName)
             appendLine(oldEraPersianName)
@@ -70,8 +82,9 @@ enum class ChineseZodiac(
     fun resolveEmoji(isPersian: Boolean): String =
         persianSpecificEmoji.takeIf { isPersian } ?: emoji
 
-    private fun resolveTitle(isPersian: Boolean, resources: Resources): String =
-        persianSpecificTitle.takeIf { isPersian } ?: resources.getString(title)
+    @Composable
+    private fun resolveTitle(isPersian: Boolean): String =
+        persianSpecificTitle.takeIf { isPersian } ?: stringResource(title)
 
     // https://en.wikipedia.org/wiki/Chinese_zodiac#Compatibility
     infix fun compatibilityWith(other: ChineseZodiac): Compatibility {

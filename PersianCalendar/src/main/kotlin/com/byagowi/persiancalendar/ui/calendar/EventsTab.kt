@@ -678,7 +678,7 @@ fun readEventsWithEquinox(
                 if (isAstronomicalExtraFeaturesEnabled) {
                     val yearString = stringResource(Res.string.year)
                     val zodiac = ChineseZodiac.fromPersianCalendar(nextPersianYearDate)
-                    val title = zodiac.format(resources, withEmoji = false, isPersian = true)
+                    val title = zodiac.format(withEmoji = false, isPersian = true)
                     val symbol = zodiac.resolveEmoji(true)
                     language.inParentheses.format(it, "$yearString $title $symbol")
                 } else it
