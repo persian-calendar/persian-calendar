@@ -11,7 +11,6 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
-import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.chinese
 import com.byagowi.persiancalendar.shared.generated.resources.earth
@@ -175,22 +174,6 @@ val Body.titleStringRes
         Body.Sun -> Res.string.sun
         Body.Moon -> Res.string.moon
         else -> Res.string.empty
-    }
-
-val Body.titleStringId
-    get(): Int = when (this) {
-        Body.Mercury -> R.string.mercury
-        Body.Venus -> R.string.venus
-        Body.Earth -> R.string.earth
-        Body.Mars -> R.string.mars
-        Body.Jupiter -> R.string.jupiter
-        Body.Saturn -> R.string.saturn
-        Body.Uranus -> R.string.uranus
-        Body.Neptune -> R.string.neptune
-        Body.Pluto -> R.string.pluto
-        Body.Sun -> R.string.sun
-        Body.Moon -> R.string.moon
-        else -> R.string.empty
     }
 
 val Body.symbol

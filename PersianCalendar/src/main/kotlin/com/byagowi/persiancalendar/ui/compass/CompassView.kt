@@ -39,7 +39,6 @@ import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.global.coordinates
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.showQibla
 import com.byagowi.persiancalendar.global.showTrueNorth
@@ -54,7 +53,9 @@ import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.resolveAndroidCustomTypeface
 import com.byagowi.persiancalendar.ui.utils.dp
 import com.byagowi.persiancalendar.ui.utils.getDrawableOrFallback
+import com.byagowi.persiancalendar.utils.titleStringRes
 import com.byagowi.persiancalendar.utils.toObserver
+import io.github.cosinekitty.astronomy.Body
 import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
 import kotlin.math.cbrt
@@ -80,7 +81,13 @@ fun Compass(
             else -> ""
         }
     }
-    val compassView = remember(directions) { CompassView(resources, directions) }
+    // Naked-eye planets
+    val visiblePlanets = listOf(
+        Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn,
+    ).associateWith { stringResource(it.titleStringRes) }
+    val compassView = remember(directions, visiblePlanets) {
+        CompassView(resources, directions, visiblePlanets)
+    }
     compassView.declination = declination
     compassView.isShowQibla = showQibla
     compassView.isTrueNorth = showTrueNorth
@@ -120,7 +127,11 @@ fun Compass(
     }
 }
 
-private class CompassView(private val resources: Resources, private val directions: List<String>) {
+private class CompassView(
+    private val resources: Resources,
+    private val directions: List<String>,
+    private val visiblePlanets: Map<Body, String>,
+) {
     var isTrueNorth: Boolean = true
     var declination = 0f
     fun trueNorth(angle: Float) = angle + if (isTrueNorth) declination else 0f
@@ -177,14 +188,16 @@ private class CompassView(private val resources: Resources, private val directio
     private var r = 0f // radius of Sun and Moon
 
     private val observer = coordinates?.toObserver()
-    private var astronomyState = observer?.let { AstronomyState(it, GregorianCalendar()) }
+    private var astronomyState = observer?.let {
+        AstronomyState(it, GregorianCalendar(), visiblePlanets)
+    }
 
     private var sunProgress = (Clock(GregorianCalendar()).value / 24).toFloat()
 
     private val enableShade = false
 
     fun setTime(time: GregorianCalendar) {
-        astronomyState = observer?.let { AstronomyState(it, time) }
+        astronomyState = observer?.let { AstronomyState(it, time, visiblePlanets) }
         sunProgress = (Clock(time).value / 24).toFloat()
     }
 
@@ -320,10 +333,7 @@ private class CompassView(private val resources: Resources, private val directio
             withRotation(azimuth, cx, cy) {
                 drawCircle(cx, cy + planetHeight, radius / 120, planetsPaint)
                 withRotation(-azimuth + trueNorth, cx, cy + planetHeight) {
-                    drawText(
-                        resources.getString(title), cx, cy + planetHeight - radius / 40,
-                        planetsPaint,
-                    )
+                    drawText(title, cx, cy + planetHeight - radius / 40, planetsPaint)
                 }
             }
         }
