@@ -36,9 +36,13 @@ import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
 import kotlinx.html.unsafe
+import org.jetbrains.compose.resources.getString
 
 @CheckResult
-fun prayTimeHtmlReport(resources: Resources, date: AbstractDate): String {
+suspend fun prayTimeHtmlReport(resources: Resources, date: AbstractDate): String {
+    val calculationMethodName = if (calculationMethod != language.preferredCalculationMethod) {
+        getString(calculationMethod.title())
+    } else null
     return createHTML().html {
         val coordinates = coordinates ?: return@html
         attributes["lang"] = language.language
@@ -85,11 +89,11 @@ fun prayTimeHtmlReport(resources: Resources, date: AbstractDate): String {
                         }
                     }
                 }
-                if (calculationMethod != language.preferredCalculationMethod) tfoot {
+                if (calculationMethodName != null) tfoot {
                     tr {
                         td {
                             colSpan = "10"
-                            +calculationMethod.title(resources)
+                            +calculationMethodName
                         }
                     }
                 }

@@ -1708,6 +1708,8 @@ private fun SharedTransitionScope.Menu(
         ) { showPlanetaryHoursDialog = false }
     }
 
+    val coroutineScope = rememberCoroutineScope()
+
     ThreeDotsDropdownMenu { closeMenu ->
         AppDropdownMenuItem({ Text(stringResource(Res.string.select_date)) }) {
             closeMenu()
@@ -1726,7 +1728,9 @@ private fun SharedTransitionScope.Menu(
                 baseJdn = today,
                 monthsDistance = selectedMonthOffset,
             )
-            shareFacilitator.openHtmlInBrowser(prayTimeHtmlReport(resources, selectedMonth))
+            coroutineScope.launch {
+                shareFacilitator.openHtmlInBrowser(prayTimeHtmlReport(resources, selectedMonth))
+            }
         }
         if (coordinates != null && isAstronomicalExtraFeaturesEnabled) AppDropdownMenuItem(
             { Text(stringResource(Res.string.planetary_hours)) },

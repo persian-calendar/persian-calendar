@@ -1,9 +1,7 @@
 package com.byagowi.persiancalendar.ui.settings.locationathan
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
-import android.content.res.Resources
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -83,7 +81,6 @@ import com.byagowi.persiancalendar.ui.utils.SettingsItemHeight
 import com.byagowi.persiancalendar.utils.getEnabledAlarms
 import com.byagowi.persiancalendar.utils.isHighLatitude
 import com.byagowi.persiancalendar.utils.preferences
-import com.byagowi.persiancalendar.utils.stringResId
 import com.byagowi.persiancalendar.utils.title
 import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.persiancalendar.praytimes.AsrMethod
@@ -104,9 +101,7 @@ fun AthanSettings(
         AnimatedVisibility(isLocationSet) {
             SettingsSingleSelect(
                 key = PREF_PRAY_TIME_METHOD,
-                entries = remember(resources) {
-                    CalculationMethod.entries.map { it.title(resources) }
-                },
+                entries = CalculationMethod.entries.map { stringResource(it.title()) },
                 entryValues = remember {
                     CalculationMethod.entries.map { it.name }
                 },
@@ -216,9 +211,8 @@ fun AthanSettings(
             )
         }
         AnimatedVisibility(isLocationSet) {
-            var midnightSummary by remember(resources) {
-                mutableStateOf(getMidnightMethodPreferenceSummary(context, resources))
-            }
+            val defaultMidnightSummary = getMidnightMethodPreferenceSummary()
+            var midnightSummary by remember { mutableStateOf(defaultMidnightSummary) }
             SettingsClickable(
                 title = stringResource(Res.string.midnight),
                 summary = midnightSummary,
@@ -232,9 +226,9 @@ fun AthanSettings(
                 ) {
                     val currentSelectionKey =
                         context.preferences.getString(PREF_MIDNIGHT_METHOD, null) ?: "DEFAULT"
-                    (listOf(midnightDefaultTitle(resources) to "DEFAULT") + MidnightMethod.entries.filter { !it.isJafariOnly || calculationMethod.isJafari }
+                    (listOf(midnightDefaultTitle() to "DEFAULT") + MidnightMethod.entries.filter { !it.isJafariOnly || calculationMethod.isJafari }
                         .map {
-                            midnightMethodToString(resources, it) to it.name
+                            midnightMethodToString(it) to it.name
                         }).forEach { (title, key) ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -262,20 +256,22 @@ fun AthanSettings(
     }
 }
 
-private fun midnightDefaultTitle(resources: Resources): String {
-    return calculationMethod.title(resources) + spacedComma + midnightMethodToString(
-        resources, calculationMethod.defaultMidnight,
+@Composable
+private fun midnightDefaultTitle(): String {
+    return stringResource(calculationMethod.title()) + spacedComma + midnightMethodToString(
+        calculationMethod.defaultMidnight,
     )
 }
 
-private fun getMidnightMethodPreferenceSummary(context: Context, resources: Resources): String {
-    return context.preferences.getString(PREF_MIDNIGHT_METHOD, null)
-        ?.let { midnightMethodToString(resources, MidnightMethod.valueOf(it)) }
-        ?: midnightDefaultTitle(resources)
+@Composable
+private fun getMidnightMethodPreferenceSummary(): String {
+    return LocalContext.current.preferences.getString(PREF_MIDNIGHT_METHOD, null)
+        ?.let { midnightMethodToString(MidnightMethod.valueOf(it)) } ?: midnightDefaultTitle()
 }
 
-private fun midnightMethodToString(resources: Resources, method: MidnightMethod): String {
-    return PrayTime.pairFromMidnightMethod(method).joinToString(EN_DASH) {
-        resources.getString(it.stringResId)
-    }
+@Composable
+private fun midnightMethodToString(method: MidnightMethod): String {
+    @Suppress("SimplifiableCallChain") return PrayTime.pairFromMidnightMethod(method).map {
+        stringResource(it.stringRes)
+    }.joinToString(EN_DASH)
 }
