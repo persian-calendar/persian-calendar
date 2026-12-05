@@ -89,8 +89,8 @@ fun showUnsupportedActionToast(context: Context) {
 }
 
 // The same order as https://praytimes.org/
-fun CalculationMethod.title(): StringResource {
-    return when (this) {
+val CalculationMethod.titleStringRes: StringResource
+    get() = when (this) {
         CalculationMethod.MWL -> Res.string.method_mwl
         CalculationMethod.ISNA -> Res.string.method_isna
         CalculationMethod.Egypt -> Res.string.method_egypt
@@ -102,7 +102,6 @@ fun CalculationMethod.title(): StringResource {
         CalculationMethod.Russia -> Res.string.method_russia
         CalculationMethod.Singapore -> Res.string.method_singapore
     }
-}
 
 // EclipseKind.Penumbral is lunar-only and Annular is solar-only, and hybrid solar
 // eclipses are reported by the library as annular or total. The two remaining

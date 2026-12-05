@@ -55,7 +55,7 @@ import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
 import com.byagowi.persiancalendar.utils.preferences
-import com.byagowi.persiancalendar.utils.title
+import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.persiancalendar.praytimes.Coordinates
 import io.github.persiancalendar.praytimes.PrayTimes
 import org.jetbrains.compose.resources.stringResource
@@ -125,7 +125,7 @@ fun SharedTransitionScope.TimesTab(
                 )
             }
             if (calculationMethod != language.preferredCalculationMethod) Text(
-                text = stringResource(calculationMethod.title()),
+                text = stringResource(calculationMethod.titleStringRes),
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
                 modifier = Modifier

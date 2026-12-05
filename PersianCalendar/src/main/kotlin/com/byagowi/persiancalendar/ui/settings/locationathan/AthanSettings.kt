@@ -82,7 +82,6 @@ import com.byagowi.persiancalendar.ui.utils.SettingsItemHeight
 import com.byagowi.persiancalendar.utils.getEnabledAlarms
 import com.byagowi.persiancalendar.utils.isHighLatitude
 import com.byagowi.persiancalendar.utils.preferences
-import com.byagowi.persiancalendar.utils.title
 import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.persiancalendar.praytimes.AsrMethod
 import io.github.persiancalendar.praytimes.CalculationMethod
@@ -102,7 +101,7 @@ fun AthanSettings(
         AnimatedVisibility(isLocationSet) {
             SettingsSingleSelect(
                 key = PREF_PRAY_TIME_METHOD,
-                entries = CalculationMethod.entries.map { stringResource(it.title()) },
+                entries = CalculationMethod.entries.map { stringResource(it.titleStringRes) },
                 entryValues = remember {
                     CalculationMethod.entries.map { it.name }
                 },
@@ -256,7 +255,7 @@ fun AthanSettings(
 
 @Composable
 private fun midnightDefaultTitle(): String {
-    return stringResource(calculationMethod.title()) + spacedComma + midnightMethodToString(
+    return stringResource(calculationMethod.titleStringRes) + spacedComma + midnightMethodToString(
         calculationMethod.defaultMidnight,
     )
 }

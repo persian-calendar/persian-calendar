@@ -19,7 +19,7 @@ import com.byagowi.persiancalendar.ui.utils.isRtl
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
 import com.byagowi.persiancalendar.utils.monthName
 import com.byagowi.persiancalendar.utils.stringResId
-import com.byagowi.persiancalendar.utils.title
+import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.persiancalendar.calendar.AbstractDate
 import kotlinx.html.body
 import kotlinx.html.h1
@@ -42,7 +42,7 @@ import org.jetbrains.compose.resources.getString
 @CheckResult
 suspend fun prayTimeHtmlReport(resources: Resources, date: AbstractDate): String {
     val calculationMethodString = if (calculationMethod != language.preferredCalculationMethod) {
-        getString(calculationMethod.title())
+        getString(calculationMethod.titleStringRes)
     } else null
     val dayString = getString(Res.string.day)
     return createHTML().html {
