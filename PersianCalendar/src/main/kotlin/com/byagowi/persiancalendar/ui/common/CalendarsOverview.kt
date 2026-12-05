@@ -6,7 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -40,10 +40,9 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -358,12 +357,13 @@ fun SharedTransitionScope.CalendarsOverview(
             )
         }
 
-        var firstShow by rememberSaveable { mutableStateOf(true) }
-        LaunchedEffect(Unit) { firstShow = false }
-        val indicatorStrokeWidth by animateDpAsState(
-            targetValue = if (isExpanded && !firstShow) ProgressIndicatorDefaults.CircularStrokeWidth else 0.dp,
-            animationSpec = tween(durationMillis = 800),
-        )
+        var amplitude by remember(isExpanded) { mutableFloatStateOf(1f) }
+        if (isExpanded) LaunchedEffect(jdn) {
+            val animationSpec = tween<Float>(1_000)
+            animate(.75f, 0f, animationSpec = animationSpec) { value, _ ->
+                amplitude = value
+            }
+        }
 
         AnimatedVisibility(isExpanded) {
             Row(
@@ -393,10 +393,11 @@ fun SharedTransitionScope.CalendarsOverview(
                                 stiffness = Spring.StiffnessLow,
                             ),
                         )
-                        CircularProgressIndicator(
+                        CircularWavyProgressIndicator(
                             modifier = Modifier.semantics { this.hideFromAccessibility() },
                             progress = { progress },
-                            strokeWidth = indicatorStrokeWidth,
+                            amplitude = { amplitude },
+                            waveSpeed = if (amplitude == 0f) 0.dp else 15.dp,
                             color = indicatorColor,
                             trackColor = indicatorTrackColor,
                         )
