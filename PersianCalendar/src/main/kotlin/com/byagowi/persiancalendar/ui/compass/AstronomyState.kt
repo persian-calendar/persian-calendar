@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.ui.compass
 
+import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.utils.sunlitSideMoonTiltAngle
 import io.github.cosinekitty.astronomy.Aberration
 import io.github.cosinekitty.astronomy.Body
@@ -19,6 +20,7 @@ class AstronomyState(
     visiblePlanets: Map<Body, String>,
 ) {
     private val time = Time.fromMillisecondsSince1970(date.time.time)
+    val sunProgress = (Clock(date).value / 24).toFloat()
     val sun = sunPosition(time)
     val moon = eclipticGeoMoon(time)
     private val sunEquator =

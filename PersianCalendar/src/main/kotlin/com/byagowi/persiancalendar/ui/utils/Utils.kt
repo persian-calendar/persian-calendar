@@ -33,6 +33,7 @@ import com.byagowi.persiancalendar.utils.logException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.sample
+import kotlin.time.Duration.Companion.milliseconds
 
 inline val Resources.isRtl get() = configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL || language.isLessKnownRtl
 inline val Resources.isLandscape get() = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -115,7 +116,7 @@ fun <T> ChangesHapticFeedback(sampleMillis: Long? = null, block: () -> T) {
     val hapticFeedback = LocalHapticFeedback.current
     LaunchedEffect(key1 = Unit) {
         snapshotFlow(block).drop(1)
-            .let { if (sampleMillis == null) it else it.sample(sampleMillis) }
+            .let { if (sampleMillis == null) it else it.sample(sampleMillis.milliseconds) }
             .collect { hapticFeedback.performLongPress() }
     }
 }
