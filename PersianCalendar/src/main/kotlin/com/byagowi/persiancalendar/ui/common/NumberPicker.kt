@@ -248,7 +248,7 @@ fun NumberPicker(
             placeables.fold(0) { yPosition, placeable ->
                 placeable.placeRelative(x = 0, y = yPosition)
                 yPosition + placeable.height
-            }
+            }.let {}
         }
     }
 }

@@ -141,7 +141,7 @@ fun getDaySplits(
                 },
             )
             clock
-        }
+        }.let {}
     }
 }
 

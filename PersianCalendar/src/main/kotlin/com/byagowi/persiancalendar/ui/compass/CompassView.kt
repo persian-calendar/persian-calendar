@@ -88,7 +88,7 @@ fun Compass(
     compassView.isShowQibla = showQibla
     compassView.isTrueNorth = showTrueNorth
     var zoom by rememberSaveable { mutableFloatStateOf(1f) }
-    with(LocalDensity.current) {
+    with(density) {
         val textSizePx = (12 * zoom).sp.toPx()
         val strokeWidthPx = (1 * zoom).dp.toPx()
         compassView.setScale(textSizePx, strokeWidthPx, zoom)
@@ -116,7 +116,7 @@ fun Compass(
     BoxWithConstraints(modifier.detectZoom { zoom = (zoom * it).coerceIn(1f, 2f) }) {
         val width = this.maxWidth
         val height = this.maxHeight
-        with(LocalDensity.current) { compassView.updateSize(width.toPx() / 2f, height.toPx() / 2f) }
+        with(density) { compassView.updateSize(width.toPx() / 2f, height.toPx() / 2f) }
         Crossfade(showQibla) { showQibla ->
             Canvas(modifier = Modifier.fillMaxSize()) {
                 showTrueNorth.let {}
@@ -134,7 +134,6 @@ fun Compass(
 
 private class CompassView(val dp: Float, val kaaba: Drawable, val solarDraw: SolarDraw) {
     var directions = emptyList<String>()
-    var kilometer: String = ""
     var isTrueNorth: Boolean = true
     var declination = 0f
     fun trueNorth(angle: Float) = angle + if (isTrueNorth) declination else 0f

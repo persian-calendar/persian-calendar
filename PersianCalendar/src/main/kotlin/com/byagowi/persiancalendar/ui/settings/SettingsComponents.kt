@@ -261,7 +261,7 @@ fun SettingsSingleSelect(
                         Spacer(Modifier.width(SettingsHorizontalPaddingItem.dp))
                         Text(entry)
                     }
-                }
+                }.let {}
             }
         }
     }
@@ -319,7 +319,7 @@ fun SettingsMultiSelect(
                     Spacer(Modifier.width(SettingsHorizontalPaddingItem.dp))
                     Text(entry)
                 }
-            }
+            }.let {}
         }
     }
 }
