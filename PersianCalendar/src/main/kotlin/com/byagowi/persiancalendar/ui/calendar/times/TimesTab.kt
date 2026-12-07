@@ -64,7 +64,6 @@ import org.jetbrains.compose.resources.stringResource
 fun SharedTransitionScope.TimesTab(
     selectedDay: Jdn,
     navigateToSettingsLocationTab: () -> Unit,
-    navigateToSettingsLocationTabSetAthanAlarm: () -> Unit,
     navigateToAstronomy: (Jdn) -> Unit,
     coordinates: Coordinates,
     now: Long,

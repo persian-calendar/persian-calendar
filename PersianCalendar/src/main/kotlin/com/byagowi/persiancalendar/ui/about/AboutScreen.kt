@@ -342,7 +342,7 @@ private fun HelpItems() {
     Column {
         var expandedItem by rememberSaveable { mutableIntStateOf(-1) }
         val expandArrowSizeModifier = Modifier.size(with(LocalDensity.current) { 24.sp.toDp() })
-        sections.forEachIndexed { i, (title, body) ->
+        sections.forEachIndexed { i, [title, body] ->
             Column(
                 modifier = Modifier
                     .toggleable(expandedItem == i) {
@@ -450,7 +450,7 @@ private fun Developers(modifier: Modifier = Modifier) {
                     .padding(horizontal = 16.dp),
             ) {
                 val uriHandler = LocalUriHandler.current
-                shuffledDevelopers.forEach { (username, displayName, icon) ->
+                shuffledDevelopers.forEach { [username, displayName, icon] ->
                     ElevatedFilterChip(
                         modifier = Modifier.padding(all = 4.dp),
                         onClick = {

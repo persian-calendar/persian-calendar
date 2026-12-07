@@ -33,7 +33,7 @@ class CalendarTests {
             Triple(1397, 10, 30),
             Triple(1397, 11, 30),
             Triple(1397, 12, 29),
-        ).forEach { (year, month, day) ->
+        ).forEach { [year, month, day] ->
             assertEquals(day, Calendar.SHAMSI.getMonthLength(year, month))
         }
     }
@@ -81,7 +81,7 @@ class CalendarTests {
             listOf(4, 1398, 9, 20),
             listOf(5, 1398, 9, 21),
             listOf(6, 1398, 9, 22),
-        ).forEach { (weekDay, year, month, dayOfMonth) ->
+        ).forEach { [weekDay, year, month, dayOfMonth] ->
             assertEquals(weekDay, Jdn(PersianDate(year, month, dayOfMonth)).weekDay.ordinal)
         }
     }
@@ -106,7 +106,7 @@ class CalendarTests {
         ).forEach { row ->
             val lower = PersianDate(row[0], row[1], row[2])
             val higher = PersianDate(row[3], row[4], row[5])
-            val (y, m, d) = calculateDatePartsDifference(lower, higher, Calendar.SHAMSI)
+            val [y, m, d] = calculateDatePartsDifference(lower, higher, Calendar.SHAMSI)
             assertEquals(row[8], d)
             assertEquals(row[7], m)
             assertEquals(row[6], y)
@@ -126,9 +126,9 @@ class CalendarTests {
             listOf(1399, 6, 31, 93, 93),
             listOf(1399, 4, 1, 1, 93),
             listOf(1399, 3, 31, 93, 93),
-        ).forEach { (year, month, day, passedDays, daysCount) ->
+        ).forEach { [year, month, day, passedDays, daysCount] ->
             val jdn = Jdn(Calendar.SHAMSI, year, month, day)
-            val (passedDaysInSeason, totalSeasonDays) = jdn.getPositionInSeason()
+            val [passedDaysInSeason, totalSeasonDays] = jdn.getPositionInSeason()
             assertEquals(passedDays, passedDaysInSeason)
             assertEquals(daysCount, totalSeasonDays)
         }
@@ -303,7 +303,7 @@ class CalendarTests {
             PersianDate(1404, 11, 16) to "۲۳ کانون آخر ۲۳۳۷",
             PersianDate(1404, 11, 30) to "۶ شباط ۲۳۳۷",
             PersianDate(1404, 12, 15) to "۲۱ شباط ۲۳۳۷",
-        ).forEach { (persianDate, expected) ->
+        ).forEach { [persianDate, expected] ->
             assertEquals(expected, formatAsSeleucidDate(Jdn(persianDate)))
         }
     }

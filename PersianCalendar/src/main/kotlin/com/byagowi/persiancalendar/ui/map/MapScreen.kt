@@ -254,7 +254,7 @@ fun SharedTransitionScope.MapScreen(
                         offsetX = offsetX,
                         offsetY = offsetY,
                         disableHorizontalLimit = true,
-                        contentSize = { (width: Float, height: Float) ->
+                        contentSize = { [width: Float, height: Float] ->
                             Size(width = width, height = min(width / 2, height))
                         },
                         scaleRange = 1f..512f,
@@ -282,7 +282,7 @@ fun SharedTransitionScope.MapScreen(
                         },
                     ),
             ) {
-                val (width, height) = this.size
+                val [width, height] = this.size
                 val mapSize = min(width / 2, height)
                 val contentScale = mapSize / mapDraw.mapHeight
                 mapDraw.drawKaaba = coordinates != null && displayLocation && showQibla

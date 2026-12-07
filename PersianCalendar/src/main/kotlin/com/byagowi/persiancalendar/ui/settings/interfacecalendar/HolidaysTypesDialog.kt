@@ -256,7 +256,7 @@ fun CountryEvents(
         listOf(
             holidaysTitle to holidaysKey,
             nonHolidaysTitle to nonHolidaysKey,
-        ).forEach { (title, key) ->
+        ).forEach { [title, key] ->
             ItemCheckBox(
                 label = title,
                 enabledTypes = enabledTypes,

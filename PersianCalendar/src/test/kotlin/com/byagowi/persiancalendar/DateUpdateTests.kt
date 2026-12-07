@@ -14,7 +14,7 @@ class DateUpdateTests {
         listOf(
             "2026-03-08T05:00:00Z" to "2026-03-09T04:00:01Z",
             "2026-11-02T04:30:00Z" to "2026-11-02T05:00:01Z",
-        ).forEach { (start, expected) ->
+        ).forEach { [start, expected] ->
             now.timeInMillis = Instant.parse(start).toEpochMilliseconds()
             assertEquals(Instant.parse(expected).toEpochMilliseconds(), nextDateUpdateMillis(now))
         }

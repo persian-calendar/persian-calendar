@@ -128,7 +128,7 @@ private fun DIV.generateMonthPage(date: AbstractDate, deviceEvents: DeviceCalend
                 }
                 row.forEach { pair ->
                     td {
-                        val (dayOfMonth, jdn) = pair ?: return@td
+                        val [dayOfMonth, jdn] = pair ?: return@td
                         span(generateDayClasses(jdn, true)) {
                             +numeral.format(dayOfMonth)
                         }
@@ -154,7 +154,7 @@ private fun DIV.generateMonthPage(date: AbstractDate, deviceEvents: DeviceCalend
             val center = sizes.indexOfFirst { it > halfOfTotal }
             listOf(titles.take(center), titles.drop(center)).forEach {
                 td {
-                    it.forEach { (jdn, title) ->
+                    it.forEach { [jdn, title] ->
                         div {
                             span(generateDayClasses(jdn, false)) {
                                 +numeral.format((jdn on mainCalendar).dayOfMonth)
@@ -170,7 +170,7 @@ private fun DIV.generateMonthPage(date: AbstractDate, deviceEvents: DeviceCalend
 }
 
 private fun formatPrintEventsList(events: Map<Jdn, List<CalendarEvent<*>>>): List<Pair<Jdn, String>> {
-    return events.toList().sortedBy { (jdn, _) -> jdn.value }.mapNotNull { (jdn, events) ->
+    return events.toList().sortedBy { [jdn, _] -> jdn.value }.mapNotNull { [jdn, events] ->
         val holidays = getEventsTitle(
             events,
             holiday = true,
@@ -192,5 +192,5 @@ private fun formatPrintEventsList(events: Map<Jdn, List<CalendarEvent<*>>>): Lis
                 append(nonHolidays)
             }
         }
-    }.map { (jdn, title) -> jdn to title.replace("\n", " $EN_DASH ") }
+    }.map { [jdn, title] -> jdn to title.replace("\n", " $EN_DASH ") }
 }

@@ -133,7 +133,7 @@ class AstronomyTests {
         listOf(
             1..3 to Season.SPRING, 4..6 to Season.SUMMER,
             7..9 to Season.AUTUMN, 10..12 to Season.WINTER,
-        ).forEach { (range, season) ->
+        ).forEach { [range, season] ->
             range.forEach { assertEquals(season, noLocationSeasons[it - 1]) }
         }
         val northernHemisphereSeason = (1..12).map {
@@ -151,7 +151,7 @@ class AstronomyTests {
         listOf(
             1..3 to Season.AUTUMN, 4..6 to Season.WINTER,
             7..9 to Season.SPRING, 10..12 to Season.SUMMER,
-        ).forEach { (range, season) ->
+        ).forEach { [range, season] ->
             range.forEach { assertEquals(season, southernHemisphereSeasons[it - 1]) }
         }
     }
@@ -163,7 +163,7 @@ class AstronomyTests {
             Equinox.NorthernSolstice of 2020 to 1592689420448,
             Equinox.SouthwardEquinox of 2020 to 1600781439124,
             Equinox.SouthernSolstice of 2020 to 1608544940426,
-        ).map { (it, time) -> assertEquals(time, it) }
+        ).map { [it, time] -> assertEquals(time, it) }
     }
 
     @Test
@@ -283,12 +283,12 @@ class AstronomyTests {
                 Lot.Wheat to Zodiac.SAGITTARIUS,
                 Lot.Grapes to Zodiac.SCORPIO,
             ),
-        ).forEach { (year, expected) ->
+        ).forEach { [year, expected] ->
             val time = seasons(CivilDate(PersianDate(year, 1, 1)).year).marchEquinox
             val houses = houses(tehranCoordinates.latitude, tehranCoordinates.longitude, time)
             val ascendant = houses[0]
             val isDiurnal = isDiurnal(houses, time)
-            expected.entries.forEach { (lot, zodiac) ->
+            expected.entries.forEach { [lot, zodiac] ->
                 assertEquals(
                     expected = zodiac,
                     actual = Zodiac.fromTropical(lot.calculate(ascendant, isDiurnal, time)),
@@ -308,7 +308,7 @@ class AstronomyTests {
             1401 to Zodiac.GEMINI.with(27, 11),
             1402 to Zodiac.LEO.with(7, 59),
             1403 to Zodiac.VIRGO.with(18, 46),
-        ).forEach { (year, expected) ->
+        ).forEach { [year, expected] ->
             val time = seasons(CivilDate(PersianDate(year, 1, 1)).year).marchEquinox
             assertEquals(expected, meanApogee(time), .15, "$year")
         }
@@ -322,7 +322,7 @@ class AstronomyTests {
             1401 to Zodiac.TAURUS.with(23, 42),
             1402 to Zodiac.TAURUS.with(4, 23),
             1403 to Zodiac.ARIES.with(15, 44),
-        ).forEach { (year, expected) ->
+        ).forEach { [year, expected] ->
             val time = seasons(CivilDate(PersianDate(year, 1, 1)).year).marchEquinox
             assertEquals(expected, meanAscendingNode(time), .15, "$year")
         }
@@ -332,7 +332,7 @@ class AstronomyTests {
     fun `Check nairAlSaif`() {
         listOf(
             1402 to Zodiac.GEMINI.with(23, 25),
-        ).forEach { (year, expected) ->
+        ).forEach { [year, expected] ->
             val time = seasons(CivilDate(PersianDate(year, 1, 1)).year).marchEquinox
             assertEquals(expected, nairAlSaif(time), .1, "$year")
         }
@@ -342,7 +342,7 @@ class AstronomyTests {
     fun `Check alulaBorealis`() {
         listOf(
             1402 to Zodiac.VIRGO.with(6, 46),
-        ).forEach { (year, expected) ->
+        ).forEach { [year, expected] ->
             val time = seasons(CivilDate(PersianDate(year, 1, 1)).year).marchEquinox
             assertEquals(expected, alulaBorealis(time), .25, "$year")
         }
@@ -426,7 +426,7 @@ class AstronomyTests {
             // 1403 to Zodiac.LEO, // implied
             1404 to Zodiac.CANCER, // Eslamieh one matches, Eghbal is way off
             1405 to Zodiac.LIBRA, // Eslamieh one matches, Eghbal is way off
-        ).forEach { (year, sign) ->
+        ).forEach { [year, sign] ->
             val time = seasons(CivilDate(PersianDate(year, 1, 1)).year).marchEquinox
             val ascendant = houses(35.68, 51.42, time)[0]
             println("$year: ${ascendant % 30}")
@@ -573,7 +573,7 @@ class AstronomyTests {
             (27 + 59.6 / 60.0) to "\u200E۲۸°:۰۰’\u200E",
             27.99 to "\u200E۲۷°:۵۹’\u200E",
             27.996 to "\u200E۲۸°:۰۰’\u200E",
-        ).forEach { (input, expected) ->
+        ).forEach { [input, expected] ->
             assertEquals(expected, formatAngle(input), "$input")
         }
     }
@@ -613,7 +613,7 @@ class AstronomyTests {
             30 to "ل",
             31 to "لا",
             // 360 to "سش"
-        ).forEach { (input, expected) ->
+        ).forEach { [input, expected] ->
             assertEquals(expected, toAbjad(input), "$input")
         }
     }

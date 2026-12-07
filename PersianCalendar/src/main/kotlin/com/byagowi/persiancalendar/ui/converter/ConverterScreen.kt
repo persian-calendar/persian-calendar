@@ -758,7 +758,7 @@ private fun TimeZoneClock(
                 },
                 label = {
                     val hoursFraction = (zones[it].getOffset(clock.longValue)).milliseconds / 1.hours
-                    val (h, m) = Clock(abs(hoursFraction)).toHoursAndMinutesPair()
+                    val [h, m] = Clock(abs(hoursFraction)).toHoursAndMinutesPair()
                     val sign = if (hoursFraction < 0) "-" else "+"
                     val offset = "%s%02d:%02d".format(Locale.ENGLISH, sign, h, m)
                     val id = zones[it].id.replace("_", " ").replace(Regex(".*/"), "")

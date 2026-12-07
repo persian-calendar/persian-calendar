@@ -446,7 +446,7 @@ class CalendarLibraryTests {
             22.0 to Clock.TimeSlot.Dusk,
             1.0 to Clock.TimeSlot.Dusk,
             1.5 to Clock.TimeSlot.Dusk,
-        ).forEach { (hour, slot) ->
+        ).forEach { [hour, slot] ->
             assertEquals(slot, Clock(hour).timeSlot, "$hour")
         }
     }

@@ -200,7 +200,7 @@ fun ShiftWorkDialogContent(
                         }
                     }
                 }
-                itemsIndexed(shiftWorks) { position, (type, length) ->
+                itemsIndexed(shiftWorks) { position, [type, length] ->
                     Row(
                         modifier = Modifier
                             .height(48.dp)

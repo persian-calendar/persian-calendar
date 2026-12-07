@@ -96,7 +96,7 @@ fun CalendarPreferenceDialog(
                         calendars.mapNotNull { if (it in enabledCalendars) it.name else null }
                     if (result.isEmpty()) coroutineScope.launch {
                         isInRotation = true
-                        val (from, to) = listOf(0f to 360f, 360f to 0f).random()
+                        val [from, to] = listOf(0f to 360f, 360f to 0f).random()
                         animate(
                             initialValue = from,
                             targetValue = to,

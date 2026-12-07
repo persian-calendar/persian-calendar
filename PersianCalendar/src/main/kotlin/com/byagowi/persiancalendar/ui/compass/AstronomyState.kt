@@ -31,7 +31,7 @@ class AstronomyState(
     val moonHorizon = horizon(time, observer, moonEquator.ra, moonEquator.dec, Refraction.Normal)
     val isNight get() = sunHorizon.altitude <= -10
     val isMoonGone get() = moonHorizon.altitude <= -5
-    val planets = visiblePlanets.mapNotNull { (body, title) ->
+    val planets = visiblePlanets.mapNotNull { [body, title] ->
         val equator = equator(body, time, observer, EquatorEpoch.OfDate, Aberration.Corrected)
         val horizon = horizon(time, observer, equator.ra, equator.dec, Refraction.Normal)
         if (horizon.altitude <= -5) null else title to horizon

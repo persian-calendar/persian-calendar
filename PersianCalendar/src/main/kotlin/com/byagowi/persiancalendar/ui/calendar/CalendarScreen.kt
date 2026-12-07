@@ -453,7 +453,6 @@ fun SharedTransitionScope.CalendarScreen(
             val coordinates = coordinates
             if (coordinates != null) TimesTab(
                 navigateToSettingsLocationTab = navigateToSettingsLocationTab,
-                navigateToSettingsLocationTabSetAthanAlarm = navigateToSettingsLocationTabSetAthanAlarm,
                 navigateToAstronomy = navigateToAstronomy,
                 coordinates = coordinates,
                 selectedDay = selectedDay,
@@ -1061,7 +1060,7 @@ private fun Details(
                         activeContainerColor = animateColor(defaultColors.activeContainerColor).value,
                         activeContentColor = animateColor(defaultColors.activeContentColor).value,
                     )
-                    tabs.entries.forEachIndexed { index, (button, _) ->
+                    tabs.entries.forEachIndexed { index, [button, _] ->
                         SegmentedButton(
                             modifier = Modifier.defaultMinSize(minHeight = 38.dp),
                             onClick = {
@@ -1770,7 +1769,7 @@ private fun SharedTransitionScope.Menu(
             }
         }
 
-        swipeUpActions.forEach { (item, action) ->
+        swipeUpActions.forEach { [item, action] ->
             if (item != SwipeUpAction.None) ActionItem(
                 item = item,
                 action = action,
@@ -1781,7 +1780,7 @@ private fun SharedTransitionScope.Menu(
             ) { (if (preferredSwipeUpAction == item) SwipeUpAction.None else item).name }
         }
 
-        swipeDownActions.forEach { (item, action) ->
+        swipeDownActions.forEach { [item, action] ->
             if (item != SwipeDownAction.None) ActionItem(
                 item = item,
                 action = action,

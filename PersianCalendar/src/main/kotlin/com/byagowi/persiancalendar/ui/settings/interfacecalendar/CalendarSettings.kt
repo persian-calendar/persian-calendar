@@ -390,7 +390,7 @@ private fun EventsSettingsDialog(
         },
     ) {
         var holidayTextWidth by remember { mutableStateOf(64.dp) }
-        calendars.orEmpty().entries.forEachIndexed { i, (accountName, values) ->
+        calendars.orEmpty().entries.forEachIndexed { i, [accountName, values] ->
             Spacer(Modifier.height((if (i == 0) 24 else 16).dp))
             Row {
                 Text(

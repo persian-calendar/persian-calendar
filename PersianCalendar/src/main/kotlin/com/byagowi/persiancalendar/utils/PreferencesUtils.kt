@@ -47,8 +47,6 @@ fun SharedPreferences.getJdnOrNull(key: String): Jdn? =
 val SharedPreferences.isIslamicOffsetExpired
     get() = getJdnOrNull(PREF_HIJRI_OFFSET_SET_DATE)?.let { Jdn.today() - it > 30 } != false
 
-val SharedPreferences.athanVolume: Int get() = getInt(PREF_ATHAN_VOLUME, DEFAULT_ATHAN_VOLUME)
-
 fun SharedPreferences.saveCity(city: CityItem) = edit {
     listOf(PREF_GEOCODED_CITYNAME, PREF_LATITUDE, PREF_LONGITUDE, PREF_ALTITUDE).forEach(::remove)
     if (city.key == "CUSTOM") putBoolean(PREF_DISMISSED_TIMES, true)

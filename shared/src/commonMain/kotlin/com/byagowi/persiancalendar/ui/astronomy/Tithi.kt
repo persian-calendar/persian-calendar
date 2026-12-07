@@ -14,20 +14,14 @@ import kotlin.math.sin
 import kotlin.time.Duration.Companion.days
 
 object Tithi {
-    /**
-     * TYPE (integer integer) -> (integer integer)
-     * Euclidean division with remainder
-     */
+    /** Euclidean division with remainder */
     private fun divEuclid(n: Int, d: Int): Int {
         val a = n / d
         val b = n % d
         return if (n >= 0 || b == 0) a else a - 1
     }
 
-    /**
-     * TYPE (integer integer) -> integer
-     * Quotient of m divided by n
-     */
+    /** Quotient of m divided by n */
     private fun quotient(m: Int, n: Int): Int = divEuclid(m, n)
 
     // TYPE rational
@@ -114,7 +108,7 @@ object Tithi {
     }
 
     /**
-     * TYPE (rational-moment rational rational rational rational) -> rational-angle
+     * TYPE (rational-moment, rational, rational, rational, rational) -> rational-angle
      * Longitudinal position at moment tee. period is period of mean motion in days.
      * size is ratio of radii of epicycle and deferent. anomalistic is the period
      * of retrograde revolution about epicycle. change is maximum decrease in epicycle size.

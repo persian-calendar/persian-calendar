@@ -187,7 +187,7 @@ class DayPainter private constructor(
         this.indicators = listOf(
             hasAppointment to paints.appointmentIndicatorPaint,
             hasEvent to paints.eventIndicatorPaint,
-        ).mapNotNull { (condition, paint) -> paint.takeIf { condition } }
+        ).mapNotNull { [condition, paint] -> paint.takeIf { condition } }
         return this
     }
 

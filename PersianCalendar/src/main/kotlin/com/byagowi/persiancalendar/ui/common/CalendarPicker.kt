@@ -185,7 +185,7 @@ private fun <T> SegmentedButtonItemsPicker(
                     else -> LocalRippleConfiguration.current
                 },
             ) {
-                items.toList().forEachIndexed { index, (item, title) ->
+                items.toList().forEachIndexed { index, [item, title] ->
                     SegmentedButton(
                         border = BorderStroke(0.dp, Color.Transparent),
                         selected = value == item,

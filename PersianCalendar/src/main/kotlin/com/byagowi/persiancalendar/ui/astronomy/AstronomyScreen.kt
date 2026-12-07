@@ -789,14 +789,14 @@ private fun Header(
                     searchLunarEclipse(time).run {
                         Triple(false, kind, peak)
                     },
-                ).sortedBy { (_, _, peak) -> peak }
+                ).sortedBy { [_, _, peak] -> peak }
             },
         )
     }
 
     Column(modifier) {
         val header = headerCache[jdn] ?: null.debugAssertNotNull ?: emptyList()
-        header.fastForEach { (isSolar, kind, peak) ->
+        header.fastForEach { [isSolar, kind, peak] ->
             val formattedDate = Date(peak.toMillisecondsSince1970()).toGregorianCalendar()
                 .formatDateAndTime()
             val type = stringResource(eclipseTypeTitleRes(isSolar, kind))
@@ -820,7 +820,7 @@ private fun Header(
                     Triple(sunZodiac, Res.string.sun, Color(0xcceaaa00)),
                     // ☽it.moonPhaseEmoji
                     Triple(moonZodiac, Res.string.moon, Color(0xcc606060)),
-                ).forEach { (zodiac, titleRes, color) ->
+                ).forEach { [zodiac, titleRes, color] ->
                     Box(Modifier.weight(1f)) {
                         val title = stringResource(titleRes)
                         val value = stringResource(zodiac.titleRes)
@@ -892,7 +892,7 @@ private fun Seasons(jdn: Jdn, timeInMillis: MutableLongState) {
             repeat(2) { cell ->
                 Box(Modifier.weight(1f)) {
                     val title = stringResource(seasonsOrder[cell + row * 2].nameStringRes)
-                    val (time, formattedTime) = equinoxes[cell + row * 2] ?: return@Box
+                    val [time, formattedTime] = equinoxes[cell + row * 2] ?: return@Box
                     Cell(
                         modifier = Modifier
                             .clip(MaterialTheme.shapes.small)

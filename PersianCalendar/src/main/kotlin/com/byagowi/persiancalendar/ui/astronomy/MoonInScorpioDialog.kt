@@ -189,7 +189,7 @@ fun MoonInScorpioDialog(
             },
         ) {
             val view = LocalView.current
-            types.forEachIndexed { i, (title, _) ->
+            types.forEachIndexed { i, [title, _] ->
                 Tab(
                     text = { Text(title) },
                     modifier = Modifier.clip(MaterialTheme.shapes.large),
@@ -275,7 +275,7 @@ fun generateMoonInScorpioEntries(
     val today = Jdn.today()
     val yearStart = Jdn(mainCalendar.createDate(year, 1, 1))
     val yearEnd = Jdn(mainCalendar.createDate(year + 1, 1, 1)) - 1
-    val (rangeStart, rangeEnd) = range
+    val [rangeStart, rangeEnd] = range
     val inRange = rangeStart..rangeEnd
     var firstComing = markUpcoming
     return sequence {

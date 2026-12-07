@@ -154,6 +154,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
 import java.util.Date
+import kotlin.jvm.java
 import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -364,10 +365,10 @@ private fun updateLauncherIcon(date: AbstractDate, context: Context) {
     val pm = context.packageManager
     val flags = PackageManager.DONT_KILL_APP
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) pm.setComponentEnabledSettings(
-        actions.map { (name, newState) ->
+        actions.map { [name, newState] ->
             PackageManager.ComponentEnabledSetting(name, newState, flags)
         },
-    ) else actions.forEach { (name, newState) ->
+    ) else actions.forEach { [name, newState] ->
         pm.setComponentEnabledSetting(name, newState, flags)
     }
 }
@@ -381,7 +382,7 @@ private fun PrayTimes.getNextPrayTime(clock: Clock): PrayTime {
 fun AppWidgetManager.getWidgetSize(resources: Resources, widgetId: Int): DpSize? {
     // https://stackoverflow.com/a/69080699
     val isLandscape = resources.isLandscape
-    val (width, height) = listOf(
+    val [width, height] = listOf(
         if (isLandscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
         else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,
         if (isLandscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
@@ -1454,11 +1455,11 @@ fun create4x2RemoteViews(
             remoteViews.setupForegroundTextColors(textHolderViewId)
             Triple(textHolderViewId, prayTime.stringResId, timeClock)
         }
-        val (nextViewId, nextOwghatId, timeClock) = owghats.firstOrNull { (_, _, timeClock) ->
+        val [nextViewId, nextOwghatId, timeClock] = owghats.firstOrNull { [_, _, timeClock] ->
             timeClock > clock
         } ?: owghats[0]
 
-        owghats.forEach { (viewId) ->
+        owghats.forEach { [viewId] ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) remoteViews.setAlpha(viewId, 1f)
             if (viewId != nextViewId) {
                 if (prefersWidgetsDynamicColors) {
@@ -1537,7 +1538,7 @@ fun createWeekViewRemoteViews(
 
     remoteViews.setTextViewTextSizeSp(R.id.textDate, 14 * scale)
 
-    weekDays.forEachIndexed { index, (day, weekDayNameViewId, weekDayNumberViewId) ->
+    weekDays.forEachIndexed { index, [day, weekDayNameViewId, weekDayNumberViewId] ->
         remoteViews.setTextViewTextSizeSp(weekDayNameViewId, 14 * scale)
         remoteViews.setTextViewTextSizeSp(weekDayNumberViewId, 14 * scale)
         val baseDate = mainCalendar.getMonthStartFromMonthsDistance(day, 0)
@@ -1664,7 +1665,7 @@ private fun updateNotification(
 
     val nextPrayTime =
         if (prayTimes == null || timesToShow == null) null else timesToShow.map { it to prayTimes[it] }
-            .firstOrNull { (_, timeClock) -> timeClock > clock }?.first ?: timesToShow[0]
+            .firstOrNull { [_, timeClock] -> timeClock > clock }?.first ?: timesToShow[0]
 
     val notificationData = NotificationData(
         title = title,
@@ -1851,7 +1852,7 @@ private data class NotificationData(
                         if (timesToShow != null && prayTimes != null) {
                             notificationTimesViewsIds.zip(
                                 timesToShow,
-                            ) { (headViewId, timeViewId), prayTime ->
+                            ) { [headViewId, timeViewId], prayTime ->
                                 it.setTextViewText(
                                     headViewId,
                                     prayTime.widgetTitle(context),
@@ -1865,7 +1866,7 @@ private data class NotificationData(
                                     it.setAlpha(headViewId, alpha)
                                     it.setAlpha(timeViewId, alpha)
                                 }
-                            }
+                            }.let {}
                             it.setTextViewTextOrHideIfEmpty(
                                 R.id.city,
                                 cityName.takeIf { OWGHAT_LOCATION_KEY in whatToShowOnWidgets }
@@ -1947,7 +1948,7 @@ fun Context.launchAppPendingIntent(
     isMutable: Boolean = false,
 ): PendingIntent? {
     val activityIntent = if (isDynamicIconEnabled) {
-        val (_, _, dayOfMonth) = Jdn.today() on mainCalendar
+        val [_, _, dayOfMonth] = Jdn.today() on mainCalendar
         Intent.makeMainActivity(
             ComponentName(this, "$dynamicIconActivityNamePrefix$dayOfMonth"),
         )

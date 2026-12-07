@@ -174,12 +174,12 @@ fun HoroscopeDialog(
 
             val text = @Suppress("SimplifiableCallChain") when (mode) {
                 AstronomyMode.EARTH -> geocentricDistanceBodies.map { body ->
-                    val (longitude, distance) = geocentricLongitudeAndDistanceOfBody(body, time)
+                    val [longitude, distance] = geocentricLongitudeAndDistanceOfBody(body, time)
                     format(body, longitude, distance)
                 }.joinToString("\n")
 
                 AstronomyMode.SUN -> heliocentricDistanceBodies.map { body ->
-                    val (longitude, distance) = helioVector(body, time).let {
+                    val [longitude, distance] = helioVector(body, time).let {
                         // See also eclipticLongitude of the astronomy library
                         equatorialToEcliptic(it).elon to it.length()
                     }
@@ -266,7 +266,7 @@ private fun EasternHoroscopePattern(
                 .fillMaxWidth()
                 .aspectRatio(1f),
         ) {
-            easternHoroscopePositions.forEachIndexed { i, (x, y) ->
+            easternHoroscopePositions.forEachIndexed { i, [x, y] ->
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -443,7 +443,7 @@ private fun YearHoroscopeDialogContent(
         }
         val settingsCoordinates = coordinates
         val settingsCityName = cityName
-        val (coordinates, cityName) = when {
+        val [coordinates, cityName] = when {
             !isUserLocatedInIranOrAfghanistan && settingsCoordinates != null && settingsCityName != null && !language.isIranExclusive -> {
                 settingsCoordinates to settingsCityName
             }
@@ -544,7 +544,7 @@ private fun AscendantZodiac(
 ) {
     val bodiesZodiac = ascendantBodies.map { body ->
         body to ((geocentricLongitudeAndDistanceOfBody(body, time).first * 60).roundToInt() / 60.0)
-    }.sortedBy { (_, longitude) -> longitude }.groupBy { (_, longitude) ->
+    }.sortedBy { [_, longitude] -> longitude }.groupBy { [_, longitude] ->
         Zodiac.fromTropical(longitude)
     }
     val houses = houses(coordinates.latitude, coordinates.longitude, time)
@@ -562,7 +562,7 @@ private fun AscendantZodiac(
         alulaBorealis(time) to stringResource(Res.string.astronomy_alula_borealis),
     ) /*+ run {
         Lot.entries.map { lot -> lot.calculate(houses[0], isDiurnal(houses, time), time) to lot.title() }
-    }*/).map { (longitude, title) -> Triple(Zodiac.fromTropical(longitude), longitude, title) }
+    }*/).map { [longitude, title] -> Triple(Zodiac.fromTropical(longitude), longitude, title) }
 
     val numFontStyle = SpanStyle() // to be used later, hopefully
     fun AnnotatedString.Builder.appendAngle(title: String, value: Double) {
@@ -591,11 +591,11 @@ private fun AscendantZodiac(
                 value = houses[i],
             )
             val bodies = bodiesZodiac[zodiac] ?: emptyList()
-            bodies.forEach { (body, longitude) ->
+            bodies.forEach { [body, longitude] ->
                 appendLine()
                 appendAngle(stringResource(body.titleStringRes), longitude)
             }
-            extras.filter { (sign) -> zodiac == sign }.forEach { (_, value, title) ->
+            extras.filter { [sign] -> zodiac == sign }.forEach { [_, value, title] ->
                 appendLine()
                 appendAngle(title, value)
             }

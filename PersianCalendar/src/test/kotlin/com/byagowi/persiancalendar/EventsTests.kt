@@ -48,7 +48,7 @@ class EventsTests {
             Triple(2031, 11, 20),
             Triple(2032, 11, 18),
             Triple(2033, 11, 17),
-        ).forEach { (year, month, day) ->
+        ).forEach { [year, month, day] ->
             val calendar = Calendar.GREGORIAN
             assertEquals(day, calendar.getNthWeekDayOfMonth(year, month, 5, 3))
             val title = "روز جهانی فلسفه (سومین پنجشنبهٔ نوامبر)"
@@ -107,7 +107,7 @@ class EventsTests {
             listOf(1400, 12, 13, 6, 2),
             listOf(1400, 12, 20, 6, 3),
             listOf(1400, 12, 27, 6, 4),
-        ).forEach { (year, month, day, weekDay, nth) ->
+        ).forEach { [year, month, day, weekDay, nth] ->
             val calendar = Calendar.SHAMSI
             assertEquals(day, calendar.getNthWeekDayOfMonth(year, month, weekDay, nth))
             val event = mapOf<String, Any>(
@@ -139,7 +139,7 @@ class EventsTests {
             listOf(1392, 12, 23, 6),
             listOf(1391, 12, 25, 6),
             listOf(1390, 12, 26, 6),
-        ).forEach { (year, month, day, weekDay) ->
+        ).forEach { [year, month, day, weekDay] ->
             val calendar = Calendar.SHAMSI
             assertEquals(day, calendar.getLastWeekDayOfMonth(year, month, weekDay))
             val event = mapOf(

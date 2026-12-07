@@ -86,7 +86,7 @@ private class EventsViewFactory(
         var secondaryMonthChange = false
         days.map {
             it to eventsRepository.getEvents(it, deviceEvents)
-        }.flatMapIndexed { i, (day, events) ->
+        }.flatMapIndexed { i, [day, events] ->
             val items = buildList {
                 val shiftWorkTitle = shiftWorkSettings.workTitle(day)
                 if (shiftWorkTitle != null) add(shiftWorkTitle)

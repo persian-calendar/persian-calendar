@@ -78,7 +78,7 @@ fun AthanSelectDialog(
     fun commonDialogCallback(uri: Uri?, action: (Uri) -> (Pair<String, Uri>?)) {
         onDismissRequest()
         uri ?: return
-        val (title, uri) = runCatching { action(uri) }.onFailure(logException).getOrNull()
+        val [title, uri] = runCatching { action(uri) }.onFailure(logException).getOrNull()
             .debugAssertNotNull ?: return
         invalidateAthanChannel(context)
         context.preferences.edit {
@@ -139,7 +139,7 @@ fun AthanSelectDialog(
             Res.string.abdulbasit to R.raw.abdulbasit,
             Res.string.moazzenzadeh to R.raw.moazzenzadeh,
             Res.string.entezar to R.raw.entezar,
-        ).map { (stringRes, rawId) ->
+        ).map { [stringRes, rawId] ->
             val title = stringResource(stringRes)
             stringRes to {
                 invalidateAthanChannel(context)
@@ -176,7 +176,7 @@ fun AthanSelectDialog(
                     showUnsupportedActionToast(context)
                 }.onFailure { onDismissRequest() }.let {}
             },
-        )).forEach { (stringId, callback) ->
+        )).forEach { [stringId, callback] ->
             Box(
                 contentAlignment = Alignment.CenterStart,
                 modifier = Modifier

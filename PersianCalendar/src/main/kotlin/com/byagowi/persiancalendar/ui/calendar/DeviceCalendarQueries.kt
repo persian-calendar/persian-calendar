@@ -138,8 +138,8 @@ private fun <T> rememberCalendarProviderRequest(
     }
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            snapshotFlow { latestRequest() to latestRevision }.distinctUntilChangedBy { (request, revision) -> request.identity to revision }
-                .collectLatest { (request, revision) ->
+            snapshotFlow { latestRequest() to latestRevision }.distinctUntilChangedBy { [request, revision] -> request.identity to revision }
+                .collectLatest { [request, revision] ->
                     fun publish(state: CalendarProviderState<T>) {
                         // A changed input can precede collectLatest's cancellation on Main.
                         val current = latestRequest()

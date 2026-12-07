@@ -245,9 +245,6 @@ fun App(intentStartDestination: String?, initialJdn: Jdn? = null, newIntentCount
                         openNavigationRail = openNavigationRail,
                         navigateToLevel = { backStack += Screen.Level },
                         navigateToMap = { backStack += Screen.Map() },
-                        navigateToSettingsLocationTab = {
-                            backStack += Screen.Settings(tab = SettingsTab.LocationAthan)
-                        },
                         noBackStackAction = navigateUp.takeIf { backStack.size < 2 },
                         today = today,
                         now = now,
@@ -431,7 +428,7 @@ private fun AppNavigationRail(
                     disabledIconColor = animateColor(defaultColors.disabledIconColor).value,
                     disabledTextColor = animateColor(defaultColors.disabledTextColor).value,
                 )
-                Screen.navEntries.forEach { (screen, icon, titleRes) ->
+                Screen.navEntries.forEach { [screen, icon, titleRes] ->
                     WideNavigationRailItem(
                         icon = { Icon(imageVector = icon, contentDescription = null) },
                         colors = colors,

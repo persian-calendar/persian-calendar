@@ -962,7 +962,7 @@ fun DaysView(
 
                 // Already available events boxes
                 eventsWithTime.forEachIndexed { i, it ->
-                    it.forEach { (event, segment, column, columnsCount) ->
+                    it.forEach { [event, segment, column, columnsCount] ->
                         val start = segment.startHour
                         val end = segment.endHour
                         val color = eventColor(event)

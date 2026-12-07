@@ -84,7 +84,7 @@ private class Pattern(private val tintColor: Color, size: Float) {
         val triangle = Path().also {
             val list = listOf(0f to .5f, 1f to .5f + t, 1f to .5f - t)
             it.moveTo(list[0].first, list[0].second)
-            list.drop(1).forEach { (x, y) -> it.lineTo(x, y) }
+            list.drop(1).forEach { [x, y] -> it.lineTo(x, y) }
             it.close()
         }
         val sumOfTwo = triangle or triangle.rotateBy(180f, .5f, .5f)
@@ -101,7 +101,7 @@ private class Pattern(private val tintColor: Color, size: Float) {
     private val cornerPath = Path().also {
         val list = listOf(0f to 0f, 0f to .5f - t, .5f - s to .5f - s, .5f - t to 0f)
         it.moveTo(list[0].first, list[0].second)
-        list.drop(1).forEach { (x, y) -> it.lineTo(x, y) }
+        list.drop(1).forEach { [x, y] -> it.lineTo(x, y) }
         it.close()
     }
 

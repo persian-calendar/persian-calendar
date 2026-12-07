@@ -141,7 +141,7 @@ private fun Sidebar(modifier: Modifier = Modifier) {
                     )
                 },
             ) { showPeriodicTableDialog = true },
-        ).forEachIndexed { i, (title, icon, action) ->
+        ).forEachIndexed { i, [title, icon, action] ->
             val clickHandler = createEasterEggClickHandler(action)
             NavigationRailItem(
                 selected = selectedItem == i,
@@ -174,7 +174,7 @@ private fun BoxScope.Licenses() {
             sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
         ).asPaddingValues(),
     ) {
-        itemsIndexed(sections) { i, (title, license, text) ->
+        itemsIndexed(sections) { i, [title, license, text] ->
             if (i > 0) HorizontalDivider(
                 modifier = Modifier.padding(start = 16.dp, end = 88.dp),
                 color = MaterialTheme.colorScheme.outline.copy(alpha = .5f),

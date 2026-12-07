@@ -54,7 +54,7 @@ class PersianCalendarWallpaperService : WallpaperService(), LifecycleOwner {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 snapshotFlow {
                     Triple(wallpaperDark, wallpaperAutomatic, configurationChangeCounter)
-                }.collect { (wallpaperDark, wallpaperAutomatic, _) ->
+                }.collect { [wallpaperDark, wallpaperAutomatic, _] ->
                     val isNightMode = isSystemInDarkTheme(resources.configuration)
                     val accentColor =
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) resources.getColor(

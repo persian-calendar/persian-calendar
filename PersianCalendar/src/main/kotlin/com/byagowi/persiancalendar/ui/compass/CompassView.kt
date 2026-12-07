@@ -310,7 +310,7 @@ private class CompassView(val dp: Float, val kaaba: Drawable, val solarDraw: Sol
     private fun Canvas.drawPlanets(trueNorth: Float) {
         val astronomyState = astronomyState ?: return
         planetsPaint.alpha = (127 - astronomyState.sunHorizon.altitude.toInt() * 3).coerceIn(0, 255)
-        astronomyState.planets.forEach { (title, planetHorizon) ->
+        astronomyState.planets.forEach { [title, planetHorizon] ->
             val azimuth = fixForTrueNorth(planetHorizon.azimuth.toFloat())
             val planetHeight = (planetHorizon.altitude.toFloat() / 90 - 1) * radius
             withRotation(azimuth, cx, cy) {

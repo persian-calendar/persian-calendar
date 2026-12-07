@@ -144,7 +144,7 @@ fun ColorSchemeDemoDialog(modifier: Modifier = Modifier, onDismissRequest: () ->
             "outline" to MaterialTheme.colorScheme.outline,
             "outlineVariant" to MaterialTheme.colorScheme.outlineVariant,
             "scrim" to MaterialTheme.colorScheme.scrim,
-        ).forEach { (title, color) ->
+        ).forEach { [title, color] ->
             Text(
                 text = title,
                 color = MaterialTheme.colorScheme.contentColorFor(color),
@@ -179,7 +179,7 @@ fun TypographyDemoDialog(
             "LabelLarge" to MaterialTheme.typography.labelLarge,
             "LabelMedium" to MaterialTheme.typography.labelMedium,
             "LabelSmall" to MaterialTheme.typography.labelSmall,
-        ).forEach { (title, style) ->
+        ).forEach { [title, style] ->
             Text(
                 buildAnnotatedString {
                     withStyle(style.toSpanStyle()) {
@@ -215,7 +215,7 @@ fun ShapesDemoDialog(
             "medium" to MaterialTheme.shapes.medium,
             "small" to MaterialTheme.shapes.small,
             "extraSmall" to MaterialTheme.shapes.extraSmall,
-        ).forEach { (title, shape) ->
+        ).forEach { [title, shape] ->
             Surface(
                 color = MaterialTheme.colorScheme.onSurface,
                 shape = shape,

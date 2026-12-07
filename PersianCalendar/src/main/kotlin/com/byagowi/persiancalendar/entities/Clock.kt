@@ -45,11 +45,11 @@ value class Clock(val value: Double/*A real number, usually [0-24), portion of a
 
     fun toBasicFormatString(withSeconds: Boolean = false): String {
         if (!value.isFinite()) return EN_DASH
-        val (hours, minutes, seconds) = toHoursMinutesSecondsTriplet()
+        val [hours, minutes, seconds] = toHoursMinutesSecondsTriplet()
         return if (withSeconds) {
             linearFormat(hours, minutes, seconds)
         } else {
-            val (hours, minutes) = toHoursAndMinutesPair()
+            val [hours, minutes] = toHoursAndMinutesPair()
             linearFormat(hours, minutes)
         }
     }
@@ -60,10 +60,10 @@ value class Clock(val value: Double/*A real number, usually [0-24), portion of a
     ): String {
         if (!value.isFinite()) return EN_DASH
         if (clockIn24) return toBasicFormatString(withSeconds = withSeconds)
-        val (hours, minutes) = toHoursAndMinutesPair()
+        val [hours, minutes] = toHoursAndMinutesPair()
         val fixedHours = (hours % 12).takeIf { it != 0 } ?: 12
         val clockString = if (withSeconds) {
-            val (_, minutes, seconds) = toHoursMinutesSecondsTriplet()
+            val [_, minutes, seconds] = toHoursMinutesSecondsTriplet()
             linearFormat(fixedHours, minutes, seconds)
         } else {
             linearFormat(fixedHours, minutes)
@@ -76,14 +76,14 @@ value class Clock(val value: Double/*A real number, usually [0-24), portion of a
     }
 
     fun asRemainingTime(resources: Resources, short: Boolean = false): String {
-        val (hours, minutes) = toHoursAndMinutesPair()
+        val [hours, minutes] = toHoursAndMinutesPair()
         val pairs = listOf(R.plurals.hours to hours, R.plurals.minutes to minutes)
-            .filter { (_, n) -> n != 0 }
+            .filter { [_, n] -> n != 0 }
             .ifEmpty { listOf(R.plurals.minutes to 0) }
         // if both present special casing the short form makes sense
         return if (pairs.size == 2 && short) resources.getString(
             R.string.n_hours_minutes, numeral.format(hours), numeral.format(minutes),
-        ) else pairs.joinToString(spacedAndInDates) { (@PluralsRes pluralId: Int, n: Int) ->
+        ) else pairs.joinToString(spacedAndInDates) { [@PluralsRes pluralId: Int, n: Int] ->
             resources.getQuantityString(pluralId, n, numeral.format(n))
         }
     }

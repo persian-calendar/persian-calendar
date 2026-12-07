@@ -618,7 +618,7 @@ fun updateStoredPreference(context: Context) {
         listOf(PREF_LATITUDE, PREF_LONGITUDE, PREF_ALTITUDE).map {
             preferences.getString(it, null)?.toDoubleOrNull() ?: .0
         }.takeIf { coords -> coords.any { it != .0 } } // if all were zero preference isn't set yet
-            ?.let { (lat, lng, alt) -> Coordinates(lat, lng, alt) }
+            ?.let { [lat, lng, alt] -> Coordinates(lat, lng, alt) }
     }
     cityName_.value = storedCity?.let(language::getCityName) ?: preferences.getString(
         PREF_GEOCODED_CITYNAME,

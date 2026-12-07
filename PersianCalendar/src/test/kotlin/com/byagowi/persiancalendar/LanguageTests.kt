@@ -14,7 +14,7 @@ class LanguageTests {
             "ژاله" to "زیاله",
             "اکرام" to "اكرام",
             "سال" to "سال",
-        ).forEach { (source, expected) ->
+        ).forEach { [source, expected] ->
             assertEquals(expected, Language.prepareForArabicSort(source))
         }
     }

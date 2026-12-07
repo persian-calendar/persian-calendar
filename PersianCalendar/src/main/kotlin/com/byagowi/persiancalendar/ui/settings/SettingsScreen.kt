@@ -546,7 +546,7 @@ private fun MenuItems(
     listOf(
         "Filtered Log Viewer" to "logcat -v raw -t 500 *:S $LOG_TAG:V AndroidRuntime:E",
         "Unfiltered Log Viewer" to "logcat -v raw -t 500",
-    ).forEach { (title, cmd) -> AppDropdownMenuItem({ Text(title) }) { command = cmd } }
+    ).forEach { [title, cmd] -> AppDropdownMenuItem({ Text(title) }) { command = cmd } }
 
     HorizontalDivider()
 
@@ -554,7 +554,7 @@ private fun MenuItems(
         "Log 'Hello'" to { debugLog("Hello!") },
         "Handled Crash" to { logException(Exception("Logged Crash!")) },
         // "Log 'Hello'" to { error("Unhandled Crash!") }
-    ).forEach { (text, action) -> AppDropdownMenuItem(text = { Text(text) }, onClick = action) }
+    ).forEach { [text, action] -> AppDropdownMenuItem(text = { Text(text) }, onClick = action) }
 
     HorizontalDivider()
 

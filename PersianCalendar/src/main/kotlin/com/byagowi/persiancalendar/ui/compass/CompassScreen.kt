@@ -141,7 +141,6 @@ fun SharedTransitionScope.CompassScreen(
     openNavigationRail: () -> Unit,
     navigateToLevel: () -> Unit,
     navigateToMap: () -> Unit,
-    navigateToSettingsLocationTab: () -> Unit,
     noBackStackAction: (() -> Unit)?,
     today: Jdn,
     now: Long,
@@ -309,7 +308,7 @@ fun SharedTransitionScope.CompassScreen(
                         if (BuildConfig.DEVELOPMENT) AppDropdownMenuItem({ Text("Do a rotation") }) {
                             closeMenu()
                             coroutineScope.launch {
-                                val (from, to) = listOf(0f to 360f, 360f to 0f).random()
+                                val [from, to] = listOf(0f to 360f, 360f to 0f).random()
                                 animate(
                                     initialValue = from,
                                     targetValue = to,

@@ -613,13 +613,13 @@ private fun EquinoxCountDownContent(
             .509f to Color.Transparent,
             .51f to contentColor,
         )
-        countDownTimeParts.map { (pluralId, interval) ->
+        countDownTimeParts.map { [pluralId, interval] ->
             val x = (remainedTime / interval).toInt()
             remainedTime -= interval * x
             x to pluralStringResource(pluralId, x, numeral.format(x))
         }.dropWhile { it.first == 0 }.let {
             if (LocalLayoutDirection.current == LayoutDirection.Ltr) it else it.asReversed()
-        }.forEach { (_, x) ->
+        }.forEach { [_, x] ->
             val parts = x.split(" ")
             if (parts.size == 2 && parts[0].length <= 3 && !isTalkBackEnabled) Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

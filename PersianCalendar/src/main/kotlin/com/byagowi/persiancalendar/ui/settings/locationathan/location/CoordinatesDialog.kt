@@ -106,7 +106,7 @@ fun CoordinatesDialog(
             TextButton(
                 enabled = parts.all { it != null },
                 onClick = {
-                    val (latitude, longitude, altitude) = parts
+                    val [latitude, longitude, altitude] = parts
                     if (latitude != null && longitude != null && altitude != null) {
                         val newCoordinates = Coordinates(latitude, longitude, altitude)
                         if (saveCoordinates) context.preferences.saveLocation(
@@ -123,7 +123,7 @@ fun CoordinatesDialog(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
     ) {
-        fields.zip(state.withIndex()) { stringRes, (i, fieldState) ->
+        fields.zip(state.withIndex()) { stringRes, [i, fieldState] ->
             val uiDirection = LocalLayoutDirection.current
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 TextField(
@@ -146,7 +146,7 @@ fun CoordinatesDialog(
                     },
                 )
             }
-        }
+        }.let {}
         Text(
             stringResource(Res.string.altitude_praytime),
             style = MaterialTheme.typography.titleSmall,

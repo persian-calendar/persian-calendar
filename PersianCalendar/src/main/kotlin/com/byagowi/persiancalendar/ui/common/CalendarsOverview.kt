@@ -347,7 +347,7 @@ fun SharedTransitionScope.CalendarsOverview(
         val currentWeek = jdn.getWeekOfYear(startOfYearJdn, weekStart)
         val weeksCount = endOfYearJdn.getWeekOfYear(startOfYearJdn, weekStart)
         val progresses = remember(jdn, selectedCalendar, weekStart) {
-            val (passedDaysInSeason, totalSeasonDays) = jdn.getPositionInSeason()
+            val [passedDaysInSeason, totalSeasonDays] = jdn.getPositionInSeason()
             val monthLength = selectedCalendar.getMonthLength(date.year, date.month)
             listOf(
                 Triple(Res.string.week, jdn.weekDay - weekStart + 1, 7),
@@ -375,7 +375,7 @@ fun SharedTransitionScope.CalendarsOverview(
                 val indicatorColor = animateColor(ProgressIndicatorDefaults.circularColor).value
                 val indicatorTrackColor =
                     animateColor(ProgressIndicatorDefaults.circularDeterminateTrackColor).value
-                progresses.forEach { (stringId, current, max) ->
+                progresses.forEach { [stringId, current, max] ->
                     val title = stringResource(stringId)
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,

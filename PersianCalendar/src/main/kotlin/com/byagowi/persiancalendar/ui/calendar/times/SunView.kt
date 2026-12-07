@@ -230,9 +230,9 @@ class SunViewDraw(
 
         // draw remaining time
         if (language.isTamil) {
-            val (a, b) = dayLengthString.split(spacedColon).takeIf { it.size == 2 }
+            val [a, b] = dayLengthString.split(spacedColon).takeIf { it.size == 2 }
                 ?: listOf("", "")
-            val (c, d) = remainingString.split(spacedColon).takeIf { it.size == 2 }
+            val [c, d] = remainingString.split(spacedColon).takeIf { it.size == 2 }
                 ?: listOf("", "")
             val lineHeight = belowTextPaint.descent() - belowTextPaint.ascent()
             canvas.drawSideText(isRtl, width, height * .94f - lineHeight / 2, a, c)

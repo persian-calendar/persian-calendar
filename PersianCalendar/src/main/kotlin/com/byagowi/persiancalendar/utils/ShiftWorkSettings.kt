@@ -65,7 +65,7 @@ data class ShiftWorkSettings(
         if ((jdn - today) !in 1..365) return null
         val shiftWorksInDaysDistance = (today + 1..jdn).groupBy(::workTitle)
         if (shiftWorksInDaysDistance.size < 2 || null in shiftWorksInDaysDistance) return null
-        @Suppress("SimplifiableCallChain") return stringResource(Res.string.days_distance) + spacedColon + shiftWorksInDaysDistance.entries.map { (title, days) ->
+        @Suppress("SimplifiableCallChain") return stringResource(Res.string.days_distance) + spacedColon + shiftWorksInDaysDistance.entries.map { [title, days] ->
             pluralStringResource(
                 Res.plurals.days, days.size, numeral.format(days.size),
             ) + " " + title

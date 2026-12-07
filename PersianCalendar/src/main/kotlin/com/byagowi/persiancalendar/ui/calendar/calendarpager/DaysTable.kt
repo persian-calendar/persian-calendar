@@ -118,7 +118,7 @@ fun daysTable(
     isHighlighted: Boolean, selectedDay: Jdn,
 ) -> Unit {
     val density = LocalDensity.current
-    val (width, suggestedHeight) = suggestedPagerSize
+    val [width, suggestedHeight] = suggestedPagerSize
     val cellWidth = (width - (pagerArrowSizeAndPadding * 2).dp) / 7
     val cellWidthPx = with(density) { cellWidth.toPx() }
     val cellHeight = suggestedHeight / if (isWeekMode) 2 else 7
@@ -314,7 +314,7 @@ fun daysTable(
                                 holidayFraction = min(holidayFraction, normalizedDistance)
                             }
                             var todayAddition = 0f
-                            todayPosition?.let { (row, column) ->
+                            todayPosition?.let { [row, column] ->
                                 val center = positionToOffset(row, column)
                                 drawCircle(
                                     center = center,

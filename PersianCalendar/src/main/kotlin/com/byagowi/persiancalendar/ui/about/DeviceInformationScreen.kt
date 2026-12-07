@@ -264,7 +264,7 @@ private fun OverviewTopBar(modifier: Modifier = Modifier) {
             )
         }
         var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
-        keyItems.forEachIndexed { i, (icon, title, action) ->
+        keyItems.forEachIndexed { i, [icon, title, action] ->
             val clickHandler = createEasterEggClickHandler(action)
             NavigationRailItem(
                 selected = i == selectedIndex,
@@ -516,7 +516,7 @@ private fun createItemsList(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
                         it + ("Free Memory" to memoryInfo.freeMem)
                     } else it
-                }.joinToString("\n") { (title, value) ->
+                }.joinToString("\n") { [title, value] ->
                     title + ": " + humanReadableByteCountBin(value)
                 },
             )
@@ -530,7 +530,7 @@ private fun createItemsList(
             "Free Memory" to runtime.freeMemory(),
             "Max Memory" to runtime.maxMemory(),
             "Total Memory" to runtime.totalMemory(),
-        ).joinToString("\n") { (title, value) ->
+        ).joinToString("\n") { [title, value] ->
             title + ": " + humanReadableByteCountBin(value)
         },
     ),
@@ -543,7 +543,7 @@ private fun createItemsList(
                 "Current Avg" to BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE,
                 "Current Now" to BatteryManager.BATTERY_PROPERTY_CURRENT_NOW,
                 "Energy Counter" to BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER,
-            ).map { (title: String, id: Int) -> "$title: ${it.getLongProperty(id)}" }
+            ).map { [title: String, id: Int] -> "$title: ${it.getLongProperty(id)}" }
         }?.joinToString("\n"),
     ),
     Item("App Standby Bucket", appStandbyStatus(activity)),
@@ -559,7 +559,7 @@ private fun createItemsList(
                 "Safe Inset Bottom" to cutout.safeInsetBottom,
                 "Safe Inset Left" to cutout.safeInsetLeft,
                 "Rects" to cutout.boundingRects.joinToString(","),
-            ).joinToString("\n") { (key, value) -> "$key: $value" }
+            ).joinToString("\n") { [key, value] -> "$key: $value" }
         } else "None",
     ),
     Item("Insets", insets),
@@ -572,7 +572,7 @@ private fun createItemsList(
                 "Top Right Corner" to RoundedCorner.POSITION_TOP_RIGHT,
                 "Bottom Right Corner" to RoundedCorner.POSITION_BOTTOM_RIGHT,
                 "Bottom Left Corner" to RoundedCorner.POSITION_BOTTOM_LEFT,
-            ).joinToString("\n") { (title, id) ->
+            ).joinToString("\n") { [title, id] ->
                 val corner = insets.getRoundedCorner(id) ?: return@joinToString "$title: null"
                 "$title: radius=${corner.radius} center=${corner.center}"
             }
@@ -587,7 +587,7 @@ private fun createItemsList(
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "Is Screen HDR" to configuration.isScreenHdr else null,
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "Is Screen Wide Color Gamut" to configuration.isScreenWideColorGamut else null,
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) "Is Night Mode Active" to configuration.isNightModeActive else null,
-            ).joinToString("\n") { (title, value) -> "$title: $value" }
+            ).joinToString("\n") { [title, value] -> "$title: $value" }
         },
     ),
     Item("Resources Configuration", activity.resources.configuration.toString()),
@@ -674,7 +674,7 @@ private fun createItemsList(
                 "GL_VERSION" to GLES20.GL_VERSION,
                 "GL_RENDERER" to GLES20.GL_RENDERER,
                 "GL_VENDOR" to GLES20.GL_VENDOR,
-            ).map { (title: String, id: Int) -> "$title: ${GLES20.glGetString(id)}" } + listOf(
+            ).map { [title: String, id: Int] -> "$title: ${GLES20.glGetString(id)}" } + listOf(
                 "GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS" to GLES20.GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS,
                 "GL_MAX_CUBE_MAP_TEXTURE_SIZE" to GLES20.GL_MAX_CUBE_MAP_TEXTURE_SIZE,
                 "GL_MAX_FRAGMENT_UNIFORM_VECTORS" to GLES20.GL_MAX_FRAGMENT_UNIFORM_VECTORS,
@@ -686,7 +686,7 @@ private fun createItemsList(
                 "GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS" to GLES20.GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS,
                 "GL_MAX_VERTEX_UNIFORM_VECTORS" to GLES20.GL_MAX_VERTEX_UNIFORM_VECTORS,
                 "GL_MAX_VIEWPORT_DIMS" to GLES20.GL_MAX_VIEWPORT_DIMS,
-            ).map { (title: String, id: Int) ->
+            ).map { [title: String, id: Int] ->
                 val intBuffer = IntArray(1)
                 GLES10.glGetIntegerv(id, intBuffer, 0)
                 "$title: ${intBuffer[0]}"

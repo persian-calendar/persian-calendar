@@ -72,7 +72,7 @@ fun DistrictsDialog(
         (districtsStore[province] ?: emptyList()).flatMap { county ->
             val countyDetails = county.split(";")
             countyDetails.drop(1).map { it.split(":") to countyDetails[0] }
-        }.sortedBy { (district, _) -> language.prepareForSort(district[0/*district name*/]) }
+        }.sortedBy { [district, _] -> language.prepareForSort(district[0/*district name*/]) }
     }
     val context = LocalContext.current
     AppDialogWithLazyColumn(
@@ -80,7 +80,7 @@ fun DistrictsDialog(
         onDismissRequest = navigateUp,
         modifier = modifier,
     ) {
-        itemsIndexed(districts, { _, (district, _) -> district }) { index, (district, county) ->
+        itemsIndexed(districts, { _, [district, _] -> district }) { index, [district, county] ->
             Box(
                 contentAlignment = Alignment.CenterStart,
                 modifier = Modifier

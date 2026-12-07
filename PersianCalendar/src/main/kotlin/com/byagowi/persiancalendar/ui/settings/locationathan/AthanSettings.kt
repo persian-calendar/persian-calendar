@@ -226,7 +226,7 @@ fun AthanSettings(
                     (listOf(midnightDefaultTitle() to "DEFAULT") + MidnightMethod.entries.filter { !it.isJafariOnly || calculationMethod.isJafari }
                         .map {
                             midnightMethodToString(it) to it.name
-                        }).forEach { (title, key) ->
+                        }).forEach { [title, key] ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier

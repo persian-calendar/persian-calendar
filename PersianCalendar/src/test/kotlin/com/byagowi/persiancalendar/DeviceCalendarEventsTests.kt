@@ -95,7 +95,7 @@ class DeviceCalendarEventsTests {
     @Test
     fun `timed records preserve instants and use display timezone rules`() {
         zones.zip(listOf(CivilDate(2026, 10, 11), CivilDate(2026, 10, 12), CivilDate(2026, 10, 12)))
-            .forEach { (zone, date) ->
+            .forEach { [zone, date] ->
                 val occurrence =
                     interval("2026-10-12T00:00:00Z", "2026-10-12T01:00:00Z", false, zone)
                 assertEquals(date, occurrence.date, zone)
@@ -179,7 +179,7 @@ class DeviceCalendarEventsTests {
             listOf(CivilDate(2026, 12, 31), CivilDate(2027, 1, 1), CivilDate(2027, 1, 2)),
         )
         zones.forEach { zone ->
-            boundaries.forEach { (first, second, exclusiveEnd) ->
+            boundaries.forEach { [first, second, exclusiveEnd] ->
                 listOf(true, false).forEach { allDay ->
                     val endpointZone = if (allDay) "UTC" else zone
                     val occurrence = event(
@@ -232,7 +232,7 @@ class DeviceCalendarEventsTests {
         listOf(
             Triple(CivilDate(2026, 3, 8), CivilDate(2026, 3, 9), 23),
             Triple(CivilDate(2026, 11, 1), CivilDate(2026, 11, 2), 25),
-        ).forEach { (day, nextDay, hours) ->
+        ).forEach { [day, nextDay, hours] ->
             val begin = localMillis(day, zone)
             val end = localMillis(nextDay, zone)
             assertEquals(hours * 3_600_000L, end - begin)
@@ -354,7 +354,7 @@ class DeviceCalendarEventsTests {
         listOf(
             "2025-11-02T04:15:00Z" to "2025-11-02T04:45:00Z",
             "2025-11-02T05:15:00Z" to "2025-11-02T05:45:00Z",
-        ).forEach { (start, finish) ->
+        ).forEach { [start, finish] ->
             val occurrence = event(interval(start, finish, false, zone))
             val store = DeviceCalendarEventsStore(listOf(occurrence))
             assertTrue(store.getEvents(previousDay).isEmpty())
@@ -374,7 +374,7 @@ class DeviceCalendarEventsTests {
         listOf(
             Triple("Africa/Cairo", CivilDate(2026, 4, 24), "2026-04-23T22:00:00Z"),
             Triple("America/Havana", CivilDate(2025, 11, 2), "2025-11-02T04:00:00Z"),
-        ).forEach { (zone, day, boundary) ->
+        ).forEach { [zone, day, boundary] ->
             val end = millis(boundary)
             val previousDay = CivilDate(day.toJdn() - 1)
             val occurrence =

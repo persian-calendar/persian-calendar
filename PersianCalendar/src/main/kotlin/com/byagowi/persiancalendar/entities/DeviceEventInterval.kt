@@ -51,7 +51,7 @@ class DeviceEventInterval(
     /** A timed occurrence clipped to a local calendar day, for the 0..24 wall-clock grid. */
     fun clipToDay(date: CivilDate): DeviceEventDaySegment? {
         if (isAllDay || !occupies(date)) return null
-        val (dayStart, dayEnd) = dayBounds(date)
+        val [dayStart, dayEnd] = dayBounds(date)
         val clippedStart = maxOf(beginMillis, dayStart)
         val clippedEnd = minOf(maxOf(beginMillis, endMillis), dayEnd)
         val startHour = hourAt(clippedStart)

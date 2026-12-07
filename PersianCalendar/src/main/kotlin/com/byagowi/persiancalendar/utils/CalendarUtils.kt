@@ -316,7 +316,7 @@ internal data class DeviceCalendarQuerySettings(
     val numeral: Numeral,
 ) {
     fun formatTime(calendar: GregorianCalendar): String {
-        val (hours, minutes) = Clock(calendar).toHoursAndMinutesPair()
+        val [hours, minutes] = Clock(calendar).toHoursAndMinutesPair()
         return numeral.format("%d:%02d".format(Locale.ENGLISH, hours, minutes))
     }
 }
@@ -352,10 +352,8 @@ fun Context.readDaysDeviceEvents(
 )
 
 fun Context.readDayDeviceEvents(jdn: Jdn) = readDaysDeviceEvents(jdn, 1.days, 120)
-fun Context.readWeekDeviceEvents(jdn: Jdn) = readDaysDeviceEvents(jdn, 7.days)
 fun Context.readTwoWeekDeviceEvents(jdn: Jdn) = readDaysDeviceEvents(jdn, 14.days)
 fun Context.readMonthDeviceEvents(jdn: Jdn) = readDaysDeviceEvents(jdn, 32.days, 750)
-fun Context.readYearDeviceEvents(jdn: Jdn) = readDaysDeviceEvents(jdn, 366.days)
 
 fun createMonthEventsList(
     date: AbstractDate, deviceEvents: DeviceCalendarEventsStore,
@@ -432,7 +430,7 @@ fun calculateDaysDifference(
 ): String {
     val baseDate = baseJdn on calendar
     val date = jdn on calendar
-    val (years, months, daysOfMonth) = calculateDatePartsDifference(
+    val [years, months, daysOfMonth] = calculateDatePartsDifference(
         if (baseJdn > jdn) date else baseDate, if (baseJdn > jdn) baseDate else date, calendar,
     )
     val days = abs(baseJdn - jdn)
@@ -442,7 +440,7 @@ fun calculateDaysDifference(
         if (months == 0 && years == 0) null
         else listOf(
             R.plurals.years to years, R.plurals.months to months, R.plurals.days to daysOfMonth,
-        ).filter { (_, n) -> n != 0 }.joinToString(spacedAndInDates) { (@PluralsRes pluralId, n) ->
+        ).filter { [_, n] -> n != 0 }.joinToString(spacedAndInDates) { [@PluralsRes pluralId, n] ->
             resources.getQuantityString(pluralId, n, numeral.format(n))
         },
         if (weeks == 0) null
@@ -511,7 +509,7 @@ fun monthFormatForSecondaryCalendar(
         from.year != to.year -> listOf(
             from.year to from.month..secondaryCalendar.getYearMonths(from.year),
             to.year to 1..to.month,
-        ).joinToString(separator) { (year, months) ->
+        ).joinToString(separator) { [year, months] ->
             language.my.format(
                 months.joinToString(separator) { month ->
                     from.calendar.createDate(year, month, 1).monthName

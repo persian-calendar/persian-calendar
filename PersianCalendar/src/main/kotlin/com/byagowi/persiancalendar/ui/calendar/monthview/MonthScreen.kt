@@ -183,7 +183,7 @@ fun SharedTransitionScope.MonthScreen(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val bottomPadding = paddingValues.calculateBottomPadding()
             val pagerSize = calendarPagerSize(isLandscape, maxWidth, maxHeight, bottomPadding)
-            val (width, suggestedHeight) = pagerSize
+            val [width, suggestedHeight] = pagerSize
             val cellWidth = (width - (pagerArrowSizeAndPadding * 2).dp) / 10
             val cellHeight = suggestedHeight / 7
             val density = LocalDensity.current

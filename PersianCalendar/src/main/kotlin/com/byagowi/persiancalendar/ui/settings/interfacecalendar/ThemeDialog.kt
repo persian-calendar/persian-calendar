@@ -164,7 +164,7 @@ fun ThemeDialog(
                 }
                 AnimatedVisibility(visible = showMore) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        systemThemeOptions.forEach { (label, preferenceKey, selectedTheme) ->
+                        systemThemeOptions.forEach { [label, preferenceKey, selectedTheme] ->
                             // To make sure the label and radio button will take the same size
                             Box(contentAlignment = Alignment.TopCenter) {
                                 val isDark = entry.isDark == true
