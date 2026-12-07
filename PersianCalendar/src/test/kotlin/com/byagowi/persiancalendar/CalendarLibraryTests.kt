@@ -428,13 +428,13 @@ class CalendarLibraryTests {
 
     @Test
     fun `TimeSlots works`() {
-        ((24 * -10)..(24 * 10)).forEach {
+        ((24 * -10)..(24 * 10)).map {
             val clock = Clock(it / 10.0)
             "${clock.toHoursAndMinutesPair()}: ${clock.timeSlot}"
-        }
+        }.let {}
         repeat(24 * 2 + 1) {
             val clock = Clock(it / 2.0)
-            "${clock.toHoursAndMinutesPair()}: ${clock.timeSlot}"
+            "${clock.toHoursAndMinutesPair()}: ${clock.timeSlot}".let {}
         }
         listOf(
             2.0 to Clock.TimeSlot.Dawn,

@@ -105,10 +105,10 @@ class AstronomyTests {
                 actual = Zodiac.fromIau(longitude.toDouble()),
                 message = longitude.toString(),
             )
-        }
+        }.let {}
         (0..11).map { 20 + it * 30 }.zip(Zodiac.entries + Zodiac.PISCES) { longitude, zodiac ->
             assertEquals(zodiac, Zodiac.fromTropical(longitude.toDouble()))
-        }
+        }.let {}
     }
 
     @Test
@@ -118,10 +118,10 @@ class AstronomyTests {
             233.37, 256.915, 286.875, 307.105, 330.15, 370.88,
         ).zip(Zodiac.entries) { centerOfZodiac, zodiac ->
             assertEquals(centerOfZodiac, zodiac.iauRange.average(), 1.0e-10)
-        }
-        (0..11).zip(enumValues<Zodiac>()) { it, zodiac ->
+        }.let {}
+        (0..11).zip(Zodiac.entries) { it, zodiac ->
             assertEquals(it * 30.0 + 15, zodiac.tropicalRange.average(), 1.0e-10)
-        }
+        }.let {}
     }
 
     @Test
@@ -163,7 +163,7 @@ class AstronomyTests {
             Equinox.NorthernSolstice of 2020 to 1592689420448,
             Equinox.SouthwardEquinox of 2020 to 1600781439124,
             Equinox.SouthernSolstice of 2020 to 1608544940426,
-        ).map { [it, time] -> assertEquals(time, it) }
+        ).forEach { [it, time] -> assertEquals(time, it) }
     }
 
     @Test
@@ -204,7 +204,7 @@ class AstronomyTests {
             assertEquals(
                 expected, ChineseZodiac.fromPersianCalendar(PersianDate(year, 1, 1)),
             )
-        }
+        }.let {}
         // Just doesn't crash in negative years
         (-20..20).forEach { year ->
             ChineseZodiac.fromPersianCalendar(PersianDate(year, 1, 1))
@@ -223,7 +223,7 @@ class AstronomyTests {
         (-720..720).map {
             val phase = LunarAge.fromDegrees(it.toDouble()).toPhase()
             "$phase ${phase.emoji(null)} ${phase.emoji(southern)}"
-        }
+        }.let {}
     }
 
     @Test
@@ -446,7 +446,7 @@ class AstronomyTests {
         )
         expectations.zip(houses(35.68, 51.42, time)) { expected, actual ->
             assertEquals(expected, actual, 0.025)
-        }
+        }.let {}
     }
 
     @Test
@@ -503,7 +503,7 @@ class AstronomyTests {
             bestMatch.forEach {
                 assertContains(listOf(BEST, BETTER), yearZodiac compatibilityWith it)
             }
-        }
+        }.let {}
 
         listOf(
             setOf(PIG, TIGER, DOG, SNAKE, RABBIT, ROOSTER, RAT),
@@ -520,19 +520,19 @@ class AstronomyTests {
             setOf(RAT, ROOSTER, DOG, DRAGON, HORSE, OX, PIG),
         ).zip(ChineseZodiac.entries) { neutralMatches, yearZodiac ->
             neutralMatches.forEach { assertEquals(NEUTRAL, yearZodiac compatibilityWith it) }
-        }
+        }.let {}
 
         listOf(HORSE, GOAT, MONKEY, ROOSTER, DOG, PIG, RAT, OX, TIGER, RABBIT, DRAGON, SNAKE).zip(
             ChineseZodiac.entries,
         ) { worseMatch, yearZodiac ->
             assertEquals(WORSE, yearZodiac compatibilityWith worseMatch)
-        }
+        }.let {}
 
         listOf(GOAT, HORSE, SNAKE, DRAGON, RABBIT, TIGER, OX, RAT, PIG, DOG, ROOSTER, MONKEY).zip(
             ChineseZodiac.entries,
         ) { worstMatch, yearZodiac ->
             assertEquals(WORST, yearZodiac compatibilityWith worstMatch)
-        }
+        }.let {}
     }
 
     /**

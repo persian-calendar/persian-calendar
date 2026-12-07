@@ -114,6 +114,6 @@ class ConverterScreenTest {
                 val date = ChineseCalendar(year + 1, 0, 0, 1)
                 assertEquals(expected, ChineseZodiac.fromChineseCalendar(date))
             }
-        }
+        }.let {}
     }
 }

@@ -24,7 +24,7 @@ class CompassScreenTest {
         composeTestRule.setContent {
             NavigationMock {
                 val now = System.currentTimeMillis()
-                CompassScreen({}, {}, {}, {}, null, today, now)
+                CompassScreen({}, {}, {}, null, today, now)
             }
         }
     }
@@ -40,7 +40,6 @@ class CompassScreenTest {
                     openNavigationRail = {},
                     navigateToLevel = { navigateToLevelIsCalled = true },
                     navigateToMap = { assert(false) },
-                    navigateToSettingsLocationTab = {},
                     noBackStackAction = null,
                     today = today,
                     now = System.currentTimeMillis(),
@@ -65,7 +64,6 @@ class CompassScreenTest {
                     openNavigationRail = {},
                     navigateToLevel = { assert(false) },
                     navigateToMap = { navigateToMapIsCalled = true },
-                    navigateToSettingsLocationTab = {},
                     noBackStackAction = null,
                     today = today,
                     now = System.currentTimeMillis(),
