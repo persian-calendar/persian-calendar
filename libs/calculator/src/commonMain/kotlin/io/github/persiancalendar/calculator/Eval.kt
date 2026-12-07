@@ -437,7 +437,7 @@ internal class Evaluator(input: String, private val symbolic: Boolean = false) {
                 if (it.index % 2 == 0) it.value is Value.Number else it.value is Value.Symbol
             })
             return atoms.chunked(2)
-                .map { (x, y) -> (x as Value.Number) withUnit (y as Value.Symbol) }
+                .map { [x, y] -> (x as Value.Number) withUnit (y as Value.Symbol) }
                 .reduce { acc, number -> (acc + number) as Value.Number }
         return atoms.reduceRight { x, y ->
             when (x) {

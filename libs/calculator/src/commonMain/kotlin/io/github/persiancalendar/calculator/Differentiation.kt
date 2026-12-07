@@ -111,8 +111,8 @@ private val binaryDerivatives = mapOf<String, (args: List<Value>, dargs: List<Va
     },
     // hypot(x, y) = sqrt(x² + y²): (x·dx + y·dy) / hypot(x, y)
     "hypot" to { args, dargs ->
-        val (x, y) = args
-        val (dx, dy) = dargs
+        val [x, y] = args
+        val [dx, dy] = dargs
         (x * dx + y * dy) / Value.Symbol("hypot")(x, y)
     },
 )
