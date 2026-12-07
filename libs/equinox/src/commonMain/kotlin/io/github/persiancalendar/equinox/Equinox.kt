@@ -478,7 +478,7 @@ enum class Equinox(
          * returned Date (Unix/POSIX milliseconds) lines up with DE440.
          */
         private fun taiMinusUtc(year: Int, month: Int): Int =
-            LEAP_SECONDS.firstOrNull { (y, m, _) ->
+            LEAP_SECONDS.firstOrNull { [y, m, _] ->
                 year > y || (year == y && month >= m)
             }?.third ?: 10
 
