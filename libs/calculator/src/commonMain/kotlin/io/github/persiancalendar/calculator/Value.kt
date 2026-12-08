@@ -1,5 +1,6 @@
 package io.github.persiancalendar.calculator
 
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.math.truncate
@@ -45,14 +46,14 @@ internal sealed interface Value {
             if (unit != "s") return toString()
             return buildString {
                 if (value < 0) append('-')
-                var remaining = kotlin.math.abs(value)
-                for ((symbol, seconds) in timeUnits) {
+                var remaining = abs(value)
+                timeUnits.forEach { [symbol, seconds] ->
                     if (length > 1) append(' ')
                     append(formatNumber(if (symbol == "s") remaining else floor(remaining / seconds)))
                     append(symbol)
                     remaining %= seconds
                 }
-                for ((symbol, seconds) in timeUnits) {
+                timeUnits.forEach { [symbol, seconds] ->
                     append('\n')
                     append("${formatNumber(value / seconds)} $symbol")
                 }
