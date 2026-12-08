@@ -176,13 +176,12 @@ class ZxingRoundTripTest {
     fun `round trips the largest payload each error correction level can hold`() {
         // The byte mode capacities of version 40, straight from the specification, and one
         // byte past each of them.
-        val capacities = mapOf(
+        mapOf(
             ErrorCorrectionLevel.L to 2953,
             ErrorCorrectionLevel.M to 2331,
             ErrorCorrectionLevel.Q to 1663,
             ErrorCorrectionLevel.H to 1273,
-        )
-        for ((level, capacity) in capacities) {
+        ).forEach { [level, capacity] ->
             val text = String(CharArray(capacity) { 'x' })
             val qr = Qr(text, level)
             assertEquals(
