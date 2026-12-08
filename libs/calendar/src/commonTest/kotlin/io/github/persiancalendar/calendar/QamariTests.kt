@@ -58,7 +58,7 @@ class QamariTests {
 //            .split("\n")
 //            .take(12 * 5)
 //            .forEach {
-//                val (y, m, d) = it.split(" ")[1].split("-").map { it.toInt(10) }
+//                val [y, m, d] = it.split(" ")[1].split("-").map { it.toInt(10) }
 //                val thisMonth = CivilDate(y, m, d).toJdn()
 //                if (lastMonth != 0L) print("${thisMonth - lastMonth}, ")
 //                lastMonth = thisMonth
@@ -81,7 +81,7 @@ class QamariTests {
 //            .trim()
 //            .split("\n")
 //            .forEach { line ->
-//                val (qamariPart, isoPart) = line.split(" ")
+//                val [qamariPart, isoPart] = line.split(" ")
 //                if (counter % 12 == 0) {
 //                    yearPrefix += "PackedHijriYearInfo::new(${qamariPart.split("/")[0]}, ["
 //                    yearSuffix += "], iso(${
@@ -92,7 +92,7 @@ class QamariTests {
 //                }
 //                ++counter
 //
-//                val (y, m, d) = isoPart.split("-").map { it.toInt(10) }
+//                val [y, m, d] = isoPart.split("-").map { it.toInt(10) }
 //                val thisMonth = AlgorithmicConverter.fixedFromGregorian(y, m, d)
 //                if (lastMonth != 0) monthTypes += when (thisMonth - lastMonth) {
 //                    30 -> 'l'
