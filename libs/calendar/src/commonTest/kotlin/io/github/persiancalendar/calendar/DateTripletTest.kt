@@ -26,7 +26,7 @@ class DateTripletTest {
             val val2 = randomByte()
             val val3 = randomByte()
             val date = DateTriplet(val1, val2, val3)
-            val (y, m, d) = date
+            val [y, m, d] = date
             assertEquals(val1, y)
             assertEquals(val2, m)
             assertEquals(val3, d)

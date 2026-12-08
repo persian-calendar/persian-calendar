@@ -13,8 +13,8 @@ class BooksTests {
         TestResources.khaterat
             .trim().split("\n").forEach {
                 if (!it.startsWith("#")) {
-                    val (dateParts, weekDay) = it.split(" ")
-                    val (year, month, day) = dateParts.split("/").map { it.toInt() }
+                    val [dateParts, weekDay] = it.split(" ")
+                    val [year, month, day] = dateParts.split("/").map { it.toInt() }
                     assertEquals(weekDay, IslamicDate(year, month, day).weekDay, it)
                 }
             }

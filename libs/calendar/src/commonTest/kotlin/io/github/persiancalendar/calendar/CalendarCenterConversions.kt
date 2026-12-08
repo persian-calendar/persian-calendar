@@ -12,9 +12,9 @@ class CalendarCenterConversions {
             .filter { it.isNotBlank() && !it.startsWith("#") }
             .forEach { line ->
                 val fields = line.split(",").map { it.trim().toInt() }
-                val (persianDay, persianMonth, persianYear) = fields
-                val (islamicDay, islamicMonth, islamicYear) = fields.drop(3)
-                val (civilDay, civilMonth, civilYear) = fields.drop(6)
+                val [persianDay, persianMonth, persianYear] = fields
+                val [islamicDay, islamicMonth, islamicYear] = fields.drop(3)
+                val [civilDay, civilMonth, civilYear] = fields.drop(6)
 
                 assertEquals(
                     1, setOf(

@@ -293,7 +293,7 @@ class ImportedTests {
             .map { it.split("#")[0] }
             .filter { it.isNotBlank() }
             .forEach { line ->
-                val (persianYear, persianMonth, year, month, day) = (
+                val [persianYear, persianMonth, year, month, day] = (
                         line
                             .trimStart('*').trim()
                             .replace(Regex("[ /-]"), ",")

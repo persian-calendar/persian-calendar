@@ -18,7 +18,7 @@ class QamariTests {
             .map { it.split("#")[0] }
             .filter { it.isNotBlank() }
             .forEach { line ->
-                val (qamariYear, qamariMonth, year, month, day) = (
+                val [qamariYear, qamariMonth, year, month, day] = (
                         line
                             .trimStart('*').trim()
                             .replace(Regex("[ /-]"), ",")
