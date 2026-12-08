@@ -81,9 +81,7 @@ class Tests {
             "withSign(5, -1)" to "-5",
             "atanh(0)" to "0",
             "asinh(0)" to "0",
-        ).forEach { (input, expected) ->
-            assertEquals(expected, eval(input), input)
-        }
+        ).forEach { [input, expected] -> assertEquals(expected, eval(input), input) }
     }
 
     @Test
@@ -186,9 +184,7 @@ class Tests {
         ).also {
             val inputs = it.map { it.first }
             assertEquals(inputs.size, inputs.toSet().size, "Duplicate inputs")
-        }.forEach { (input, expected) ->
-            assertEquals(expected, eval("diff($input, x)"), input)
-        }
+        }.forEach { [input, expected] -> assertEquals(expected, eval("diff($input, x)"), input) }
     }
 
     @Test
@@ -226,7 +222,7 @@ class Tests {
             "x^x" to "integrate(x ^ x, x)",
             "sin(x^2)" to "integrate(sin(x ^ 2), x)",
             "x * sin(x)" to "integrate(x * sin(x), x)",
-        ).forEach { (input, expected) ->
+        ).forEach { [input, expected] ->
             assertEquals(expected, eval("integrate($input, x)"), input)
         }
     }
