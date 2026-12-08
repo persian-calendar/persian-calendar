@@ -178,7 +178,7 @@ private class EventsViewFactory(
         val item = (entry as? Item).debugAssertNotNull ?: return row
         val event = item.value as? CalendarEvent<*>
         val backgroundColor = if (item.value is NextTime) {
-            val (title, color) = item.value
+            val [title, color] = item.value
             row.setTextViewText(R.id.event, title)
             row.setViewVisibility(R.id.event_time, View.GONE)
             color
