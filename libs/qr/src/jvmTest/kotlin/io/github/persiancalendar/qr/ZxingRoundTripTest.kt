@@ -212,8 +212,8 @@ class ZxingRoundTripTest {
             Qr("a url that does not fit in 14 bytes", ErrorCorrectionLevel.M, 1)
         }
         assertTrue(
-            error.message?.contains("overflow") == true,
-            "expected an overflow, got ${error.message}",
+            "overflow" in error.message.orEmpty(),
+            "expected an overflow, got ${error.message}"
         )
     }
 

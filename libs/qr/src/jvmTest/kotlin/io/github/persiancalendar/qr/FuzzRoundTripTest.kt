@@ -119,7 +119,7 @@ class FuzzRoundTripTest {
                 // A fixed version is a demand with no room to overflow, so refusing a
                 // payload it cannot hold is correct - but only for that reason.
                 assertTrue(
-                    version != null && error.message?.contains("overflow") == true,
+                    version != null && "overflow" in error.message.orEmpty(),
                     "$what: unexpected ${error.message}",
                 )
                 coverage.tooSmallVersionCases++
@@ -188,7 +188,8 @@ class FuzzRoundTripTest {
                     Qr(text, level, version)
                 } catch (error: IllegalStateException) {
                     assertTrue(
-                        error.message?.contains("overflow") == true, "$what: ${error.message}"
+                        "overflow" in error.message.orEmpty(),
+                        "$what: ${error.message}",
                     )
                     continue
                 }
