@@ -73,11 +73,11 @@ class ZxingRoundTripTest {
         val side = (qr.size + quietZone * 2) * scale
         val pixels = IntArray(side * side) { WHITE }
         repeat(qr.size) { y ->
-            (0..<qr.size).forEach { x ->
-                if (!qr[x, y]) return@forEach
-                for (dy in 0..<scale) {
+            repeat(qr.size) { x ->
+                if (!qr[x, y]) return@repeat
+                repeat(scale) { dy ->
                     val row = (y + quietZone) * scale + dy
-                    for (dx in 0..<scale) {
+                    repeat(scale) { dx ->
                         pixels[row * side + (x + quietZone) * scale + dx] = BLACK
                     }
                 }
@@ -85,7 +85,7 @@ class ZxingRoundTripTest {
         }
         val source = RGBLuminanceSource(side, side, pixels)
         val bitmap = BinaryBitmap(HybridBinarizer(source))
-        val hints = mapOf<DecodeHintType, Any>(
+        val hints = mapOf(
             DecodeHintType.CHARACTER_SET to "UTF-8",
             DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
         )
@@ -176,7 +176,7 @@ class ZxingRoundTripTest {
     fun `round trips the largest payload each error correction level can hold`() {
         // The byte mode capacities of version 40, straight from the specification, and one
         // byte past each of them.
-        mapOf(
+        listOf(
             ErrorCorrectionLevel.L to 2953,
             ErrorCorrectionLevel.M to 2331,
             ErrorCorrectionLevel.Q to 1663,

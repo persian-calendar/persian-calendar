@@ -8,7 +8,7 @@ class Tests {
     @Test
     fun coordinatesOutsideTheSymbolAreBlank() {
         val qr = Qr("test")
-        for (i in 0..<qr.size) {
+        repeat(qr.size) { i ->
             assertEquals(false, qr[i, -1])
             assertEquals(false, qr[i, qr.size])
             assertEquals(false, qr[-1, i])
