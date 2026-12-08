@@ -751,7 +751,7 @@ private fun getRandomTransparentColor(): Int {
 //                 bringChildToFront(capturedChild)
 //
 //             override fun onViewReleased(releasedChild: View, xvel: Float, yvel: Float) {
-//                 val (x, y) = computeFinalPosition(releasedChild, xvel, yvel)
+//                 val [x, y] = computeFinalPosition(releasedChild, xvel, yvel)
 //                 dragHelper.settleCapturedViewAt(x, y)
 //                 invalidate()
 //             }
