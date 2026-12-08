@@ -39,7 +39,7 @@ fun UtilitiesScreen(
                     Triple(navigateToGlobe, mapIcon, "زمین"),
                     Triple(navigateToSettings, settingsIcon, "تنظیمات"),
                 ),
-            ) { (action, icon, title) ->
+            ) { [action, icon, title] ->
                 FilledTonalButton(
                     action,
                     modifier = Modifier

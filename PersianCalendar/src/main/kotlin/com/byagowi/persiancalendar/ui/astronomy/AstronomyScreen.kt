@@ -437,7 +437,7 @@ fun SharedTransitionScope.AstronomyScreen(
                                     .height(maxWidth - (56 * 2 + 8).dp),
                             )
                         },
-                    ) { (header, content), constraints ->
+                    ) { [header, content], constraints ->
                         val placeableHeader = header.measure(constraints)
                         val placeableContent = content.measure(constraints)
                         layout(

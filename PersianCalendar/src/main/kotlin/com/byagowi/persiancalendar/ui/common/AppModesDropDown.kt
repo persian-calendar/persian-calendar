@@ -89,7 +89,7 @@ fun <T> AppModesDropDown(
             onDismissRequest = { showMenu = false },
             minWidth = with(LocalDensity.current) { dropDownWidth.toDp() },
         ) {
-            items.forEach { (entry, label) ->
+            items.forEach { [entry, label] ->
                 AppDropdownMenuRadioItem(
                     text = { Text(label) },
                     isSelected = value == entry,

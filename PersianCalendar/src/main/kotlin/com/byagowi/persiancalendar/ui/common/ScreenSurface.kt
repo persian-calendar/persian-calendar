@@ -97,7 +97,7 @@ fun SharedTransitionScope.ScreenSurface(
                 CompositionLocalProvider(LocalContentColor provides onSurface) { content() }
             }
         },
-    ) { (parent, content), constraints ->
+    ) { [parent, content], constraints ->
         val placeableContent = content.measure(constraints)
         val childConstraints = Constraints.fixed(placeableContent.width, placeableContent.height)
         val placeableParent = parent.measure(childConstraints)
