@@ -32,7 +32,7 @@ class EarthPositionTests {
     @Test
     fun rectangularBoundsOfRadius() {
         // https://gist.github.com/ebraminio/f20acf3bf605066d069bf313f52e2b68
-        val (from, to) = EarthPosition(51.0217, 35.67719).rectangularBoundsOfRadius(.2)
+        val [from, to] = EarthPosition(51.0217, 35.67719).rectangularBoundsOfRadius(.2)
         assertEquals(51.01990333083999, from.latitude, 1.0e-7)
         assertEquals(35.674333728359954, from.longitude, 1.0e-7)
         assertEquals(51.023496669160025, to.latitude, 1.0e-7)

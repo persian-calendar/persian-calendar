@@ -20,7 +20,7 @@ import kotlin.math.tan
 // https://github.com/cosinekitty/astronomy/discussions/340#discussioncomment-8966532
 // to calculate ascendant and midheaven but changed and simplified and now supports all the 12 houses.
 fun houses(latitude: Double, longitude: Double, time: Time): List<Double> {
-    val (_, cosOb, sinOb) = rotationEctEqd(time).rot[1] // Ecliptic obliquity's sin and cos results
+    val [_, cosOb, sinOb] = rotationEctEqd(time).rot[1] // Ecliptic obliquity's sin and cos results
     val tanPhi = tan(latitude.degreesToRadians())
     // Right Ascension of the Midheaven (mc)
     val ramcRad = (siderealTime(time) * 15 + longitude).mod(360.0).degreesToRadians()
