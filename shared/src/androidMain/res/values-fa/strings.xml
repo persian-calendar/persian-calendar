@@ -480,7 +480,7 @@
     <string name="holiday_title">تعطیلی رسمی به مناسبت %1$s</string>
     <string name="qr_input_too_long">متن برای ساخت کد QR بیش از حد طولانی است.</string>
     <string name="year_version">نسخهٔ سال %1$s-%2$s</string>
-    <string name="prayer_times_settings_hint">اگر مایلید اوقات نمایش داده شود این بخش را تنظیم کنید</string>
+    <string name="prayer_times_settings_hint">اگر مایلید اوقات نمایش داده شود این بخش را تنظیم کنید.</string>
     <string name="sacred_month">ماه حرام</string>
     <string name="astronomy_rahu">رأس</string>
     <string name="astronomy_ketu">ذنب</string>
