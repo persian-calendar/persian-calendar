@@ -90,7 +90,7 @@ private fun binaryFunction(
     name: String,
     action: (Double, Double) -> Double,
 ): Pair<String, Value.Function> = name to Value.Function({ args ->
-    val (x, y) = args
+    val [x, y] = args
     if (x is Value.Number && y is Value.Number && x.unit == null && y.unit == null) {
         Value.Number(action(x.value, y.value))
     } else Value.Expression(Value.Symbol(name), args)

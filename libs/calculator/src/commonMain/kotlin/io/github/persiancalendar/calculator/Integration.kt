@@ -43,7 +43,7 @@ internal fun integrate(f: Value, symbol: Value.Symbol): Value {
 }
 
 private fun integrateProduct(f: Value.Expression, symbol: Value.Symbol): Value {
-    val (constant, varying) = f.arguments.partition { symbol !in it }
+    val [constant, varying] = f.arguments.partition { symbol !in it }
 
     // "c" -> "c * x"
     if (varying.isEmpty()) return f * symbol
@@ -62,7 +62,7 @@ private fun integrateProduct(f: Value.Expression, symbol: Value.Symbol): Value {
 
 private fun integrateQuotient(f: Value.Expression, symbol: Value.Symbol): Value {
     if (f.arguments.size != 2) return unevaluated(f, symbol)
-    val (numerator, denominator) = f.arguments
+    val [numerator, denominator] = f.arguments
 
     // "f / c" -> "∫f / c" when c is constant in the variable
     if (symbol !in denominator) return integrate(numerator, symbol) / denominator

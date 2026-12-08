@@ -97,16 +97,16 @@ private val unaryDerivatives = mapOf<String, (u: Value, du: Value) -> Value>(
 private val binaryDerivatives = mapOf<String, (args: List<Value>, dargs: List<Value>) -> Value>(
     // log(u, v) = ln(u)/ln(v)
     "log" to { args, dargs ->
-        val (u, v) = args
-        val (du, dv) = dargs
+        val [u, v] = args
+        val [du, dv] = dargs
         (du / u * Value.Symbol("ln")(v) - Value.Symbol("ln")(u) * dv / v) / Value.Symbol("ln")(v).pow(
             Value.Number(2.0)
         )
     },
     // atan2(y, x): (x·dy − y·dx) / (x² + y²)
     "atan2" to { args, dargs ->
-        val (y, x) = args
-        val (dy, dx) = dargs
+        val [y, x] = args
+        val [dy, dx] = dargs
         (x * dy - y * dx) / (x.pow(Value.Number(2.0)) + y.pow(Value.Number(2.0)))
     },
     // hypot(x, y) = sqrt(x² + y²): (x·dx + y·dy) / hypot(x, y)

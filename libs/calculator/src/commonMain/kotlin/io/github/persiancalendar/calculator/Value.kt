@@ -163,8 +163,8 @@ internal sealed interface Value {
         if (other.isZero()) return this
         // "2*x + 3*x" -> "5*x"
         run {
-            val (c1, t1) = coefficientTail()
-            val (c2, t2) = other.coefficientTail()
+            val [c1, t1] = coefficientTail()
+            val [c2, t2] = other.coefficientTail()
             if (t1 == t2 && t1.isNotEmpty()) {
                 val c = c1.value + c2.value
                 if (c == 0.0) return Number(0.0)
@@ -185,8 +185,8 @@ internal sealed interface Value {
         if (this == other) return Number(0.0)
         // "5*x - 3*x" -> "2*x"
         run {
-            val (c1, t1) = coefficientTail()
-            val (c2, t2) = other.coefficientTail()
+            val [c1, t1] = coefficientTail()
+            val [c2, t2] = other.coefficientTail()
             if (t1 == t2 && t1.isNotEmpty()) {
                 val c = c1.value - c2.value
                 if (c == 0.0) return Number(0.0)
@@ -218,7 +218,7 @@ internal sealed interface Value {
 
     /** Same as [splitCoefficient], but a missing coefficient is treated as `1`. */
     private fun coefficientTail(): Pair<Number, List<Value>> {
-        val (c, t) = this.splitCoefficient()
+        val [c, t] = this.splitCoefficient()
         return (c ?: Number(1.0)) to t
     }
 
@@ -253,8 +253,8 @@ internal sealed interface Value {
             if (e is Number) return other.pow(Number(e.value + 1))
         }
         // "(2 * x) * (3 * y)" -> "6 * (x * y)"
-        val (c1, r1) = this.splitCoefficient()
-        val (c2, r2) = other.splitCoefficient()
+        val [c1, r1] = this.splitCoefficient()
+        val [c2, r2] = other.splitCoefficient()
         if (c1 != null && c2 != null) {
             val folded = c1 * c2
             val rest = r1 + r2
@@ -291,7 +291,7 @@ internal sealed interface Value {
         }?.arguments
         if (thisFlat != null || otherFlat != null) {
             val combined = (thisFlat ?: listOf(this)) + (otherFlat ?: listOf(other))
-            val (numbers, rest) = combined.partition { it is Number }
+            val [numbers, rest] = combined.partition { it is Number }
             return Expression(Symbol("*"), numbers + rest)
         }
 
@@ -357,7 +357,7 @@ internal sealed interface Value {
         // Coefficient extraction
         // "(c * f) / g" -> "c * (f / g)" when f/g changes shape,
         // otherwise fall through so we don't rebuild the input.
-        val (c1, r1) = this.splitCoefficient()
+        val [c1, r1] = this.splitCoefficient()
         if (c1 != null && r1.size == 1 && other.splitCoefficient().first == null) {
             val tail = r1[0]
             val simplified = tail / other
@@ -368,7 +368,7 @@ internal sealed interface Value {
             if (!trivialWrap) {
                 // "(c * f) / g" -> "(c * f') / g'" when f/g = f'/g'
                 if (simplified is Expression && simplified.function.name == "/") {
-                    val (num, den) = simplified.arguments
+                    val [num, den] = simplified.arguments
                     return (c1 * num) / den
                 }
                 return c1 * simplified
