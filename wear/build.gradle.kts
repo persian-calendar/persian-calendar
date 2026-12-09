@@ -29,6 +29,12 @@ android {
         }
     }
 
+    packaging {
+        resources.excludes += "DebugProbesKt.bin"
+        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        resources.excludes += "/META-INF/androidx/*/LICENSE.txt"
+    }
+
     compileOptions {
         val javaVersion = JavaVersion.VERSION_21
         sourceCompatibility = javaVersion
