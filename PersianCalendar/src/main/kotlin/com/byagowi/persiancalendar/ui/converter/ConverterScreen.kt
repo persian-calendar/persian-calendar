@@ -695,7 +695,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
             val isPersian = calendar == Calendar.SHAMSI
             val zodiacs = listOf(selectedDate, secondSelectedDate).map {
                 if (isPersian) ChineseZodiac.fromPersianCalendar(it.toPersianDate())
-                else ChineseZodiac.fromChineseCalendar(ChineseCalendar(it.toGregorianCalendar().time))
+                else ChineseZodiac.fromChineseCalendar(ChineseCalendar(it.toGregorianCalendar().time)[ChineseCalendar.YEAR])
             }
             TextWithSlideAnimation(
                 @Suppress("SimplifiableCallChain") zodiacs.map { it.format(true, isPersian) }

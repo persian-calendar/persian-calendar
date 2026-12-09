@@ -108,11 +108,19 @@ class ConverterScreenTest {
         }.zip(0..<60) { expected, year ->
             run {
                 val time = Jdn(CivilDate(year + 1924, 6, 1)).toGregorianCalendar().time
-                assertEquals(expected, ChineseZodiac.fromChineseCalendar(ChineseCalendar(time)))
+                assertEquals(
+                    expected,
+                    ChineseZodiac.fromChineseCalendar(
+                        ChineseCalendar(time)[ChineseCalendar.YEAR],
+                    ),
+                )
             }
             run {
                 val date = ChineseCalendar(year + 1, 0, 0, 1)
-                assertEquals(expected, ChineseZodiac.fromChineseCalendar(date))
+                assertEquals(
+                    expected,
+                    ChineseZodiac.fromChineseCalendar(date[ChineseCalendar.YEAR]),
+                )
             }
         }.let {}
     }

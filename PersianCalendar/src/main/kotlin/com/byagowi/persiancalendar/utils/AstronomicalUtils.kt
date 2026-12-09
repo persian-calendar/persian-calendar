@@ -138,7 +138,7 @@ fun generateYearName(
             stringResource(Res.string.persian_calendar_short),
         ),
         language.inParentheses.format(
-            ChineseZodiac.fromChineseCalendar(date).format(
+            ChineseZodiac.fromChineseCalendar(date[ChineseCalendar.YEAR]).format(
                 isPersian = false,
                 withEmoji = withEmoji,
             ),

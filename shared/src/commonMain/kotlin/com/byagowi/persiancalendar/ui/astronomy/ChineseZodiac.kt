@@ -1,6 +1,5 @@
 package com.byagowi.persiancalendar.ui.astronomy
 
-import android.icu.util.ChineseCalendar
 import androidx.compose.runtime.Composable
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_dog
@@ -127,7 +126,7 @@ enum class ChineseZodiac(
         fun fromPersianCalendar(persianDate: PersianDate): ChineseZodiac =
             entries[(persianDate.year + 5).mod(12)]
 
-        fun fromChineseCalendar(chineseDate: ChineseCalendar): ChineseZodiac =
-            entries[(chineseDate[ChineseCalendar.YEAR] - 1) % 12]
+        fun fromChineseCalendar(chineseYear: Int): ChineseZodiac =
+            entries[(chineseYear - 1) % 12]
     }
 }
