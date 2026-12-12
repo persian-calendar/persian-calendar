@@ -950,15 +950,15 @@ private fun Details(
                     )
                 },
             ) {
-                tabsList.forEach { tab ->
+                tabsList.forEachIndexed { index, tab ->
                     Tab(
                         text = { Text(stringResource(tab.title)) },
                         modifier = Modifier.clip(MaterialTheme.shapes.large),
-                        selected = pagerState.currentPage == tabsList.indexOf(tab),
+                        selected = pagerState.currentPage == index,
                         unselectedContentColor = MaterialTheme.colorScheme.onSurface,
                         onClick = {
                             coroutineScope.launch {
-                                pagerState.animateScrollToPage(tabsList.indexOf(tab))
+                                pagerState.animateScrollToPage(index)
                             }
                         },
                     )
