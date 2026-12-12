@@ -22,6 +22,7 @@ import com.byagowi.persiancalendar.utils.createMonthEventsList
 import com.byagowi.persiancalendar.utils.getEventsTitle
 import com.byagowi.persiancalendar.utils.getSecondaryCalendarNumeral
 import com.byagowi.persiancalendar.utils.monthFormatForSecondaryCalendar
+import com.byagowi.persiancalendar.utils.monthLength
 import com.byagowi.persiancalendar.utils.monthName
 import io.github.persiancalendar.calendar.AbstractDate
 import kotlinx.html.DIV
@@ -111,13 +112,12 @@ private fun DIV.generateMonthPage(date: AbstractDate, deviceEvents: DeviceCalend
             if (isShowWeekOfYearEnabled) th {}
             repeat(7) { th { +(weekStart + it).title } }
         }
-        val monthLength = date.calendar.getMonthLength(date.year, date.month)
         val monthStartJdn = Jdn(date)
         val fixedStartingWeekDay = monthStartJdn.weekDay - weekStart
         val startOfYearJdn = Jdn(date.calendar, date.year, 1, 1)
         (0..<6 * 7).map {
             val index = it - fixedStartingWeekDay
-            if (index !in (0..<monthLength)) return@map null
+            if (index !in (0..<date.monthLength)) return@map null
             (index + 1) to (monthStartJdn + index)
         }.chunked(7).forEach { row ->
             val firstJdnInWeek = row.firstNotNullOfOrNull { it?.second/*jdn*/ } ?: return@forEach

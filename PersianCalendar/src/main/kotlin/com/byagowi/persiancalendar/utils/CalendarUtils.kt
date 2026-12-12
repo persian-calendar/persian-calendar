@@ -45,8 +45,6 @@ import com.byagowi.persiancalendar.global.yearAwareMonthsNames
 import com.byagowi.persiancalendar.shared.R
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.calendar.CivilDate
-import io.github.persiancalendar.calendar.IslamicDate
-import io.github.persiancalendar.calendar.NepaliDate
 import io.github.persiancalendar.calendar.PersianDate
 import java.util.Date
 import java.util.GregorianCalendar
@@ -363,22 +361,6 @@ fun createMonthEventsList(
         .associateWith { eventsRepository.getEvents(it, deviceEvents) }
 }
 
-fun Context.searchDeviceCalendarEvents(searchTerm: String?): List<CalendarEvent.DeviceCalendarEvent> {
-    val now = System.currentTimeMillis()
-    val startDate = Date().toGregorianCalendar().apply { add(GregorianCalendar.YEAR, -1) }
-    val duration = (365L * 2L).days // 1 year backwards + 1 year forward
-    return runCatching {
-        readDeviceEvents(
-            context = this,
-            startingDate = startDate,
-            duration = duration,
-            searchTerm = searchTerm,
-            limit = 100,
-            searchNowMillis = now,
-        )
-    }.onFailure(logException).getOrDefault(emptyList())
-}
-
 fun getEventsTitle(
     dayEvents: List<CalendarEvent<*>>,
     holiday: Boolean,
@@ -395,14 +377,6 @@ fun getEventsTitle(
 
             if (addIsHoliday && it.isHoliday) "$title ($holidayString)" else title
         }.joinToString("\n") { if (insertRLM) RLM + it else it }
-
-val AbstractDate.calendar: Calendar
-    get() = when (this) {
-        is IslamicDate -> Calendar.ISLAMIC
-        is CivilDate -> Calendar.GREGORIAN
-        is NepaliDate -> Calendar.NEPALI
-        else -> Calendar.SHAMSI
-    }
 
 fun calculateDatePartsDifference(
     fromDate: AbstractDate, toDate: AbstractDate, calendar: Calendar,

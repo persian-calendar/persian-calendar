@@ -16,6 +16,7 @@ import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.ui.MainActivity
+import com.byagowi.persiancalendar.utils.monthLength
 import kotlinx.coroutines.flow.firstOrNull
 import java.time.Instant
 import java.time.ZoneId
@@ -68,13 +69,14 @@ class MonthComplicationService : SuspendingComplicationDataSourceService() {
         val calendar = Calendar.getInstance(locale)
         val formatter = DateFormat.getPatternInstance(calendar, DateFormat.ABBR_MONTH_DAY, locale)
         val title = formatter.format(Date())
-        val date = Jdn.today().toPersianDate()
-        val endOfMonth = Jdn(date.monthStartOfMonthsDistance(1)) - 1
-        val dataBuilder = createRangedValueComplicationData(
-            title = title,
-            dayOfMonth = date.dayOfMonth,
-            monthDays = endOfMonth.toPersianDate().dayOfMonth,
-        )
+        val dataBuilder = run {
+            val date = Jdn.today().toPersianDate()
+            createRangedValueComplicationData(
+                title = title,
+                dayOfMonth = date.dayOfMonth,
+                monthDays = date.monthLength,
+            )
+        }
         dataBuilder.setTapAction(getTapAction())
         dataBuilder.setValidTimeRange(getValidTimeRange())
         return dataBuilder.build()

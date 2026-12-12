@@ -31,6 +31,7 @@ import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.ui.MainActivity
+import com.byagowi.persiancalendar.utils.monthLength
 import com.google.common.util.concurrent.ListenableFuture
 import io.github.persiancalendar.calendar.PersianDate
 import kotlin.math.ceil
@@ -115,8 +116,7 @@ class MonthTileService : TileService() {
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
         val screenMinDp = resources.configuration.run { min(screenHeightDp, screenWidthDp) }
         val monthStartJdn = Jdn(PersianDate(persianDate.year, persianDate.month, 1))
-        val monthEndJdn = Jdn(persianDate.monthStartOfMonthsDistance(1))
-        val monthLength = monthEndJdn - monthStartJdn
+        val monthLength = persianDate.monthLength
         val startingDay = ((monthStartJdn.value + 2) % 7).toInt()
         repeat(1 + ceil((monthLength + startingDay) / 7f).toInt()) { y ->
             val row = LayoutElementBuilders.Row.Builder()

@@ -24,8 +24,8 @@ import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.ui.MainActivity
+import com.byagowi.persiancalendar.utils.monthLength
 import com.google.common.util.concurrent.ListenableFuture
-import io.github.persiancalendar.calendar.PersianDate
 import kotlinx.coroutines.flow.firstOrNull
 
 class MainTileService : TileService() {
@@ -58,10 +58,7 @@ class MainTileService : TileService() {
         )
         val sweepAngle = run {
             val date = today.toPersianDate()
-            val monthStartJdn = Jdn(PersianDate(date.year, date.month, 1))
-            val monthEndJdn = Jdn(date.monthStartOfMonthsDistance(1))
-            val monthLength = monthEndJdn - monthStartJdn
-            360f * date.dayOfMonth / monthLength
+            360f * date.dayOfMonth / date.monthLength
         }
         root.addContent(
             LayoutElementBuilders.Arc.Builder()
