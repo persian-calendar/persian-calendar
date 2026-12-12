@@ -42,7 +42,7 @@ import com.byagowi.persiancalendar.utils.deviceCalendarQuerySettings
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.queryCalendarProvider
 import com.byagowi.persiancalendar.utils.readDeviceEvents
-import io.github.persiancalendar.calendar.CivilDate
+import com.byagowi.persiancalendar.utils.toCivilDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -238,13 +238,7 @@ private fun readDaysWithDeviceEvents(
         timeInMillis = startingDate.timeInMillis
         add(GregorianCalendar.DAY_OF_MONTH, days)
     }
-    val firstDay = Jdn(
-        CivilDate(
-            startingDate[GregorianCalendar.YEAR],
-            startingDate[GregorianCalendar.MONTH] + 1,
-            startingDate[GregorianCalendar.DAY_OF_MONTH],
-        ),
-    )
+    val firstDay = Jdn(startingDate.toCivilDate())
     val lastDay = firstDay + days - 1
     val eventDays = mutableSetOf<Jdn>()
     val holidayDays = mutableSetOf<Jdn>()
@@ -280,14 +274,7 @@ private fun readDaysWithDeviceEvents(
                 displayTimeZone = startingDate.timeZone,
             )
             val intervalStartDay = Jdn(interval.date)
-            val intervalEnd = interval.end
-            val intervalEndDay = Jdn(
-                CivilDate(
-                    intervalEnd[GregorianCalendar.YEAR],
-                    intervalEnd[GregorianCalendar.MONTH] + 1,
-                    intervalEnd[GregorianCalendar.DAY_OF_MONTH],
-                ),
-            )
+            val intervalEndDay = Jdn(interval.end.toCivilDate())
             val lastOccupiedDay =
                 if (intervalEndDay > intervalStartDay) intervalEndDay else intervalStartDay
             var day = if (intervalStartDay < firstDay) firstDay else intervalStartDay

@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar.entities
 
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
+import com.byagowi.persiancalendar.utils.toCivilDate
 import io.github.persiancalendar.calendar.CivilDate
 import java.util.GregorianCalendar
 import java.util.TimeZone
@@ -18,14 +19,7 @@ class DeviceEventInterval(
     }
     val start: GregorianCalendar get() = calendarAt(beginMillis)
     val end: GregorianCalendar get() = calendarAt(endMillis)
-    val date: CivilDate
-        get() = start.let {
-            CivilDate(
-                it[GregorianCalendar.YEAR],
-                it[GregorianCalendar.MONTH] + 1,
-                it[GregorianCalendar.DAY_OF_MONTH],
-            )
-        }
+    val date: CivilDate get() = start.toCivilDate()
 
     private fun calendarAt(millis: Long) =
         GregorianCalendar(timeZone).apply { timeInMillis = millis }
