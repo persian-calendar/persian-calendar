@@ -134,6 +134,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.lerp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -215,9 +216,9 @@ import com.byagowi.persiancalendar.shared.generated.resources.yes
 import com.byagowi.persiancalendar.ui.astronomy.PlanetaryHoursDialog
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.CalendarPager
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.applyOffset
-import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarPagerSize
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarPagerState
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.clampPageNumber
+import com.byagowi.persiancalendar.ui.calendar.calendarpager.homeCalendarPagerSize
 import com.byagowi.persiancalendar.ui.calendar.reports.prayTimeHtmlReport
 import com.byagowi.persiancalendar.ui.calendar.shiftwork.ShiftWorkDialog
 import com.byagowi.persiancalendar.ui.calendar.times.TimesTab
@@ -256,9 +257,9 @@ import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
 import com.byagowi.persiancalendar.ui.utils.expandedSearchTopGradient
-import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.ui.utils.materialCornerExtraLargeNoBottomEnd
 import com.byagowi.persiancalendar.ui.utils.materialCornerExtraLargeTop
+import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
 import com.byagowi.persiancalendar.utils.AddEventData
 import com.byagowi.persiancalendar.utils.addEvent
 import com.byagowi.persiancalendar.utils.calendar
@@ -319,7 +320,7 @@ fun SharedTransitionScope.CalendarScreen(
     var addAction by remember { mutableStateOf({}) }
     val addEvent = addEvent(deviceCalendarEventsCache::refresh, snackbarHostState)
     val viewEvent = viewEvent(deviceCalendarEventsCache::refresh)
-    val isLandscape = isLandscape()
+    val usePanes = LocalWindowInfo.current.containerDpSize.useCalendarPanes
 
     val density = LocalDensity.current
 
@@ -338,7 +339,7 @@ fun SharedTransitionScope.CalendarScreen(
     var screenCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var yearViewCalendar by rememberSaveable { mutableStateOf<Calendar?>(null) }
     var isYearView by rememberSaveable { mutableStateOf(false) }
-    var isCalendarPagerVisible by remember { mutableStateOf(true) }
+    var isCalendarPagerVisible by remember(usePanes) { mutableStateOf(true) }
     val backButtonFraction =
         remember { mutableFloatStateOf(if (isYearView || !isCalendarPagerVisible) 1f else 0f) }
     var isAddEventBoxEnabled by remember { mutableStateOf(false) }
@@ -604,7 +605,7 @@ fun SharedTransitionScope.CalendarScreen(
                         isHighlighted = isHighlighted,
                         selectedDay = selectedDay,
                         bringDay = bringDay,
-                        isButtonsMode = isButtonsMode,
+                        canToggleCalendarPager = isButtonsMode && !usePanes,
                         toggleCalendarPager = { isCalendarPagerVisible = !isCalendarPagerVisible },
                         isCalendarPagerVisible = isCalendarPagerVisible,
                     )
@@ -659,14 +660,14 @@ fun SharedTransitionScope.CalendarScreen(
             Modifier
                 .padding(top = paddingValues.calculateTopPadding())
                 .then(
-                    if (isLandscape) Modifier.windowInsetsPadding(
+                    if (usePanes) Modifier.windowInsetsPadding(
                         WindowInsets.safeDrawing.only(WindowInsetsSides.Start),
                     ) else Modifier,
                 ),
         ) {
             val maxWidth = this.maxWidth
             val maxHeight = this.maxHeight
-            val pagerSize = calendarPagerSize(isLandscape, maxWidth, maxHeight, bottomPadding)
+            val pagerSize = homeCalendarPagerSize(usePanes, maxWidth, maxHeight, bottomPadding)
 
             AnimatedContent(
                 targetState = isYearView,
@@ -767,7 +768,7 @@ fun SharedTransitionScope.CalendarScreen(
                         },
                     )
 
-                    if (isLandscape) Row {
+                    if (usePanes) Row {
                         CalendarPager(pagerModifier = Modifier.size(pagerSize))
                         ScreenSurface(
                             shape = materialCornerExtraLargeNoBottomEnd(),
@@ -1400,7 +1401,7 @@ private fun SharedTransitionScope.Toolbar(
     today: Jdn,
     now: Long,
     hasToolbarHeight: Boolean,
-    isButtonsMode: Boolean,
+    canToggleCalendarPager: Boolean,
     toggleCalendarPager: () -> Unit,
     isCalendarPagerVisible: Boolean,
 ) {
@@ -1491,7 +1492,6 @@ private fun SharedTransitionScope.Toolbar(
                     }
                 }
             }
-            val isLandscape = isLandscape()
             Column(
                 Modifier
                     .clickable(
@@ -1499,13 +1499,13 @@ private fun SharedTransitionScope.Toolbar(
                         interactionSource = null,
                         onClickLabel = stringResource(
                             when {
-                                isButtonsMode && !isLandscape -> Res.string.day_view
+                                canToggleCalendarPager -> Res.string.day_view
                                 isYearView && !yearViewIsInYearSelection -> Res.string.select_year
                                 else -> Res.string.year_view
                             },
                         ),
                     ) {
-                        if (isButtonsMode && !isLandscape) {
+                        if (canToggleCalendarPager) {
                             toggleCalendarPager()
                         } else if (isYearView) coroutineScope.launch {
                             YearViewCommand.ToggleYearSelection.execute(
