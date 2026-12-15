@@ -102,14 +102,20 @@ fun getEventsOfDay(enabledEvents: Set<String>, civilDate: CivilDate): List<Entry
         eventsOfCalendar(groupedPersianEvents, persianDate, enabledEvents)
         eventsOfCalendar(groupedIslamicEvents, islamicDate, enabledEvents)
         irregularRecurringEvents.forEach { event ->
-            val source = EventSource.entries.firstOrNull { it.name == event["type"] } ?: return@forEach
+            val source =
+                EventSource.entries.firstOrNull { it.name == event["type"] } ?: return@forEach
             val holiday = event["holiday"] == true
             if (!isEnabled(source, holiday, enabledEvents)) return@forEach
             val calendar = eventCalendar(event) ?: return@forEach
             val date = Jdn(jdn) on calendar
             if (getDateInstance(event, date.year, calendar) != date) return@forEach
             val title = event["title"] as? String ?: return@forEach
-            add(Entry(title, if (holiday) EntryType.Holiday(source) else EntryType.NonHoliday(source)))
+            add(
+                Entry(
+                    title,
+                    if (holiday) EntryType.Holiday(source) else EntryType.NonHoliday(source),
+                ),
+            )
         }
         eventsOfCalendar(groupedGregorianEvents, civilDate, enabledEvents)
     }

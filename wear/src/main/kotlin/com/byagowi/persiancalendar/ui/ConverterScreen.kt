@@ -68,7 +68,8 @@ fun ConverterScreen(todayJdn: Jdn, modifier: Modifier = Modifier) {
     SideEffect {
         if (dayPickerState.numberOfOptions != days) dayPickerState.numberOfOptions = days
     }
-    val currentJdn = Jdn(calendar, year, month, (dayPickerState.rememberSelectedIndex() + 1).coerceAtMost(days))
+    val currentJdn =
+        Jdn(calendar, year, month, (dayPickerState.rememberSelectedIndex() + 1).coerceAtMost(days))
 
     ScreenScaffold(modifier) {
         val pickerStates = listOf(
