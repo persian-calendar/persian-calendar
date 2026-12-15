@@ -167,14 +167,12 @@ fun SharedTransitionScope.SettingsScreen(
     destinationItem: String?,
     modifier: Modifier = Modifier,
 ) {
-//    var isAtTop by remember { mutableStateOf(true) }
     val cutoutPath = WindowInsets.cutoutPath
     Scaffold(
         modifier = modifier,
         containerColor = Color.Transparent,
         topBar = {
             Column(Modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
-//                AnimatedVisibility(isAtTop) {
                 TopAppBar(
                     windowInsets = WindowInsets(),
                     title = {
@@ -207,7 +205,6 @@ fun SharedTransitionScope.SettingsScreen(
                         if (showAddWidgetDialog) AddWidgetDialog { showAddWidgetDialog = false }
                     },
                 )
-//                }
             }
         },
     ) { paddingValues ->
@@ -218,77 +215,94 @@ fun SharedTransitionScope.SettingsScreen(
             )
             val coroutineScope = rememberCoroutineScope()
 
-            PrimaryTabRow(
-                selectedTabIndex = pagerState.currentPage,
-                contentColor = LocalContentColor.current,
-                containerColor = Color.Transparent,
-                divider = {},
-                indicator = {
-                    TabRowDefaults.PrimaryIndicator(
-                        Modifier.tabIndicatorOffset(pagerState.currentPage),
-                        width = if (isLandscape()) 92.dp else 64.dp,
-                        color = LocalContentColor.current.copy(alpha = AppBlendAlpha),
-                    )
-                },
-            ) {
-                SettingsTab.entries.forEachIndexed { index, tab ->
-                    val tabModifier = Modifier.clip(MaterialTheme.shapes.large)
-                    val isSelected = pagerState.currentPage == index
-                    fun onClick() {
-                        coroutineScope.launch { pagerState.animateScrollToPage(index) }
-                    }
-                    if (isLandscape()) Tab(
-                        text = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                tab.Icon(isSelected)
-                                Spacer(Modifier.width(8.dp))
-                                tab.Title()
+            val listStates = SettingsTab.entries.map { rememberLazyListState() }
+            val expanded = LocalWindowInfo.current.containerDpSize.width >= 840.dp
+            val selectTab: (Int) -> Unit = { index ->
+                coroutineScope.launch {
+                    if (expanded) pagerState.scrollToPage(index)
+                    else pagerState.animateScrollToPage(index)
+                }
+            }
+            @Composable
+            fun Options() {
+                ScreenSurface {
+                    val disableStickyHeader = isTalkBackEnabled || customImageName != null
+                    HorizontalPager(state = pagerState) { index ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .windowInsetsPadding(
+                                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
+                                ),
+                        ) {
+                            val listState = listStates[index]
+                            LazyColumn(
+                                state = listState,
+                                contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding()),
+                            ) {
+                                SettingsTab.entries[index].content(
+                                    this@LazyColumn,
+                                    listState,
+                                    disableStickyHeader,
+                                    destination,
+                                    destinationItem,
+                                    navigateToMap,
+                                    deviceEventsCache,
+                                )
                             }
-                        },
-                        modifier = tabModifier,
-                        selected = isSelected,
-                        onClick = ::onClick,
-                    ) else Tab(
-                        icon = { tab.Icon(isSelected) },
-                        text = { tab.Title() },
-                        modifier = tabModifier,
-                        selected = isSelected,
-                        onClick = ::onClick,
-                    )
+                            ScrollShadow(listState)
+                        }
+                    }
                 }
             }
 
-            ScreenSurface {
-                val disableStickyHeader = isTalkBackEnabled || customImageName != null
-                HorizontalPager(state = pagerState) { index ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .windowInsetsPadding(
-                                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-                            ),
-                    ) {
-                        val listState = rememberLazyListState()
-                        LazyColumn(
-                            state = listState,
-                            contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding()),
-                        ) {
-                            SettingsTab.entries.getOrNull(index)?.content(
-                                this@LazyColumn,
-                                listState,
-                                disableStickyHeader,
-                                destination,
-                                destinationItem,
-                                navigateToMap,
-                                deviceEventsCache,
-                            )
+            if (expanded) {
+                SettingsPanes(
+                    pagerState = pagerState,
+                    selectTab = selectTab,
+                    options = { Options() },
+                )
+            } else {
+                PrimaryTabRow(
+                    selectedTabIndex = pagerState.currentPage,
+                    contentColor = LocalContentColor.current,
+                    containerColor = Color.Transparent,
+                    divider = {},
+                    indicator = {
+                        TabRowDefaults.PrimaryIndicator(
+                            Modifier.tabIndicatorOffset(pagerState.currentPage),
+                            width = if (isLandscape()) 92.dp else 64.dp,
+                            color = LocalContentColor.current.copy(alpha = AppBlendAlpha),
+                        )
+                    },
+                ) {
+                    SettingsTab.entries.forEachIndexed { index, tab ->
+                        val tabModifier = Modifier.clip(MaterialTheme.shapes.large)
+                        val isSelected = pagerState.currentPage == index
+                        fun onClick() {
+                            selectTab(index)
                         }
-//                        if (pagerState.currentPage == index) {
-//                            isAtTop = !listState.canScrollBackward
-//                        }
-                        ScrollShadow(listState)
+                        if (isLandscape()) Tab(
+                            text = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    tab.Icon(isSelected)
+                                    Spacer(Modifier.width(8.dp))
+                                    tab.Title()
+                                }
+                            },
+                            modifier = tabModifier,
+                            selected = isSelected,
+                            onClick = ::onClick,
+                        ) else Tab(
+                            icon = { tab.Icon(isSelected) },
+                            text = { tab.Title() },
+                            modifier = tabModifier,
+                            selected = isSelected,
+                            onClick = ::onClick,
+                        )
                     }
                 }
+                Options()
             }
         }
     }
