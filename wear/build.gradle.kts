@@ -25,7 +25,6 @@ android {
             optimization {
                 enable = true
             }
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
 

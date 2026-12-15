@@ -89,10 +89,7 @@ android {
             optimization {
                 enable = true
             }
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+            proguardFiles("proguard-rules.pro")
             buildConfigField("boolean", "DEVELOPMENT", "false")
         }
     }
