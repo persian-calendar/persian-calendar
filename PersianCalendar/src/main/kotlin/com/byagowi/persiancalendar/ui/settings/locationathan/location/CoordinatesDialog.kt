@@ -3,6 +3,7 @@ package com.byagowi.persiancalendar.ui.settings.locationathan.location
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -121,7 +122,7 @@ fun CoordinatesDialog(
             ) { Text(stringResource(Res.string.accept)) }
         },
         onDismissRequest = onDismissRequest,
-        modifier = modifier,
+        modifier = modifier.imePadding(),
     ) {
         fields.zip(state.withIndex()) { stringRes, [i, fieldState] ->
             val uiDirection = LocalLayoutDirection.current
