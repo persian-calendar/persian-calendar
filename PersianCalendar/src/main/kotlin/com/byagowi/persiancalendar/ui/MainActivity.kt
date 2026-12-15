@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.provider.CalendarContract
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -27,6 +29,13 @@ import com.byagowi.persiancalendar.utils.startWorker
 import com.byagowi.persiancalendar.utils.update
 
 class MainActivity : BaseActivity() {
+    internal var calendarShortcuts: KeyboardShortcutGroup? = null
+
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        calendarShortcuts?.let(data::add)
+    }
+
     private val newIntentCount = mutableIntStateOf(0)
 
     override fun onNewIntent(intent: Intent) {

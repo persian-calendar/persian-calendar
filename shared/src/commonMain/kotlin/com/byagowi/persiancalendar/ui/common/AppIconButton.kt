@@ -19,11 +19,12 @@ fun AppIconButton(
     icon: ImageVector,
     title: String,
     modifier: Modifier = Modifier,
+    shortcut: String? = null,
     onClick: () -> Unit,
 ) {
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(title) } },
+        tooltip = { PlainTooltip { Text(if (shortcut == null) title else "$title  ·  $shortcut") } },
         state = rememberTooltipState(),
     ) { IconButton(onClick = onClick) { Icon(icon, contentDescription = title, modifier) } }
 }

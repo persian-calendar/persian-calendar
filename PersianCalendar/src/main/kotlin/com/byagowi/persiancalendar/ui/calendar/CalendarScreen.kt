@@ -35,6 +35,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -116,10 +117,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
@@ -520,31 +527,42 @@ fun SharedTransitionScope.CalendarScreen(
             }
         }
 
+    val keyboardFocus = remember { FocusRequester() }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    var keyboardSearch by remember { mutableStateOf(false) }
+    if (!isYearView && !isInSearch && !isAddEventBoxEnabled && isCalendarPagerVisible) {
+        CalendarShortcuts(rtl)
+        LaunchedEffect(Unit) { keyboardFocus.requestFocus() }
+    }
     Scaffold(
-        modifier = calendarModifier.onKeyEvent { keyEvent ->
-            !isYearView && keyEvent.type == KeyEventType.KeyDown && when (keyEvent.key) {
-                Key.W -> {
-                    navigateToWeek(selectedDay)
-                    true
+        modifier = calendarModifier.onKeyEvent { event ->
+            if (event.type != KeyEventType.KeyDown || event.nativeKeyEvent.repeatCount > 0 || isYearView || isAddEventBoxEnabled ||
+                event.isAltPressed || event.isMetaPressed || event.isShiftPressed
+            ) return@onKeyEvent false
+            if (isInSearch) {
+                if (event.key != Key.Escape) return@onKeyEvent false
+                isInSearch = false
+            } else if (event.isCtrlPressed) {
+                when (event.key) {
+                    Key.F -> {
+                        keyboardSearch = true
+                        isInSearch = true
+                    }
+                    Key.T -> {
+                        yearViewCalendar = null
+                        bringDay(today, false, false)
+                    }
+                    Key.N -> addEvent(AddEventData.fromJdn(selectedDay))
+                    else -> return@onKeyEvent false
                 }
-
-                Key.M -> {
-                    navigateToMonthView(selectedDay)
-                    true
-                }
-
-                Key.Y -> {
-                    isYearView = true
-                    true
-                }
-
-                Key.A -> {
-                    navigateToSchedule(selectedDay)
-                    true
-                }
-
-                else -> false
+            } else when (event.key) {
+                Key.W -> navigateToWeek(selectedDay)
+                Key.M -> navigateToMonthView(selectedDay)
+                Key.Y -> isYearView = true
+                Key.A -> navigateToSchedule(selectedDay)
+                else -> return@onKeyEvent false
             }
+            true
         },
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -564,6 +582,7 @@ fun SharedTransitionScope.CalendarScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     if (isInSearchValue) Search(
+                        requestFocus = keyboardSearch,
                         coroutineScope = coroutineScope,
                         closeSearch = { isInSearch = false },
                         today = today,
@@ -588,7 +607,10 @@ fun SharedTransitionScope.CalendarScreen(
                         openNavigationRail = openNavigationRail,
                         swipeUpActions = swipeUpActions,
                         swipeDownActions = swipeDownActions,
-                        openSearch = { isInSearch = true },
+                        openSearch = {
+                            keyboardSearch = false
+                            isInSearch = true
+                        },
                         yearViewLazyListState = yearViewLazyListState,
                         yearViewScale = yearViewScale,
                         isYearView = isYearView,
@@ -757,15 +779,32 @@ fun SharedTransitionScope.CalendarScreen(
                         addEvent = addEvent,
                         suggestedPagerSize = pagerSize,
                         navigateToWeek = navigateToWeek,
-                        modifier = pagerModifier.detectSwipe {
-                            { isUp: Boolean ->
-                                when {
-                                    isUp -> swipeUpActions[preferredSwipeUpAction]
-                                    !isUp -> swipeDownActions[preferredSwipeDownAction]
-                                    else -> null
-                                }?.invoke()
+                        modifier = pagerModifier
+                            .focusRequester(keyboardFocus)
+                            .onKeyEvent { event ->
+                                if (event.type != KeyEventType.KeyDown || !event.nativeKeyEvent.hasNoModifiers() ||
+                                    isInSearch || isAddEventBoxEnabled
+                                ) return@onKeyEvent false
+                                val anchor = if (selectedDay.pagerMonthsDistance() == -selectedMonthOffset) {
+                                    selectedDay
+                                } else Jdn(mainCalendar.getMonthStartFromMonthsDistance(today, selectedMonthOffset))
+                                val target = keyboardDay(event.key, rtl, anchor, mainCalendar)
+                                    ?: return@onKeyEvent false
+                                if (applyOffset(target.pagerMonthsDistance()) in 0 until calendarPagerState.pageCount) {
+                                    bringDay(target, true, false)
+                                }
+                                true
                             }
-                        },
+                            .focusable()
+                            .detectSwipe {
+                                { isUp: Boolean ->
+                                    when {
+                                        isUp -> swipeUpActions[preferredSwipeUpAction]
+                                        !isUp -> swipeDownActions[preferredSwipeDownAction]
+                                        else -> null
+                                    }?.invoke()
+                                }
+                            },
                     )
 
                     if (usePanes) Row {
@@ -1268,6 +1307,7 @@ private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
 
 @Composable
 private fun Search(
+    requestFocus: Boolean,
     coroutineScope: CoroutineScope,
     closeSearch: () -> Unit,
     today: Jdn,
@@ -1306,8 +1346,11 @@ private fun Search(
         }
     }
 
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(requestFocus) { if (requestFocus) focusRequester.requestFocus() }
     val inputField = @Composable {
         SearchBarDefaults.InputField(
+                modifier = Modifier.focusRequester(focusRequester),
             onSearch = {},
             textFieldState = textFieldState,
             searchBarState = searchBarState,
@@ -1640,7 +1683,10 @@ private fun SharedTransitionScope.Toolbar(
             }
 
             AnimatedVisibility(!isYearView) {
-                TodayActionButton(selectedMonthOffset != 0 || isHighlighted || isAddEventBoxEnabled) {
+                TodayActionButton(
+                    visible = selectedMonthOffset != 0 || isHighlighted || isAddEventBoxEnabled,
+                    shortcut = if (isAddEventBoxEnabled) null else "Ctrl+T",
+                ) {
                     if (isAddEventBoxEnabled) onAddEventBoxEnabledChange(false) else {
                         onYearViewCalendarChange(null)
                         bringDay(today, false, false)
@@ -1651,6 +1697,7 @@ private fun SharedTransitionScope.Toolbar(
                 AppIconButton(
                     icon = searchIcon,
                     title = stringResource(Res.string.search_in_events),
+                    shortcut = "Ctrl+F",
                     onClick = openSearch,
                 )
             }
