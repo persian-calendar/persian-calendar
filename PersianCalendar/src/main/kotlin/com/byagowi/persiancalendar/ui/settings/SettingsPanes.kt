@@ -25,18 +25,21 @@ import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 import androidx.navigation3.ui.NavDisplay
+import androidx.window.layout.FoldingFeature
+import com.byagowi.persiancalendar.ui.utils.FoldPanes
 
 private enum class Pane { Categories, Options }
 
 @Composable
 internal fun SettingsPanes(
+    fold: FoldingFeature?,
     pagerState: PagerState,
     selectTab: (Int) -> Unit,
     options: @Composable () -> Unit,
 ) {
     NavDisplay(
         backStack = Pane.entries,
-        sceneStrategies = listOf(SettingsStrategy),
+        sceneStrategies = listOf(SettingsStrategy(fold)),
         // Both panes are one destination. The outer NavDisplay owns Back.
         onBack = {},
         entryProvider = { pane ->
@@ -70,16 +73,23 @@ internal fun SettingsPanes(
     )
 }
 
-private object SettingsStrategy : SceneStrategy<Pane> {
+private data class SettingsStrategy(val fold: FoldingFeature?) : SceneStrategy<Pane> {
     override fun SceneStrategyScope<Pane>.calculateScene(entries: List<NavEntry<Pane>>): Scene<Pane>? =
-        if (entries.size == 2) SettingsScene(entries) else null
+        if (entries.size == 2) SettingsScene(entries, fold) else null
 }
 
-private data class SettingsScene(override val entries: List<NavEntry<Pane>>) : Scene<Pane> {
+private data class SettingsScene(
+    override val entries: List<NavEntry<Pane>>,
+    val fold: FoldingFeature?,
+) : Scene<Pane> {
     override val key = Pane.Categories
     override val previousEntries = emptyList<NavEntry<Pane>>()
     override val content: @Composable () -> Unit = {
-        Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+        if (fold != null) FoldPanes(
+            fold = fold,
+            first = { entries.first().Content() },
+            second = { entries.last().Content() },
+        ) else Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
             Box(Modifier.width(288.dp)) { entries.first().Content() }
             Box(Modifier.weight(1f)) { entries.last().Content() }
         }

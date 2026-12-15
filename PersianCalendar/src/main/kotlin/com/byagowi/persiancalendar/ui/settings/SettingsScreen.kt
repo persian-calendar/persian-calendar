@@ -147,6 +147,7 @@ import com.byagowi.persiancalendar.ui.theme.appDialogProperties
 import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.ui.utils.isLandscape
+import com.byagowi.persiancalendar.ui.utils.rememberSeparatingFold
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.logException
@@ -216,7 +217,8 @@ fun SharedTransitionScope.SettingsScreen(
             val coroutineScope = rememberCoroutineScope()
 
             val listStates = SettingsTab.entries.map { rememberLazyListState() }
-            val expanded = LocalWindowInfo.current.containerDpSize.width >= 840.dp
+            val fold = rememberSeparatingFold()
+            val expanded = fold != null || LocalWindowInfo.current.containerDpSize.width >= 840.dp
             val selectTab: (Int) -> Unit = { index ->
                 coroutineScope.launch {
                     if (expanded) pagerState.scrollToPage(index)
@@ -258,6 +260,7 @@ fun SharedTransitionScope.SettingsScreen(
 
             if (expanded) {
                 SettingsPanes(
+                    fold = fold,
                     pagerState = pagerState,
                     selectTab = selectTab,
                     options = { Options() },

@@ -34,8 +34,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -146,6 +146,7 @@ import androidx.compose.ui.text.lerp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
@@ -261,11 +262,13 @@ import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
+import com.byagowi.persiancalendar.ui.utils.FoldPanes
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
 import com.byagowi.persiancalendar.ui.utils.expandedSearchTopGradient
 import com.byagowi.persiancalendar.ui.utils.materialCornerExtraLargeNoBottomEnd
 import com.byagowi.persiancalendar.ui.utils.materialCornerExtraLargeTop
+import com.byagowi.persiancalendar.ui.utils.rememberSeparatingFold
 import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
 import com.byagowi.persiancalendar.utils.AddEventData
 import com.byagowi.persiancalendar.utils.addEvent
@@ -327,7 +330,8 @@ fun SharedTransitionScope.CalendarScreen(
     var addAction by remember { mutableStateOf({}) }
     val addEvent = addEvent(deviceCalendarEventsCache::refresh, snackbarHostState)
     val viewEvent = viewEvent(deviceCalendarEventsCache::refresh)
-    val usePanes = LocalWindowInfo.current.containerDpSize.useCalendarPanes
+    val fold = rememberSeparatingFold()
+    val usePanes = fold != null || LocalWindowInfo.current.containerDpSize.useCalendarPanes
 
     val density = LocalDensity.current
 
@@ -765,7 +769,7 @@ fun SharedTransitionScope.CalendarScreen(
                     )
 
                     @Composable
-                    fun CalendarPager(pagerModifier: Modifier) = CalendarPager(
+                    fun CalendarPager(pagerModifier: Modifier, size: DpSize = pagerSize) = CalendarPager(
                         selectedDay = selectedDay,
                         isHighlighted = isHighlighted,
                         deviceCalendarEventsCache = deviceCalendarEventsCache,
@@ -777,7 +781,7 @@ fun SharedTransitionScope.CalendarScreen(
                         calendarPagerState = calendarPagerState,
                         yearViewCalendar = yearViewCalendar,
                         addEvent = addEvent,
-                        suggestedPagerSize = pagerSize,
+                        suggestedPagerSize = size,
                         navigateToWeek = navigateToWeek,
                         modifier = pagerModifier
                             .focusRequester(keyboardFocus)
@@ -807,7 +811,17 @@ fun SharedTransitionScope.CalendarScreen(
                             },
                     )
 
-                    if (usePanes) Row {
+                    if (fold != null) FoldPanes(
+                        fold = fold,
+                        first = {
+                            BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                                val width = this.maxWidth.coerceAtMost(560.dp)
+                                val height = (this.maxHeight - bottomPadding).coerceIn(0.dp, width)
+                                CalendarPager(Modifier.size(width, height), DpSize(width, height))
+                            }
+                        },
+                        second = { ScreenSurface { Details(Modifier.fillMaxSize()) } },
+                    ) else if (usePanes) Row {
                         CalendarPager(pagerModifier = Modifier.size(pagerSize))
                         ScreenSurface(
                             shape = materialCornerExtraLargeNoBottomEnd(),

@@ -34,6 +34,7 @@ spotless = "8.12.0"
 [libraries]
 agp = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "androidx-activity" }
+androidx-window = { group = "androidx.window", name = "window", version = "1.5.0" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidx-core" }
 androidx-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "nav3-core" }
 androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "nav3-core" }

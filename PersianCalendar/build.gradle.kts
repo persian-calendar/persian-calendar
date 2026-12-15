@@ -163,6 +163,7 @@ dependencies {
 
     // Google/JetBrains
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.window)
     implementation(libs.bundles.lifecycle)
     implementation(libs.browser)
     implementation(libs.work.manager.ktx)
