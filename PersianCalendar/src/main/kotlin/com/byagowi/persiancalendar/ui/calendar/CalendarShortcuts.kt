@@ -36,6 +36,7 @@ internal fun keyboardDay(key: Key, rtl: Boolean, day: Jdn, calendar: Calendar): 
         val last = calendar.getMonthLength(month.year, month.month)
         Jdn(month) + ((day on calendar).dayOfMonth.coerceAtMost(last) - 1)
     }
+
     else -> null
 }
 
@@ -54,18 +55,31 @@ internal fun CalendarShortcuts(rtl: Boolean) {
         Key.M to month,
         Key.Y to stringResource(Res.string.year_view),
         Key.A to stringResource(Res.string.schedule),
-        Key.DirectionLeft to stringResource(if (rtl) Res.string.next_x else Res.string.previous_x, day),
-        Key.DirectionRight to stringResource(if (rtl) Res.string.previous_x else Res.string.next_x, day),
+        Key.DirectionLeft to stringResource(
+            if (rtl) Res.string.next_x else Res.string.previous_x,
+            day,
+        ),
+        Key.DirectionRight to stringResource(
+            if (rtl) Res.string.previous_x else Res.string.next_x,
+            day,
+        ),
         Key.DirectionUp to stringResource(Res.string.previous_x, week),
         Key.DirectionDown to stringResource(Res.string.next_x, week),
         Key.PageUp to stringResource(Res.string.previous_x, month),
         Key.PageDown to stringResource(Res.string.next_x, month),
     )
     DisposableEffect(activity, title, labels) {
-        val group = KeyboardShortcutGroup(title, labels.map { (key, label) ->
-            val ctrl = key == Key.F || key == Key.T || key == Key.N
-            KeyboardShortcutInfo(label, key.nativeKeyCode, if (ctrl) KeyEvent.META_CTRL_ON else 0)
-        })
+        val group = KeyboardShortcutGroup(
+            title,
+            labels.map { (key, label) ->
+                val ctrl = key == Key.F || key == Key.T || key == Key.N
+                KeyboardShortcutInfo(
+                    label,
+                    key.nativeKeyCode,
+                    if (ctrl) KeyEvent.META_CTRL_ON else 0,
+                )
+            },
+        )
         activity.calendarShortcuts = group
         onDispose { if (activity.calendarShortcuts === group) activity.calendarShortcuts = null }
     }

@@ -18,7 +18,12 @@ class AlarmWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         val intendedTime = inputData.getLong(KEY_EXTRA_PRAYER_TIME, 0).takeIf { it != 0L }
         debugLog("Alarms: WorkManager for $key")
         val prayerDay = inputData.getLong(KEY_EXTRA_PRAYER_DAY, 0L).takeIf { it != 0L }?.let(::Jdn)
-        startAthan(applicationContext, PrayTime.fromName(key) ?: PrayTime.FAJR, intendedTime, prayerDay)
+        startAthan(
+            applicationContext,
+            PrayTime.fromName(key) ?: PrayTime.FAJR,
+            intendedTime,
+            prayerDay,
+        )
         Result.success()
     }
 }

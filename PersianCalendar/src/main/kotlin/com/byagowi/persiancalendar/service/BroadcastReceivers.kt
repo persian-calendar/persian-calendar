@@ -54,7 +54,8 @@ class BroadcastReceivers : BroadcastReceiver() {
                 val key = PrayTime.fromName(intent.getStringExtra(KEY_EXTRA_PRAYER)) ?: return
                 val intendedTime = intent.getLongExtra(KEY_EXTRA_PRAYER_TIME, 0).takeIf { it != 0L }
                 debugLog("Alarms: AlarmManager for $key")
-                val prayerDay = intent.getLongExtra(KEY_EXTRA_PRAYER_DAY, 0L).takeIf { it != 0L }?.let(::Jdn)
+                val prayerDay =
+                    intent.getLongExtra(KEY_EXTRA_PRAYER_DAY, 0L).takeIf { it != 0L }?.let(::Jdn)
                 startAthan(context, key, intendedTime, prayerDay)
             }
 

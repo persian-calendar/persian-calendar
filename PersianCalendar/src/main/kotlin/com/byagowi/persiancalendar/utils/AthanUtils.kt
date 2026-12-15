@@ -79,7 +79,10 @@ fun startAthan(context: Context, prayTime: PrayTime, intendedTime: Long?, prayer
     // skips if already called through either WorkManager or AlarmManager
     val day = prayerDay ?: Jdn.today()
     val delivered = context.getSharedPreferences("delivered-prayers", Context.MODE_PRIVATE)
-    if (claimPrayer(delivered, context.preferences, prayTime, day)) startAthanBody(context, prayTime)
+    if (claimPrayer(delivered, context.preferences, prayTime, day)) startAthanBody(
+        context,
+        prayTime,
+    )
 }
 
 @Synchronized
@@ -87,7 +90,10 @@ internal fun claimPrayer(
     delivered: SharedPreferences, previous: SharedPreferences, prayer: PrayTime, day: Jdn,
 ): Boolean {
     if (delivered.getJdnOrNull(prayer.name) == day) return false
-    if (prayer.name !in delivered && previous.getString(LAST_PLAYED_ATHAN_KEY, null) == prayer.name &&
+    if (prayer.name !in delivered && previous.getString(
+            LAST_PLAYED_ATHAN_KEY,
+            null,
+        ) == prayer.name &&
         previous.getJdnOrNull(LAST_PLAYED_ATHAN_JDN) == day
     ) return false
     delivered.edit { putJdn(prayer.name, day) }
@@ -114,8 +120,9 @@ fun scheduleAlarms(context: Context) {
     val previousSlots = scheduleState.getStringSet("slots", null)
         ?: PrayTime.entries.indices.map(Int::toString).toSet()
     val scheduledSlots = mutableSetOf<String>()
-    val athanGap = (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull().validAthanGap()
-        ?: .0).minutes.inWholeMilliseconds
+    val athanGap =
+        (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull().validAthanGap()
+            ?: .0).minutes.inWholeMilliseconds
 
     val location = coordinates
     val now = GregorianCalendar()
@@ -154,7 +161,13 @@ fun scheduleAlarms(context: Context) {
     }
 }
 
-private fun scheduleAlarm(context: Context, prayTime: PrayTime, timeInMillis: Long, i: Int, prayerDay: Jdn) {
+private fun scheduleAlarm(
+    context: Context,
+    prayTime: PrayTime,
+    timeInMillis: Long,
+    i: Int,
+    prayerDay: Jdn,
+) {
     val remainedMillis = timeInMillis - System.currentTimeMillis()
     debugLog("Alarms: $prayTime in ${remainedMillis / 60000} minutes")
     if (remainedMillis < 0) return // Don't set alarm in past

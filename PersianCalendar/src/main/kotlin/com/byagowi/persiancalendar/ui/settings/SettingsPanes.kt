@@ -66,6 +66,7 @@ internal fun SettingsPanes(
                             )
                         }
                     }
+
                     Pane.Options -> options()
                 }
             }
@@ -89,7 +90,11 @@ private data class SettingsScene(
             fold = fold,
             first = { entries.first().Content() },
             second = { entries.last().Content() },
-        ) else Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+        ) else Row(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+        ) {
             Box(Modifier.width(288.dp)) { entries.first().Content() }
             Box(Modifier.weight(1f)) { entries.last().Content() }
         }

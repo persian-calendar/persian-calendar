@@ -289,7 +289,8 @@ private class EventsViewFactory(
                 if (instant > now) prayer to instant else null
             }.minByOrNull { it.second }?.first
             if (next != null) {
-                val title = prayTimesTitles[next].orEmpty() + spacedColon + times[next].toFormattedString()
+                val title =
+                    prayTimesTitles[next].orEmpty() + spacedColon + times[next].toFormattedString()
                 return NextTime(title, next.tint.toArgb())
             }
             date.add(GregorianCalendar.DAY_OF_MONTH, 1)

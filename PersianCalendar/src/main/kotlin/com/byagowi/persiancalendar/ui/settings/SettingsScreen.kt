@@ -225,6 +225,7 @@ fun SharedTransitionScope.SettingsScreen(
                     else pagerState.animateScrollToPage(index)
                 }
             }
+
             @Composable
             fun Options() {
                 ScreenSurface {

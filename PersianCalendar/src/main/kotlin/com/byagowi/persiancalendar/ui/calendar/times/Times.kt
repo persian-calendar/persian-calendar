@@ -83,7 +83,12 @@ fun SharedTransitionScope.Times(
                     AnimatedContent(
                         targetState = buildString {
                             if ((anyAthanEnabled || isExpanded) && language.isPersian && prayTime.isAthan) {
-                                append(stringResource(Res.string.prayer_athan, stringResource(prayTime.stringRes)))
+                                append(
+                                    stringResource(
+                                        Res.string.prayer_athan,
+                                        stringResource(prayTime.stringRes),
+                                    ),
+                                )
                             } else append(stringResource(prayTime.stringRes))
                         },
                         transitionSpec = appCrossfadeSpec,

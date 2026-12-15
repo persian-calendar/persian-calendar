@@ -31,7 +31,11 @@ import com.byagowi.persiancalendar.utils.update
 class MainActivity : BaseActivity() {
     internal var calendarShortcuts: KeyboardShortcutGroup? = null
 
-    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+    override fun onProvideKeyboardShortcuts(
+        data: MutableList<KeyboardShortcutGroup>,
+        menu: Menu?,
+        deviceId: Int,
+    ) {
         super.onProvideKeyboardShortcuts(data, menu, deviceId)
         calendarShortcuts?.let(data::add)
     }

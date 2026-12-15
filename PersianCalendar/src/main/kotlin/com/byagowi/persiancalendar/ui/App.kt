@@ -132,7 +132,12 @@ import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun App(intentStartDestination: String?, initialJdn: Jdn? = null, newIntentCount: Int = 0, finish: () -> Unit) {
+fun App(
+    intentStartDestination: String?,
+    initialJdn: Jdn? = null,
+    newIntentCount: Int = 0,
+    finish: () -> Unit,
+) {
     // Keep the launch destination and at most one other top-level section in Back history.
     val sections = rememberNavBackStack(Screen.fromName(intentStartDestination))
     val roots = remember(sections.first()) {

@@ -319,7 +319,8 @@ private fun TimeZones(
     }
     val difference = run {
         val distance =
-            (secondTimeZone?.getOffset(clock.longValue) ?: 0).milliseconds - (firstTimeZone?.getOffset(clock.longValue)
+            (secondTimeZone?.getOffset(clock.longValue)
+                ?: 0).milliseconds - (firstTimeZone?.getOffset(clock.longValue)
                 ?: 0).milliseconds
         Clock(abs(distance.inWholeMinutes / 60.0)).asRemainingTime(LocalResources.current)
     }
@@ -474,7 +475,8 @@ private fun QrCode(
 
     @Composable
     fun Qr() {
-        val fits = remember(input) { input.length <= 2953 && input.encodeToByteArray().size <= 2953 }
+        val fits =
+            remember(input) { input.length <= 2953 && input.encodeToByteArray().size <= 2953 }
         LaunchedEffect(fits) { onCapacityChange(fits) }
         if (fits) Crossfade(targetState = input) { text ->
             QrView(text, onShareActionChange = onShareActionChange)
@@ -755,7 +757,8 @@ private fun TimeZoneClock(
                     onTimeZoneChange(zones[it])
                 },
                 label = {
-                    val hoursFraction = (zones[it].getOffset(clock.longValue)).milliseconds / 1.hours
+                    val hoursFraction =
+                        (zones[it].getOffset(clock.longValue)).milliseconds / 1.hours
                     val [h, m] = Clock(abs(hoursFraction)).toHoursAndMinutesPair()
                     val sign = if (hoursFraction < 0) "-" else "+"
                     val offset = "%s%02d:%02d".format(Locale.ENGLISH, sign, h, m)

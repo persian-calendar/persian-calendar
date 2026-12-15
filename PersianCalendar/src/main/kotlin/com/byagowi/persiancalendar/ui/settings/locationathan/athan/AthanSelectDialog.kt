@@ -107,12 +107,22 @@ fun AthanSelectDialog(
                         ?: return@runCatching null
                     val target = File(directory, "custom-athan.audio")
                     val title = getFileName(context, uri).orEmpty()
-                    val storedUri = FileProvider.getUriForFile(context, "${context.packageName}.provider", target)
-                    val input = context.contentResolver.openInputStream(uri) ?: return@runCatching null
+                    val storedUri = FileProvider.getUriForFile(
+                        context,
+                        "${context.packageName}.provider",
+                        target,
+                    )
+                    val input =
+                        context.contentResolver.openInputStream(uri) ?: return@runCatching null
                     input.use {
                         importFileAtomically(
                             it, target, 32L * 1024 * 1024,
-                            replace = { staged, destination -> Os.rename(staged.path, destination.path) },
+                            replace = { staged, destination ->
+                                Os.rename(
+                                    staged.path,
+                                    destination.path,
+                                )
+                            },
                             validate = { staged -> staged.length() > 0 },
                         ).getOrThrow()
                     }

@@ -32,9 +32,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -116,9 +116,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -552,10 +552,12 @@ fun SharedTransitionScope.CalendarScreen(
                         keyboardSearch = true
                         isInSearch = true
                     }
+
                     Key.T -> {
                         yearViewCalendar = null
                         bringDay(today, false, false)
                     }
+
                     Key.N -> addEvent(AddEventData.fromJdn(selectedDay))
                     else -> return@onKeyEvent false
                 }
@@ -769,52 +771,60 @@ fun SharedTransitionScope.CalendarScreen(
                     )
 
                     @Composable
-                    fun CalendarPager(pagerModifier: Modifier, size: DpSize = pagerSize) = CalendarPager(
-                        selectedDay = selectedDay,
-                        isHighlighted = isHighlighted,
-                        deviceCalendarEventsCache = deviceCalendarEventsCache,
-                        changeSelectedDay = { day: Jdn ->
-                            isHighlighted = true
-                            selectedDay = day
-                        },
-                        today = today,
-                        calendarPagerState = calendarPagerState,
-                        yearViewCalendar = yearViewCalendar,
-                        addEvent = addEvent,
-                        suggestedPagerSize = size,
-                        navigateToWeek = navigateToWeek,
-                        modifier = pagerModifier
-                            .focusRequester(keyboardFocus)
-                            .onKeyEvent { event ->
-                                if (event.type != KeyEventType.KeyDown || !event.nativeKeyEvent.hasNoModifiers() ||
-                                    isInSearch || isAddEventBoxEnabled
-                                ) return@onKeyEvent false
-                                val anchor = if (selectedDay.pagerMonthsDistance() == -selectedMonthOffset) {
-                                    selectedDay
-                                } else Jdn(mainCalendar.getMonthStartFromMonthsDistance(today, selectedMonthOffset))
-                                val target = keyboardDay(event.key, rtl, anchor, mainCalendar)
-                                    ?: return@onKeyEvent false
-                                if (applyOffset(target.pagerMonthsDistance()) in 0 until calendarPagerState.pageCount) {
-                                    bringDay(target, true, false)
-                                }
-                                true
-                            }
-                            .focusable()
-                            .detectSwipe {
-                                { isUp: Boolean ->
-                                    when {
-                                        isUp -> swipeUpActions[preferredSwipeUpAction]
-                                        !isUp -> swipeDownActions[preferredSwipeDownAction]
-                                        else -> null
-                                    }?.invoke()
-                                }
+                    fun CalendarPager(pagerModifier: Modifier, size: DpSize = pagerSize) =
+                        CalendarPager(
+                            selectedDay = selectedDay,
+                            isHighlighted = isHighlighted,
+                            deviceCalendarEventsCache = deviceCalendarEventsCache,
+                            changeSelectedDay = { day: Jdn ->
+                                isHighlighted = true
+                                selectedDay = day
                             },
-                    )
+                            today = today,
+                            calendarPagerState = calendarPagerState,
+                            yearViewCalendar = yearViewCalendar,
+                            addEvent = addEvent,
+                            suggestedPagerSize = size,
+                            navigateToWeek = navigateToWeek,
+                            modifier = pagerModifier
+                                .focusRequester(keyboardFocus)
+                                .onKeyEvent { event ->
+                                    if (event.type != KeyEventType.KeyDown || !event.nativeKeyEvent.hasNoModifiers() || isInSearch || isAddEventBoxEnabled) return@onKeyEvent false
+                                    val anchor =
+                                        if (selectedDay.pagerMonthsDistance() == -selectedMonthOffset) {
+                                            selectedDay
+                                        } else Jdn(
+                                            mainCalendar.getMonthStartFromMonthsDistance(
+                                                today,
+                                                selectedMonthOffset,
+                                            ),
+                                        )
+                                    val target = keyboardDay(event.key, rtl, anchor, mainCalendar)
+                                        ?: return@onKeyEvent false
+                                    if (applyOffset(target.pagerMonthsDistance()) in 0..<calendarPagerState.pageCount) {
+                                        bringDay(target, true, false)
+                                    }
+                                    true
+                                }
+                                .focusable()
+                                .detectSwipe {
+                                    { isUp: Boolean ->
+                                        when {
+                                            isUp -> swipeUpActions[preferredSwipeUpAction]
+                                            !isUp -> swipeDownActions[preferredSwipeDownAction]
+                                            else -> null
+                                        }?.invoke()
+                                    }
+                                },
+                        )
 
                     if (fold != null) FoldPanes(
                         fold = fold,
                         first = {
-                            BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                            BoxWithConstraints(
+                                Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.TopCenter,
+                            ) {
                                 val width = this.maxWidth.coerceAtMost(560.dp)
                                 val height = (this.maxHeight - bottomPadding).coerceIn(0.dp, width)
                                 CalendarPager(Modifier.size(width, height), DpSize(width, height))
@@ -1364,7 +1374,7 @@ private fun Search(
     LaunchedEffect(requestFocus) { if (requestFocus) focusRequester.requestFocus() }
     val inputField = @Composable {
         SearchBarDefaults.InputField(
-                modifier = Modifier.focusRequester(focusRequester),
+            modifier = Modifier.focusRequester(focusRequester),
             onSearch = {},
             textFieldState = textFieldState,
             searchBarState = searchBarState,
@@ -1418,7 +1428,8 @@ private fun Search(
                                 targetState = it.title,
                                 transitionSpec = appCrossfadeSpec,
                             ) { title ->
-                                val titleDirection = title.directionality ?: LocalLayoutDirection.current
+                                val titleDirection =
+                                    title.directionality ?: LocalLayoutDirection.current
                                 CompositionLocalProvider(LocalLayoutDirection provides titleDirection) {
                                     Text(
                                         title,

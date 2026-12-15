@@ -290,7 +290,11 @@ internal fun readDeviceEvents(
 }
 
 /** Input is ordered by start time ascending, as requested from the provider. */
-internal inline fun <T> Sequence<T>.rankedMatches(limit: Int, now: Long, begin: (T) -> Long): List<T> {
+internal inline fun <T> Sequence<T>.rankedMatches(
+    limit: Int,
+    now: Long,
+    begin: (T) -> Long,
+): List<T> {
     if (limit <= 0) return emptyList()
     val past = ArrayDeque<T>()
     val upcoming = mutableListOf<T>()

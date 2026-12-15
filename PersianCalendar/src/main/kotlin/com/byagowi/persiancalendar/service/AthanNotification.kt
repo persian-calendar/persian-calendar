@@ -86,8 +86,9 @@ fun startAthanNotification(context: Context, prayTime: PrayTime) {
     }
 
     val prayTimeName = context.getString(prayTime.stringResId).let {
-        val athanGap = (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull().validAthanGap()
-            ?: .0).roundToInt()
+        val athanGap =
+            (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull().validAthanGap()
+                ?: .0).roundToInt()
         if (athanGap <= 0) return@let context.getString(
             com.byagowi.persiancalendar.shared.R.string.prayer_athan, it,
         )

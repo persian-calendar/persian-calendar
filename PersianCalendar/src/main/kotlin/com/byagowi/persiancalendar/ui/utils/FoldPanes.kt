@@ -36,7 +36,10 @@ internal fun rememberSeparatingFold(): FoldingFeature? {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val folds = remember(activity, lifecycle) {
         WindowInfoTracker.getOrCreate(activity).windowLayoutInfo(activity)
-            .map { info -> info.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull { it.isSeparating } }
+            .map { info ->
+                info.displayFeatures.filterIsInstance<FoldingFeature>()
+                    .firstOrNull { it.isSeparating }
+            }
             .flowWithLifecycle(lifecycle)
     }
     return folds.collectAsState(null).value
@@ -49,7 +52,10 @@ internal fun foldSplit(container: Rect, hinge: Rect, vertical: Boolean, rtl: Boo
     val before = if (vertical) hinge.left - container.left else hinge.top - container.top
     val after = if (vertical) container.right - hinge.right else container.bottom - hinge.bottom
     if (before <= 0 || after <= 0) return null
-    return FoldSplit(if (vertical && rtl) after else before, if (vertical) hinge.width else hinge.height)
+    return FoldSplit(
+        if (vertical && rtl) after else before,
+        if (vertical) hinge.width else hinge.height,
+    )
 }
 
 @Composable
@@ -61,23 +67,42 @@ internal fun FoldPanes(
     val vertical = fold.orientation == FoldingFeature.Orientation.VERTICAL
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val density = LocalDensity.current
-    val hinge = fold.bounds.let { Rect(it.left.toFloat(), it.top.toFloat(), it.right.toFloat(), it.bottom.toFloat()) }
+    val hinge = fold.bounds.let {
+        Rect(
+            it.left.toFloat(),
+            it.top.toFloat(),
+            it.right.toFloat(),
+            it.bottom.toFloat(),
+        )
+    }
     var bounds by remember { mutableStateOf(Rect.Zero) }
-    BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned {
-        bounds = Rect(it.positionInWindow(), it.size.toSize())
-    }) {
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .onGloballyPositioned {
+                bounds = Rect(it.positionInWindow(), it.size.toSize())
+            },
+    ) {
         val split = foldSplit(bounds, hinge, vertical, rtl)
         val gap = with(density) { (split?.gap ?: 0f).toDp() }
         val extent = split?.let { with(density) { it.first.toDp() } }
             ?: (if (vertical) maxWidth else maxHeight) / 2
         if (vertical) Row {
-            Box(Modifier.width(extent).clipToBounds()) { first() }
+            Box(Modifier
+                .width(extent)
+                .clipToBounds()) { first() }
             Spacer(Modifier.width(gap))
-            Box(Modifier.weight(1f).clipToBounds()) { second() }
+            Box(Modifier
+                .weight(1f)
+                .clipToBounds()) { second() }
         } else Column {
-            Box(Modifier.height(extent).clipToBounds()) { first() }
+            Box(Modifier
+                .height(extent)
+                .clipToBounds()) { first() }
             Spacer(Modifier.height(gap))
-            Box(Modifier.weight(1f).clipToBounds()) { second() }
+            Box(Modifier
+                .weight(1f)
+                .clipToBounds()) { second() }
         }
     }
 }
