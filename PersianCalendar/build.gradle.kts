@@ -73,9 +73,9 @@ android {
         create("nightly") {
             signingConfig = signingConfigs.getByName("nightly")
             applicationIdSuffix = ".nightly"
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            isMinifyEnabled = true
-            isShrinkResources = true
+            optimization {
+                enable = true
+            }
             buildConfigField("boolean", "DEVELOPMENT", "true")
         }
 
