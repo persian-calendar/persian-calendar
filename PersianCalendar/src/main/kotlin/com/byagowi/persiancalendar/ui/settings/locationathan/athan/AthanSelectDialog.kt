@@ -50,7 +50,6 @@ import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.utils.SettingsHorizontalPaddingItem
 import com.byagowi.persiancalendar.ui.utils.SettingsItemHeight
 import com.byagowi.persiancalendar.ui.utils.getFileName
-import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.getRawUri
 import com.byagowi.persiancalendar.utils.importFileAtomically
 import com.byagowi.persiancalendar.utils.logException
@@ -75,11 +74,8 @@ fun AthanSelectDialog(
         stringResource(Res.string.custom_notification_is_set),
     )
 
-    fun commonDialogCallback(uri: Uri?, action: (Uri) -> (Pair<String, Uri>?)) {
+    fun saveSound(title: String, uri: Uri) {
         onDismissRequest()
-        uri ?: return
-        val [title, uri] = runCatching { action(uri) }.onFailure(logException).getOrNull()
-            .debugAssertNotNull ?: return
         invalidateAthanChannel(context)
         context.preferences.edit {
             putString(PREF_ATHAN_NAME, title)
@@ -88,14 +84,18 @@ fun AthanSelectDialog(
         Toast.makeText(context, customNotificationIsSetTitle, Toast.LENGTH_SHORT)?.show()
     }
 
-    val deviceRingtone = rememberLauncherForActivityResult(PickRingtoneContract()) {
-        commonDialogCallback(it) callback@{ uri ->
-            // If no ringtone has been found better to skip touching preferences store
-            val ringtone = RingtoneManager.getRingtone(context, uri) ?: return@callback null
-            val title: String? = ringtone.getTitle(context)
-            title.orEmpty() to uri
+    val deviceRingtone = rememberLauncherForActivityResult(PickRingtoneContract()) { uri ->
+        if (uri == null) onDismissRequest()
+        else scope.launch {
+            val title = withContext(Dispatchers.IO) {
+                runCatching {
+                    val ringtone = RingtoneManager.getRingtone(context, uri) ?: return@runCatching null
+                    ringtone.getTitle(context).orEmpty()
+                }.onFailure(logException).getOrNull()
+            }
+            if (title == null) showUnsupportedActionToast(context)
+            else saveSound(title, uri)
         }
-        Toast.makeText(context, customNotificationIsSetTitle, Toast.LENGTH_SHORT)?.show()
     }
     val soundFilePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -130,7 +130,7 @@ fun AthanSelectDialog(
                 }.onFailure(logException).getOrNull()
             }
             if (result == null) showUnsupportedActionToast(context)
-            else commonDialogCallback(uri) { result }
+            else saveSound(result.first, result.second)
         }
     }
 
