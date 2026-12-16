@@ -28,6 +28,7 @@ import com.byagowi.persiancalendar.PREF_HOLIDAY_TYPES
 import com.byagowi.persiancalendar.PREF_LAST_APP_VISIT_VERSION
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
+import com.byagowi.persiancalendar.PREF_WIDGET_TEXT_SCALE
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.configureCalendarsAndLoadEvents
@@ -40,6 +41,7 @@ import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.putJdn
 import com.byagowi.persiancalendar.utils.update
+import com.byagowi.persiancalendar.utils.updateAfterWidgetScaleChange
 
 abstract class BaseActivity : ComponentActivity(),
     SharedPreferences.OnSharedPreferenceChangeListener {
@@ -64,6 +66,10 @@ abstract class BaseActivity : ComponentActivity(),
     final override fun onSharedPreferenceChanged(preferences: SharedPreferences?, key: String?) {
         if (this !is MainActivity && !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         ++preferencesUpdateToken_.intValue
+        if (key?.startsWith(PREF_WIDGET_TEXT_SCALE) == true) {
+            updateAfterWidgetScaleChange(this)
+            return
+        }
         when (key) {
             LAST_CHOSEN_TAB_KEY -> return // don't run the expensive update and etc on tab changes
             PREF_CALCULATOR_INPUT -> return // nothing needs to be updated
