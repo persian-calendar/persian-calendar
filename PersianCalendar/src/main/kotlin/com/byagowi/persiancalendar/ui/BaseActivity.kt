@@ -76,15 +76,12 @@ abstract class BaseActivity : ComponentActivity(),
             }
         }
 
-        configureCalendarsAndLoadEvents(this)
         updateStoredPreference(this)
-
-        if (key == PREF_APP_LANGUAGE) {
-            applyAppLanguage(this)
-            loadLanguageResources(this.resources)
-        }
+        if (key == PREF_APP_LANGUAGE) applyAppLanguage(this)
+        configureCalendarsAndLoadEvents(this)
 
         if (when (key) {
+                PREF_APP_LANGUAGE -> true
                 PREF_EASTERN_GREGORIAN_ARABIC_MONTHS -> true
                 PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS -> true
                 PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS -> true
