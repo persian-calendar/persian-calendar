@@ -140,6 +140,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.week_view
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarPagerSize
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.daysTable
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
+import com.byagowi.persiancalendar.ui.calendar.calendarpager.skipZeroWidthPager
 import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
 import com.byagowi.persiancalendar.ui.common.ExpandArrow
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
@@ -494,7 +495,7 @@ fun SharedTransitionScope.WeekScreen(
                                 ),
                                 animatedVisibilityScope = this@AnimatedContent,
                                 boundsTransform = appBoundsTransform,
-                            ),
+                            ).skipZeroWidthPager(),
                             state = dayPagerState,
                             verticalAlignment = Alignment.Top,
                         ) { page ->

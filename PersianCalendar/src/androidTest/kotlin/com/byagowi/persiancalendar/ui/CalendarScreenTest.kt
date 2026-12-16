@@ -1,11 +1,21 @@
 package com.byagowi.persiancalendar.ui
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.ui.calendar.CalendarScreen
+import com.byagowi.persiancalendar.ui.calendar.calendarpager.skipZeroWidthPager
 import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,6 +25,28 @@ class CalendarScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
     private val today = Jdn.today()
+
+    @Test
+    fun zeroWidthPagerDefersPagesUntilVisible() {
+        val width = mutableStateOf(0.dp)
+        val composed = mutableSetOf<Int>()
+        composeTestRule.setContent {
+            NavigationMock {
+                HorizontalPager(
+                    state = rememberPagerState(initialPage = 10) { 20 },
+                    modifier = Modifier.size(width.value, 80.dp).skipZeroWidthPager(),
+                ) { page ->
+                    SideEffect { composed.add(page) }
+                    Spacer(Modifier.size(80.dp))
+                }
+            }
+        }
+        composeTestRule.runOnIdle {
+            assertEquals(emptySet<Int>(), composed)
+            width.value = 80.dp
+        }
+        composeTestRule.runOnIdle { assertEquals(setOf(10), composed) }
+    }
 
     @Test
     fun calendarScreenSmokeTest() {

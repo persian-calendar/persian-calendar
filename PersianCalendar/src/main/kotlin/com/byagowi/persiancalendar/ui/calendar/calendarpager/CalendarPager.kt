@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceAtMost
@@ -56,6 +57,7 @@ fun CalendarPager(
     Box(modifier) {
         HorizontalPager(
             state = calendarPagerState,
+            modifier = Modifier.skipZeroWidthPager(),
             verticalAlignment = Alignment.Top,
         ) { page ->
             val monthStartDate =
@@ -73,6 +75,17 @@ fun CalendarPager(
                 selectedDay,
             )
         }
+    }
+}
+
+// With zero width and no spacing, PagerMeasure can compose every remaining page
+// because each measured page advances the viewport offset by zero.
+internal fun Modifier.skipZeroWidthPager() = layout { measurable, constraints ->
+    if (constraints.maxWidth == 0) {
+        layout(0, constraints.minHeight) {}
+    } else {
+        val pager = measurable.measure(constraints)
+        layout(pager.width, pager.height) { pager.place(0, 0) }
     }
 }
 
