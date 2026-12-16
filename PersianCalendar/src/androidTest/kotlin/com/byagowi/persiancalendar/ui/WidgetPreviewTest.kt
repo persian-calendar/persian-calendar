@@ -1,0 +1,86 @@
+package com.byagowi.persiancalendar.ui
+
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.content.Intent
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.core.content.edit
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import com.byagowi.persiancalendar.PREF_WIDGET_TEXT_SCALE
+import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.global.eventsRepository
+import com.byagowi.persiancalendar.ui.settings.widgetnotification.BaseWidgetConfigurationActivity
+import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetMapConfigurationActivity
+import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetMonthViewConfigurationActivity
+import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetWeekViewConfigurationActivity
+import com.byagowi.persiancalendar.utils.preferences
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertSame
+import org.junit.Test
+
+class WidgetPreviewTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    private fun launch(type: Class<out BaseWidgetConfigurationActivity>) =
+        ActivityScenario.launch<BaseWidgetConfigurationActivity>(
+            Intent(context, type).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId),
+        )
+
+    private fun ActivityScenario<BaseWidgetConfigurationActivity>.awaitPreview(
+        ready: (BaseWidgetConfigurationActivity) -> Boolean,
+    ) = runBlocking {
+        withTimeout(15_000) {
+            var displayed = false
+            while (!displayed) {
+                onActivity { displayed = ready(it) }
+                if (!displayed) delay(50)
+            }
+        }
+    }
+
+    @Test
+    fun monthAndMapPreviewsRender() {
+        val previews = listOf(
+            WidgetMonthViewConfigurationActivity::class.java,
+            WidgetMapConfigurationActivity::class.java,
+        )
+        for (type in previews) {
+            launch(type).use { scenario ->
+                scenario.awaitPreview { it.findViewById<ImageView>(R.id.image)?.drawable != null }
+            }
+        }
+    }
+
+    @Test
+    fun weekPreviewUsesLatestScaleWithoutRebuildingEvents() {
+        val key = PREF_WIDGET_TEXT_SCALE + widgetId
+        val saved = context.preferences.all[key] as? Float
+        context.preferences.edit { putFloat(key, 1f) }
+        try {
+            launch(WidgetWeekViewConfigurationActivity::class.java).use { scenario ->
+                val repository = eventsRepository
+                var originalSize = 0f
+                scenario.awaitPreview {
+                    originalSize = it.findViewById<TextView>(R.id.textWeekDayNumber1)?.textSize ?: 0f
+                    originalSize > 0f
+                }
+                scenario.onActivity {
+                    for (scale in listOf(1.5f, .75f, 2f)) {
+                        context.preferences.edit { putFloat(key, scale) }
+                    }
+                }
+                scenario.awaitPreview {
+                    (it.findViewById<TextView>(R.id.textWeekDayNumber1)?.textSize ?: 0f) > originalSize * 1.6f
+                }
+                assertSame(repository, eventsRepository)
+            }
+        } finally {
+            context.preferences.edit { if (saved == null) remove(key) else putFloat(key, saved) }
+        }
+    }
+}
