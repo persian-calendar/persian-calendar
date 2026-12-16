@@ -1,11 +1,39 @@
 package com.byagowi.persiancalendar
 
+import com.byagowi.persiancalendar.ui.compass.compassDegrees
 import com.byagowi.persiancalendar.ui.compass.isNearToDegree
+import com.byagowi.persiancalendar.ui.compass.smoothAzimuth
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CompassTests {
+    @Test
+    fun invalidHeadingsAreIgnored() {
+        for (invalid in listOf(Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)) {
+            assertNull(compassDegrees(invalid))
+            assertEquals(42f, smoothAzimuth(invalid, 42f))
+        }
+        assertEquals(0, compassDegrees(359.6f))
+        assertEquals(359, compassDegrees(-1f))
+    }
+
+    @Test
+    fun headingCrossesNorthInBothDirections() {
+        assertEquals(359.85f, smoothAzimuth(359f, 0f), .001f)
+        assertEquals(359.3f, smoothAzimuth(1f, 359f), .001f)
+        assertEquals(.7f, smoothAzimuth(359f, 1f), .001f)
+    }
+
+    @Test
+    fun rotatedSensorReadingsConverge() {
+        var heading = 0f
+        repeat(1000) { heading = smoothAzimuth(350f + 270f, heading) }
+        assertEquals(260f, heading, .001f)
+    }
+
     @Test
     fun `isNearToDegree correctness`() {
         assertTrue(isNearToDegree(360f, 1f))

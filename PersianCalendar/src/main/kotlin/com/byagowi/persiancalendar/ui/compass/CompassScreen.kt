@@ -184,7 +184,7 @@ fun SharedTransitionScope.CompassScreen(
                     it.longitude.toFloat(),
                     it.elevation.toFloat(),
                     now,
-                ).declination
+                ).declination.takeIf { it.isFinite() }
             } ?: 0f
         }
     }
@@ -528,27 +528,33 @@ fun SharedTransitionScope.CompassScreen(
 
 @Composable
 private fun Angle(angle: MutableFloatState, declination: Float) {
+    val currentDeclination by rememberUpdatedState(declination)
     val angleToDisplay by remember {
         derivedStateOf {
-            (angle.floatValue + if (showTrueNorth) declination else 0f).roundToInt().mod(360)
+            compassDegrees(angle.floatValue + if (showTrueNorth) currentDeclination else 0f)
         }
     }
     ChangesHapticFeedback { angleToDisplay }
     val context = LocalContext.current
     val angleDisplay = remember { AngleDisplay(context, "0", "888") }
     Canvas(Modifier.fillMaxSize()) {
+        val degrees = angleToDisplay ?: return@Canvas
         angleDisplay.updatePlacement(center.x.roundToInt(), center.y.roundToInt())
-        angleDisplay.draw(drawContext.canvas.nativeCanvas, angleToDisplay.toFloat())
+        angleDisplay.draw(drawContext.canvas.nativeCanvas, degrees.toFloat())
     }
 }
 
+internal fun compassDegrees(angle: Float): Int? =
+    if (angle.isFinite()) angle.roundToInt().mod(360) else null
+
+internal fun smoothAzimuth(input: Float, previous: Float): Float {
+    if (!input.isFinite()) return previous
+    // Follow the shortest arc, including when display rotation pushes input past 360°.
+    val delta = handleAngleWrappingDegrees(input - previous)
+    return (previous + 0.15f * delta).mod(360f)
+}
+
 private abstract class BaseSensorListener : SensorEventListener {
-    /*
-     * time smoothing constant for low-pass filter 0 ≤ alpha ≤ 1 ; a smaller
-     * value basically means more smoothing See:
-     * https://en.wikipedia.org/wiki/Low-pass_filter#Discrete-time_realization
-     */
-    private val alpha = 0.15f
     private var azimuth: Float = 0f
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
@@ -565,16 +571,9 @@ private abstract class BaseSensorListener : SensorEventListener {
         // 0=North, 90=East, 180=South, 270=West
         val angle = if (isStopped) -getDeclination else value + orientation
         if (!isStopped) checkIfA11yAnnounceIsNeeded(angle)
-        azimuth = lowPass(angle, azimuth)
+        azimuth = smoothAzimuth(angle, azimuth)
         setAngle(azimuth)
     }
-
-    /**
-     * https://en.wikipedia.org/wiki/Low-pass_filter#Algorithmic_implementation
-     * https://developer.android.com/reference/android/hardware/SensorEvent.html#values
-     */
-    private fun lowPass(input: Float, output: Float): Float =
-        output + alpha * handleAngleWrappingDegrees(input - output)
 }
 
 private abstract class OrientationSensorListener : BaseSensorListener() {

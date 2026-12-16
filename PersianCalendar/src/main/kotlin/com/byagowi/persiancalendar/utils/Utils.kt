@@ -144,8 +144,14 @@ inline fun handleAngleWrapping(angleChange: Float, pi: Float = Math.PI.toFloat()
 }
 
 @Suppress("NOTHING_TO_INLINE")
-inline fun handleAngleWrappingDegrees(angleChange: Float): Float =
-    handleAngleWrapping(angleChange, 180f)
+inline fun handleAngleWrappingDegrees(angleChange: Float): Float {
+    val delta = angleChange % 360f
+    return when {
+        delta > 180f -> delta - 360f
+        delta < -180f -> delta + 360f
+        else -> delta
+    }
+}
 
 val PrayTime.stringResId
     get() = when (this) {
