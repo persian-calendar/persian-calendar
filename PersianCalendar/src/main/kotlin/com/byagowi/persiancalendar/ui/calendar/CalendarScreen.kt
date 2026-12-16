@@ -225,8 +225,8 @@ import com.byagowi.persiancalendar.ui.astronomy.PlanetaryHoursDialog
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.CalendarPager
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.applyOffset
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarPagerState
-import com.byagowi.persiancalendar.ui.calendar.calendarpager.clampPageNumber
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.homeCalendarPagerSize
+import com.byagowi.persiancalendar.ui.calendar.calendarpager.pageForMonthsDistance
 import com.byagowi.persiancalendar.ui.calendar.reports.prayTimeHtmlReport
 import com.byagowi.persiancalendar.ui.calendar.shiftwork.ShiftWorkDialog
 import com.byagowi.persiancalendar.ui.calendar.times.TimesTab
@@ -316,7 +316,7 @@ fun SharedTransitionScope.CalendarScreen(
     val bringDay: BringDay = { jdn: Jdn, highlight: Boolean, immediate: Boolean ->
         isHighlighted = highlight
         selectedDay = jdn
-        val page = clampPageNumber(applyOffset(jdn.pagerMonthsDistance()))
+        val page = pageForMonthsDistance(jdn.pagerMonthsDistance())
         if (calendarPagerState.currentPage != page) coroutineScope.launch {
             if (immediate) calendarPagerState.scrollToPage(page)
             else calendarPagerState.animateScrollToPage(page)
@@ -728,7 +728,7 @@ fun SharedTransitionScope.CalendarScreen(
                 ) { calendar, monthsDistance ->
                     if (mainCalendar == calendar) coroutineScope.launch {
                         calendarPagerState.scrollToPage(
-                            clampPageNumber(applyOffset(-monthsDistance)),
+                            pageForMonthsDistance(-monthsDistance),
                         )
                     } else {
                         val date = calendar.getMonthStartFromMonthsDistance(

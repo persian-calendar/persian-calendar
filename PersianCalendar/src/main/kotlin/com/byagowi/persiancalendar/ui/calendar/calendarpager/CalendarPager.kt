@@ -113,10 +113,15 @@ typealias CalendarPagerState = PagerState
 
 @Composable
 fun calendarPagerState(initialMonthsDistance: Int): CalendarPagerState =
-    rememberPagerState(initialPage = applyOffset(initialMonthsDistance), pageCount = ::monthsLimit)
+    rememberPagerState(
+        initialPage = pageForMonthsDistance(initialMonthsDistance),
+        pageCount = ::monthsLimit,
+    )
 
 private const val monthsLimit = 5000 // this should be an even number
 
 fun clampPageNumber(pageNumber: Int) = pageNumber.coerceIn(0..<monthsLimit)
 
 fun applyOffset(monthsDistance: Int) = monthsLimit / 2 - monthsDistance
+
+internal fun pageForMonthsDistance(monthsDistance: Int) = clampPageNumber(applyOffset(monthsDistance))
