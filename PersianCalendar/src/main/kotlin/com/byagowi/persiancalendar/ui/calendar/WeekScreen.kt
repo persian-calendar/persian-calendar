@@ -89,6 +89,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
@@ -105,6 +106,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.coerceAtLeast
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.util.lruCache
@@ -1085,14 +1087,15 @@ fun DaysView(
                                 } else 0f).roundToInt(),
                             )
                         }
-                        .size(
-                            with(density) { cellWidthPx.toDp() - 1.dp },
-                            with(density) {
-                                (animatedDuration + if (interaction == Interaction.ExtendUp) {
-                                    offset.y * scale.floatValue - animatedOffset.y
-                                } else 0f).toDp()
-                            },
-                        )
+                        .width(with(density) { cellWidthPx.toDp() - 1.dp })
+                        .layout { measurable, constraints ->
+                            val adjustment = if (interaction == Interaction.ExtendUp) {
+                                offset.y * scale.floatValue - animatedOffset.y
+                            } else 0f
+                            val height = constraints.constrainHeight((animatedDuration + adjustment).roundToInt())
+                            val box = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                            layout(box.width, box.height) { box.place(0, 0) }
+                        }
                         .clickable(
                             indication = null,
                             interactionSource = null,
