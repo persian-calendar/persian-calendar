@@ -1537,11 +1537,10 @@ fun createWeekViewRemoteViews(
 
     remoteViews.setTextViewTextSizeSp(R.id.textDate, 14 * scale)
 
+    val deviceEvents = context.readDaysDeviceEvents(today - 3, 7.days, limit = 750)
     weekDays.forEachIndexed { index, [day, weekDayNameViewId, weekDayNumberViewId] ->
         remoteViews.setTextViewTextSizeSp(weekDayNameViewId, 14 * scale)
         remoteViews.setTextViewTextSizeSp(weekDayNumberViewId, 14 * scale)
-        val baseDate = mainCalendar.getMonthStartFromMonthsDistance(day, 0)
-        val deviceEvents = context.readMonthDeviceEvents(Jdn(baseDate))
         val events = eventsRepository.getEvents(day, deviceEvents)
         val isHoliday = events.any { it.isHoliday } || day.weekDay in weekEnds
 
