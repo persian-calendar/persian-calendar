@@ -180,7 +180,8 @@ private var selectedWidgetTextColor = DEFAULT_SELECTED_WIDGET_TEXT_COLOR
 private var selectedWidgetBackgroundColor = DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR
 
 // Serialize widget rendering, including navigation clicks, so older requests cannot publish last.
-private val updateDispatcher = Dispatchers.IO.limitedParallelism(1)
+// Keep previews and widget updates serialized because they share rendering caches.
+internal val updateDispatcher = Dispatchers.IO.limitedParallelism(1)
 private val updateScope = CoroutineScope(
     SupervisorJob() + updateDispatcher + CoroutineExceptionHandler { _, error -> logException(error) },
 )
