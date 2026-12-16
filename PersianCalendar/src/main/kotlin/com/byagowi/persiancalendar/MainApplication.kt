@@ -1,8 +1,12 @@
 package com.byagowi.persiancalendar
 
+import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Binder
+import android.os.Build
+import android.os.Bundle
 import com.byagowi.persiancalendar.global.initGlobal
 import com.byagowi.persiancalendar.service.BroadcastReceivers
 import com.byagowi.persiancalendar.utils.update
@@ -10,6 +14,9 @@ import com.byagowi.persiancalendar.utils.update
 class MainApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.TIRAMISU) {
+            registerActivityLifecycleCallbacks(DreamActivityGuard)
+        }
         com.byagowi.persiancalendar.utils.isDebugBuild = BuildConfig.DEVELOPMENT
         initGlobal(this) // mostly used for things should be provided in locale level
         update(this, true)
@@ -25,4 +32,30 @@ class MainApplication : Application() {
     }
 
     private val receiver = BroadcastReceivers()
+}
+
+private object DreamActivityGuard : Application.ActivityLifecycleCallbacks {
+    override fun onActivityPreCreated(activity: Activity, savedInstanceState: Bundle?) {
+        if (activity.javaClass.name != "android.service.dreams.DreamActivity") return
+        if (activity.intent.clearRemoteDreamCallback()) activity.finishAndRemoveTask()
+    }
+
+    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+    override fun onActivityStarted(activity: Activity) = Unit
+    override fun onActivityResumed(activity: Activity) = Unit
+    override fun onActivityPaused(activity: Activity) = Unit
+    override fun onActivityStopped(activity: Activity) = Unit
+    override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+    override fun onActivityDestroyed(activity: Activity) = Unit
+}
+
+// Android 13's DreamActivity.onCreate still runs after finish and casts this extra
+// to a local Binder. Keep the extras bundle present and let it read a null callback.
+internal fun Intent.clearRemoteDreamCallback(): Boolean {
+    val extras = extras ?: return false
+    val callback = extras.getBinder("binder") ?: return false
+    if (callback is Binder) return false
+    extras.putBinder("binder", null)
+    replaceExtras(extras)
+    return true
 }
