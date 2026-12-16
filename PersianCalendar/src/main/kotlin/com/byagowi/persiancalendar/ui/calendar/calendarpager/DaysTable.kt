@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -203,6 +204,9 @@ fun daysTable(
                 Animatable(indicatorCenter ?: Offset.Zero, Offset.VectorConverter)
             }
             val animatedRadius = remember { Animatable(if (indicatorCenter == null) 0f else 1f) }
+            val needsOffscreenLayer by remember(animatedRadius) {
+                derivedStateOf { animatedRadius.value != 0f }
+            }
             val cellRipple = cellRippleBase.takeIf {
                 !animatedCenter.isRunning && !animatedRadius.isRunning
             }
@@ -300,7 +304,7 @@ fun daysTable(
                 Modifier
                     .fillMaxSize()
                     .then(
-                        if (animatedRadius.value == 0f) Modifier else {
+                        if (!needsOffscreenLayer) Modifier else {
                             Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
                         },
                     )
