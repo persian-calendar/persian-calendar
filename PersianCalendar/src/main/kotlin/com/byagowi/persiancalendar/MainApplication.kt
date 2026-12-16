@@ -19,6 +19,7 @@ class MainApplication : Application() {
         }
         com.byagowi.persiancalendar.utils.isDebugBuild = BuildConfig.DEVELOPMENT
         initGlobal(this) // mostly used for things should be provided in locale level
+        // The initial background update also schedules alarms for this process.
         update(this, true)
 
         val intentFilter = IntentFilter().apply {

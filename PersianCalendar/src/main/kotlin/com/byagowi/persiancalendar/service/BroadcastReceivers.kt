@@ -43,7 +43,7 @@ class BroadcastReceivers : BroadcastReceiver() {
                 -> finishAfter(update(context, true))
 
             AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED ->
-                rescheduleAlarmsWithExactAccess(context)
+                finishAfter(rescheduleAlarmsWithExactAccess(context))
 
             ADD_EVENT -> runCatching {
                 val addEventIntent = AddEventData.upcoming().asIntent()

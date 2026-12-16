@@ -202,6 +202,14 @@ fun hasAnyWidgetUpdateRecently(): Boolean =
 // 16dp on pre-12, but Android 12 is more, is a bit ugly to have it as a global variable
 private var roundPixelSize = 0f
 
+internal fun rescheduleAlarmsWithExactAccess(context: Context): Job {
+    val app = context.applicationContext
+    return updateScope.launch {
+        // A grant can be revoked before this runs. The same-day update cache must not skip it.
+        if (canScheduleExactAlarms(app)) scheduleAlarms(app)
+    }
+}
+
 fun update(context: Context, updateDate: Boolean): Job {
     val app = context.applicationContext
     return updateScope.launch { performUpdate(app, updateDate) }

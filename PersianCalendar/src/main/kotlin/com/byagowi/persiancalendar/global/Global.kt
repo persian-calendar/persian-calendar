@@ -132,7 +132,6 @@ import com.byagowi.persiancalendar.utils.isIslamicOffsetExpired
 import com.byagowi.persiancalendar.utils.isOldEra
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
-import com.byagowi.persiancalendar.utils.scheduleAlarms
 import com.byagowi.persiancalendar.utils.splitFilterNotEmpty
 import com.byagowi.persiancalendar.utils.stringResId
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
@@ -417,7 +416,6 @@ fun initGlobal(context: Context) {
     applyAppLanguage(context)
     configureCalendarsAndLoadEvents(context)
     loadLanguageResources(context.resources)
-    scheduleAlarms(context)
 }
 
 fun configureCalendarsAndLoadEvents(context: Context) {
