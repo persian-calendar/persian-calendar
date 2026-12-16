@@ -396,6 +396,14 @@ val numericalDatePreferred by numericalDatePreferred_
 private val calendarsTitlesAbbr_ = mutableStateOf(emptyMap<Calendar, String>())
 val calendarsTitlesAbbr by calendarsTitlesAbbr_
 
+private data class EventSettings(
+    val language: Language,
+    val enabledTypes: Set<String>,
+    val islamicOffset: Int,
+    val locales: String,
+)
+
+private var loadedEventSettings: EventSettings? = null
 private val eventsRepository_ = mutableStateOf(EventsRepository.empty())
 val eventsRepository by eventsRepository_
 
@@ -407,16 +415,24 @@ fun initGlobal(context: Context) {
     debugLog("Utils: initGlobal is called")
     updateStoredPreference(context)
     applyAppLanguage(context)
+    configureCalendarsAndLoadEvents(context)
     loadLanguageResources(context.resources)
     scheduleAlarms(context)
-    configureCalendarsAndLoadEvents(context)
 }
 
 fun configureCalendarsAndLoadEvents(context: Context) {
     debugLog("Utils: configureCalendarsAndLoadEvents is called")
     val preferences = context.preferences
-    IslamicDate.islamicOffset = getIslamicCalendarOffset(preferences)
-    eventsRepository_.value = EventsRepository(preferences, language, resources = context.resources)
+    val settings = EventSettings(
+        language,
+        EventsRepository.getEnabledTypes(preferences, language),
+        getIslamicCalendarOffset(preferences),
+        context.resources.configuration.locales.toLanguageTags(),
+    )
+    if (settings == loadedEventSettings) return
+    IslamicDate.islamicOffset = settings.islamicOffset
+    eventsRepository_.value = EventsRepository(settings.enabledTypes, settings.language, context.resources)
+    loadedEventSettings = settings
 }
 
 private fun getIslamicCalendarOffset(preferences: SharedPreferences): Int {
