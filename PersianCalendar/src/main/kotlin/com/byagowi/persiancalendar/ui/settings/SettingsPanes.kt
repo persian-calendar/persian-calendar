@@ -35,7 +35,7 @@ internal fun SettingsPanes(
     fold: FoldingFeature?,
     pagerState: PagerState,
     selectTab: (Int) -> Unit,
-    options: @Composable () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     NavDisplay(
         backStack = Pane.entries,
@@ -67,7 +67,7 @@ internal fun SettingsPanes(
                         }
                     }
 
-                    Pane.Options -> options()
+                    Pane.Options -> content()
                 }
             }
         },

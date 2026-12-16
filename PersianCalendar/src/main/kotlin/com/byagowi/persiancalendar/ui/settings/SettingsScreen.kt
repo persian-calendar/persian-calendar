@@ -259,14 +259,11 @@ fun SharedTransitionScope.SettingsScreen(
                 }
             }
 
-            if (expanded) {
-                SettingsPanes(
-                    fold = fold,
-                    pagerState = pagerState,
-                    selectTab = selectTab,
-                    options = { Options() },
-                )
-            } else {
+            if (expanded) SettingsPanes(
+                fold = fold,
+                pagerState = pagerState,
+                selectTab = selectTab,
+            ) { Options() } else {
                 PrimaryTabRow(
                     selectedTabIndex = pagerState.currentPage,
                     contentColor = LocalContentColor.current,
