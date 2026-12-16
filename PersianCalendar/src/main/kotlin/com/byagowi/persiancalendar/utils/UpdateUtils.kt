@@ -150,6 +150,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
@@ -210,6 +211,18 @@ internal fun rescheduleAlarmsWithExactAccess(context: Context): Job {
     }
 }
 
+private var pendingScaleUpdate: Job? = null
+
+// Preference listeners run on main. Keep the preview live, but coalesce launcher updates.
+internal fun updateAfterWidgetScaleChange(context: Context) {
+    val app = context.applicationContext
+    pendingScaleUpdate?.cancel()
+    pendingScaleUpdate = updateScope.launch {
+        delay(250.milliseconds)
+        performUpdate(app, updateDate = false, force = true)
+    }
+}
+
 fun update(context: Context, updateDate: Boolean): Job {
     val app = context.applicationContext
     return updateScope.launch { performUpdate(app, updateDate) }
@@ -218,9 +231,9 @@ fun update(context: Context, updateDate: Boolean): Job {
 suspend fun updateAndWait(context: Context, updateDate: Boolean) =
     withContext(updateDispatcher) { performUpdate(context.applicationContext, updateDate) }
 
-private fun performUpdate(context: Context, updateDate: Boolean) {
+private fun performUpdate(context: Context, updateDate: Boolean, force: Boolean = false) {
     val now = System.currentTimeMillis()
-    if (!updateDate && (now - latestFiredUpdate).milliseconds < .5.seconds) {
+    if (!force && !updateDate && (now - latestFiredUpdate).milliseconds < .5.seconds) {
         debugLog("UpdateUtils: skip update")
         return
     }
