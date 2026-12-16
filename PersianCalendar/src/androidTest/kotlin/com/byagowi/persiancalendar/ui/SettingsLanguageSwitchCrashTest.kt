@@ -6,12 +6,15 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.global.configureCalendarsAndLoadEvents
+import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.settings.SettingsScreen
 import com.byagowi.persiancalendar.ui.settings.SettingsTab
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.saveLanguage
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,15 +44,21 @@ class SettingsLanguageSwitchCrashTest {
         fun setLanguage(language: Language) {
             composeTestRule.runOnUiThread {
                 context.preferences.saveLanguage(language)
-                configureCalendarsAndLoadEvents(context)
                 updateStoredPreference(context)
+                configureCalendarsAndLoadEvents(context)
+                // Compare before Android delivers any pending locale configuration change.
+                val current = eventsRepository
+                configureCalendarsAndLoadEvents(context)
+                assertSame(current, eventsRepository)
             }
             composeTestRule.waitForIdle()
         }
 
         repeat(2) {
             setLanguage(Language.EN_US)
+            val englishEvents = eventsRepository
             setLanguage(Language.FA)
+            assertNotSame(englishEvents, eventsRepository)
         }
     }
 }
