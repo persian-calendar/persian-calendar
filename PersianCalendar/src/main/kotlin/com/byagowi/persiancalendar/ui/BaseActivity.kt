@@ -36,6 +36,7 @@ import com.byagowi.persiancalendar.global.updateAccessibilityFlows
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.applyLanguageToConfiguration
+import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.putJdn
 import com.byagowi.persiancalendar.utils.update
@@ -104,8 +105,19 @@ abstract class BaseActivity : ComponentActivity(),
         accessibilityService?.addTouchExplorationStateChangeListener(
             touchExplorationStateChangeListener,
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) highContrastTextStateChangeListener?.let {
-            accessibilityService?.addHighContrastTextStateChangeListener(mainExecutor, it)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && accessibilityService != null) {
+            // Some runtimes report API 36 but lack the high contrast listener methods.
+            runCatching {
+                val listener = AccessibilityManager.HighContrastTextStateChangeListener {
+                    accessibilityService.updateAccessibilityFlows()
+                }
+                accessibilityService.addHighContrastTextStateChangeListener(mainExecutor, listener)
+                removeHighContrastListener = {
+                    accessibilityService.removeHighContrastTextStateChangeListener(listener)
+                }
+            }.onFailure(logException).getOrElse {
+                accessibilityService.updateAccessibilityFlows()
+            }
         }
     }
 
@@ -115,9 +127,9 @@ abstract class BaseActivity : ComponentActivity(),
         accessibilityService?.removeTouchExplorationStateChangeListener(
             touchExplorationStateChangeListener,
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) highContrastTextStateChangeListener?.let {
-            accessibilityService?.removeHighContrastTextStateChangeListener(it)
-        }
+        val removeListener = removeHighContrastListener
+        removeHighContrastListener = null
+        runCatching { removeListener?.invoke() }.onFailure(logException)
     }
 
     private val touchExplorationStateChangeListener =
@@ -125,12 +137,7 @@ abstract class BaseActivity : ComponentActivity(),
             getSystemService<AccessibilityManager>()?.updateAccessibilityFlows()
             update(this, true)
         }
-    private val highContrastTextStateChangeListener =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            AccessibilityManager.HighContrastTextStateChangeListener {
-                getSystemService<AccessibilityManager>()?.updateAccessibilityFlows()
-            }
-        } else null
+    private var removeHighContrastListener: (() -> Unit)? = null
 }
 
 private val preferencesUpdateToken_ = mutableIntStateOf(0)
