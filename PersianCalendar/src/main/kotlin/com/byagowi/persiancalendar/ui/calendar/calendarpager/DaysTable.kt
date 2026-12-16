@@ -2,14 +2,12 @@ package com.byagowi.persiancalendar.ui.calendar.calendarpager
 
 import android.widget.Toast
 import androidx.annotation.VisibleForTesting
-import androidx.collection.IntIntPair
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -27,12 +25,11 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
@@ -290,7 +287,15 @@ fun daysTable(
             ) {
                 DayTablePositions()
             }
-            var todayPosition by remember(today) { mutableStateOf<IntIntPair?>(null) }
+            val todayIndex = today - monthStartJdn + startingWeekDay
+            val todayCenter = when {
+                todayIndex !in 0..<daysRowsCount * 7 -> null
+                onlyWeek == null -> if (todayIndex in startingWeekDay..<startingWeekDay + monthLength) {
+                    positionToOffset(todayIndex / 7, todayIndex % 7)
+                } else null
+                onlyWeek == monthStartWeekOfYear + todayIndex / 7 -> positionToOffset(0, todayIndex % 7)
+                else -> null
+            }
             Box(
                 Modifier
                     .fillMaxSize()
@@ -314,8 +319,7 @@ fun daysTable(
                                 holidayFraction = min(holidayFraction, normalizedDistance)
                             }
                             var todayAddition = 0f
-                            todayPosition?.let { [row, column] ->
-                                val center = positionToOffset(row, column)
+                            todayCenter?.let { center ->
                                 drawCircle(
                                     center = center,
                                     color = todayOutlineColor,
@@ -397,9 +401,8 @@ fun daysTable(
                                 )
                             }
                         }
-                        if (previousMonthLength != null || (!isBeforeMonth && !isAfterMonth)) Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = cellsSizeModifier
+                        if (previousMonthLength != null || (!isBeforeMonth && !isAfterMonth)) {
+                            val cellModifier = cellsSizeModifier
                                 .offset(x = pagerArrowSizeAndPadding.dp + cellWidth * column)
                                 .combinedClickable(
                                     indication = cellRipple,
@@ -419,8 +422,7 @@ fun daysTable(
                                             animationSpec = weekNumberAlphaSpec,
                                         ).value else it
                                     },
-                                ),
-                        ) {
+                                )
                             val events = remember(day, eventsRepository, deviceEvents) {
                                 eventsRepository.getEvents(day, deviceEvents)
                             }
@@ -448,37 +450,40 @@ fun daysTable(
                                     secondaryCalendar = secondaryCalendar,
                                 )
                             }
-                            Canvas(cellsSizeModifier) {
-                                drawIntoCanvas { dayPainter.drawDay(it.nativeCanvas) }
-                                if (isToday) todayPosition = IntIntPair(row, column)
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = cellModifier.drawBehind {
+                                    drawIntoCanvas { dayPainter.drawDay(it.nativeCanvas) }
+                                },
+                            ) {
+                                Text(
+                                    text = mainCalendarNumeral.format(
+                                        if (previousMonthLength != null && isBeforeMonth) {
+                                            previousMonthLength - (startingWeekDay - dayOffset) + 1
+                                        } else if (onlyWeek != null && isAfterMonth) {
+                                            dayOffset + 1 - monthLength - startingWeekDay
+                                        } else dayOffset + 1 - startingWeekDay,
+                                    ),
+                                    color = if (isHoliday) holidaysColor else contentColor,
+                                    style = daysStyle,
+                                    modifier = Modifier
+                                        .padding(top = cellHeight / 15)
+                                        .semantics {
+                                            if (isTalkBackEnabled) {
+                                                this.contentDescription = getA11yDaySummary(
+                                                    resources = resources,
+                                                    jdn = day,
+                                                    isToday = isToday,
+                                                    deviceCalendarEvents = DeviceCalendarEventsStore.empty(),
+                                                    withZodiac = isToday,
+                                                    withOtherCalendars = false,
+                                                    withTitle = true,
+                                                    withWeekOfYear = false,
+                                                )
+                                            }
+                                        },
+                                )
                             }
-                            Text(
-                                text = mainCalendarNumeral.format(
-                                    if (previousMonthLength != null && isBeforeMonth) {
-                                        previousMonthLength - (startingWeekDay - dayOffset) + 1
-                                    } else if (onlyWeek != null && isAfterMonth) {
-                                        dayOffset + 1 - monthLength - startingWeekDay
-                                    } else dayOffset + 1 - startingWeekDay,
-                                ),
-                                color = if (isHoliday) holidaysColor else contentColor,
-                                style = daysStyle,
-                                modifier = Modifier
-                                    .padding(top = cellHeight / 15)
-                                    .semantics {
-                                        if (isTalkBackEnabled) {
-                                            this.contentDescription = getA11yDaySummary(
-                                                resources = resources,
-                                                jdn = day,
-                                                isToday = isToday,
-                                                deviceCalendarEvents = DeviceCalendarEventsStore.empty(),
-                                                withZodiac = isToday,
-                                                withOtherCalendars = false,
-                                                withTitle = true,
-                                                withWeekOfYear = false,
-                                            )
-                                        }
-                                    },
-                            )
                         }
                     }
                 }
