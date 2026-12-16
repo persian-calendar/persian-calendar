@@ -61,7 +61,7 @@ class WidgetPreviewTest {
         val key = PREF_WIDGET_TEXT_SCALE + widgetId
         val saved = context.preferences.all[key] as? Float
         context.preferences.edit { putFloat(key, 1f) }
-        try {
+        val outcome = runCatching {
             launch(WidgetWeekViewConfigurationActivity::class.java).use { scenario ->
                 val repository = eventsRepository
                 var originalSize = 0f
@@ -79,8 +79,8 @@ class WidgetPreviewTest {
                 }
                 assertSame(repository, eventsRepository)
             }
-        } finally {
-            context.preferences.edit { if (saved == null) remove(key) else putFloat(key, saved) }
         }
+        context.preferences.edit { if (saved == null) remove(key) else putFloat(key, saved) }
+        outcome.getOrThrow()
     }
 }
