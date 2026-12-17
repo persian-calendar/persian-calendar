@@ -5,6 +5,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
@@ -14,11 +15,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
@@ -28,6 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalWideNavigationRail
@@ -56,10 +61,12 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -92,9 +99,11 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.about
 import com.byagowi.persiancalendar.shared.generated.resources.astronomy
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
+import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.compass
 import com.byagowi.persiancalendar.shared.generated.resources.date_converter
 import com.byagowi.persiancalendar.shared.generated.resources.exit
+import com.byagowi.persiancalendar.shared.generated.resources.open_navigation_rail
 import com.byagowi.persiancalendar.shared.generated.resources.season
 import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.shared.generated.resources.theme_dark
@@ -108,6 +117,7 @@ import com.byagowi.persiancalendar.ui.calendar.ScheduleScreen
 import com.byagowi.persiancalendar.ui.calendar.WeekScreen
 import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreen
 import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
+import com.byagowi.persiancalendar.ui.common.DrawerArrowDrawable
 import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.compass.CompassScreen
 import com.byagowi.persiancalendar.ui.converter.ConverterScreen
@@ -448,6 +458,9 @@ private fun AppNavigationRail(
     val startPadding = WindowInsets.safeDrawing.asPaddingValues()
         .calculateStartPadding(layoutDirection = LocalLayoutDirection.current)
     val persistent = LocalWindowInfo.current.containerDpSize.usePersistentRail
+    val expanded = !persistent || railState.targetValue == WideNavigationRailValue.Expanded
+    // Keep the animation running as Material moves the header into the modal window.
+    val arrowFraction by animateFloatAsState(if (expanded) 1f else 0f)
     ModalWideNavigationRail(
         hideOnCollapse = !persistent,
         colors = run {
@@ -462,11 +475,31 @@ private fun AppNavigationRail(
         },
         state = railState,
         modifier = if (persistent) Modifier else Modifier.width(railWidth + startPadding),
-        windowInsets = WindowInsets(),
+        header = if (!persistent) null else {
+            {
+                val title = stringResource(
+                    if (expanded) Res.string.close else Res.string.open_navigation_rail,
+                )
+                IconButton(
+                    onClick = { coroutineScope.launch { railState.toggle() } },
+                    modifier = Modifier
+                        .padding(start = startPadding + 24.dp)
+                        .semantics { contentDescription = title },
+                ) {
+                    DrawerArrowDrawable(fraction = arrowFraction.coerceIn(0f, 1f))
+                }
+            }
+        },
+        contentPadding = if (persistent) PaddingValues(top = 8.dp)
+        else WideNavigationRailDefaults.ContentPadding,
+        windowInsets = if (persistent) WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)
+        else WindowInsets(),
     ) {
-        val expanded = !persistent || railState.targetValue == WideNavigationRailValue.Expanded
         if (expanded) FixStatusBarIconsColor()
-        BoxWithConstraints(Modifier.navigationRailTopGradient()) {
+        // Material places the items 40 dp below the header without subtracting that gap at measure time.
+        val headerGap = if (persistent) 40.dp else 0.dp
+        val gradientHeight = if (persistent) WindowInsets.safeDrawing.getTop(LocalDensity.current) else null
+        BoxWithConstraints(Modifier.padding(bottom = headerGap).navigationRailTopGradient(gradientHeight)) {
             // Material reserves 20 dp at the start, 32 dp inside the indicator and 32 dp for the icon and gap.
             val labelModifier = if (expanded) {
                 Modifier.width((maxWidth - startPadding - 84.dp).coerceAtLeast(0.dp))
