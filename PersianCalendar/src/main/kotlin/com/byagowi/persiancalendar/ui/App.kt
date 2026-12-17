@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -34,6 +35,7 @@ import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.material3.WideNavigationRailItemDefaults
 import androidx.compose.material3.WideNavigationRailState
+import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -55,6 +57,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
@@ -125,6 +128,7 @@ import com.byagowi.persiancalendar.ui.theme.isDynamicGrayscale
 import com.byagowi.persiancalendar.ui.utils.findDialogWindow
 import com.byagowi.persiancalendar.ui.utils.isLight
 import com.byagowi.persiancalendar.ui.utils.navigationRailTopGradient
+import com.byagowi.persiancalendar.ui.utils.usePersistentRail
 import com.byagowi.persiancalendar.utils.preferences
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -145,17 +149,33 @@ fun App(
     }
     val stacks = roots.associateWith { rememberNavBackStack(it) }
     val backStack = stacks.getValue(sections.last())
-    val atLaunchRoot = sections.size == 1 && backStack.size == 1
     val railState = rememberWideNavigationRailState()
     // Display time and provider invalidation have different lifetimes and causes.
     val now by rememberAppClock()
+    LockOrientationForCompassAndLevel(backStack)
+    Row {
+        AppNavigationRail(now, railState, backStack, finish) { destination ->
+            if (sections.last() == destination) backStack.popToRoot()
+            else sections.selectSection(destination)
+        }
+        AppDestinations(now, railState, sections, stacks, initialJdn, newIntentCount, finish)
+    }
+}
+
+@Composable
+private fun AppDestinations(
+    now: Long,
+    railState: WideNavigationRailState,
+    sections: NavBackStack<NavKey>,
+    stacks: Map<NavKey, NavBackStack<NavKey>>,
+    initialJdn: Jdn?,
+    newIntentCount: Int,
+    finish: () -> Unit,
+) {
+    val backStack = stacks.getValue(sections.last())
+    val atLaunchRoot = sections.size == 1 && backStack.size == 1
     val today = remember(now) { Jdn.today() }
     val deviceEventsCache = rememberDeviceCalendarEventsCache()
-    LockOrientationForCompassAndLevel(backStack)
-    AppNavigationRail(now, railState, backStack, finish) { destination ->
-        if (sections.last() == destination) backStack.popToRoot()
-        else sections.selectSection(destination)
-    }
     SharedTransitionLayout {
         var bringDayCommand by rememberSaveable { mutableStateOf(initialJdn) }
         LaunchedEffect(newIntentCount) {
@@ -426,8 +446,9 @@ private fun AppNavigationRail(
     val coroutineScope = rememberCoroutineScope()
     val startPadding = WindowInsets.safeDrawing.asPaddingValues()
         .calculateStartPadding(layoutDirection = LocalLayoutDirection.current)
+    val persistent = LocalWindowInfo.current.containerDpSize.usePersistentRail
     ModalWideNavigationRail(
-        hideOnCollapse = true,
+        hideOnCollapse = !persistent,
         colors = run {
             val colors = WideNavigationRailDefaults.colors()
             colors.copy(
@@ -439,18 +460,20 @@ private fun AppNavigationRail(
             )
         },
         state = railState,
-        modifier = Modifier.width(railWidth + startPadding),
+        modifier = if (persistent) Modifier else Modifier.width(railWidth + startPadding),
         windowInsets = WindowInsets(),
     ) {
-        FixStatusBarIconsColor()
+        val expanded = !persistent || railState.targetValue == WideNavigationRailValue.Expanded
+        if (expanded) FixStatusBarIconsColor()
         Box(Modifier.navigationRailTopGradient()) {
             val scrollState = rememberScrollState()
             Column(
                 Modifier
                     .padding(start = startPadding)
                     .verticalScroll(scrollState),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(
+                if (expanded) Box(
                     Modifier
                         .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
                         .clearAndSetSemantics {},
@@ -473,11 +496,11 @@ private fun AppNavigationRail(
                     WideNavigationRailItem(
                         icon = { Icon(imageVector = icon, contentDescription = null) },
                         colors = colors,
-                        railExpanded = true,
+                        railExpanded = expanded,
                         label = {
                             Text(
                                 text = stringResource(titleRes),
-                                modifier = Modifier.width(railWidth - 104.dp),
+                                modifier = if (expanded) Modifier.width(railWidth - 104.dp) else Modifier,
                                 maxLines = 1,
                                 fontSize = LocalTextStyle.current.fontSize,
                                 autoSize = TextAutoSize.StepBased(
