@@ -208,6 +208,8 @@
     <string name="theme_default">سیستمین اصل حالی</string>
     <string name="theme_light">آچیق رنگ</string>
     <string name="theme_dark">قویو رنگ</string>
+    <string name="switch_to_dark_theme">قویو رنگ تەمایە گچ</string>
+    <string name="switch_to_light_theme">آچیق رنگ تەمایە گچ</string>
     <string name="theme_modern">مودەرن</string>
     <string name="theme_aqua">ماوی</string>
     <string name="theme_black">سیاه</string>

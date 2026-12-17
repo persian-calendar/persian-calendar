@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.dropUnlessStarted
@@ -33,6 +34,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.open_navigation_ra
 import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.menuIcon
 import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
+import com.byagowi.persiancalendar.ui.utils.usePersistentRail
 import org.jetbrains.compose.resources.stringResource
 
 // The fraction the icon settled on in the previously shown page. It seeds the morph of the next
@@ -58,6 +60,7 @@ fun SharedTransitionScope.NavigationMenuArrow(
     modifier: Modifier = Modifier,
     action: () -> Unit,
 ) {
+    if (fraction == 0f && LocalWindowInfo.current.containerDpSize.usePersistentRail) return
     val title = stringResource(
         if (fraction == 0f) Res.string.open_navigation_rail else Res.string.navigate_up,
     )

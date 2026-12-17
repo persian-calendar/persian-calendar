@@ -208,6 +208,8 @@
     <string name="theme_default">系統預設</string>
     <string name="theme_light">淺色</string>
     <string name="theme_dark">深色</string>
+    <string name="switch_to_dark_theme">切換至深色主題</string>
+    <string name="switch_to_light_theme">切換至淺色主題</string>
     <string name="theme_modern">現代</string>
     <string name="theme_aqua">水藍</string>
     <string name="theme_black">黑色</string>
