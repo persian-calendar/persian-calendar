@@ -208,6 +208,8 @@
     <string name="theme_default">Pêşferza pergalê</string>
     <string name="theme_light">Ron</string>
     <string name="theme_dark">Tarî</string>
+    <string name="switch_to_dark_theme">Derbasî temaya tarî bibe</string>
+    <string name="switch_to_light_theme">Derbasî temaya ron bibe</string>
     <string name="theme_modern">Nûjen</string>
     <string name="theme_aqua">Robar</string>
     <string name="theme_black">Reş</string>

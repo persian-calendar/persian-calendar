@@ -210,6 +210,8 @@
     <string name="theme_default">Пешфарзи система</string>
     <string name="theme_light">Равшан</string>
     <string name="theme_dark">Торик</string>
+    <string name="switch_to_dark_theme">Ба пӯсти торик гузаред</string>
+    <string name="switch_to_light_theme">Ба пӯсти равшан гузаред</string>
     <string name="theme_modern">Муосир</string>
     <string name="theme_aqua">Кабуд</string>
     <string name="theme_black">Сиёҳ</string>

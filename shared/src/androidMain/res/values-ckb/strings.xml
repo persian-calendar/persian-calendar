@@ -212,6 +212,8 @@
     <string name="theme_default">بنەڕەتی سیستەم</string>
     <string name="theme_light">ڕووناک</string>
     <string name="theme_dark">تاریک</string>
+    <string name="switch_to_dark_theme">گۆڕین بۆ پێستەی تاریک</string>
+    <string name="switch_to_light_theme">گۆڕین بۆ پێستەی ڕووناک</string>
     <string name="theme_modern">نۆژەن</string>
     <string name="theme_aqua">ڕووبار</string>
     <string name="theme_black">ڕەش</string>

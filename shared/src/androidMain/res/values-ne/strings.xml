@@ -210,6 +210,8 @@
     <string name="theme_default">प्रणाली पूर्वनिर्धारित</string>
     <string name="theme_light">उज्यालो</string>
     <string name="theme_dark">अँध्यारो</string>
+    <string name="switch_to_dark_theme">अँध्यारो थेममा जानुहोस्</string>
+    <string name="switch_to_light_theme">उज्यालो थेममा जानुहोस्</string>
     <string name="theme_modern">आधुनिक</string>
     <string name="theme_aqua">निलो</string>
     <string name="theme_black">कालो</string>

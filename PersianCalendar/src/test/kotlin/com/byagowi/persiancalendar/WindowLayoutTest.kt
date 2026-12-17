@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.homeCalendarPagerSize
 import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
+import com.byagowi.persiancalendar.ui.utils.usePersistentRail
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -30,14 +31,17 @@ class WindowLayoutTest {
     }
 
     @Test
-    fun landscapePhonesCanSplit() {
+    fun landscapePhonesCanSplitWithoutReservingRailSpace() {
         assertTrue(DpSize(680.dp, 390.dp).useCalendarPanes)
+        assertFalse(DpSize(900.dp, 390.dp).usePersistentRail)
+        assertFalse(DpSize(839.dp, 600.dp).usePersistentRail)
     }
 
     @Test
-    fun expandedWindowsHaveRoomForBothPanes() {
+    fun expandedWindowsHaveRoomForBothPanesAndNavigation() {
         for (size in listOf(DpSize(840.dp, 1100.dp), DpSize(1280.dp, 800.dp))) {
             assertTrue(size.useCalendarPanes)
+            assertTrue(size.usePersistentRail)
         }
     }
 }

@@ -63,8 +63,8 @@ private fun Modifier.topPlaceholderGradient(
 }
 
 @Composable
-fun Modifier.navigationRailTopGradient(): Modifier =
-    topPlaceholderGradient(overflow = 20.dp)
+fun Modifier.navigationRailTopGradient(gradientHeight: Int?) =
+    topPlaceholderGradient(gradientHeight = gradientHeight, overflow = 20.dp)
 
 @Composable
 fun Modifier.expandedSearchTopGradient(gradientHeight: Int): Modifier =

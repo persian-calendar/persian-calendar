@@ -92,7 +92,12 @@ class MainActivity : BaseActivity() {
                 }
 
                 val initialJdn = initialDayFromIntent(intent)
-                App(intent?.action, initialJdn, newIntentCount.intValue, ::finish)
+                App(
+                    intentStartDestination = intent?.action,
+                    initialJdn = initialJdn,
+                    newIntentCount = newIntentCount.intValue,
+                    finish = ::finish,
+                )
             }
         }
 
