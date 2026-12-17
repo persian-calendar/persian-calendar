@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -465,7 +466,11 @@ private fun AppNavigationRail(
     ) {
         val expanded = !persistent || railState.targetValue == WideNavigationRailValue.Expanded
         if (expanded) FixStatusBarIconsColor()
-        Box(Modifier.navigationRailTopGradient()) {
+        BoxWithConstraints(Modifier.navigationRailTopGradient()) {
+            // Material reserves 20 dp at the start, 32 dp inside the indicator and 32 dp for the icon and gap.
+            val labelModifier = if (expanded) {
+                Modifier.width((maxWidth - startPadding - 84.dp).coerceAtLeast(0.dp))
+            } else Modifier
             val scrollState = rememberScrollState()
             Column(
                 Modifier
@@ -500,7 +505,7 @@ private fun AppNavigationRail(
                         label = {
                             Text(
                                 text = stringResource(titleRes),
-                                modifier = if (expanded) Modifier.width(railWidth - 104.dp) else Modifier,
+                                modifier = labelModifier,
                                 maxLines = 1,
                                 fontSize = LocalTextStyle.current.fontSize,
                                 autoSize = TextAutoSize.StepBased(
