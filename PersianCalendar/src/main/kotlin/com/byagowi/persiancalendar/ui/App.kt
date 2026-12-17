@@ -475,89 +475,87 @@ private fun AppNavigationRail(
         },
         state = railState,
         modifier = if (persistent) Modifier else Modifier.width(railWidth + startPadding),
-        header = if (!persistent) null else {
-            {
-                val title = stringResource(
-                    if (expanded) Res.string.close else Res.string.open_navigation_rail,
-                )
-                IconButton(
-                    onClick = { coroutineScope.launch { railState.toggle() } },
-                    modifier = Modifier
-                        .padding(start = startPadding + 24.dp)
-                        .semantics { contentDescription = title },
-                ) {
-                    DrawerArrowDrawable(fraction = arrowFraction.coerceIn(0f, 1f))
-                }
-            }
-        },
         contentPadding = if (persistent) PaddingValues(top = 8.dp)
         else WideNavigationRailDefaults.ContentPadding,
         windowInsets = if (persistent) WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)
         else WindowInsets(),
     ) {
         if (expanded) FixStatusBarIconsColor()
-        // Material places the items 40 dp below the header without subtracting that gap at measure time.
-        val headerGap = if (persistent) 40.dp else 0.dp
         val gradientHeight = if (persistent) WindowInsets.safeDrawing.getTop(LocalDensity.current) else null
-        BoxWithConstraints(Modifier.padding(bottom = headerGap).navigationRailTopGradient(gradientHeight)) {
-            // Material reserves 20 dp at the start, 32 dp inside the indicator and 32 dp for the icon and gap.
-            val labelModifier = if (expanded) {
-                Modifier.width((maxWidth - startPadding - 84.dp).coerceAtLeast(0.dp))
-            } else Modifier
-            val scrollState = rememberScrollState()
-            Column(
-                Modifier
-                    .padding(start = startPadding)
-                    .verticalScroll(scrollState),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                if (expanded) Box(
-                    Modifier
-                        .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
-                        .clearAndSetSemantics {},
-                ) {
-                    NavigationRailSeasonsPager(now)
-                    NavigationRailDarkModeToggle()
-                }
-                val defaultColors = WideNavigationRailItemDefaults.colors()
-                val colors = defaultColors.copy(
-                    selectedIconColor = animateColor(defaultColors.selectedIconColor).value,
-                    selectedTextColorTopIconPosition = animateColor(defaultColors.selectedTextColorTopIconPosition).value,
-                    selectedTextColorStartIconPosition = animateColor(defaultColors.selectedTextColorStartIconPosition).value,
-                    selectedIndicatorColor = animateColor(defaultColors.selectedIndicatorColor).value,
-                    unselectedIconColor = animateColor(defaultColors.unselectedIconColor).value,
-                    unselectedTextColor = animateColor(defaultColors.unselectedTextColor).value,
-                    disabledIconColor = animateColor(defaultColors.disabledIconColor).value,
-                    disabledTextColor = animateColor(defaultColors.disabledTextColor).value,
+        Column(Modifier.navigationRailTopGradient(gradientHeight)) {
+            if (persistent) {
+                val title = stringResource(
+                    if (expanded) Res.string.close else Res.string.open_navigation_rail,
                 )
-                Screen.navEntries.forEach { [screen, icon, titleRes] ->
-                    WideNavigationRailItem(
-                        icon = { Icon(imageVector = icon, contentDescription = null) },
-                        colors = colors,
-                        railExpanded = expanded,
-                        label = {
-                            Text(
-                                text = stringResource(titleRes),
-                                modifier = labelModifier,
-                                maxLines = 1,
-                                fontSize = LocalTextStyle.current.fontSize,
-                                autoSize = TextAutoSize.StepBased(
-                                    minFontSize = 6.sp,
-                                    maxFontSize = LocalTextStyle.current.fontSize,
-                                ),
-                            )
-                        },
-                        selected = screen.javaClass == backStack.lastOrNull()?.javaClass,
-                        onClick = {
-                            if (screen == Screen.Exit) finish() else coroutineScope.launch {
-                                railState.collapse()
-                                selectSection(screen)
-                            }
-                        },
-                    )
+                IconButton(
+                    onClick = { coroutineScope.launch { railState.toggle() } },
+                    modifier = Modifier
+                        .padding(start = startPadding + 24.dp, bottom = 8.dp)
+                        .semantics { contentDescription = title },
+                ) {
+                    DrawerArrowDrawable(fraction = arrowFraction.coerceIn(0f, 1f))
                 }
             }
-            ScrollShadow(scrollState)
+            BoxWithConstraints {
+                // Material reserves 20 dp at the start, 32 dp inside the indicator and 32 dp for the icon and gap.
+                val labelModifier = if (expanded) {
+                    Modifier.width((maxWidth - startPadding - 84.dp).coerceAtLeast(0.dp))
+                } else Modifier
+                val scrollState = rememberScrollState()
+                Column(
+                    Modifier
+                        .padding(start = startPadding)
+                        .verticalScroll(scrollState),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (expanded) Box(
+                        Modifier
+                            .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
+                            .clearAndSetSemantics {},
+                    ) {
+                        NavigationRailSeasonsPager(now)
+                        NavigationRailDarkModeToggle()
+                    }
+                    val defaultColors = WideNavigationRailItemDefaults.colors()
+                    val colors = defaultColors.copy(
+                        selectedIconColor = animateColor(defaultColors.selectedIconColor).value,
+                        selectedTextColorTopIconPosition = animateColor(defaultColors.selectedTextColorTopIconPosition).value,
+                        selectedTextColorStartIconPosition = animateColor(defaultColors.selectedTextColorStartIconPosition).value,
+                        selectedIndicatorColor = animateColor(defaultColors.selectedIndicatorColor).value,
+                        unselectedIconColor = animateColor(defaultColors.unselectedIconColor).value,
+                        unselectedTextColor = animateColor(defaultColors.unselectedTextColor).value,
+                        disabledIconColor = animateColor(defaultColors.disabledIconColor).value,
+                        disabledTextColor = animateColor(defaultColors.disabledTextColor).value,
+                    )
+                    Screen.navEntries.forEach { [screen, icon, titleRes] ->
+                        WideNavigationRailItem(
+                            icon = { Icon(imageVector = icon, contentDescription = null) },
+                            colors = colors,
+                            railExpanded = expanded,
+                            label = {
+                                Text(
+                                    text = stringResource(titleRes),
+                                    modifier = labelModifier,
+                                    maxLines = 1,
+                                    fontSize = LocalTextStyle.current.fontSize,
+                                    autoSize = TextAutoSize.StepBased(
+                                        minFontSize = 6.sp,
+                                        maxFontSize = LocalTextStyle.current.fontSize,
+                                    ),
+                                )
+                            },
+                            selected = screen.javaClass == backStack.lastOrNull()?.javaClass,
+                            onClick = {
+                                if (screen == Screen.Exit) finish() else coroutineScope.launch {
+                                    railState.collapse()
+                                    selectSection(screen)
+                                }
+                            },
+                        )
+                    }
+                }
+                ScrollShadow(scrollState)
+            }
         }
     }
 }
