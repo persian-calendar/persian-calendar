@@ -121,6 +121,8 @@ import com.byagowi.persiancalendar.global.whatToShowOnWidgets
 import com.byagowi.persiancalendar.global.widgetTransparency
 import com.byagowi.persiancalendar.service.BroadcastReceivers
 import com.byagowi.persiancalendar.service.ScheduleWidgetService
+import com.byagowi.persiancalendar.service.getNextEnabledTime
+import com.byagowi.persiancalendar.service.scheduleCalendarRevision
 import com.byagowi.persiancalendar.service.widgetWidthCellKey
 import com.byagowi.persiancalendar.ui.MainActivity
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyState
@@ -870,7 +872,14 @@ private fun createScheduleRemoteViews(context: Context, size: DpSize?, widgetId:
             (System.currentTimeMillis().milliseconds / 1.hours).roundToInt(),
         )
         it.putExtra("appOpenCount", resumeToken)
-        it.putExtra("deviceEvents", deviceCalendarEvents.hashCode())
+        it.putExtra("day", Jdn.today().value)
+        it.putExtra("deviceEvents", deviceCalendarEvents.occurrenceKeys().hashCode())
+        it.putExtra("calendarRevision", scheduleCalendarRevision)
+        it.putExtra("calendarSettings", deviceCalendarQuerySettings().hashCode())
+        it.putExtra("shiftWork", shiftWorkSettings.hashCode())
+        it.putExtra("mainCalendar", mainCalendar.name)
+        it.putExtra("secondaryCalendar", secondaryCalendar?.name)
+        it.putExtra("nextPrayer", getNextEnabledTime(getEnabledAlarms(context)).hashCode())
         it.putExtra("events", eventsRepository.hashCode())
         it.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
         it.data = it.toUri(Intent.URI_INTENT_SCHEME)?.toUri()
