@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -32,6 +34,8 @@ import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.utils.getWidgetSize
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.update
+import com.byagowi.persiancalendar.utils.updateDispatcher
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
 abstract class BaseWidgetConfigurationActivity : BaseConfigurationActivity(
@@ -89,11 +93,16 @@ abstract class BaseWidgetConfigurationActivity : BaseConfigurationActivity(
                     height = size.height.coerceAtMost(240.dp),
                 ),
             ) {
+                val previewSize = DpSize(maxWidth, maxHeight)
+                val rendered by produceState<RemoteViews?>(null, previewSize, preferencesUpdateToken) {
+                    if (previewSize.width > 0.dp && previewSize.height > 0.dp) {
+                        value = withContext(updateDispatcher) { preview(previewSize) }
+                    }
+                }
                 AndroidView(
                     factory = ::FrameLayout,
                     update = { parent ->
-                        preferencesUpdateToken.let {}
-                        val remoteViews = preview(DpSize(maxWidth, maxHeight))
+                        val remoteViews = rendered ?: return@AndroidView
                         val context = parent.context.applicationContext
                         if (remoteViews.layoutId != parent.children.firstOrNull()?.id) {
                             parent.removeAllViews()

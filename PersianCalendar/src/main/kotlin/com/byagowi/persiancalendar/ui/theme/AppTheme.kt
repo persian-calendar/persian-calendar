@@ -163,13 +163,13 @@ fun resolveCustomFontPath(context: Context): File? =
 fun resolveFontFile(): File? {
     if (customFontName == null) return null
     val context = LocalContext.current
-    return remember { resolveCustomFontPath(context) }
+    return remember(context, customFontName) { resolveCustomFontPath(context) }
 }
 
 @Composable
 fun resolveAndroidCustomTypeface(): Typeface? {
     val fontFile = resolveFontFile()
-    return remember(fontFile, isBoldFont) {
+    return remember(fontFile, customFontName, isBoldFont) {
         fontFile?.let(Typeface::createFromFile).let {
             if (isBoldFont) Typeface.create(it, Typeface.BOLD) else it
         }
@@ -178,9 +178,15 @@ fun resolveAndroidCustomTypeface(): Typeface? {
 
 @Composable
 fun resolveTypography(): Typography {
-    val result = resolveFontFile()?.let { fontFile ->
-        val typography = MaterialTheme.typography
-        val font = FontFamily(Font(fontFile))
+    val typography = MaterialTheme.typography
+    val fontFile = resolveFontFile()
+    val font = remember(fontFile, customFontName) { fontFile?.let { FontFamily(Font(it)) } }
+    val bold = isBoldFont
+    return remember(typography, font, bold) { styledTypography(typography, font, bold) }
+}
+
+private fun styledTypography(typography: Typography, font: FontFamily?, bold: Boolean): Typography {
+    val result = if (font == null) typography else {
         typography.copy(
             displayLarge = typography.displayLarge.copy(fontFamily = font),
             displayMedium = typography.displayMedium.copy(fontFamily = font),
@@ -202,8 +208,8 @@ fun resolveTypography(): Typography {
             labelMedium = typography.labelMedium.copy(fontFamily = font),
             labelSmall = typography.labelSmall.copy(fontFamily = font),
         )
-    } ?: MaterialTheme.typography
-    return if (isBoldFont) result.copy(
+    }
+    return if (bold) result.copy(
         displayLarge = result.displayLarge.copy(fontWeight = FontWeight.Bold),
         displayMedium = result.displayMedium.copy(fontWeight = FontWeight.Bold),
         displaySmall = result.displaySmall.copy(fontWeight = FontWeight.Bold),

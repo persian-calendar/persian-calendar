@@ -23,10 +23,3 @@ internal fun requestExactAlarmAccess(context: Context) {
         )
     }.onFailure(logException).onFailure { showUnsupportedActionToast(context) }
 }
-
-internal fun rescheduleAlarmsWithExactAccess(context: Context) {
-    // Recheck even after the grant broadcast: access may already have been revoked.
-    if (!canScheduleExactAlarms(context)) return
-    // Do not use update(false): its same-day cache skips scheduling after a grant.
-    runCatching { scheduleAlarms(context.applicationContext) }.onFailure(logException)
-}

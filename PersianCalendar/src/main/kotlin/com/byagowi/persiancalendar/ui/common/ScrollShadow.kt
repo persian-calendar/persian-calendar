@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -37,10 +39,10 @@ fun BoxScope.ScrollShadow(listState: LazyListState) {
 
 @Composable
 private fun BoxScope.ScrollShadowImpl(scrollState: ScrollState, top: Boolean) {
-    // If max value is infinity the page isn't even initialized
-    val height = if (scrollState.maxValue == Int.MAX_VALUE) 0.dp else animateDpAsState(
+    if (scrollState.maxValue == Int.MAX_VALUE) return
+    val height = animateDpAsState(
         targetValue = with(LocalDensity.current) {
-            remember {
+            remember(scrollState, top, this) {
                 derivedStateOf {
                     (abs((scrollState.value - (if (top) 0 else scrollState.maxValue))) / 8).toDp()
                         .coerceAtMost(8.dp)
@@ -48,30 +50,35 @@ private fun BoxScope.ScrollShadowImpl(scrollState: ScrollState, top: Boolean) {
             }.value
         },
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-    ).value
-    ScrollShadowBar(top, height)
+    )
+    ScrollShadowBar(top) { height.value }
 }
 
 // It doesn't consider the amount unlike the non-lazy one
 @Composable
 private fun BoxScope.ScrollShadowImpl(listState: LazyListState, top: Boolean) {
     val needsShadow = if (top) listState.canScrollBackward else listState.canScrollForward
-    val height = if (listState.canScrollBackward || listState.canScrollForward) animateDpAsState(
+    if (!listState.canScrollBackward && !listState.canScrollForward) return
+    val height = animateDpAsState(
         targetValue = if (needsShadow) 8.dp else 0.dp,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-    ).value else 0.dp
-    ScrollShadowBar(top, height)
+    )
+    ScrollShadowBar(top) { height.value }
 }
 
 @Composable
-private fun BoxScope.ScrollShadowBar(top: Boolean, height: Dp) {
+private fun BoxScope.ScrollShadowBar(top: Boolean, height: () -> Dp) {
     val color = scrollShadowColor()
     val colors = if (top) listOf(color, Color.Transparent) else listOf(Color.Transparent, color)
     Box(
         Modifier
             .align(if (top) Alignment.TopCenter else Alignment.BottomCenter)
             .fillMaxWidth()
-            .height(height)
+            .height(8.dp)
+            .graphicsLayer {
+                transformOrigin = TransformOrigin(.5f, if (top) 0f else 1f)
+                scaleY = (height() / 8.dp).coerceAtLeast(0f)
+            }
             .background(Brush.verticalGradient(colors)),
     )
 }

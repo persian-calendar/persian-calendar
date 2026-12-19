@@ -150,6 +150,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
@@ -180,7 +181,8 @@ private var selectedWidgetTextColor = DEFAULT_SELECTED_WIDGET_TEXT_COLOR
 private var selectedWidgetBackgroundColor = DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR
 
 // Serialize widget rendering, including navigation clicks, so older requests cannot publish last.
-private val updateDispatcher = Dispatchers.IO.limitedParallelism(1)
+// Keep previews and widget updates serialized because they share rendering caches.
+internal val updateDispatcher = Dispatchers.IO.limitedParallelism(1)
 private val updateScope = CoroutineScope(
     SupervisorJob() + updateDispatcher + CoroutineExceptionHandler { _, error -> logException(error) },
 )
@@ -201,6 +203,26 @@ fun hasAnyWidgetUpdateRecently(): Boolean =
 // 16dp on pre-12, but Android 12 is more, is a bit ugly to have it as a global variable
 private var roundPixelSize = 0f
 
+internal fun rescheduleAlarmsWithExactAccess(context: Context): Job {
+    val app = context.applicationContext
+    return updateScope.launch {
+        // A grant can be revoked before this runs. The same-day update cache must not skip it.
+        if (canScheduleExactAlarms(app)) scheduleAlarms(app)
+    }
+}
+
+private var pendingScaleUpdate: Job? = null
+
+// Preference listeners run on main. Keep the preview live, but coalesce launcher updates.
+internal fun updateAfterWidgetScaleChange(context: Context) {
+    val app = context.applicationContext
+    pendingScaleUpdate?.cancel()
+    pendingScaleUpdate = updateScope.launch {
+        delay(250.milliseconds)
+        performUpdate(app, updateDate = false, force = true)
+    }
+}
+
 fun update(context: Context, updateDate: Boolean): Job {
     val app = context.applicationContext
     return updateScope.launch { performUpdate(app, updateDate) }
@@ -209,9 +231,9 @@ fun update(context: Context, updateDate: Boolean): Job {
 suspend fun updateAndWait(context: Context, updateDate: Boolean) =
     withContext(updateDispatcher) { performUpdate(context.applicationContext, updateDate) }
 
-private fun performUpdate(context: Context, updateDate: Boolean) {
+private fun performUpdate(context: Context, updateDate: Boolean, force: Boolean = false) {
     val now = System.currentTimeMillis()
-    if (!updateDate && (now - latestFiredUpdate).milliseconds < .5.seconds) {
+    if (!force && !updateDate && (now - latestFiredUpdate).milliseconds < .5.seconds) {
         debugLog("UpdateUtils: skip update")
         return
     }
@@ -1537,11 +1559,10 @@ fun createWeekViewRemoteViews(
 
     remoteViews.setTextViewTextSizeSp(R.id.textDate, 14 * scale)
 
+    val deviceEvents = context.readDaysDeviceEvents(today - 3, 7.days, limit = 750)
     weekDays.forEachIndexed { index, [day, weekDayNameViewId, weekDayNumberViewId] ->
         remoteViews.setTextViewTextSizeSp(weekDayNameViewId, 14 * scale)
         remoteViews.setTextViewTextSizeSp(weekDayNumberViewId, 14 * scale)
-        val baseDate = mainCalendar.getMonthStartFromMonthsDistance(day, 0)
-        val deviceEvents = context.readMonthDeviceEvents(Jdn(baseDate))
         val events = eventsRepository.getEvents(day, deviceEvents)
         val isHoliday = events.any { it.isHoliday } || day.weekDay in weekEnds
 

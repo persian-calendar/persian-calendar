@@ -22,7 +22,6 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.ui.theme.AppTheme
 import com.byagowi.persiancalendar.ui.utils.initialDayFromIntent
 import com.byagowi.persiancalendar.ui.utils.isLight
-import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.eventKey
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.startWorker
@@ -77,7 +76,6 @@ class MainActivity : BaseActivity() {
         initGlobal(this)
 
         startWorker(this)
-        update(applicationContext, false)
 
         setContent {
             AppTheme {
@@ -97,8 +95,6 @@ class MainActivity : BaseActivity() {
                 App(intent?.action, initialJdn, newIntentCount.intValue, ::finish)
             }
         }
-
-        applyAppLanguage(this)
 
         // There is a window:enforceNavigationBarContrast set to false in styles.xml as the following
         // isn't as effective in dark themes.

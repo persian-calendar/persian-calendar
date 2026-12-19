@@ -120,6 +120,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -724,7 +725,9 @@ fun SharedTransitionScope.CalendarScreen(
                         // For screens without navigation bar, at least make sure it has some bottom padding
                         .coerceAtLeast(24.dp),
                     today = today,
-                    modifier = Modifier.alpha(backButtonFraction.floatValue.coerceIn(0f, 1f)),
+                    modifier = Modifier.graphicsLayer {
+                        alpha = backButtonFraction.floatValue.coerceIn(0f, 1f)
+                    },
                 ) { calendar, monthsDistance ->
                     if (mainCalendar == calendar) coroutineScope.launch {
                         calendarPagerState.scrollToPage(
@@ -1603,7 +1606,9 @@ private fun SharedTransitionScope.Toolbar(
                         )
                     },
                     small = subtitle.isNotEmpty(),
-                    modifier = Modifier.alpha(backButtonFraction.floatValue.coerceIn(0f, 1f)),
+                    modifier = Modifier.graphicsLayer {
+                        alpha = backButtonFraction.floatValue.coerceIn(0f, 1f)
+                    },
                 ) else Crossfade(targetState = title) { title ->
                     Text(
                         text = title,
