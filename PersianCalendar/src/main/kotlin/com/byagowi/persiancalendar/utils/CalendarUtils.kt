@@ -150,7 +150,10 @@ val PersianDate.isOldEra get() = year < 1304 && year != EventsRepository.EVERY_Y
 /** Keep the wall clock in this calendar's zone, including across offset changes. */
 internal fun GregorianCalendar.millisOn(day: Jdn): Long {
     val date = day.toCivilDate()
-    return (clone() as GregorianCalendar).apply {
+    val copy = (clone() as? GregorianCalendar) ?: GregorianCalendar(timeZone).also {
+        it.timeInMillis = timeInMillis
+    }
+    return copy.apply {
         set(date.year, date.month - 1, date.dayOfMonth)
     }.timeInMillis
 }
