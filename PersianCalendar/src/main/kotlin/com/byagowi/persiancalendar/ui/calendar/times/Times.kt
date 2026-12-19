@@ -33,6 +33,7 @@ import com.byagowi.persiancalendar.ui.utils.ItemWidth
 import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.utils.getEnabledAlarms
+import com.byagowi.persiancalendar.utils.nextPrayerToday
 import com.byagowi.persiancalendar.utils.toGregorianCalendar
 import io.github.persiancalendar.praytimes.PrayTimes
 import org.jetbrains.compose.resources.stringResource
@@ -61,10 +62,12 @@ fun SharedTransitionScope.Times(
             val isJafari = calculationMethod.isJafari
             val times = PrayTime.allTimes(isJafari)
             val nextTimeColor by animateColor(nextTimeColor())
-            val nextPrayTime = if (isToday) prayTimes.getNextTime(now, times, isExpanded, isJafari)
-            else null
-            times.forEach { prayTime ->
-                if (isExpandedState || prayTime.isAlwaysShown(isJafari)) Column(
+            val visibleTimes = times.filter { isExpandedState || it.isAlwaysShown(isJafari) }
+            val nextPrayTime = if (isToday) prayTimes.nextPrayerToday(
+                visibleTimes, Clock(Date(now).toGregorianCalendar(forceLocalTime = true)),
+            ) else null
+            visibleTimes.forEach { prayTime ->
+                Column(
                     modifier = Modifier
                         .padding(horizontal = 2.dp)
                         .defaultMinSize(minWidth = ItemWidth.dp)
@@ -100,17 +103,5 @@ fun SharedTransitionScope.Times(
                 }
             }
         }
-    }
-}
-
-private fun PrayTimes.getNextTime(
-    now: Long, timeIds: List<PrayTime>, isExpanded: Boolean, isJafari: Boolean,
-): PrayTime {
-    val clock = Clock(Date(now).toGregorianCalendar())
-    return timeIds.firstOrNull {
-        (isExpanded || it.isAlwaysShown(isJafari)) && this[it] > clock
-    } ?: run {
-        if (isExpanded) PrayTime.entries[0]
-        else PrayTime.entries.firstOrNull { it.isAlwaysShown(isJafari) } ?: PrayTime.FAJR
     }
 }

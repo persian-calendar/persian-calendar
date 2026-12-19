@@ -155,6 +155,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
 import java.util.Date
+import java.util.GregorianCalendar
 import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -343,11 +344,13 @@ fun getOwghat(
     prayTimes: PrayTimes?,
     clock: Clock,
 ): String {
-    return prayTimes?.getNextPrayTime(clock)?.let {
+    val times = if (calculationMethod.isJafari) PrayTime.jafariImportantTimes
+    else PrayTime.nonJafariImportantTimes
+    return prayTimes?.upcomingPrayer(times, clock, ::tomorrowPrayTimes)?.let {
         buildString {
-            append(context.getString(it.stringResId))
+            append(context.getString(it.prayer.stringResId))
             append(": ")
-            append(prayTimes[it].toFormattedString())
+            append(it.time.toFormattedString())
             if (OWGHAT_LOCATION_KEY in whatToShowOnWidgets) {
                 cityName?.also { append(" ($it)") }
             }
@@ -400,11 +403,9 @@ private fun updateLauncherIcon(date: AbstractDate, context: Context) {
     }
 }
 
-private fun PrayTimes.getNextPrayTime(clock: Clock): PrayTime {
-    val isJafari = calculationMethod.isJafari
-    val times = if (isJafari) PrayTime.jafariImportantTimes else PrayTime.nonJafariImportantTimes
-    return times.firstOrNull { this[it] > clock } ?: PrayTime.FAJR
-}
+private fun tomorrowPrayTimes() = coordinates?.calculatePrayTimes(
+    GregorianCalendar().apply { add(GregorianCalendar.DAY_OF_MONTH, 1) },
+)
 
 fun AppWidgetManager.getWidgetSize(resources: Resources, widgetId: Int): DpSize? {
     // https://stackoverflow.com/a/69080699
@@ -1468,47 +1469,44 @@ fun create4x2RemoteViews(
 
     if (prayTimes != null && OWGHAT_KEY in whatToShowOnWidgets) {
         // Set text of owghats
-        val owghats = widget4x2TimesViewsIds.zip(
-            timesToShow(clock, prayTimes),
-        ) { textHolderViewId, prayTime ->
+        val times = timesToShow(clock, prayTimes)
+        val next = prayTimes.upcomingPrayer(times, clock, ::tomorrowPrayTimes)
+        widget4x2TimesViewsIds.zip(times).forEach { [viewId, prayTime] ->
             val timeClock = prayTimes[prayTime]
             remoteViews.setTextViewText(
-                textHolderViewId,
+                viewId,
                 buildString {
                     appendLine(prayTime.widgetTitle(context))
                     append(timeClock.toFormattedString(printAmPm = false))
                 },
             )
-            remoteViews.setupForegroundTextColors(textHolderViewId)
-            Triple(textHolderViewId, prayTime.stringResId, timeClock)
-        }
-        val [nextViewId, nextOwghatId, timeClock] = owghats.firstOrNull { [_, _, timeClock] ->
-            timeClock > clock
-        } ?: owghats[0]
-
-        owghats.forEach { [viewId] ->
+            remoteViews.setupForegroundTextColors(viewId)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) remoteViews.setAlpha(viewId, 1f)
-            if (viewId != nextViewId) {
+            if (next == null || next.tomorrow || prayTime != next.prayer) {
                 if (prefersWidgetsDynamicColors) {
                     remoteViews.setAlpha(viewId, .6f)
                     remoteViews.setColor(viewId, "setTextColor", R.color.widget_foreground)
                 } else remoteViews.setTextColor(
                     viewId, ColorUtils.setAlphaComponent(selectedWidgetTextColor, 180),
                 )
-            } else remoteViews.setupForegroundTextColors(viewId)
+            }
         }
 
-        val difference = timeClock - clock
-        remoteViews.setTextViewText(
-            R.id.textPlaceholder2_4x2,
-            context.getString(
-                com.byagowi.persiancalendar.shared.R.string.n_till,
-                (if (difference.value < .0) difference + Clock(24.0) else difference).asRemainingTime(
-                    context.resources, short = language.isTamil,
+        if (next != null) {
+            val date = GregorianCalendar()
+            val now = date.timeInMillis
+            if (next.tomorrow) date.add(GregorianCalendar.DAY_OF_MONTH, 1)
+            val trigger = prayTimeInMillis(date, next.time, date.prayTimeOffsetMillis())
+            val difference = Clock((trigger - now).coerceAtLeast(0L).milliseconds / 1.hours)
+            remoteViews.setTextViewText(
+                R.id.textPlaceholder2_4x2,
+                context.getString(
+                    com.byagowi.persiancalendar.shared.R.string.n_till,
+                    difference.asRemainingTime(context.resources, short = language.isTamil),
+                    context.getString(next.prayer.stringResId),
                 ),
-                context.getString(nextOwghatId),
-            ),
-        )
+            )
+        }
 
         val pendingIntent = PendingIntent.getBroadcast(
             context,
@@ -1519,7 +1517,9 @@ fun create4x2RemoteViews(
         remoteViews.setOnClickPendingIntent(R.id.refresh_wrapper, pendingIntent)
 
         remoteViews.setViewVisibility(R.id.widget4x2_times, View.VISIBLE)
-        remoteViews.setViewVisibility(R.id.textPlaceholder2_4x2, View.VISIBLE)
+        remoteViews.setViewVisibility(
+            R.id.textPlaceholder2_4x2, if (next == null) View.GONE else View.VISIBLE,
+        )
     } else {
         remoteViews.setViewVisibility(R.id.widget4x2_times, View.GONE)
         remoteViews.setViewVisibility(R.id.textPlaceholder2_4x2, View.GONE)
@@ -1689,9 +1689,7 @@ private fun updateNotification(
         ) else timesToShow(clock, prayTimes)
     } else null
 
-    val nextPrayTime =
-        if (prayTimes == null || timesToShow == null) null else timesToShow.map { it to prayTimes[it] }
-            .firstOrNull { [_, timeClock] -> timeClock > clock }?.first ?: timesToShow[0]
+    val nextPrayTime = timesToShow?.let { prayTimes?.nextPrayerToday(it, clock) }
 
     val notificationData = NotificationData(
         title = title,
