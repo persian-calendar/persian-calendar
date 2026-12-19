@@ -212,6 +212,7 @@ fun ShiftWorkDialogContent(
                         Box(Modifier.weight(70f)) {
                             TextField(
                                 value = shiftWorkKeyToString(type),
+                                isError = shiftWorks[position].needsTitle,
                                 onValueChange = { value ->
                                     selectedTypeDropdownIndex = -1
                                     // Don't allow inserting '=' or ',' as they have special meaning
@@ -308,6 +309,7 @@ fun ShiftWorkDialogContent(
             }
             Spacer(Modifier.width(8.dp))
             TextButton(
+                enabled = shiftWorks.none { it.needsTitle },
                 onClick = {
                     context.preferences.edit {
                         val result = shiftWorks.filter { it.length != 0 }.joinToString(",") {
@@ -324,6 +326,8 @@ fun ShiftWorkDialogContent(
         }
     }
 }
+
+internal val ShiftWorkRecord.needsTitle: Boolean get() = length != 0 && type.isBlank()
 
 // Don't inline it, utils.shiftWorkTitles is a titles dictionary hold for legacy reasons
 fun shiftWorkKeyToString(type: String): String = shiftWorkTitles[type] ?: type
