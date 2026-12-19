@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar.service
 
 import android.content.res.Configuration
+import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RuntimeShader
 import android.hardware.Sensor
@@ -10,6 +11,7 @@ import android.hardware.SensorManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.service.wallpaper.WallpaperService
 import android.view.MotionEvent
 import android.view.SurfaceHolder
@@ -34,8 +36,35 @@ import com.byagowi.persiancalendar.ui.utils.dp
 import com.byagowi.persiancalendar.ui.utils.isSystemInDarkTheme
 import com.byagowi.persiancalendar.utils.logException
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+
+internal class WallpaperFrames {
+    var visible = false
+    var surfaceReady = false
+    var destroyed = false
+    val active get() = visible && surfaceReady && !destroyed
+    private var fastUntil = 0L
+
+    fun interact(now: Long) {
+        fastUntil = now + 2.seconds.inWholeMilliseconds
+    }
+
+    fun delayMillis(now: Long) = if (now < fastUntil) 50L else 100L
+}
+
+private inline fun SurfaceHolder.drawFrame(crossinline render: (Canvas) -> Unit) {
+    runCatching {
+        if (!surface.isValid) return
+        val canvas = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            lockHardwareCanvas()
+        } else lockCanvas()
+        if (canvas == null) return
+        // Release the locked canvas even if drawing failed, before reporting the error.
+        val result = runCatching { render(canvas) }
+        unlockCanvasAndPost(canvas)
+        result.onFailure(logException)
+    }.onFailure(logException)
+}
 
 class PersianCalendarWallpaperService : WallpaperService(), LifecycleOwner {
     private val dispatcher = ServiceLifecycleDispatcher(this)
@@ -82,21 +111,39 @@ class PersianCalendarWallpaperService : WallpaperService(), LifecycleOwner {
 
     override fun onCreateEngine() = object : Engine() {
         private val drawRunner = Runnable { draw() }
-        private val handler = Handler(Looper.getMainLooper()).also { it.post(drawRunner) }
-        private var visible = true
+        private val handler = Handler(Looper.getMainLooper())
+        private val frames = WallpaperFrames()
+        private var running = false
         private val sensorManager = getSystemService<SensorManager>()
         private val sensor = sensorManager?.getSensorList(Sensor.TYPE_ACCELEROMETER)?.getOrNull(0)
         override fun onVisibilityChanged(visible: Boolean) {
-            this.visible = visible
-            if (visible) handler.post(drawRunner) else handler.removeCallbacks(drawRunner)
+            super.onVisibilityChanged(visible)
+            frames.visible = visible
+            if (visible) dispatcher.onServicePreSuperOnStart()
+            updateRendering()
+        }
 
-            if (sensor != null) {
-                if (visible) sensorManager?.registerListener(
+        private fun updateRendering() {
+            if (running == frames.active) return
+            running = frames.active
+            if (running) handler.post(drawRunner) else handler.removeCallbacks(drawRunner)
+            if (sensor != null) runCatching {
+                if (running) sensorManager?.registerListener(
                     sensorListener, sensor, SensorManager.SENSOR_DELAY_UI,
                 ) else sensorManager?.unregisterListener(sensorListener)
-            }
+            }.onFailure(logException)
+        }
 
-            if (visible) dispatcher.onServicePreSuperOnStart()
+        override fun onSurfaceDestroyed(holder: SurfaceHolder) {
+            frames.surfaceReady = false
+            updateRendering()
+            super.onSurfaceDestroyed(holder)
+        }
+
+        override fun onDestroy() {
+            frames.destroyed = true
+            updateRendering()
+            super.onDestroy()
         }
 
         private val shader =
@@ -135,7 +182,7 @@ half4 main(vec2 fragCoord) {
         private val sensorListener = object : SensorEventListener {
             override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}
             override fun onSensorChanged(event: SensorEvent) {
-                if (event.values.size != 3) return
+                if (!running || event.values.size != 3) return
                 sensorRotation = (event.values[0] + event.values[1] + event.values[2]) / 10
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     shader?.setFloatUniform("iAccelerometer", event.values)
@@ -154,25 +201,20 @@ half4 main(vec2 fragCoord) {
             super.onSurfaceChanged(holder, format, width, height)
             this.width = width
             this.height = height
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            frames.surfaceReady = holder != null && width > 0 && height > 0
+            if (frames.surfaceReady && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 shader?.setFloatUniform("iResolution", width + 0f, height + 0f)
             }
+            updateRendering()
         }
 
         private var time = 0f
         private val direction = listOf(1, -1).random()
         private fun draw() {
-            val surfaceHolder = surfaceHolder
-            val fasterUpdate =
-                fasterUpdateTimestamp != 0L && fasterUpdateTimestamp.milliseconds + 2.seconds > System.currentTimeMillis().milliseconds
-            if (!fasterUpdate) time += .05f * direction
-            handler.removeCallbacks(drawRunner)
-            val canvas = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                surfaceHolder.lockHardwareCanvas()
-            } else {
-                surfaceHolder.lockCanvas()
-            }
-            if (canvas != null) runCatching {
+            if (!frames.active) return
+            val delay = frames.delayMillis(SystemClock.uptimeMillis())
+            time += .05f * direction * (delay / 100f)
+            surfaceHolder.drawFrame { canvas ->
                 if (wallpaperAlternative && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     shader?.setFloatUniform(
                         "iTime",
@@ -194,19 +236,9 @@ half4 main(vec2 fragCoord) {
                         }
                     }
                 }
-            }.onFailure(logException)
-            if (canvas != null) surfaceHolder.unlockCanvasAndPost(canvas)
-            if (visible) {
-                val nextFrameDelay = if (fasterUpdate) {
-                    this.fasterUpdateTimestamp = 0L
-                    1000L / 20
-                } else 1000L / 10
-
-                handler.postDelayed(drawRunner, nextFrameDelay)
             }
+            if (frames.active) handler.postDelayed(drawRunner, delay)
         }
-
-        private var fasterUpdateTimestamp = 0L
 
         private var xOffset = 0f
         private var yOffset = 0f
@@ -220,7 +252,7 @@ half4 main(vec2 fragCoord) {
             yPixelOffset: Int,
         ) {
             this.slideRotation = (xPixelOffset + yPixelOffset) / 2000f
-            fasterUpdateTimestamp = System.currentTimeMillis()
+            frames.interact(SystemClock.uptimeMillis())
         }
 
         private var scale = 1f
@@ -228,7 +260,7 @@ half4 main(vec2 fragCoord) {
             zoom: Float, // [0-1], indicating fully zoomed in to fully zoomed out
         ) {
             this.scale = 1 - zoom / 5
-            fasterUpdateTimestamp = System.currentTimeMillis()
+            frames.interact(SystemClock.uptimeMillis())
         }
 
         private var touchX = 0f
@@ -249,7 +281,7 @@ half4 main(vec2 fragCoord) {
                     touchY = 0f
                 }
             }
-            fasterUpdateTimestamp = System.currentTimeMillis()
+            frames.interact(SystemClock.uptimeMillis())
         }
     }
 }
