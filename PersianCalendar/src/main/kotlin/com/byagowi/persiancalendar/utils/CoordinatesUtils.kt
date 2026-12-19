@@ -6,6 +6,8 @@ import android.location.Geocoder
 import android.os.Build
 import com.byagowi.persiancalendar.global.language
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -44,6 +46,9 @@ suspend fun geocode(
             } else @Suppress("DEPRECATION") withContext(Dispatchers.IO) {
                 geocoder.getFromLocation(latitude, longitude, 1)
             }
-        }.onFailure(logException).getOrNull()
+        }.onFailure {
+            currentCoroutineContext().ensureActive()
+            logException(it)
+        }.getOrNull()
     }?.firstOrNull()
 }
