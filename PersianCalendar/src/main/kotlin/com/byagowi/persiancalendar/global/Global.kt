@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import com.byagowi.persiancalendar.DEFAULT_AM
 import com.byagowi.persiancalendar.DEFAULT_ASTRONOMICAL_FEATURES
@@ -90,6 +91,7 @@ import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.PREF_RED_HOLIDAYS
 import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
+import com.byagowi.persiancalendar.PREF_SHIFT_WORK_SETTING
 import com.byagowi.persiancalendar.PREF_SHOW_DEVICE_CALENDAR_EVENTS
 import com.byagowi.persiancalendar.PREF_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.PREF_SHOW_QIBLA_IN_COMPASS
@@ -131,6 +133,7 @@ import com.byagowi.persiancalendar.utils.isHighLatitude
 import com.byagowi.persiancalendar.utils.isIslamicOffsetExpired
 import com.byagowi.persiancalendar.utils.isOldEra
 import com.byagowi.persiancalendar.utils.logException
+import com.byagowi.persiancalendar.utils.normalizeShiftTitles
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.splitFilterNotEmpty
 import com.byagowi.persiancalendar.utils.stringResId
@@ -416,6 +419,15 @@ fun initGlobal(context: Context) {
     applyAppLanguage(context)
     configureCalendarsAndLoadEvents(context)
     loadLanguageResources(context.resources)
+
+    val preferences = context.preferences
+    preferences.getString(PREF_SHIFT_WORK_SETTING, null)?.let { saved ->
+        val normalized = normalizeShiftTitles(saved, shiftWorkTitles)
+        if (normalized != saved) {
+            preferences.edit { putString(PREF_SHIFT_WORK_SETTING, normalized) }
+            shiftWorkSettings_.value = ShiftWorkSettings(preferences)
+        }
+    }
 }
 
 fun configureCalendarsAndLoadEvents(context: Context) {

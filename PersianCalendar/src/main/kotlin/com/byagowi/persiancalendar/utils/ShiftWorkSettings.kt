@@ -18,6 +18,15 @@ import com.byagowi.persiancalendar.shared.generated.resources.days_distance
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+// Older editors stored translated menu labels. Leave custom and ambiguous names intact.
+internal fun normalizeShiftTitles(records: String, titles: Map<String, String>): String =
+    records.split(',').joinToString(",") { record ->
+        val label = record.substringBefore('=')
+        val match = titles.entries.singleOrNull { it.value == label }
+        if (match == null || '=' !in record || label in titles) record
+        else match.key + record.substring(label.length)
+    }
+
 @Stable
 data class ShiftWorkSettings(
     val recurs: Boolean,

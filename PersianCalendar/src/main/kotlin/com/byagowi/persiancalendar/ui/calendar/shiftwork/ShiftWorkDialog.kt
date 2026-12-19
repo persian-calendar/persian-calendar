@@ -122,7 +122,7 @@ fun ShiftWorkDialogContent(
 ) {
     val shiftWorks = rememberSaveable {
         val items = shiftWorkSettings.records.takeIf { it.isNotEmpty() } ?: listOf(
-            ShiftWorkRecord(shiftWorkKeyToString("d"), 1),
+            ShiftWorkRecord("d", 1),
         )
         mutableStateListOf<ShiftWorkRecord>().apply { addAll(items) }
     }
@@ -237,11 +237,12 @@ fun ShiftWorkDialogContent(
                                     this.contentDescription = durationString
                                 },
                             ) {
-                                (shiftWorkTitles.values + language.additionalShiftWorkTitles).forEach { label ->
-                                    AppDropdownMenuItem({ Text(label) }) {
+                                val types = shiftWorkTitles.keys.toList() + language.additionalShiftWorkTitles
+                                types.forEach { key ->
+                                    AppDropdownMenuItem({ Text(shiftWorkKeyToString(key)) }) {
                                         selectedTypeDropdownIndex = -1
                                         shiftWorks[position] =
-                                            shiftWorks[position].copy(type = label)
+                                            shiftWorks[position].copy(type = key)
                                     }
                                 }
                             }
@@ -301,7 +302,7 @@ fun ShiftWorkDialogContent(
         Spacer(Modifier.height(8.dp))
         Row(Modifier.padding(bottom = 16.dp, start = 24.dp, end = 24.dp)) {
             TextButton(
-                onClick = { shiftWorks += ShiftWorkRecord(shiftWorkKeyToString("r"), 1) },
+                onClick = { shiftWorks += ShiftWorkRecord("r", 1) },
             ) { Text(stringResource(Res.string.add)) }
             Spacer(Modifier.weight(1f))
             TextButton(onClick = onDismissRequest) {
@@ -329,8 +330,7 @@ fun ShiftWorkDialogContent(
 
 internal val ShiftWorkRecord.needsTitle: Boolean get() = length != 0 && type.isBlank()
 
-// Don't inline it, utils.shiftWorkTitles is a titles dictionary hold for legacy reasons
-fun shiftWorkKeyToString(type: String): String = shiftWorkTitles[type] ?: type
+private fun shiftWorkKeyToString(type: String): String = shiftWorkTitles[type] ?: type
 
 // Returns whether any change has occurred which is used only in testing, the logic isn't used but
 // was once supposed to by removal the remove button
