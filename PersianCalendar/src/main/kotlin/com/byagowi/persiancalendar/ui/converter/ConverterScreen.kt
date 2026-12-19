@@ -543,7 +543,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
 
     val equivalentToString by rememberUpdatedState(stringResource(Res.string.equivalent_to))
     val resources = LocalResources.current
-    LaunchedEffect(key1 = screenMode) {
+    LaunchedEffect(screenMode, today) {
         onResetActionChange {
             when (screenMode) {
                 ConverterScreenMode.CONVERTER -> selectedDate = today
