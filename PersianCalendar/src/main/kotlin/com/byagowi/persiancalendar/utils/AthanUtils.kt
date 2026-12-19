@@ -55,11 +55,16 @@ fun getAthanUri(context: Context): Uri =
     (context.preferences.getString(PREF_ATHAN_URI, null)?.takeIf { it.isNotEmpty() }
         ?: context.resources.getRawUri(R.raw.special)).toUri()
 
+private val deliveryGrace = 15.minutes
+
+internal fun shouldRecoverPrayer(trigger: Long, scheduled: Long?, now: Long): Boolean =
+    trigger == scheduled && now - trigger in 0L..deliveryGrace.inWholeMilliseconds
+
 fun startAthan(context: Context, prayTime: PrayTime, intendedTime: Long?, prayerDay: Jdn? = null) {
     debugLog("Alarms: startAthan for $prayTime")
     if (intendedTime == null) return startAthanBody(context, prayTime)
     // if alarm is off by 15 minutes, just skip
-    if (abs(System.currentTimeMillis() - intendedTime).milliseconds > 15.minutes) {
+    if (abs(System.currentTimeMillis() - intendedTime).milliseconds > deliveryGrace) {
         debugLog("Alarms: skipped $prayTime for being far")
         return
     }
@@ -119,7 +124,7 @@ fun scheduleAlarms(context: Context) {
     // Older versions assigned these same numeric slots by selection order.
     val previousSlots = scheduleState.getStringSet("slots", null)
         ?: PrayTime.entries.indices.map(Int::toString).toSet()
-    val scheduledSlots = mutableSetOf<String>()
+    val nextTriggers = mutableMapOf<String, Long>()
     val athanGap =
         (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull().validAthanGap()
             ?: .0).minutes.inWholeMilliseconds
@@ -139,16 +144,25 @@ fun scheduleAlarms(context: Context) {
         enabledAlarms.forEach { prayer ->
             if (prayer !in pending || !times[prayer].value.isFinite()) return@forEach
             val trigger = prayTimeInMillis(date, times[prayer], offset) - athanGap
-            if (trigger >= now.timeInMillis) {
+            val slot = prayer.ordinal.toString()
+            if (trigger <= now.timeInMillis) {
+                // Recover only an occurrence we actually scheduled. Both delivery paths
+                // may still race this refresh, so use the same atomic claim as they do.
+                val scheduled = scheduleState.getLong(slot, 0L).takeIf { it != 0L }
+                if (shouldRecoverPrayer(trigger, scheduled, now.timeInMillis)) {
+                    startAthan(context, prayer, trigger, Jdn(date.toCivilDate()))
+                }
+            } else {
                 scheduleAlarm(context, prayer, trigger, prayer.ordinal, Jdn(date.toCivilDate()))
-                scheduledSlots += prayer.ordinal.toString()
+                nextTriggers[slot] = trigger
                 pending.remove(prayer)
             }
         }
         date.add(GregorianCalendar.DATE, 1)
     }
     val manager = context.getSystemService<AlarmManager>()
-    for (slot in previousSlots - scheduledSlots) {
+    val removedSlots = previousSlots - nextTriggers.keys
+    for (slot in removedSlots) {
         WorkManager.getInstance(context).cancelUniqueWork(ALARM_TAG + slot)
         val intent = Intent(context, BroadcastReceivers::class.java).setAction(BROADCAST_ALARM)
         PendingIntent.getBroadcast(
@@ -156,8 +170,10 @@ fun scheduleAlarms(context: Context) {
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
         )?.let { manager?.cancel(it) }
     }
-    if ("slots" !in scheduleState || scheduledSlots != previousSlots) {
-        scheduleState.edit { putStringSet("slots", scheduledSlots) }
+    scheduleState.edit {
+        putStringSet("slots", nextTriggers.keys)
+        removedSlots.forEach { remove(it) }
+        nextTriggers.forEach { (slot, trigger) -> putLong(slot, trigger) }
     }
 }
 
@@ -168,9 +184,9 @@ private fun scheduleAlarm(
     i: Int,
     prayerDay: Jdn,
 ) {
-    val remainedMillis = timeInMillis - System.currentTimeMillis()
+    // The trigger can pass between selecting the occurrence and enqueueing it.
+    val remainedMillis = (timeInMillis - System.currentTimeMillis()).coerceAtLeast(0L)
     debugLog("Alarms: $prayTime in ${remainedMillis / 60000} minutes")
-    if (remainedMillis < 0) return // Don't set alarm in past
 
     // Schedule in both alarmmanager and workmanager, startAthan has the logic to skip duplicated calls
     run {
