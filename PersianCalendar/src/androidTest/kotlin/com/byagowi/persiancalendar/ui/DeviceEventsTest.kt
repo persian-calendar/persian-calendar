@@ -10,6 +10,7 @@ import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.GregorianCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.utils.AddEventData
 import com.byagowi.persiancalendar.utils.withOccurrence
 import io.github.persiancalendar.calendar.CivilDate
 import org.junit.Assert.assertEquals
@@ -21,6 +22,14 @@ import java.util.TimeZone
 
 @RunWith(AndroidJUnit4::class)
 class DeviceEventsTest {
+    @Test
+    fun allDayInsertSpansOneUtcDate() {
+        val intent = AddEventData.fromJdn(Jdn(CivilDate(2024, 2, 29))).asIntent()
+        assertTrue(intent.getBooleanExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, false))
+        assertEquals(1709164800000L, intent.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0))
+        assertEquals(1709251200000L, intent.getLongExtra(CalendarContract.EXTRA_EVENT_END_TIME, 0))
+    }
+
     @Test
     fun deviceOccurrencesAndAnnualEventsRemainSeparate() {
         val repository = EventsRepository(emptySet(), Language.FA)
