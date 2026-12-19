@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar
 
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
+import com.byagowi.persiancalendar.ui.calendar.shiftwork.needsTitle
 import com.byagowi.persiancalendar.ui.calendar.shiftwork.trimEmptyRows
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,6 +9,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ShiftWorkDialogLogicsTest {
+    @Test
+    fun onlyNonzeroShiftsRequireTitles() {
+        assertTrue(ShiftWorkRecord("", 3).needsTitle)
+        assertTrue(ShiftWorkRecord("  ", 1).needsTitle)
+        assertFalse(ShiftWorkRecord("", 0).needsTitle)
+        assertFalse(ShiftWorkRecord("Night", 3).needsTitle)
+    }
+
     @Test
     fun addEmptyOnEmptyState() {
         val input = listOf<ShiftWorkRecord>()
