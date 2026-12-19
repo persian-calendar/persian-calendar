@@ -289,7 +289,7 @@ private fun TimeZones(
     var firstTimeZone by rememberSaveable { mutableStateOf<TimeZone?>(TimeZone.getDefault()) }
     val utc = TimeZone.getTimeZone("UTC")
     var secondTimeZone by rememberSaveable { mutableStateOf<TimeZone?>(utc) }
-    val clock = remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val clock = rememberSaveable { mutableLongStateOf(System.currentTimeMillis()) }
     onResetButtonVisibilityChange(
         run {
             val sameClock = abs(clock.longValue - System.currentTimeMillis()) > oneMinutes
