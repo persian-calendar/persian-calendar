@@ -41,7 +41,9 @@ import org.jetbrains.compose.resources.stringResource
 abstract class BaseWidgetConfigurationActivity : BaseConfigurationActivity(
     contentNeedsMaxHeight = true,
 ) {
-    final override fun onAcceptClick() {
+    protected open val previewKey: Any? get() = null
+
+    override fun onAcceptClick() {
         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
         updateStoredPreference(this)
         update(this, false)
@@ -94,7 +96,9 @@ abstract class BaseWidgetConfigurationActivity : BaseConfigurationActivity(
                 ),
             ) {
                 val previewSize = DpSize(maxWidth, maxHeight)
-                val rendered by produceState<RemoteViews?>(null, previewSize, preferencesUpdateToken) {
+                val rendered by produceState<RemoteViews?>(
+                    null, previewSize, preferencesUpdateToken, previewKey,
+                ) {
                     if (previewSize.width > 0.dp && previewSize.height > 0.dp) {
                         value = withContext(updateDispatcher) { preview(previewSize) }
                     }

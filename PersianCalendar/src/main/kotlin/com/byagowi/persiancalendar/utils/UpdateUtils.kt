@@ -483,10 +483,10 @@ fun createAgeRemoteViews(
     widgetId: Int,
     today: Jdn,
     preferences: SharedPreferences,
+    title: String = preferences.getString(PREF_TITLE_AGE_WIDGET + widgetId, null).orEmpty(),
 ): RemoteViews {
     val scale = preferences.getWidgetTextScale(widgetId)
     val primary = preferences.getJdnOrNull(PREF_SELECTED_DATE_AGE_WIDGET + widgetId) ?: today
-    val title = preferences.getString(PREF_TITLE_AGE_WIDGET + widgetId, null).orEmpty()
     val subtitle = calculateDaysDifference(context.resources, primary, today, isInWidget = true)
     val textColor = getWidgetTextColor(preferences, PREF_SELECTED_WIDGET_TEXT_COLOR + widgetId)
     val backgroundColor = getWidgetBackgroundColor(
