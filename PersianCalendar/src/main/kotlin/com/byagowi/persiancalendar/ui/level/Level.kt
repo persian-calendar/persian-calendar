@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
@@ -18,14 +17,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.level
 import com.byagowi.persiancalendar.ui.utils.SensorEventAnnouncer
 import com.byagowi.persiancalendar.ui.utils.performHapticFeedbackVirtualKey
-import com.byagowi.persiancalendar.utils.debugLog
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -58,13 +54,11 @@ fun Level(
         }
     }
     val view = LocalView.current
-    LaunchedEffect(isStopped) {
-        var lastFeedback = -1L
-        var previouslyIsLevel = false
-        if (isStopped && orientationProvider.isListening) {
-            levelView.onIsLevel = {}
-            orientationProvider.stopListening()
-        } else if (!orientationProvider.isListening) {
+    LevelSensorEffect(
+        isStopped = isStopped,
+        start = {
+            var lastFeedback = -1L
+            var previouslyIsLevel = false
             levelView.onIsLevel = { isLevel ->
                 if (isLevel && !previouslyIsLevel) {
                     val now = System.currentTimeMillis()
@@ -78,8 +72,12 @@ fun Level(
                 announcer.check(context, isLevel)
             }
             orientationProvider.startListening()
-        }
-    }
+        },
+        stop = {
+            levelView.onIsLevel = {}
+            if (orientationProvider.isListening) orientationProvider.stopListening()
+        },
+    )
     BoxWithConstraints(modifier = modifier) {
         val width = this.maxWidth
         val height = this.maxHeight
@@ -91,21 +89,13 @@ fun Level(
             levelView.draw(this.drawContext.canvas.nativeCanvas)
         }
     }
+}
 
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                if (!orientationProvider.isListening) orientationProvider.startListening()
-            } else if (event == Lifecycle.Event.ON_PAUSE) {
-                debugLog("level: ON_PAUSE")
-                if (orientationProvider.isListening) orientationProvider.stopListening()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            if (orientationProvider.isListening) orientationProvider.stopListening()
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
+@Composable
+internal fun LevelSensorEffect(isStopped: Boolean, start: () -> Unit, stop: () -> Unit) {
+    if (isStopped) return
+    LifecycleResumeEffect(Unit) {
+        start()
+        onPauseOrDispose { stop() }
     }
 }
