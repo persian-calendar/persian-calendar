@@ -95,6 +95,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
 import java.io.IOException
+import java.util.UUID
 import kotlin.random.Random
 
 @Composable
@@ -315,6 +316,9 @@ private fun ColumnScope.FontPicker(
     }
 }
 
+internal fun imagePreferenceValue(name: String?) =
+    "${UUID.randomUUID()}/${name?.takeIf { it.isNotBlank() } ?: STORED_IMAGE_NAME}"
+
 @Composable
 private fun ColumnScope.ImagePicker(showMore: Boolean) {
     if (!BuildConfig.DEVELOPMENT) return
@@ -326,7 +330,7 @@ private fun ColumnScope.ImagePicker(showMore: Boolean) {
         if (uri != null) context.contentResolver.openInputStream(uri)?.use { inputStream ->
             File(context.filesDir, STORED_IMAGE_NAME).outputStream().use(inputStream::copyTo)
             context.preferences.edit {
-                putString(PREF_CUSTOM_IMAGE_NAME, getFileName(context, uri))
+                putString(PREF_CUSTOM_IMAGE_NAME, imagePreferenceValue(getFileName(context, uri)))
             }
         }
     }
@@ -356,7 +360,8 @@ private fun ColumnScope.ImagePicker(showMore: Boolean) {
                 }
             }
             AnimatedVisibility(customImageName != null) {
-                Text(customImageName.orEmpty())
+                // Older preferences contain just the display name.
+                Text(customImageName.orEmpty().substringAfter('/'))
             }
         }
     }
