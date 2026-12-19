@@ -193,16 +193,17 @@ fun SharedTransitionScope.WeekScreen(
     val date = selectedDay on mainCalendar
     commandBringDay(selectedDay)
     val coroutineScope = rememberCoroutineScope()
-    val weekInitialPage = remember(today) { weekPageFromJdn(initiallySelectedDay, today) }
-    val weekPagerState = rememberPagerState(initialPage = weekInitialPage) { weeksLimit }
-    val dayInitialPage = remember(today) { dayPageFromJdn(selectedDay, today) }
-    val dayPagerState = rememberPagerState(initialPage = dayInitialPage) { daysLimit }
+    // Restored page indices must keep referring to the same dates after midnight.
+    val anchor = rememberSaveable { today }
+    val pages = remember(anchor, weekStart) { WeekPagerDates(anchor, weekStart) }
+    val weekPagerState = rememberPagerState(initialPage = pages.weekPage(selectedDay)) { weeksLimit }
+    val dayPagerState = rememberPagerState(initialPage = pages.dayPage(selectedDay)) { daysLimit }
     var isWeekView by rememberSaveable { mutableStateOf(true) }
     val setSelectedDayInWeekPager = { jdn: Jdn ->
         selectedDay = jdn
         isHighlighted = true
         if (!isWeekView) coroutineScope.launch {
-            val destination = dayPageFromJdn(jdn, today)
+            val destination = pages.dayPage(jdn)
             if (abs(destination - dayPagerState.currentPage) > 1) {
                 dayPagerState.scrollToPage(destination)
             } else dayPagerState.animateScrollToPage(destination)
@@ -223,21 +224,26 @@ fun SharedTransitionScope.WeekScreen(
         isHighlighted = false
 
         coroutineScope.launch {
-            if (abs(weekPagerState.currentPage - weeksLimit / 2) == 1) {
-                weekPagerState.animateScrollToPage(weeksLimit / 2)
-            } else weekPagerState.scrollToPage(weeksLimit / 2)
+            val destination = pages.weekPage(today)
+            if (abs(weekPagerState.currentPage - destination) == 1) {
+                weekPagerState.animateScrollToPage(destination)
+            } else weekPagerState.scrollToPage(destination)
         }
 
         if (!isWeekView) coroutineScope.launch {
-            if (abs(dayPagerState.currentPage - daysLimit / 2) == 1) {
-                dayPagerState.animateScrollToPage(daysLimit / 2)
-            } else dayPagerState.scrollToPage(daysLimit / 2)
+            val destination = pages.dayPage(today)
+            if (abs(dayPagerState.currentPage - destination) == 1) {
+                dayPagerState.animateScrollToPage(destination)
+            } else dayPagerState.scrollToPage(destination)
         }
     }
 
-    var isFirstTime by remember { mutableStateOf(true) }
+    var previousToday by rememberSaveable { mutableStateOf(today) }
     LaunchedEffect(today) {
-        if (isFirstTime) isFirstTime = false else if (selectedDay == today - 1) todayButtonAction()
+        if (today != previousToday && selectedDay == previousToday && !isHighlighted) {
+            todayButtonAction()
+        }
+        previousToday = today
     }
 
     var addAction by remember { mutableStateOf({}) }
@@ -344,7 +350,7 @@ fun SharedTransitionScope.WeekScreen(
                             onClick = {
                                 isWeekView = !isWeekView
                                 if (!isWeekView) coroutineScope.launch {
-                                    dayPagerState.scrollToPage(dayPageFromJdn(selectedDay, today))
+                                    dayPagerState.scrollToPage(pages.dayPage(selectedDay))
                                 }
                             },
                             modifier = Modifier.sharedBounds(
@@ -410,12 +416,10 @@ fun SharedTransitionScope.WeekScreen(
                         pageSpacing = 2.dp,
                     ) { page ->
                         Column {
-                            val offset = page - weeksLimit / 2
-                            val sampleDay = today + 7 * offset
+                            val pageWeekStart = pages.weekStartDate(page)
                             val startOfYearJdn = Jdn(mainCalendar, date.year, 1, 1)
-                            val week = sampleDay.getWeekOfYear(startOfYearJdn, weekStart)
+                            val week = pageWeekStart.getWeekOfYear(startOfYearJdn, weekStart)
 
-                            val pageWeekStart = sampleDay - (sampleDay.weekDay - weekStart)
                             val isCurrentPage = weekPagerState.currentPage == page
                             LaunchedEffect(isCurrentPage) {
                                 if (isCurrentPage && selectedDay - pageWeekStart !in 0..<7) {
@@ -496,13 +500,13 @@ fun SharedTransitionScope.WeekScreen(
                             verticalAlignment = Alignment.Top,
                         ) { page ->
                             val isCurrentPage = dayPagerState.currentPage == page
-                            val pageDay = today + (page - daysLimit / 2)
+                            val pageDay = pages.day(page)
 
                             LaunchedEffect(isCurrentPage) {
                                 if (isCurrentPage) {
                                     selectedDay = pageDay
                                     if (today != pageDay) isHighlighted = true
-                                    val destination = weekPageFromJdn(pageDay, today)
+                                    val destination = pages.weekPage(pageDay)
                                     if (abs(destination - weekPagerState.currentPage) > 1) {
                                         weekPagerState.scrollToPage(destination)
                                     } else weekPagerState.animateScrollToPage(destination)
@@ -548,13 +552,14 @@ fun SharedTransitionScope.WeekScreen(
 
 internal fun Jdn.dayInWeek(weekday: WeekDay) = this + (weekday - weekDay)
 
-private fun weekPageFromJdn(day: Jdn, today: Jdn): Int {
-    val daysStart = day - (day.weekDay - weekStart)
-    val todayStart = today - (today.weekDay - weekStart)
-    return (daysStart - todayStart) / 7 + weeksLimit / 2
-}
+internal class WeekPagerDates(private val anchor: Jdn, private val firstDay: WeekDay) {
+    private val first = anchor - (anchor.weekDay - firstDay)
 
-private fun dayPageFromJdn(day: Jdn, today: Jdn): Int = day - today + daysLimit / 2
+    fun weekPage(day: Jdn) = (day - (day.weekDay - firstDay) - first) / 7 + weeksLimit / 2
+    fun weekStartDate(page: Int) = first + (page - weeksLimit / 2) * 7
+    fun dayPage(day: Jdn) = day - anchor + daysLimit / 2
+    fun day(page: Int) = anchor + (page - daysLimit / 2)
+}
 
 private fun hoursFractionOfDay(date: GregorianCalendar): Float =
     date[GregorianCalendar.HOUR_OF_DAY] + date[GregorianCalendar.MINUTE] / 60f
