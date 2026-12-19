@@ -207,7 +207,7 @@ internal fun rescheduleAlarmsWithExactAccess(context: Context): Job {
     val app = context.applicationContext
     return updateScope.launch {
         // A grant can be revoked before this runs. The same-day update cache must not skip it.
-        if (canScheduleExactAlarms(app)) scheduleAlarms(app)
+        if (canScheduleExactAlarms(app)) scheduleAlarms(app, force = true)
     }
 }
 
@@ -223,15 +223,20 @@ internal fun updateAfterWidgetScaleChange(context: Context) {
     }
 }
 
-fun update(context: Context, updateDate: Boolean): Job {
+fun update(context: Context, updateDate: Boolean, clockChanged: Boolean = false): Job {
     val app = context.applicationContext
-    return updateScope.launch { performUpdate(app, updateDate) }
+    return updateScope.launch { performUpdate(app, updateDate, clockChanged = clockChanged) }
 }
 
 suspend fun updateAndWait(context: Context, updateDate: Boolean) =
     withContext(updateDispatcher) { performUpdate(context.applicationContext, updateDate) }
 
-private fun performUpdate(context: Context, updateDate: Boolean, force: Boolean = false) {
+private fun performUpdate(
+    context: Context,
+    updateDate: Boolean,
+    force: Boolean = false,
+    clockChanged: Boolean = false,
+) {
     val now = System.currentTimeMillis()
     if (!force && !updateDate && (now - latestFiredUpdate).milliseconds < .5.seconds) {
         debugLog("UpdateUtils: skip update")
@@ -250,7 +255,8 @@ private fun performUpdate(context: Context, updateDate: Boolean, force: Boolean 
     val date = jdn on mainCalendar
     if (jdn != latestJdnUpdate || updateDate) {
         debugLog("UpdateUtils: date has changed")
-        scheduleAlarms(context)
+        // A manual clock change invalidates WorkManager delays even on the same day.
+        scheduleAlarms(context, force = clockChanged)
         latestJdnUpdate = jdn
         deviceCalendarEvents = context.readDayDeviceEvents(jdn)
 

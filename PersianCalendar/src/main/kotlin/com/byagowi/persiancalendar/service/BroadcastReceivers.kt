@@ -40,7 +40,7 @@ class BroadcastReceivers : BroadcastReceiver() {
             Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_TIME_CHANGED, Intent.ACTION_SCREEN_ON,
             BROADCAST_UPDATE_APP,
-                -> finishAfter(update(context, true))
+                -> finishAfter(update(context, true, clockChanged = action == Intent.ACTION_TIME_CHANGED))
 
             AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED ->
                 finishAfter(rescheduleAlarmsWithExactAccess(context))
