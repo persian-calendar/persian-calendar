@@ -12,7 +12,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -65,6 +64,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
@@ -91,7 +91,6 @@ import com.byagowi.persiancalendar.entities.Season
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.coordinates
-import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.systemDarkTheme
 import com.byagowi.persiancalendar.global.systemLightTheme
 import com.byagowi.persiancalendar.global.userSetTheme
@@ -104,10 +103,9 @@ import com.byagowi.persiancalendar.shared.generated.resources.compass
 import com.byagowi.persiancalendar.shared.generated.resources.date_converter
 import com.byagowi.persiancalendar.shared.generated.resources.exit
 import com.byagowi.persiancalendar.shared.generated.resources.open_navigation_rail
-import com.byagowi.persiancalendar.shared.generated.resources.season
 import com.byagowi.persiancalendar.shared.generated.resources.settings
-import com.byagowi.persiancalendar.shared.generated.resources.theme_dark
-import com.byagowi.persiancalendar.shared.generated.resources.theme_light
+import com.byagowi.persiancalendar.shared.generated.resources.switch_to_dark_theme
+import com.byagowi.persiancalendar.shared.generated.resources.switch_to_light_theme
 import com.byagowi.persiancalendar.ui.about.AboutScreen
 import com.byagowi.persiancalendar.ui.about.DeviceInformationScreen
 import com.byagowi.persiancalendar.ui.about.LicensesScreen
@@ -509,13 +507,18 @@ private fun AppNavigationRail(
                         .verticalScroll(scrollState),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    if (expanded) Box(
-                        Modifier
-                            .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
-                            .clearAndSetSemantics {},
-                    ) {
-                        NavigationRailSeasonsPager(now)
-                        NavigationRailDarkModeToggle()
+                    if (expanded) {
+                        val context = LocalContext.current
+                        NavigationRailHeader(now, userSetTheme.isDark) { isDark ->
+                            val systemTheme = if (isDark) systemLightTheme else systemDarkTheme
+                            context.preferences.edit {
+                                putString(PREF_THEME, systemTheme.key)
+                                putString(
+                                    if (isDark) PREF_SYSTEM_DARK_THEME else PREF_SYSTEM_LIGHT_THEME,
+                                    userSetTheme.key,
+                                )
+                            }
+                        }
                     }
                     val defaultColors = WideNavigationRailItemDefaults.colors()
                     val colors = defaultColors.copy(
@@ -592,6 +595,7 @@ private fun NavigationRailSeasonsPager(now: Long) {
     HorizontalPager(
         state = pagerState,
         modifier = Modifier
+            .clearAndSetSemantics { hideFromAccessibility() }
             .padding(top = 10.dp, bottom = 10.dp, start = 20.dp)
             .clip(MaterialTheme.shapes.extraLarge),
         pageSpacing = 8.dp,
@@ -600,9 +604,7 @@ private fun NavigationRailSeasonsPager(now: Long) {
         Image(
             bitmap = imageResource(season.imageRes),
             contentScale = ContentScale.FillWidth,
-            contentDescription = "${stringResource(Res.string.season)}$spacedColon${
-                stringResource(season.nameStringRes)
-            }",
+            contentDescription = null,
             colorFilter = imageFilter,
             modifier = Modifier
                 .fillMaxWidth()
@@ -612,29 +614,23 @@ private fun NavigationRailSeasonsPager(now: Long) {
 }
 
 @Composable
-private fun BoxScope.NavigationRailDarkModeToggle() {
-    // If current theme is default theme, isDark is null so no toggle is shown also
-    val isDark = userSetTheme.isDark ?: return
-    val context = LocalContext.current
+internal fun NavigationRailHeader(now: Long, isDark: Boolean?, onToggle: (Boolean) -> Unit) = Box {
+    NavigationRailSeasonsPager(now)
+    if (isDark == null) return@Box
+    val action = stringResource(
+        if (isDark) Res.string.switch_to_light_theme else Res.string.switch_to_dark_theme,
+    )
     Crossfade(
         targetState = if (isDark) lightModeOutlinedIcon else modeNightIcon,
         modifier = Modifier
-            .semantics { this.hideFromAccessibility() }
             .padding(bottom = 20.dp, end = 8.dp)
             .align(Alignment.BottomEnd)
+            .semantics { contentDescription = action }
             .clickable(
+                role = Role.Button,
                 indication = ripple(bounded = false),
                 interactionSource = null,
-                onClick = {
-                    val systemTheme = if (isDark) systemLightTheme else systemDarkTheme
-                    context.preferences.edit {
-                        putString(PREF_THEME, systemTheme.key)
-                        putString(
-                            if (isDark) PREF_SYSTEM_DARK_THEME else PREF_SYSTEM_LIGHT_THEME,
-                            userSetTheme.key,
-                        )
-                    }
-                },
+                onClick = { onToggle(isDark) },
             )
             .background(
                 animateColor(MaterialTheme.colorScheme.surface.copy(alpha = .5f)).value,
@@ -643,13 +639,7 @@ private fun BoxScope.NavigationRailDarkModeToggle() {
             .padding(8.dp),
     ) {
         val tint by animateColor(MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) .9f else .6f))
-        Icon(
-            it,
-            stringResource(
-                if (isDark) Res.string.theme_dark else Res.string.theme_light,
-            ),
-            tint = tint,
-        )
+        Icon(it, contentDescription = null, tint = tint)
     }
 }
 

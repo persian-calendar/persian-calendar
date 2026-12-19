@@ -34,10 +34,19 @@ import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.PrayTime.Companion.get
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.entities.today
+import com.byagowi.persiancalendar.global.asrMethod
+import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.coordinates
+import com.byagowi.persiancalendar.global.highLatitudesMethod
+import com.byagowi.persiancalendar.global.midnightMethod
 import com.byagowi.persiancalendar.service.AlarmWorker
 import com.byagowi.persiancalendar.service.BroadcastReceivers
 import com.byagowi.persiancalendar.service.startAthanNotification
+import io.github.persiancalendar.praytimes.AsrMethod
+import io.github.persiancalendar.praytimes.CalculationMethod
+import io.github.persiancalendar.praytimes.Coordinates
+import io.github.persiancalendar.praytimes.HighLatitudesMethod
+import io.github.persiancalendar.praytimes.MidnightMethod
 import java.util.GregorianCalendar
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
@@ -55,11 +64,16 @@ fun getAthanUri(context: Context): Uri =
     (context.preferences.getString(PREF_ATHAN_URI, null)?.takeIf { it.isNotEmpty() }
         ?: context.resources.getRawUri(R.raw.special)).toUri()
 
+private val deliveryGrace = 15.minutes
+
+internal fun shouldRecoverPrayer(trigger: Long, scheduled: Long?, now: Long): Boolean =
+    trigger == scheduled && now - trigger in 0L..deliveryGrace.inWholeMilliseconds
+
 fun startAthan(context: Context, prayTime: PrayTime, intendedTime: Long?, prayerDay: Jdn? = null) {
     debugLog("Alarms: startAthan for $prayTime")
     if (intendedTime == null) return startAthanBody(context, prayTime)
     // if alarm is off by 15 minutes, just skip
-    if (abs(System.currentTimeMillis() - intendedTime).milliseconds > 15.minutes) {
+    if (abs(System.currentTimeMillis() - intendedTime).milliseconds > deliveryGrace) {
         debugLog("Alarms: skipped $prayTime for being far")
         return
     }
@@ -112,20 +126,45 @@ fun getEnabledAlarms(context: Context): Set<PrayTime> {
 
 internal fun Double?.validAthanGap() = this?.takeIf { it in -1440.0..1440.0 }
 
+internal data class PrayerSchedule(
+    val day: Jdn,
+    val zone: String,
+    val offset: Int,
+    val location: Coordinates?,
+    val prayers: Set<PrayTime>,
+    val gapMillis: Long,
+    val method: CalculationMethod,
+    val asr: AsrMethod,
+    val highLatitudes: HighLatitudesMethod,
+    val midnight: MidnightMethod,
+    val exactAccess: Boolean,
+) {
+    fun needsRefresh(previous: PrayerSchedule?, force: Boolean = false) = force || this != previous
+}
+
+// Keep this process-local so a cold start always restores the platform alarms.
+private var lastSchedule: PrayerSchedule? = null
+
 @Synchronized
-fun scheduleAlarms(context: Context) {
+fun scheduleAlarms(context: Context, force: Boolean = false) {
     val enabledAlarms = getEnabledAlarms(context)
+    val athanGap =
+        (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull().validAthanGap()
+            ?: .0).minutes.inWholeMilliseconds
+    val location = coordinates
+    val now = GregorianCalendar()
+    val schedule = PrayerSchedule(
+        Jdn(now.toCivilDate()), now.timeZone.id, now.prayTimeOffsetMillis(),
+        location, enabledAlarms, athanGap, calculationMethod, asrMethod,
+        highLatitudesMethod, midnightMethod, enabledAlarms.isNotEmpty() && canScheduleExactAlarms(context),
+    )
+    if (!schedule.needsRefresh(lastSchedule, force)) return
+    lastSchedule = null
     val scheduleState = context.getSharedPreferences("scheduled-prayers", Context.MODE_PRIVATE)
     // Older versions assigned these same numeric slots by selection order.
     val previousSlots = scheduleState.getStringSet("slots", null)
         ?: PrayTime.entries.indices.map(Int::toString).toSet()
-    val scheduledSlots = mutableSetOf<String>()
-    val athanGap =
-        (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull().validAthanGap()
-            ?: .0).minutes.inWholeMilliseconds
-
-    val location = coordinates
-    val now = GregorianCalendar()
+    val nextTriggers = mutableMapOf<String, Long>()
     val pending = enabledAlarms.toMutableSet()
     // Offsets can move a prayer across midnight in either direction.
     val date = GregorianCalendar(now.timeZone).apply {
@@ -134,21 +173,32 @@ fun scheduleAlarms(context: Context) {
     }
     for (dayOffset in 0..<4) {
         if (pending.isEmpty() || location == null) break
-        val times = location.calculatePrayTimes(date)
+        val times = location.calculatePrayTimes(
+            date, schedule.method, schedule.asr, schedule.highLatitudes, schedule.midnight,
+        )
         val offset = date.prayTimeOffsetMillis()
         enabledAlarms.forEach { prayer ->
             if (prayer !in pending || !times[prayer].value.isFinite()) return@forEach
             val trigger = prayTimeInMillis(date, times[prayer], offset) - athanGap
-            if (trigger >= now.timeInMillis) {
+            val slot = prayer.ordinal.toString()
+            if (trigger <= now.timeInMillis) {
+                // Recover only an occurrence we actually scheduled. Both delivery paths
+                // may still race this refresh, so use the same atomic claim as they do.
+                val scheduled = scheduleState.getLong(slot, 0L).takeIf { it != 0L }
+                if (shouldRecoverPrayer(trigger, scheduled, now.timeInMillis)) {
+                    startAthan(context, prayer, trigger, Jdn(date.toCivilDate()))
+                }
+            } else {
                 scheduleAlarm(context, prayer, trigger, prayer.ordinal, Jdn(date.toCivilDate()))
-                scheduledSlots += prayer.ordinal.toString()
+                nextTriggers[slot] = trigger
                 pending.remove(prayer)
             }
         }
         date.add(GregorianCalendar.DATE, 1)
     }
     val manager = context.getSystemService<AlarmManager>()
-    for (slot in previousSlots - scheduledSlots) {
+    val removedSlots = previousSlots - nextTriggers.keys
+    for (slot in removedSlots) {
         WorkManager.getInstance(context).cancelUniqueWork(ALARM_TAG + slot)
         val intent = Intent(context, BroadcastReceivers::class.java).setAction(BROADCAST_ALARM)
         PendingIntent.getBroadcast(
@@ -156,9 +206,12 @@ fun scheduleAlarms(context: Context) {
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
         )?.let { manager?.cancel(it) }
     }
-    if ("slots" !in scheduleState || scheduledSlots != previousSlots) {
-        scheduleState.edit { putStringSet("slots", scheduledSlots) }
+    scheduleState.edit {
+        putStringSet("slots", nextTriggers.keys)
+        removedSlots.forEach { remove(it) }
+        nextTriggers.forEach { (slot, trigger) -> putLong(slot, trigger) }
     }
+    lastSchedule = schedule
 }
 
 private fun scheduleAlarm(
@@ -168,9 +221,9 @@ private fun scheduleAlarm(
     i: Int,
     prayerDay: Jdn,
 ) {
-    val remainedMillis = timeInMillis - System.currentTimeMillis()
+    // The trigger can pass between selecting the occurrence and enqueueing it.
+    val remainedMillis = (timeInMillis - System.currentTimeMillis()).coerceAtLeast(0L)
     debugLog("Alarms: $prayTime in ${remainedMillis / 60000} minutes")
-    if (remainedMillis < 0) return // Don't set alarm in past
 
     // Schedule in both alarmmanager and workmanager, startAthan has the logic to skip duplicated calls
     run {

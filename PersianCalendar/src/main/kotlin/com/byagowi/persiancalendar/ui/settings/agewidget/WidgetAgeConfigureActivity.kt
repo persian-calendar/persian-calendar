@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar.ui.settings.agewidget
 
 import android.appwidget.AppWidgetManager
+import android.os.Bundle
 import android.widget.RemoteViews
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -13,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -49,6 +49,14 @@ import org.jetbrains.compose.resources.stringResource
 
 class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
 
+    private var draftTitle by mutableStateOf("")
+    override val previewKey get() = draftTitle
+
+    override fun onAcceptClick() {
+        preferences.edit { putString(PREF_TITLE_AGE_WIDGET + appWidgetId, draftTitle) }
+        super.onAcceptClick()
+    }
+
     override fun onAfterCreate() {
         // Set the result to "CANCELED".  This will cause the widget host to cancel
         // out of the widget placement if the user presses the back button.
@@ -60,6 +68,13 @@ class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
         }
 
         val preferences = preferences
+        val titleKey = PREF_TITLE_AGE_WIDGET + appWidgetId
+        draftTitle = savedStateRegistry.consumeRestoredStateForKey(titleKey)?.getString(titleKey)
+            ?: preferences.getString(titleKey, null).orEmpty()
+        savedStateRegistry.registerSavedStateProvider(titleKey) {
+            Bundle().apply { putString(titleKey, draftTitle) }
+        }
+
         // Put today's jdn if it wasn't set by the dialog, maybe a day counter is meant
         if (preferences.getJdnOrNull(PREF_SELECTED_DATE_AGE_WIDGET + appWidgetId) == null) {
             preferences.edit {
@@ -69,28 +84,19 @@ class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
     }
 
     override fun preview(size: DpSize): RemoteViews =
-        createAgeRemoteViews(this, size, appWidgetId, Jdn.today(), preferences)
+        createAgeRemoteViews(this, size, appWidgetId, Jdn.today(), preferences, draftTitle)
 
     @Composable
     override fun ColumnScope.Settings() {
         @Suppress("UseBackHandlerInsteadOfPredictiveBackHandler")
         BackHandler(onBack = ::finish)
         val context = LocalContext.current
-        val initialTitle = remember {
-            context.preferences.getString(PREF_TITLE_AGE_WIDGET + appWidgetId, null).orEmpty()
-        }
-        var text by rememberSaveable { mutableStateOf(initialTitle) }
         OutlinedTextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 8.dp, horizontal = 16.dp),
-            value = text,
-            onValueChange = {
-                text = it
-                context.preferences.edit {
-                    putString(PREF_TITLE_AGE_WIDGET + appWidgetId, text)
-                }
-            },
+            value = draftTitle,
+            onValueChange = { draftTitle = it },
             label = { Text(stringResource(Res.string.age_widget_title)) },
         )
 

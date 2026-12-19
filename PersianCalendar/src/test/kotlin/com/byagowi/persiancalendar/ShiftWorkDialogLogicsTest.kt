@@ -1,13 +1,32 @@
 package com.byagowi.persiancalendar
 
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
+import com.byagowi.persiancalendar.ui.calendar.shiftwork.needsTitle
 import com.byagowi.persiancalendar.ui.calendar.shiftwork.trimEmptyRows
+import com.byagowi.persiancalendar.utils.normalizeShiftTitles
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ShiftWorkDialogLogicsTest {
+    @Test
+    fun builtInShiftKeysSurviveLanguageChanges() {
+        val saved = "Morning=2,Off=1,Custom=3,n=2"
+        val keys = normalizeShiftTitles(saved, mapOf("d" to "Morning", "r" to "Off"))
+        assertEquals("d=2,r=1,Custom=3,n=2", keys)
+        assertEquals(keys, normalizeShiftTitles(keys, mapOf("d" to "صبح", "r" to "تعطیل")))
+        assertEquals(saved, normalizeShiftTitles(saved, mapOf("e" to "Off", "r" to "Off")))
+    }
+
+    @Test
+    fun onlyNonzeroShiftsRequireTitles() {
+        assertTrue(ShiftWorkRecord("", 3).needsTitle)
+        assertTrue(ShiftWorkRecord("  ", 1).needsTitle)
+        assertFalse(ShiftWorkRecord("", 0).needsTitle)
+        assertFalse(ShiftWorkRecord("Night", 3).needsTitle)
+    }
+
     @Test
     fun addEmptyOnEmptyState() {
         val input = listOf<ShiftWorkRecord>()

@@ -279,6 +279,7 @@ import com.byagowi.persiancalendar.utils.createSearchRegex
 import com.byagowi.persiancalendar.utils.getEnabledAlarms
 import com.byagowi.persiancalendar.utils.hasAnyWidgetUpdateRecently
 import com.byagowi.persiancalendar.utils.logException
+import com.byagowi.persiancalendar.utils.millisOn
 import com.byagowi.persiancalendar.utils.monthFormatForSecondaryCalendar
 import com.byagowi.persiancalendar.utils.monthName
 import com.byagowi.persiancalendar.utils.otherCalendarFormat
@@ -289,7 +290,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.days
+import java.util.GregorianCalendar
 
 @Composable
 fun SharedTransitionScope.CalendarScreen(
@@ -1783,7 +1784,7 @@ private fun SharedTransitionScope.Menu(
     if (showPlanetaryHoursDialog) coordinates?.also {
         PlanetaryHoursDialog(
             coordinates = it,
-            now = now + (selectedDay - today).days.inWholeMilliseconds,
+            now = GregorianCalendar().apply { timeInMillis = now }.millisOn(selectedDay),
             isToday = today == selectedDay,
         ) { showPlanetaryHoursDialog = false }
     }

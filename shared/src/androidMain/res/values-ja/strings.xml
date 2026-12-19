@@ -208,6 +208,8 @@
     <string name="theme_default">システムのデフォルト</string>
     <string name="theme_light">明るい</string>
     <string name="theme_dark">暗い</string>
+    <string name="switch_to_dark_theme">ダークテーマに切り替える</string>
+    <string name="switch_to_light_theme">ライトテーマに切り替える</string>
     <string name="theme_modern">モダン</string>
     <string name="theme_aqua">青い</string>
     <string name="theme_black">黒</string>

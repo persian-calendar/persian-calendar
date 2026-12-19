@@ -20,7 +20,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.entities.toGregorianCalendar
+import com.byagowi.persiancalendar.entities.DeviceEventInterval
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.google_calendar_required
@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import java.util.Date
 import java.util.GregorianCalendar
+import java.util.SimpleTimeZone
 import kotlin.time.Duration.Companion.hours
 
 data class AddEventData(
@@ -52,10 +53,10 @@ data class AddEventData(
 
     companion object {
         fun fromJdn(jdn: Jdn): AddEventData {
-            val time = jdn.toGregorianCalendar().time
+            val utc = SimpleTimeZone(0, "UTC")
             return AddEventData(
-                beginTime = time,
-                endTime = time,
+                beginTime = DeviceEventInterval.startOfDay(jdn.toCivilDate(), utc).time,
+                endTime = DeviceEventInterval.startOfDay((jdn + 1).toCivilDate(), utc).time,
                 allDay = true,
                 description = dayTitleSummary(jdn, jdn on mainCalendar),
             )

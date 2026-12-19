@@ -1,20 +1,35 @@
 package com.byagowi.persiancalendar.ui
 
 import android.icu.util.ChineseCalendar
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.entities.today
+import com.byagowi.persiancalendar.global.numeral
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.return_to_today
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.converter.ConverterScreen
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
 import io.github.persiancalendar.calendar.CivilDate
 import junit.framework.TestCase.assertEquals
+import org.jetbrains.compose.resources.stringResource
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.GregorianCalendar
 
 @RunWith(AndroidJUnit4::class)
 class ConverterScreenTest {
@@ -49,6 +64,27 @@ class ConverterScreenTest {
                 ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
+    }
+
+    @Test
+    fun converterResetUsesCurrentDay() = checkResetAfterMidnight(ConverterScreenMode.CONVERTER)
+
+    @Test
+    fun distanceResetUsesCurrentDayForBothDates() = checkResetAfterMidnight(ConverterScreenMode.DISTANCE)
+
+    private fun checkResetAfterMidnight(mode: ConverterScreenMode) {
+        val currentDay = mutableStateOf(today)
+        lateinit var reset: String
+        composeTestRule.setContent {
+            reset = stringResource(Res.string.return_to_today)
+            NavigationMock {
+                ConverterScreen({}, {}, {}, null, currentDay.value, initialScreenMode = mode)
+            }
+        }
+        composeTestRule.runOnIdle { currentDay.value = today + 1 }
+        composeTestRule.onNodeWithContentDescription(reset).performClick()
+        // The action disappears only when all active dates equal today.
+        composeTestRule.onNodeWithContentDescription(reset).assertDoesNotExist()
     }
 
     @Test
@@ -92,7 +128,16 @@ class ConverterScreenTest {
             }
         }
 
+        val picker = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.ValuePicker)
+        val editedHour = (GregorianCalendar()[GregorianCalendar.HOUR_OF_DAY] + 6) % 24
+        // The first row contains the zone, hour and minute, in that order.
+        composeTestRule.onAllNodes(picker)[1].performClick()
+        val editor = composeTestRule.onNode(hasSetTextAction())
+        editor.performTextReplacement(editedHour.toString())
+        editor.performImeAction()
+        composeTestRule.onAllNodes(picker)[1].assertTextEquals(numeral.format(editedHour))
         restorationTester.emulateSavedInstanceStateRestore()
+        composeTestRule.onAllNodes(picker)[1].assertTextEquals(numeral.format(editedHour))
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar.ui.settings.widgetnotification
 
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
 import android.widget.FrameLayout
 import android.widget.RemoteViews
@@ -22,7 +23,6 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.edit
-import androidx.core.view.children
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_TEXT_SCALE
 import com.byagowi.persiancalendar.PREF_WIDGET_TEXT_SCALE
 import com.byagowi.persiancalendar.global.updateStoredPreference
@@ -41,7 +41,9 @@ import org.jetbrains.compose.resources.stringResource
 abstract class BaseWidgetConfigurationActivity : BaseConfigurationActivity(
     contentNeedsMaxHeight = true,
 ) {
-    final override fun onAcceptClick() {
+    protected open val previewKey: Any? get() = null
+
+    override fun onAcceptClick() {
         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
         updateStoredPreference(this)
         update(this, false)
@@ -94,21 +96,16 @@ abstract class BaseWidgetConfigurationActivity : BaseConfigurationActivity(
                 ),
             ) {
                 val previewSize = DpSize(maxWidth, maxHeight)
-                val rendered by produceState<RemoteViews?>(null, previewSize, preferencesUpdateToken) {
+                val rendered by produceState<RemoteViews?>(
+                    null, previewSize, preferencesUpdateToken, previewKey,
+                ) {
                     if (previewSize.width > 0.dp && previewSize.height > 0.dp) {
                         value = withContext(updateDispatcher) { preview(previewSize) }
                     }
                 }
                 AndroidView(
-                    factory = ::FrameLayout,
-                    update = { parent ->
-                        val remoteViews = rendered ?: return@AndroidView
-                        val context = parent.context.applicationContext
-                        if (remoteViews.layoutId != parent.children.firstOrNull()?.id) {
-                            parent.removeAllViews()
-                            parent.addView(remoteViews.apply(context, parent))
-                        } else remoteViews.reapply(context, parent)
-                    },
+                    factory = ::WidgetPreview,
+                    update = { parent -> rendered?.let(parent::render) },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -132,4 +129,19 @@ abstract class BaseWidgetConfigurationActivity : BaseConfigurationActivity(
     }
 
     abstract fun preview(size: DpSize): RemoteViews
+}
+
+internal class WidgetPreview(context: Context) : FrameLayout(context) {
+    private var appliedLayout: Int? = null
+
+    fun render(views: RemoteViews) {
+        val child = getChildAt(0)
+        if (child != null && appliedLayout == views.layoutId) {
+            views.reapply(context.applicationContext, child)
+        } else {
+            removeAllViews()
+            addView(views.apply(context.applicationContext, this))
+            appliedLayout = views.layoutId
+        }
+    }
 }

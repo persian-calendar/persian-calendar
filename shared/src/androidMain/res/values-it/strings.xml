@@ -208,6 +208,8 @@
     <string name="theme_default">Predefinito di sistema</string>
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
+    <string name="switch_to_dark_theme">Passa al tema scuro</string>
+    <string name="switch_to_light_theme">Passa al tema chiaro</string>
     <string name="theme_modern">Moderno</string>
     <string name="theme_aqua">Acqua</string>
     <string name="theme_black">Nero</string>

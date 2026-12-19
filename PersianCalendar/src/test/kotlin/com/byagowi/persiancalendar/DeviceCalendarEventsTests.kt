@@ -75,6 +75,33 @@ class DeviceCalendarEventsTests {
         }.timeInMillis
 
     @Test
+    fun `widget keys survive a fresh provider read but distinguish occurrence changes`() {
+        fun keys(id: Long, begin: Long, end: Long, allDay: Boolean = false) =
+            DeviceCalendarEventsStore(
+                listOf(event(DeviceEventInterval(begin, end, allDay, TimeZone.getTimeZone("UTC")), id)),
+            ).occurrenceKeys()
+
+        val original = keys(1, 1000, 2000)
+        assertEquals(original.hashCode(), keys(1, 1000, 2000).hashCode())
+        assertFalse(original == keys(2, 1000, 2000))
+        assertFalse(original == keys(1, 1500, 2000))
+        assertFalse(original == keys(1, 1000, 2500))
+        assertFalse(original == keys(1, 1000, 2000, true))
+        assertFalse(original == DeviceCalendarEventsStore.empty().occurrenceKeys())
+    }
+
+    @Test
+    fun `notification distinguishes a meeting moved within the same day`() {
+        fun meeting(hour: Int) = event(
+            interval("2026-12-20T${hour}:00:00Z", "2026-12-20T${hour}:30:00Z", false, "UTC"),
+        )
+        val morning = DeviceCalendarEventsStore(listOf(meeting(10)))
+        val afternoon = DeviceCalendarEventsStore(listOf(meeting(15)))
+        assertEquals(morning.getAllEvents(), afternoon.getAllEvents())
+        assertFalse(morning.occurrenceKeys() == afternoon.occurrenceKeys())
+    }
+
+    @Test
     fun `all-day UTC dates are independent of display timezone`() {
         zones.forEach { zone ->
             val occurrence =

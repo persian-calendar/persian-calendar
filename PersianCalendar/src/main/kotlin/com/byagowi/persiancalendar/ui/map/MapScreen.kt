@@ -114,6 +114,8 @@ import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.utils.logException
+import com.byagowi.persiancalendar.utils.millisOn
+import com.byagowi.persiancalendar.utils.shiftCalendarDays
 import com.byagowi.persiancalendar.utils.toCivilDate
 import com.byagowi.persiancalendar.utils.toEarthPosition
 import com.byagowi.persiancalendar.utils.toGregorianCalendar
@@ -126,7 +128,6 @@ import org.jetbrains.compose.resources.stringResource
 import java.util.Date
 import kotlin.math.abs
 import kotlin.math.min
-import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
@@ -443,7 +444,9 @@ fun SharedTransitionScope.MapScreen(
             initialJdn = currentJdn,
             onDismissRequest = { showDatePickerDialog = false },
             today = today,
-        ) { jdn -> timeInMillis.longValue += (jdn - currentJdn).days.inWholeMilliseconds }
+        ) { jdn ->
+            timeInMillis.longValue = Date(timeInMillis.longValue).toGregorianCalendar().millisOn(jdn)
+        }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -509,17 +512,20 @@ private fun SharedTransitionScope.TimeArrow(
     TimeArrow(
         modifier = modifier,
         onClick = {
-            timeInMillis.longValue += run {
-                val amount = if (isPrevious) -1 else 1
-                if (mapType.isCrescentVisibility) amount.days else amount.hours
-            }.inWholeMilliseconds
+            val amount = if (isPrevious) -1 else 1
+            if (mapType.isCrescentVisibility) {
+                timeInMillis.longValue = timeInMillis.longValue.shiftCalendarDays(amount)
+            } else timeInMillis.longValue += amount.hours.inWholeMilliseconds
         },
         onClickLabel = stringResource(
             if (isPrevious) Res.string.previous_x else Res.string.next_x,
-            pluralStringResource(Res.plurals.hours, 1, numeral.format(1)),
+            pluralStringResource(
+                if (mapType.isCrescentVisibility) Res.plurals.days else Res.plurals.hours,
+                1, numeral.format(1),
+            ),
         ),
         onLongClick = {
-            timeInMillis.longValue += (if (isPrevious) -10 else 10).days.inWholeMilliseconds
+            timeInMillis.longValue = timeInMillis.longValue.shiftCalendarDays(if (isPrevious) -10 else 10)
         },
         onLongClickLabel = stringResource(
             if (isPrevious) Res.string.previous_x else Res.string.next_x,

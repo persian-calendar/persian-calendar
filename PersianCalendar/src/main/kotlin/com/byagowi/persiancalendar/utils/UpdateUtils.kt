@@ -121,6 +121,8 @@ import com.byagowi.persiancalendar.global.whatToShowOnWidgets
 import com.byagowi.persiancalendar.global.widgetTransparency
 import com.byagowi.persiancalendar.service.BroadcastReceivers
 import com.byagowi.persiancalendar.service.ScheduleWidgetService
+import com.byagowi.persiancalendar.service.getNextEnabledTime
+import com.byagowi.persiancalendar.service.scheduleCalendarRevision
 import com.byagowi.persiancalendar.service.widgetWidthCellKey
 import com.byagowi.persiancalendar.ui.MainActivity
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyState
@@ -155,6 +157,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
 import java.util.Date
+import java.util.GregorianCalendar
 import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -207,7 +210,7 @@ internal fun rescheduleAlarmsWithExactAccess(context: Context): Job {
     val app = context.applicationContext
     return updateScope.launch {
         // A grant can be revoked before this runs. The same-day update cache must not skip it.
-        if (canScheduleExactAlarms(app)) scheduleAlarms(app)
+        if (canScheduleExactAlarms(app)) scheduleAlarms(app, force = true)
     }
 }
 
@@ -223,15 +226,20 @@ internal fun updateAfterWidgetScaleChange(context: Context) {
     }
 }
 
-fun update(context: Context, updateDate: Boolean): Job {
+fun update(context: Context, updateDate: Boolean, clockChanged: Boolean = false): Job {
     val app = context.applicationContext
-    return updateScope.launch { performUpdate(app, updateDate) }
+    return updateScope.launch { performUpdate(app, updateDate, clockChanged = clockChanged) }
 }
 
 suspend fun updateAndWait(context: Context, updateDate: Boolean) =
     withContext(updateDispatcher) { performUpdate(context.applicationContext, updateDate) }
 
-private fun performUpdate(context: Context, updateDate: Boolean, force: Boolean = false) {
+private fun performUpdate(
+    context: Context,
+    updateDate: Boolean,
+    force: Boolean = false,
+    clockChanged: Boolean = false,
+) {
     val now = System.currentTimeMillis()
     if (!force && !updateDate && (now - latestFiredUpdate).milliseconds < .5.seconds) {
         debugLog("UpdateUtils: skip update")
@@ -250,7 +258,8 @@ private fun performUpdate(context: Context, updateDate: Boolean, force: Boolean 
     val date = jdn on mainCalendar
     if (jdn != latestJdnUpdate || updateDate) {
         debugLog("UpdateUtils: date has changed")
-        scheduleAlarms(context)
+        // A manual clock change invalidates WorkManager delays even on the same day.
+        scheduleAlarms(context, force = clockChanged)
         latestJdnUpdate = jdn
         deviceCalendarEvents = context.readDayDeviceEvents(jdn)
 
@@ -337,11 +346,13 @@ fun getOwghat(
     prayTimes: PrayTimes?,
     clock: Clock,
 ): String {
-    return prayTimes?.getNextPrayTime(clock)?.let {
+    val times = if (calculationMethod.isJafari) PrayTime.jafariImportantTimes
+    else PrayTime.nonJafariImportantTimes
+    return prayTimes?.upcomingPrayer(times, clock, ::tomorrowPrayTimes)?.let {
         buildString {
-            append(context.getString(it.stringResId))
+            append(context.getString(it.prayer.stringResId))
             append(": ")
-            append(prayTimes[it].toFormattedString())
+            append(it.time.toFormattedString())
             if (OWGHAT_LOCATION_KEY in whatToShowOnWidgets) {
                 cityName?.also { append(" ($it)") }
             }
@@ -394,11 +405,9 @@ private fun updateLauncherIcon(date: AbstractDate, context: Context) {
     }
 }
 
-private fun PrayTimes.getNextPrayTime(clock: Clock): PrayTime {
-    val isJafari = calculationMethod.isJafari
-    val times = if (isJafari) PrayTime.jafariImportantTimes else PrayTime.nonJafariImportantTimes
-    return times.firstOrNull { this[it] > clock } ?: PrayTime.FAJR
-}
+private fun tomorrowPrayTimes() = coordinates?.calculatePrayTimes(
+    GregorianCalendar().apply { add(GregorianCalendar.DAY_OF_MONTH, 1) },
+)
 
 fun AppWidgetManager.getWidgetSize(resources: Resources, widgetId: Int): DpSize? {
     // https://stackoverflow.com/a/69080699
@@ -474,10 +483,10 @@ fun createAgeRemoteViews(
     widgetId: Int,
     today: Jdn,
     preferences: SharedPreferences,
+    title: String = preferences.getString(PREF_TITLE_AGE_WIDGET + widgetId, null).orEmpty(),
 ): RemoteViews {
     val scale = preferences.getWidgetTextScale(widgetId)
     val primary = preferences.getJdnOrNull(PREF_SELECTED_DATE_AGE_WIDGET + widgetId) ?: today
-    val title = preferences.getString(PREF_TITLE_AGE_WIDGET + widgetId, null).orEmpty()
     val subtitle = calculateDaysDifference(context.resources, primary, today, isInWidget = true)
     val textColor = getWidgetTextColor(preferences, PREF_SELECTED_WIDGET_TEXT_COLOR + widgetId)
     val backgroundColor = getWidgetBackgroundColor(
@@ -863,7 +872,14 @@ private fun createScheduleRemoteViews(context: Context, size: DpSize?, widgetId:
             (System.currentTimeMillis().milliseconds / 1.hours).roundToInt(),
         )
         it.putExtra("appOpenCount", resumeToken)
-        it.putExtra("deviceEvents", deviceCalendarEvents.hashCode())
+        it.putExtra("day", Jdn.today().value)
+        it.putExtra("deviceEvents", deviceCalendarEvents.occurrenceKeys().hashCode())
+        it.putExtra("calendarRevision", scheduleCalendarRevision)
+        it.putExtra("calendarSettings", deviceCalendarQuerySettings().hashCode())
+        it.putExtra("shiftWork", shiftWorkSettings.hashCode())
+        it.putExtra("mainCalendar", mainCalendar.name)
+        it.putExtra("secondaryCalendar", secondaryCalendar?.name)
+        it.putExtra("nextPrayer", getNextEnabledTime(getEnabledAlarms(context)).hashCode())
         it.putExtra("events", eventsRepository.hashCode())
         it.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
         it.data = it.toUri(Intent.URI_INTENT_SCHEME)?.toUri()
@@ -1462,47 +1478,44 @@ fun create4x2RemoteViews(
 
     if (prayTimes != null && OWGHAT_KEY in whatToShowOnWidgets) {
         // Set text of owghats
-        val owghats = widget4x2TimesViewsIds.zip(
-            timesToShow(clock, prayTimes),
-        ) { textHolderViewId, prayTime ->
+        val times = timesToShow(clock, prayTimes)
+        val next = prayTimes.upcomingPrayer(times, clock, ::tomorrowPrayTimes)
+        widget4x2TimesViewsIds.zip(times).forEach { [viewId, prayTime] ->
             val timeClock = prayTimes[prayTime]
             remoteViews.setTextViewText(
-                textHolderViewId,
+                viewId,
                 buildString {
                     appendLine(prayTime.widgetTitle(context))
                     append(timeClock.toFormattedString(printAmPm = false))
                 },
             )
-            remoteViews.setupForegroundTextColors(textHolderViewId)
-            Triple(textHolderViewId, prayTime.stringResId, timeClock)
-        }
-        val [nextViewId, nextOwghatId, timeClock] = owghats.firstOrNull { [_, _, timeClock] ->
-            timeClock > clock
-        } ?: owghats[0]
-
-        owghats.forEach { [viewId] ->
+            remoteViews.setupForegroundTextColors(viewId)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) remoteViews.setAlpha(viewId, 1f)
-            if (viewId != nextViewId) {
+            if (next == null || next.tomorrow || prayTime != next.prayer) {
                 if (prefersWidgetsDynamicColors) {
                     remoteViews.setAlpha(viewId, .6f)
                     remoteViews.setColor(viewId, "setTextColor", R.color.widget_foreground)
                 } else remoteViews.setTextColor(
                     viewId, ColorUtils.setAlphaComponent(selectedWidgetTextColor, 180),
                 )
-            } else remoteViews.setupForegroundTextColors(viewId)
+            }
         }
 
-        val difference = timeClock - clock
-        remoteViews.setTextViewText(
-            R.id.textPlaceholder2_4x2,
-            context.getString(
-                com.byagowi.persiancalendar.shared.R.string.n_till,
-                (if (difference.value < .0) difference + Clock(24.0) else difference).asRemainingTime(
-                    context.resources, short = language.isTamil,
+        if (next != null) {
+            val date = GregorianCalendar()
+            val now = date.timeInMillis
+            if (next.tomorrow) date.add(GregorianCalendar.DAY_OF_MONTH, 1)
+            val trigger = prayTimeInMillis(date, next.time, date.prayTimeOffsetMillis())
+            val difference = Clock((trigger - now).coerceAtLeast(0L).milliseconds / 1.hours)
+            remoteViews.setTextViewText(
+                R.id.textPlaceholder2_4x2,
+                context.getString(
+                    com.byagowi.persiancalendar.shared.R.string.n_till,
+                    difference.asRemainingTime(context.resources, short = language.isTamil),
+                    context.getString(next.prayer.stringResId),
                 ),
-                context.getString(nextOwghatId),
-            ),
-        )
+            )
+        }
 
         val pendingIntent = PendingIntent.getBroadcast(
             context,
@@ -1513,7 +1526,9 @@ fun create4x2RemoteViews(
         remoteViews.setOnClickPendingIntent(R.id.refresh_wrapper, pendingIntent)
 
         remoteViews.setViewVisibility(R.id.widget4x2_times, View.VISIBLE)
-        remoteViews.setViewVisibility(R.id.textPlaceholder2_4x2, View.VISIBLE)
+        remoteViews.setViewVisibility(
+            R.id.textPlaceholder2_4x2, if (next == null) View.GONE else View.VISIBLE,
+        )
     } else {
         remoteViews.setViewVisibility(R.id.widget4x2_times, View.GONE)
         remoteViews.setViewVisibility(R.id.textPlaceholder2_4x2, View.GONE)
@@ -1683,9 +1698,7 @@ private fun updateNotification(
         ) else timesToShow(clock, prayTimes)
     } else null
 
-    val nextPrayTime =
-        if (prayTimes == null || timesToShow == null) null else timesToShow.map { it to prayTimes[it] }
-            .firstOrNull { [_, timeClock] -> timeClock > clock }?.first ?: timesToShow[0]
+    val nextPrayTime = timesToShow?.let { prayTimes?.nextPrayerToday(it, clock) }
 
     val notificationData = NotificationData(
         title = title,
@@ -1702,7 +1715,7 @@ private fun updateNotification(
         isHighTextContrastEnabled = isHighTextContrastEnabled,
         isNotifyDateOnLockScreen = isNotifyDateOnLockScreen,
         isLargeDayNumberOnNotification = isLargeDayNumberOnNotification,
-        deviceCalendarEventsList = deviceCalendarEvents.getAllEvents(),
+        deviceOccurrences = deviceCalendarEvents.occurrenceKeys(),
         whatToShowOnWidgets = whatToShowOnWidgets,
         spacedComma = spacedComma,
         language = language,
@@ -1738,7 +1751,8 @@ private data class NotificationData(
     private val isHighTextContrastEnabled: Boolean,
     private val isNotifyDateOnLockScreen: Boolean,
     private val isLargeDayNumberOnNotification: Boolean,
-    private val deviceCalendarEventsList: List<CalendarEvent.DeviceCalendarEvent>,
+    // The rendered title includes the time, which CalendarEvent.equals does not compare.
+    private val deviceOccurrences: List<DeviceCalendarEventsStore.OccurrenceKey>,
     private val whatToShowOnWidgets: Set<String>,
     private val spacedComma: String,
     private val language: Language,
