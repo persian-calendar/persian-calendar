@@ -369,7 +369,7 @@ class DeviceCalendarEventsCache internal constructor(
     private val accessOrder = LinkedHashMap<DeviceEventsRequest, Unit>(16, .75f, true)
     private val requests = mutableMapOf<DeviceEventsRequest, Job>()
     private var environment by mutableStateOf<DeviceEventsEnvironment?>(null)
-    private val memoryPolicy = DeviceEventsCacheMemoryPolicy()
+    private val memoryPolicy = DeviceEventsCacheMemoryPolicy<DeviceEventsRequest>()
     private var isResumed = false
     private var preloadStart: Jdn? = null
     private var preloadDays = 0
@@ -472,8 +472,15 @@ class DeviceCalendarEventsCache internal constructor(
         select: (DeviceEventsResult) -> T,
     ): CalendarProviderState<T> {
         val currentEnvironment = environment
-        val cached by remember(request) { derivedStateOf { entries[request] } }
-        LaunchedEffect(request, currentEnvironment, trimGeneration) { requestDeviceEvents(request) }
+        val cached by remember(this, request) { derivedStateOf { entries[request] } }
+        DisposableEffect(this, request) {
+            memoryPolicy.acquire(request)
+            onDispose {
+                memoryPolicy.release(request)
+                trim()
+            }
+        }
+        LaunchedEffect(this, request, currentEnvironment, trimGeneration) { requestDeviceEvents(request) }
         val state = stateOf(currentEnvironment, cached)
         return CalendarProviderState(
             select(state.data),
@@ -774,6 +781,8 @@ class DeviceCalendarEventsCache internal constructor(
         val iterator = accessOrder.entries.iterator()
         while (entries.size > maxEntries && iterator.hasNext()) {
             val request = iterator.next().key
+            // A full clear increments trimGeneration and restarts every active query.
+            if (maxEntries > 0 && !memoryPolicy.canEvict(request)) continue
             if (memoryPolicy.preloadingAllowed && requests.containsKey(request)) continue
             if (protectPreload && request.isDay && start != null && preloadDays > 0 && (request.startJdn - start) in 0..<preloadDays) continue
             iterator.remove()
