@@ -42,6 +42,7 @@ import com.byagowi.persiancalendar.internationalKey
 import com.byagowi.persiancalendar.iranNonHolidaysKey
 import com.byagowi.persiancalendar.requestComplicationsUpdate
 import com.byagowi.persiancalendar.requestTileUpdate
+import com.byagowi.persiancalendar.setEventEnabled
 import com.byagowi.persiancalendar.today
 import kotlinx.coroutines.launch
 
@@ -67,11 +68,8 @@ fun SettingsScreen(
                 label = { Text(title) },
                 onCheckedChange = { value ->
                     coroutineScope.launch {
-                        context.editPreferences {
-                            context.requestTileUpdate()
-                            it[enabledEventsKey] =
-                                if (value) enabledEvents + key else enabledEvents - key
-                        }
+                        context.editPreferences { it.setEventEnabled(key, value) }
+                        context.requestTileUpdate()
                     }
                 },
             )
@@ -90,8 +88,10 @@ fun SettingsScreen(
                     .padding(horizontal = 8.dp),
                 label = { title(value) },
                 onCheckedChange = { newValue ->
-                    context.requestComplicationsUpdate()
-                    coroutineScope.launch { context.editPreferences { it[key] = newValue } }
+                    coroutineScope.launch {
+                        context.editPreferences { it[key] = newValue }
+                        context.requestComplicationsUpdate()
+                    }
                 },
             )
         }
