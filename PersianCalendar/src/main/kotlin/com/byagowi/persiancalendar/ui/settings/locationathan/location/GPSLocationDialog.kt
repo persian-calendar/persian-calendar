@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.getSystemService
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.byagowi.persiancalendar.LRM
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedColon
@@ -55,7 +55,22 @@ import io.github.persiancalendar.praytimes.Coordinates
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import java.util.Locale
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+
+internal data class LocationFix(
+    val coordinates: Coordinates,
+    val accuracy: Float,
+    val elapsedNanos: Long,
+) {
+    fun improves(previous: LocationFix?): Boolean {
+        if (previous == null) return true
+        val age = elapsedNanos - previous.elapsedNanos
+        if (age < 0) return false
+        return age >= 2.minutes.inWholeNanoseconds || accuracy < previous.accuracy ||
+                (accuracy == previous.accuracy && age > 0 && coordinates != previous.coordinates)
+    }
+}
 
 @Composable
 private fun AskForLocationPermissionDialog(setGranted: (Boolean) -> Unit) {
@@ -103,10 +118,10 @@ fun GPSLocationDialog(
 
     val waitForGpsString = stringResource(Res.string.wait_for_gps)
     var message by remember { mutableStateOf(waitForGpsString) }
-    var coordinates by remember { mutableStateOf<Coordinates?>(null) }
-    var cityName by remember { mutableStateOf<String?>(null) }
-    var countryCode by remember { mutableStateOf<String?>(null) }
-    var disabledProviders by remember { mutableIntStateOf(0) }
+    var fix by remember { mutableStateOf<LocationFix?>(null) }
+    val coordinates = fix?.coordinates
+    var savedCoordinates by remember { mutableStateOf<Coordinates?>(null) }
+    var disabledProviders by remember { mutableStateOf(emptySet<String>()) }
     val locationManager =
         remember { context.getSystemService<LocationManager>() } ?: return onDismissRequest()
 
@@ -114,7 +129,8 @@ fun GPSLocationDialog(
         var showPhoneSettingsDialog by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
             delay(2.seconds)
-            if (disabledProviders < 2) delay(10.seconds)
+            if (disabledProviders.size < 2) delay(10.seconds)
+            if (fix != null) return@LaunchedEffect
             runCatching {
                 if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                     showPhoneSettingsDialog = true
@@ -142,55 +158,70 @@ fun GPSLocationDialog(
     }
 
     val enableLocationServicesMessage = stringResource(Res.string.enable_location_services)
-    DisposableEffect(Unit) {
+    LifecycleResumeEffect(locationManager) {
+        disabledProviders = emptySet()
+        var active = true
         val locationListener = object : LocationListener {
             @Suppress("OVERRIDE_DEPRECATION")
             override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {
             }
 
             override fun onLocationChanged(location: Location) {
-                coordinates = Coordinates(location.latitude, location.longitude, location.altitude)
+                if (!active) return
+                // GPS elevation is deliberately ignored, see #1011.
+                val candidate = LocationFix(
+                    Coordinates(location.latitude, location.longitude, .0),
+                    if (location.hasAccuracy()) location.accuracy else Float.POSITIVE_INFINITY,
+                    location.elapsedRealtimeNanos,
+                )
+                if (candidate.improves(fix)) fix = candidate
             }
 
             override fun onProviderEnabled(provider: String) {
-                --disabledProviders
+                disabledProviders -= provider
                 message = waitForGpsString
             }
 
             override fun onProviderDisabled(provider: String) {
-                ++disabledProviders
-                if (disabledProviders >= 2) message = enableLocationServicesMessage
+                disabledProviders += provider
+                if (disabledProviders.size >= 2) message = enableLocationServicesMessage
             }
         }
 
-        if (LocationManager.GPS_PROVIDER in locationManager.allProviders) {
-            locationManager.requestLocationUpdates(
-                LocationManager.GPS_PROVIDER, 0, 0f, locationListener,
-            )
-        }
-        if (LocationManager.NETWORK_PROVIDER in locationManager.allProviders) {
-            locationManager.requestLocationUpdates(
-                LocationManager.NETWORK_PROVIDER, 0, 0f, locationListener,
-            )
+        for (provider in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
+            runCatching {
+                if (provider in locationManager.allProviders) {
+                    // Allow a stationary device to receive a more accurate fix.
+                    locationManager.requestLocationUpdates(
+                        provider, 5.seconds.inWholeMilliseconds, 0f, locationListener,
+                    )
+                }
+            }.onFailure(logException)
         }
 
-        onDispose {
-            @Suppress("MissingPermission") if (ActivityCompat.checkSelfPermission(
-                    context, Manifest.permission.ACCESS_COARSE_LOCATION,
-                ) == PackageManager.PERMISSION_GRANTED
-            ) locationManager.removeUpdates(locationListener)
+        onPauseOrDispose {
+            active = false
+            runCatching { locationManager.removeUpdates(locationListener) }.onFailure(logException)
         }
     }
 
     LaunchedEffect(coordinates) {
-        // Remove elevation/altitude even from GPS, see #1011
-        val coordinates = coordinates?.copy(elevation = .0) ?: return@LaunchedEffect
-        context.preferences.saveLocation(coordinates, "", "")
-        // Save it once before and once after geocode, just in case
+        if (coordinates == null || coordinates == savedCoordinates) return@LaunchedEffect
         val address = geocode(context, coordinates.latitude, coordinates.longitude)
-        countryCode = address?.countryCode
-        cityName = address?.friendlyName
-        context.preferences.saveLocation(coordinates, cityName.orEmpty(), countryCode.orEmpty())
+        if (coordinates != fix?.coordinates) return@LaunchedEffect
+        context.preferences.saveLocation(
+            coordinates, address?.friendlyName.orEmpty(), address?.countryCode.orEmpty(),
+        )
+        savedCoordinates = coordinates
+    }
+    DisposableEffect(context) {
+        onDispose {
+            // Closing the dialog can cancel a lookup before its first save.
+            val latest = fix?.coordinates
+            if (latest != null && latest != savedCoordinates) {
+                context.preferences.saveLocation(latest, "", "")
+            }
+        }
     }
 
     AppDialog(
