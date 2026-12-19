@@ -14,7 +14,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,9 +22,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.currentStateAsState
-import androidx.lifecycle.compose.rememberLifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.byagowi.persiancalendar.global.dreamNoise
 import com.byagowi.persiancalendar.ui.common.PatternDrawable
 import com.byagowi.persiancalendar.ui.theme.SystemTheme
@@ -63,13 +60,9 @@ fun DreamContent(
     ) {
         drawIntoCanvas { patternDrawable.draw(it, rotation * direction) }
     }
-    val brownNoise by remember { lazy { brownNoise() } }
-    if (dreamNoise) {
-        val lifecycleOwner by rememberLifecycleOwner().lifecycle.currentStateAsState()
-        if (lifecycleOwner.isAtLeast(Lifecycle.State.RESUMED)) DisposableEffect(key1 = Unit) {
-            runCatching { brownNoise.play() }.onFailure(logException)
-            onDispose { runCatching { brownNoise.stop() }.onFailure(logException) }
-        }
+    if (dreamNoise) LifecycleResumeEffect(Unit) {
+        val track = runCatching { startBrownNoise() }.onFailure(logException).getOrNull()
+        onPauseOrDispose { track?.releaseSafely() }
     }
 }
 
@@ -77,7 +70,11 @@ fun DreamContent(
 @Composable
 internal fun DreamContentPreview() = SystemTheme { DreamContent {} }
 
-private fun brownNoise(): AudioTrack {
+private fun AudioTrack.releaseSafely() {
+    runCatching { release() }.onFailure(logException)
+}
+
+private fun startBrownNoise(): AudioTrack? {
     val sampleRate = 22050 // Hz (maximum frequency is 7902.13Hz (B8))
     val numSamples = sampleRate * 10
     val buffer = (0..numSamples).runningFold(.0) { lastOut, _ ->
@@ -96,7 +93,13 @@ private fun brownNoise(): AudioTrack {
             it.setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
         }.build(),
     ).setBufferSizeInBytes(buffer.size * 2).setTransferMode(AudioTrack.MODE_STATIC).build()
-    audioTrack.write(buffer, 0, buffer.size)
-    audioTrack.setLoopPoints(0, audioTrack.bufferSizeInFrames, -1)
-    return audioTrack
+    return runCatching {
+        audioTrack.write(buffer, 0, buffer.size)
+        audioTrack.setLoopPoints(0, audioTrack.bufferSizeInFrames, -1)
+        audioTrack.play()
+        audioTrack
+    }.onFailure {
+        audioTrack.releaseSafely()
+        logException(it)
+    }.getOrNull()
 }
