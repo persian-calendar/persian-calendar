@@ -147,6 +147,19 @@ fun getA11yDaySummary(
 // Every year events are excepted, not clean but unlikely be noticed
 val PersianDate.isOldEra get() = year < 1304 && year != EventsRepository.EVERY_YEAR
 
+/** Keep the wall clock in this calendar's zone, including across offset changes. */
+internal fun GregorianCalendar.millisOn(day: Jdn): Long {
+    val date = day.toCivilDate()
+    return (clone() as GregorianCalendar).apply {
+        set(date.year, date.month - 1, date.dayOfMonth)
+    }.timeInMillis
+}
+
+internal fun Long.shiftCalendarDays(days: Int): Long {
+    val calendar = Date(this).toGregorianCalendar()
+    return calendar.millisOn(Jdn(calendar.toCivilDate()) + days)
+}
+
 fun GregorianCalendar.toCivilDate(): CivilDate {
     return CivilDate(
         this[GregorianCalendar.YEAR],
