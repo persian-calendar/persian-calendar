@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -577,9 +578,7 @@ fun SharedTransitionScope.CalendarScreen(
             var toolbarHeight by remember { mutableStateOf(0.dp) }
             Crossfade(targetState = isInSearch) { isInSearchValue ->
                 Box(
-                    modifier = (if (isInSearchValue) {
-                        Modifier.requiredHeight(toolbarHeight)
-                    } else if (isYearView) {
+                    modifier = (if (isInSearchValue || isYearView) {
                         if (toolbarHeight > 0.dp) {
                             Modifier.requiredHeight(toolbarHeight)
                         } else Modifier
@@ -1399,9 +1398,14 @@ private fun Search(
     SearchBar(
         state = searchBarState,
         inputField = inputField,
-        modifier = Modifier.windowInsetsPadding(
-            WindowInsets.safeDrawing.only(WindowInsetsSides.Top),
-        ),
+        modifier = Modifier
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+            )
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .widthIn(max = 600.dp)
+            .fillMaxWidth()
+            .height(54.dp),
     )
 
     val gradientHeight = WindowInsets.safeDrawing.getTop(LocalDensity.current)

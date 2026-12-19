@@ -5,6 +5,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
@@ -12,11 +13,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
@@ -26,6 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalWideNavigationRail
@@ -34,6 +41,7 @@ import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.material3.WideNavigationRailItemDefaults
 import androidx.compose.material3.WideNavigationRailState
+import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -53,9 +61,12 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -88,9 +99,11 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.about
 import com.byagowi.persiancalendar.shared.generated.resources.astronomy
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
+import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.compass
 import com.byagowi.persiancalendar.shared.generated.resources.date_converter
 import com.byagowi.persiancalendar.shared.generated.resources.exit
+import com.byagowi.persiancalendar.shared.generated.resources.open_navigation_rail
 import com.byagowi.persiancalendar.shared.generated.resources.season
 import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.shared.generated.resources.theme_dark
@@ -104,6 +117,7 @@ import com.byagowi.persiancalendar.ui.calendar.ScheduleScreen
 import com.byagowi.persiancalendar.ui.calendar.WeekScreen
 import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreen
 import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
+import com.byagowi.persiancalendar.ui.common.DrawerArrowDrawable
 import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.compass.CompassScreen
 import com.byagowi.persiancalendar.ui.converter.ConverterScreen
@@ -125,6 +139,7 @@ import com.byagowi.persiancalendar.ui.theme.isDynamicGrayscale
 import com.byagowi.persiancalendar.ui.utils.findDialogWindow
 import com.byagowi.persiancalendar.ui.utils.isLight
 import com.byagowi.persiancalendar.ui.utils.navigationRailTopGradient
+import com.byagowi.persiancalendar.ui.utils.usePersistentRail
 import com.byagowi.persiancalendar.utils.preferences
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -134,6 +149,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun App(
     intentStartDestination: String?,
+    modifier: Modifier = Modifier,
     initialJdn: Jdn? = null,
     newIntentCount: Int = 0,
     finish: () -> Unit,
@@ -145,17 +161,33 @@ fun App(
     }
     val stacks = roots.associateWith { rememberNavBackStack(it) }
     val backStack = stacks.getValue(sections.last())
-    val atLaunchRoot = sections.size == 1 && backStack.size == 1
     val railState = rememberWideNavigationRailState()
     // Display time and provider invalidation have different lifetimes and causes.
     val now by rememberAppClock()
+    LockOrientationForCompassAndLevel(backStack)
+    Row(modifier) {
+        AppNavigationRail(now, railState, backStack, finish) { destination ->
+            if (sections.last() == destination) backStack.popToRoot()
+            else sections.selectSection(destination)
+        }
+        AppDestinations(now, railState, sections, stacks, initialJdn, newIntentCount, finish)
+    }
+}
+
+@Composable
+private fun AppDestinations(
+    now: Long,
+    railState: WideNavigationRailState,
+    sections: NavBackStack<NavKey>,
+    stacks: Map<NavKey, NavBackStack<NavKey>>,
+    initialJdn: Jdn?,
+    newIntentCount: Int,
+    finish: () -> Unit,
+) {
+    val backStack = stacks.getValue(sections.last())
+    val atLaunchRoot = sections.size == 1 && backStack.size == 1
     val today = remember(now) { Jdn.today() }
     val deviceEventsCache = rememberDeviceCalendarEventsCache()
-    LockOrientationForCompassAndLevel(backStack)
-    AppNavigationRail(now, railState, backStack, finish) { destination ->
-        if (sections.last() == destination) backStack.popToRoot()
-        else sections.selectSection(destination)
-    }
     SharedTransitionLayout {
         var bringDayCommand by rememberSaveable { mutableStateOf(initialJdn) }
         LaunchedEffect(newIntentCount) {
@@ -426,8 +458,12 @@ private fun AppNavigationRail(
     val coroutineScope = rememberCoroutineScope()
     val startPadding = WindowInsets.safeDrawing.asPaddingValues()
         .calculateStartPadding(layoutDirection = LocalLayoutDirection.current)
+    val persistent = LocalWindowInfo.current.containerDpSize.usePersistentRail
+    val expanded = !persistent || railState.targetValue == WideNavigationRailValue.Expanded
+    // Keep the animation running as Material moves the header into the modal window.
+    val arrowFraction by animateFloatAsState(if (expanded) 1f else 0f)
     ModalWideNavigationRail(
-        hideOnCollapse = true,
+        hideOnCollapse = !persistent,
         colors = run {
             val colors = WideNavigationRailDefaults.colors()
             colors.copy(
@@ -439,64 +475,88 @@ private fun AppNavigationRail(
             )
         },
         state = railState,
-        modifier = Modifier.width(railWidth + startPadding),
-        windowInsets = WindowInsets(),
+        modifier = if (persistent) Modifier else Modifier.width(railWidth + startPadding),
+        contentPadding = if (persistent) PaddingValues(top = 8.dp)
+        else WideNavigationRailDefaults.ContentPadding,
+        windowInsets = if (persistent) WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)
+        else WindowInsets(),
     ) {
-        FixStatusBarIconsColor()
-        Box(Modifier.navigationRailTopGradient()) {
-            val scrollState = rememberScrollState()
-            Column(
-                Modifier
-                    .padding(start = startPadding)
-                    .verticalScroll(scrollState),
-            ) {
-                Box(
-                    Modifier
-                        .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
-                        .clearAndSetSemantics {},
-                ) {
-                    NavigationRailSeasonsPager(now)
-                    NavigationRailDarkModeToggle()
-                }
-                val defaultColors = WideNavigationRailItemDefaults.colors()
-                val colors = defaultColors.copy(
-                    selectedIconColor = animateColor(defaultColors.selectedIconColor).value,
-                    selectedTextColorTopIconPosition = animateColor(defaultColors.selectedTextColorTopIconPosition).value,
-                    selectedTextColorStartIconPosition = animateColor(defaultColors.selectedTextColorStartIconPosition).value,
-                    selectedIndicatorColor = animateColor(defaultColors.selectedIndicatorColor).value,
-                    unselectedIconColor = animateColor(defaultColors.unselectedIconColor).value,
-                    unselectedTextColor = animateColor(defaultColors.unselectedTextColor).value,
-                    disabledIconColor = animateColor(defaultColors.disabledIconColor).value,
-                    disabledTextColor = animateColor(defaultColors.disabledTextColor).value,
+        if (expanded) FixStatusBarIconsColor()
+        val gradientHeight = if (persistent) WindowInsets.safeDrawing.getTop(LocalDensity.current) else null
+        Column(Modifier.navigationRailTopGradient(gradientHeight)) {
+            if (persistent) {
+                val title = stringResource(
+                    if (expanded) Res.string.close else Res.string.open_navigation_rail,
                 )
-                Screen.navEntries.forEach { [screen, icon, titleRes] ->
-                    WideNavigationRailItem(
-                        icon = { Icon(imageVector = icon, contentDescription = null) },
-                        colors = colors,
-                        railExpanded = true,
-                        label = {
-                            Text(
-                                text = stringResource(titleRes),
-                                modifier = Modifier.width(railWidth - 104.dp),
-                                maxLines = 1,
-                                fontSize = LocalTextStyle.current.fontSize,
-                                autoSize = TextAutoSize.StepBased(
-                                    minFontSize = 6.sp,
-                                    maxFontSize = LocalTextStyle.current.fontSize,
-                                ),
-                            )
-                        },
-                        selected = screen.javaClass == backStack.lastOrNull()?.javaClass,
-                        onClick = {
-                            if (screen == Screen.Exit) finish() else coroutineScope.launch {
-                                railState.collapse()
-                                selectSection(screen)
-                            }
-                        },
-                    )
+                IconButton(
+                    onClick = { coroutineScope.launch { railState.toggle() } },
+                    modifier = Modifier
+                        .padding(start = startPadding + 24.dp, bottom = 8.dp)
+                        .semantics { contentDescription = title },
+                ) {
+                    DrawerArrowDrawable(fraction = arrowFraction.coerceIn(0f, 1f))
                 }
             }
-            ScrollShadow(scrollState)
+            BoxWithConstraints {
+                // Material reserves 20 dp at the start, 32 dp inside the indicator and 32 dp for the icon and gap.
+                val labelModifier = if (expanded) {
+                    Modifier.width((maxWidth - startPadding - 84.dp).coerceAtLeast(0.dp))
+                } else Modifier
+                val scrollState = rememberScrollState()
+                Column(
+                    Modifier
+                        .padding(start = startPadding)
+                        .verticalScroll(scrollState),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (expanded) Box(
+                        Modifier
+                            .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
+                            .clearAndSetSemantics {},
+                    ) {
+                        NavigationRailSeasonsPager(now)
+                        NavigationRailDarkModeToggle()
+                    }
+                    val defaultColors = WideNavigationRailItemDefaults.colors()
+                    val colors = defaultColors.copy(
+                        selectedIconColor = animateColor(defaultColors.selectedIconColor).value,
+                        selectedTextColorTopIconPosition = animateColor(defaultColors.selectedTextColorTopIconPosition).value,
+                        selectedTextColorStartIconPosition = animateColor(defaultColors.selectedTextColorStartIconPosition).value,
+                        selectedIndicatorColor = animateColor(defaultColors.selectedIndicatorColor).value,
+                        unselectedIconColor = animateColor(defaultColors.unselectedIconColor).value,
+                        unselectedTextColor = animateColor(defaultColors.unselectedTextColor).value,
+                        disabledIconColor = animateColor(defaultColors.disabledIconColor).value,
+                        disabledTextColor = animateColor(defaultColors.disabledTextColor).value,
+                    )
+                    Screen.navEntries.forEach { [screen, icon, titleRes] ->
+                        WideNavigationRailItem(
+                            icon = { Icon(imageVector = icon, contentDescription = null) },
+                            colors = colors,
+                            railExpanded = expanded,
+                            label = {
+                                Text(
+                                    text = stringResource(titleRes),
+                                    modifier = labelModifier,
+                                    maxLines = 1,
+                                    fontSize = LocalTextStyle.current.fontSize,
+                                    autoSize = TextAutoSize.StepBased(
+                                        minFontSize = 6.sp,
+                                        maxFontSize = LocalTextStyle.current.fontSize,
+                                    ),
+                                )
+                            },
+                            selected = screen.javaClass == backStack.lastOrNull()?.javaClass,
+                            onClick = {
+                                if (screen == Screen.Exit) finish() else coroutineScope.launch {
+                                    railState.collapse()
+                                    selectSection(screen)
+                                }
+                            },
+                        )
+                    }
+                }
+                ScrollShadow(scrollState)
+            }
         }
     }
 }
