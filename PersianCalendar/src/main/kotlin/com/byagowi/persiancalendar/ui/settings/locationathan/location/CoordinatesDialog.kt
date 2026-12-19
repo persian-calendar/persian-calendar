@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.ui.settings.locationathan.location
 
+import android.location.Address
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,8 +47,25 @@ import com.byagowi.persiancalendar.utils.geocode
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.saveLocation
 import io.github.persiancalendar.praytimes.Coordinates
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
+
+@Composable
+internal fun rememberCoordinateAddress(
+    latitude: Double?,
+    longitude: Double?,
+    lookup: suspend (Double, Double) -> Address?,
+): Address? {
+    var address by remember(latitude, longitude) { mutableStateOf<Address?>(null) }
+    LaunchedEffect(latitude, longitude) {
+        if (latitude == null || longitude == null) return@LaunchedEffect
+        delay(300.milliseconds)
+        address = lookup(latitude, longitude)
+    }
+    return address
+}
 
 @Composable
 fun CoordinatesDialog(
@@ -65,11 +82,6 @@ fun CoordinatesDialog(
     val fields = listOf(Res.string.latitude, Res.string.longitude, Res.string.altitude)
     val state = (coordinates?.run { listOf(latitude, longitude, elevation) }
         ?: List(3) { .0 }).map { rememberSaveable { mutableStateOf(it.toString()) } }
-    var cityName by rememberSaveable { mutableStateOf<String?>(null) }
-    var countryCode by rememberSaveable { mutableStateOf<String?>(null) }
-    // Whenever text field change this signals geocoder rerun
-    // and no need to save as below remember also isn't saved
-    var changeCounter by remember { mutableIntStateOf(0) }
     fun parseDouble(value: String): Double? = numeral.parseDouble(value.replace("°", ""))
     fun isValidPart(value: Double, i: Int): Boolean {
         return when (i) {
@@ -83,6 +95,11 @@ fun CoordinatesDialog(
         if (index == 2 && field.value.isEmpty()) 0.0
         else parseDouble(field.value)?.takeIf { isValidPart(it, index) }
     }
+    val context = LocalContext.current
+    val address = rememberCoordinateAddress(parts[0], parts[1]) { latitude, longitude ->
+        geocode(context, latitude, longitude)
+    }
+    val cityName = address?.friendlyName
     AppDialog(
         title = { Text(stringResource(Res.string.coordinates)) },
         neutralButton = {
@@ -103,7 +120,6 @@ fun CoordinatesDialog(
             TextButton(onClick = onDismissRequest) { Text(stringResource(Res.string.cancel)) }
         },
         confirmButton = {
-            val context = LocalContext.current
             TextButton(
                 enabled = parts.all { it != null },
                 onClick = {
@@ -113,7 +129,7 @@ fun CoordinatesDialog(
                         if (saveCoordinates) context.preferences.saveLocation(
                             coordinates = newCoordinates,
                             cityName = cityName.orEmpty(),
-                            countryCode = countryCode.orEmpty(),
+                            countryCode = address?.countryCode.orEmpty(),
                         )
                         notifyChange(newCoordinates)
                         onDismissRequest()
@@ -141,10 +157,7 @@ fun CoordinatesDialog(
                         if (stringRes == Res.string.altitude) it else it.replace("°", "") + "°"
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    onValueChange = {
-                        fieldState.value = it
-                        ++changeCounter
-                    },
+                    onValueChange = { fieldState.value = it },
                 )
             }
         }.let {}
@@ -167,15 +180,6 @@ fun CoordinatesDialog(
             ) { state ->
                 SelectionContainer { Text(state, style = MaterialTheme.typography.titleSmall) }
             }
-        }
-        val context = LocalContext.current
-        LaunchedEffect(changeCounter) {
-            val latitude = parseDouble(state[0].value) ?: return@LaunchedEffect
-            val longitude = parseDouble(state[1].value) ?: return@LaunchedEffect
-            if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return@LaunchedEffect
-            val address = geocode(context, latitude, longitude)
-            cityName = address?.friendlyName
-            countryCode = address?.countryCode
         }
     }
 }
