@@ -91,6 +91,17 @@ class DeviceCalendarEventsTests {
     }
 
     @Test
+    fun `notification distinguishes a meeting moved within the same day`() {
+        fun meeting(hour: Int) = event(
+            interval("2026-12-20T${hour}:00:00Z", "2026-12-20T${hour}:30:00Z", false, "UTC"),
+        )
+        val morning = DeviceCalendarEventsStore(listOf(meeting(10)))
+        val afternoon = DeviceCalendarEventsStore(listOf(meeting(15)))
+        assertEquals(morning.getAllEvents(), afternoon.getAllEvents())
+        assertFalse(morning.occurrenceKeys() == afternoon.occurrenceKeys())
+    }
+
+    @Test
     fun `all-day UTC dates are independent of display timezone`() {
         zones.forEach { zone ->
             val occurrence =

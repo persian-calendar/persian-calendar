@@ -1715,7 +1715,7 @@ private fun updateNotification(
         isHighTextContrastEnabled = isHighTextContrastEnabled,
         isNotifyDateOnLockScreen = isNotifyDateOnLockScreen,
         isLargeDayNumberOnNotification = isLargeDayNumberOnNotification,
-        deviceCalendarEventsList = deviceCalendarEvents.getAllEvents(),
+        deviceOccurrences = deviceCalendarEvents.occurrenceKeys(),
         whatToShowOnWidgets = whatToShowOnWidgets,
         spacedComma = spacedComma,
         language = language,
@@ -1751,7 +1751,8 @@ private data class NotificationData(
     private val isHighTextContrastEnabled: Boolean,
     private val isNotifyDateOnLockScreen: Boolean,
     private val isLargeDayNumberOnNotification: Boolean,
-    private val deviceCalendarEventsList: List<CalendarEvent.DeviceCalendarEvent>,
+    // The rendered title includes the time, which CalendarEvent.equals does not compare.
+    private val deviceOccurrences: List<DeviceCalendarEventsStore.OccurrenceKey>,
     private val whatToShowOnWidgets: Set<String>,
     private val spacedComma: String,
     private val language: Language,
