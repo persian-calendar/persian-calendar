@@ -120,6 +120,7 @@ import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.DeviceEventDaySegment
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.PrayTime.Companion.get
 import com.byagowi.persiancalendar.entities.shortTitle
@@ -414,15 +415,11 @@ fun SharedTransitionScope.WeekScreen(
                             val startOfYearJdn = Jdn(mainCalendar, date.year, 1, 1)
                             val week = sampleDay.getWeekOfYear(startOfYearJdn, weekStart)
 
+                            val pageWeekStart = sampleDay - (sampleDay.weekDay - weekStart)
                             val isCurrentPage = weekPagerState.currentPage == page
                             LaunchedEffect(isCurrentPage) {
-                                if (isCurrentPage && selectedDay.getWeekOfYear(
-                                        startOfYearJdn,
-                                        weekStart,
-                                    ) != week
-                                ) {
-                                    val pageDay =
-                                        sampleDay + (selectedDay.weekDay.ordinal - today.weekDay.ordinal)
+                                if (isCurrentPage && selectedDay - pageWeekStart !in 0..<7) {
+                                    val pageDay = pageWeekStart.dayInWeek(selectedDay.weekDay)
                                     setSelectedDayInWeekPager(pageDay)
                                     isHighlighted = today != pageDay
                                 }
@@ -432,9 +429,6 @@ fun SharedTransitionScope.WeekScreen(
                                 today, mainCalendar.getMonthsDistance(today, selectedDay),
                             )
                             val monthStartJdn = Jdn(monthStartDate)
-                            val pageWeekStart = (today + (page - weeksLimit / 2) * 7).let {
-                                it - (it.weekDay - weekStart)
-                            }
                             val weekDeviceEvents = deviceCalendarEventsCache.getDeviceEventsOfDays(
                                 pageWeekStart, days = 7,
                             ).data
@@ -551,6 +545,8 @@ fun SharedTransitionScope.WeekScreen(
         }
     }
 }
+
+internal fun Jdn.dayInWeek(weekday: WeekDay) = this + (weekday - weekDay)
 
 private fun weekPageFromJdn(day: Jdn, today: Jdn): Int {
     val daysStart = day - (day.weekDay - weekStart)
