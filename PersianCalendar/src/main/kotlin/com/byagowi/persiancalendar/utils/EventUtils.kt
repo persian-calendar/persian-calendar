@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import java.util.Date
 import java.util.GregorianCalendar
-import java.util.TimeZone
+import java.util.SimpleTimeZone
 import kotlin.time.Duration.Companion.hours
 
 data class AddEventData(
@@ -53,7 +53,7 @@ data class AddEventData(
 
     companion object {
         fun fromJdn(jdn: Jdn): AddEventData {
-            val utc = TimeZone.getTimeZone("UTC")
+            val utc = SimpleTimeZone(0, "UTC")
             return AddEventData(
                 beginTime = DeviceEventInterval.startOfDay(jdn.toCivilDate(), utc).time,
                 endTime = DeviceEventInterval.startOfDay((jdn + 1).toCivilDate(), utc).time,
