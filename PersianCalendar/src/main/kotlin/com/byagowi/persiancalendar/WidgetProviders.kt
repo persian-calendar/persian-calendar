@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.startWorker
@@ -22,11 +23,39 @@ abstract class WidgetProvider : AppWidgetProvider() {
             .invokeOnCompletion { result?.finish() }
     }
 
+    protected open val preferenceKeys = listOf(PREF_WIDGET_TEXT_SCALE)
+
+    override fun onRestored(context: Context, oldWidgetIds: IntArray, newWidgetIds: IntArray) {
+        restorePreferences(context.preferences, oldWidgetIds, newWidgetIds)
+    }
+
+    internal fun restorePreferences(
+        preferences: SharedPreferences, oldIds: IntArray, newIds: IntArray,
+    ) {
+        if (oldIds.size != newIds.size || oldIds.isEmpty()) return
+        // Read from one snapshot so overlapping ID mappings cannot overwrite later sources.
+        val saved = preferences.all
+        preferences.edit {
+            oldIds.forEach { id -> preferenceKeys.forEach { remove(it + id) } }
+            oldIds.forEachIndexed { index, oldId ->
+                preferenceKeys.forEach { prefix ->
+                    val key = prefix + newIds[index]
+                    when (val value = saved[prefix + oldId]) {
+                        is Float -> putFloat(key, value)
+                        is Long -> putLong(key, value)
+                        is String -> putString(key, value)
+                        else -> remove(key)
+                    }
+                }
+            }
+        }
+    }
+
     override fun onDeleted(context: Context?, appWidgetIds: IntArray?) {
         if (context == null || appWidgetIds == null || appWidgetIds.isEmpty()) return
         super.onDeleted(context, appWidgetIds)
         context.preferences.edit {
-            appWidgetIds.forEach { remove(PREF_WIDGET_TEXT_SCALE + it) }
+            appWidgetIds.forEach { id -> preferenceKeys.forEach { remove(it + id) } }
         }
     }
 }
@@ -44,17 +73,11 @@ class WidgetSchedule : WidgetProvider()
 class WidgetWeekView : WidgetProvider()
 
 class AgeWidget : WidgetProvider() {
-    override fun onDeleted(context: Context?, appWidgetIds: IntArray?) {
-        if (context == null || appWidgetIds == null || appWidgetIds.isEmpty()) return
-        super.onDeleted(context, appWidgetIds)
-        context.preferences.edit {
-            appWidgetIds.forEach {
-                remove(PREF_SELECTED_WIDGET_BACKGROUND_COLOR + it)
-                remove(PREF_SELECTED_WIDGET_TEXT_COLOR + it)
-                remove(PREF_SELECTED_DATE_AGE_WIDGET + it)
-                remove(PREF_SELECTED_DATE_AGE_WIDGET_START + it)
-                remove(PREF_TITLE_AGE_WIDGET + it)
-            }
-        }
-    }
+    override val preferenceKeys = super.preferenceKeys + listOf(
+        PREF_SELECTED_WIDGET_BACKGROUND_COLOR,
+        PREF_SELECTED_WIDGET_TEXT_COLOR,
+        PREF_SELECTED_DATE_AGE_WIDGET,
+        PREF_SELECTED_DATE_AGE_WIDGET_START,
+        PREF_TITLE_AGE_WIDGET,
+    )
 }
