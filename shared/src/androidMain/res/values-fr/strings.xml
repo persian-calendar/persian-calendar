@@ -210,6 +210,8 @@
     <string name="theme_default">Selon le système</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
+    <string name="switch_to_dark_theme">Passer au thème sombre</string>
+    <string name="switch_to_light_theme">Passer au thème clair</string>
     <string name="theme_modern">Moderne</string>
     <string name="theme_aqua">Bleu</string>
     <string name="theme_black">Noir</string>
