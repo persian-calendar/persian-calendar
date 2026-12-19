@@ -35,6 +35,19 @@ class CompassTests {
     }
 
     @Test
+    fun announcementsUseTheShortestArcAfterDisplayRotation() {
+        for (rotation in 0..270 step 90) for (reading in 0..<360) {
+            val angle = reading + rotation
+            for (target in listOf(0, 90, 180, 270, 317)) {
+                val distance = (angle - target).mod(360)
+                assertEquals(distance < 3 || distance > 357, isNearToDegree(target.toFloat(), angle.toFloat()))
+            }
+        }
+        assertTrue(isNearToDegree(0f, -721f))
+        assertFalse(isNearToDegree(0f, Float.POSITIVE_INFINITY))
+    }
+
+    @Test
     fun `isNearToDegree correctness`() {
         assertTrue(isNearToDegree(360f, 1f))
         assertTrue(isNearToDegree(1f, 360f))
