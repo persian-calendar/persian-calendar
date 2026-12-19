@@ -619,7 +619,5 @@ private abstract class AccelerometerMagneticSensorListener : BaseSensorListener(
 }
 
 @VisibleForTesting
-fun isNearToDegree(compareTo: Float, degree: Float): Boolean {
-    val difference = abs(degree - compareTo)
-    return if (difference > 180) 360 - difference < 3f else difference < 3f
-}
+fun isNearToDegree(compareTo: Float, degree: Float): Boolean =
+    abs(handleAngleWrappingDegrees(degree - compareTo)) < 3f
