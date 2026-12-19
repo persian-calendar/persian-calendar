@@ -143,6 +143,8 @@ import com.byagowi.persiancalendar.utils.eclipseTypeTitleRes
 import com.byagowi.persiancalendar.utils.formatDateAndTime
 import com.byagowi.persiancalendar.utils.generateYearName
 import com.byagowi.persiancalendar.utils.isSouthernHemisphere
+import com.byagowi.persiancalendar.utils.millisOn
+import com.byagowi.persiancalendar.utils.shiftCalendarDays
 import com.byagowi.persiancalendar.utils.symbol
 import com.byagowi.persiancalendar.utils.titleStringRes
 import com.byagowi.persiancalendar.utils.toCivilDate
@@ -194,7 +196,7 @@ fun SharedTransitionScope.AstronomyScreen(
     val jdn by remember {
         derivedStateOf {
             val date = Date(timeInMillis.longValue)
-            Jdn(date.toGregorianCalendar(forceLocalTime = true).toCivilDate())
+            Jdn(date.toGregorianCalendar().toCivilDate())
         }
     }
     val astronomyState = AstronomyState(
@@ -473,7 +475,7 @@ fun SharedTransitionScope.AstronomyScreen(
         coroutineScope.launch {
             animateToTime(
                 timeInMillis,
-                targetValue = System.currentTimeMillis() + (jdn - today).days.inWholeMilliseconds,
+                targetValue = Date(timeInMillis.longValue).toGregorianCalendar().millisOn(jdn),
             )
         }
     }
@@ -514,7 +516,7 @@ private fun SharedTransitionScope.SliderBar(
         coroutineScope.launch {
             animateToTime(
                 timeInMillis,
-                targetValue = timeInMillis.longValue + days.days.inWholeMilliseconds,
+                targetValue = timeInMillis.longValue.shiftCalendarDays(days),
             )
         }
     }
