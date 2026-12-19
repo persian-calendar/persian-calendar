@@ -2,8 +2,10 @@ package com.byagowi.persiancalendar.service
 
 import android.content.Context
 import android.content.Intent
+import android.database.ContentObserver
 import android.graphics.Color
 import android.os.Build
+import android.provider.CalendarContract
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
@@ -19,6 +21,7 @@ import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.holidayString
+import com.byagowi.persiancalendar.global.isShowDeviceCalendarEvents
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.nothingScheduledString
@@ -35,6 +38,7 @@ import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.eventKey
 import com.byagowi.persiancalendar.utils.getEnabledAlarms
 import com.byagowi.persiancalendar.utils.jdnActionKey
+import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.monthName
 import com.byagowi.persiancalendar.utils.prayTimeInMillis
 import com.byagowi.persiancalendar.utils.prayTimeOffsetMillis
@@ -42,6 +46,7 @@ import com.byagowi.persiancalendar.utils.readTwoWeekDeviceEvents
 import com.byagowi.persiancalendar.utils.withOccurrence
 import io.github.persiancalendar.calendar.AbstractDate
 import java.util.GregorianCalendar
+import java.util.concurrent.atomic.AtomicLong
 
 class ScheduleWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory =
@@ -50,12 +55,14 @@ class ScheduleWidgetService : RemoteViewsService() {
 
 const val widgetWidthCellKey = "width"
 
+private val calendarRevision = AtomicLong()
+internal val scheduleCalendarRevision get() = calendarRevision.get()
+
 private class EventsViewFactory(
     val context: Context,
     val widthCells: Int,
 ) : RemoteViewsService.RemoteViewsFactory {
     private object Spacer
-    private data class NextTime(val title: String, val color: Int)
     private data class Header(
         val day: Jdn,
         val date: AbstractDate,
@@ -117,8 +124,22 @@ private class EventsViewFactory(
         }
     } + listOf(Spacer)
 
-    override fun onCreate() = Unit
-    override fun onDestroy() = Unit
+    // Today's event list cannot detect edits to the other thirteen days.
+    private val observer = object : ContentObserver(null) {
+        override fun onChange(selfChange: Boolean) {
+            calendarRevision.incrementAndGet()
+        }
+    }
+
+    override fun onCreate() {
+        if (isShowDeviceCalendarEvents) runCatching {
+            context.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, observer)
+        }.onFailure(logException)
+    }
+
+    override fun onDestroy() {
+        runCatching { context.contentResolver.unregisterContentObserver(observer) }.onFailure(logException)
+    }
     override fun getLoadingView(): RemoteViews? = null
     override fun getViewTypeCount(): Int = 1
     override fun getItemId(position: Int): Long = position.toLong()
@@ -273,28 +294,30 @@ private class EventsViewFactory(
         row.setOnClickFillInIntent(R.id.widget_schedule_item_root, clickIntent)
         return row
     }
+}
 
-    private fun getNextEnabledTime(enabledAlarms: Set<PrayTime>): NextTime? {
-        if (enabledAlarms.isEmpty()) return null
-        val location = coordinates ?: return null
-        val date = GregorianCalendar()
-        val now = date.timeInMillis
-        repeat(2) {
-            val times = location.calculatePrayTimes(date)
-            val offset = date.prayTimeOffsetMillis()
-            val next = enabledAlarms.mapNotNull { prayer ->
-                val clock = times[prayer]
-                if (!clock.value.isFinite()) return@mapNotNull null
-                val instant = prayTimeInMillis(date, clock, offset)
-                if (instant > now) prayer to instant else null
-            }.minByOrNull { it.second }?.first
-            if (next != null) {
-                val title =
-                    prayTimesTitles[next].orEmpty() + spacedColon + times[next].toFormattedString()
-                return NextTime(title, next.tint.toArgb())
-            }
-            date.add(GregorianCalendar.DAY_OF_MONTH, 1)
+internal data class NextTime(val title: String, val color: Int)
+
+internal fun getNextEnabledTime(enabledAlarms: Set<PrayTime>): NextTime? {
+    if (enabledAlarms.isEmpty()) return null
+    val location = coordinates ?: return null
+    val date = GregorianCalendar()
+    val now = date.timeInMillis
+    repeat(2) {
+        val times = location.calculatePrayTimes(date)
+        val offset = date.prayTimeOffsetMillis()
+        val next = enabledAlarms.mapNotNull { prayer ->
+            val clock = times[prayer]
+            if (!clock.value.isFinite()) return@mapNotNull null
+            val instant = prayTimeInMillis(date, clock, offset)
+            if (instant > now) prayer to instant else null
+        }.minByOrNull { it.second }?.first
+        if (next != null) {
+            val title =
+                prayTimesTitles[next].orEmpty() + spacedColon + times[next].toFormattedString()
+            return NextTime(title, next.tint.toArgb())
         }
-        return null
+        date.add(GregorianCalendar.DAY_OF_MONTH, 1)
     }
+    return null
 }
