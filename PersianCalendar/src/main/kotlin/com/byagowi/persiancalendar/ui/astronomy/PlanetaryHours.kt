@@ -47,7 +47,6 @@ import io.github.persiancalendar.praytimes.Coordinates
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
-import kotlin.time.Duration.Companion.days
 
 @VisibleForTesting
 data class Planet(val body: Body, val stringRes: StringResource)
@@ -111,7 +110,10 @@ fun getDaySplits(
     val nowClock = Clock(GregorianCalendar().also { it.timeInMillis = now }) + Clock(24.0)
     return buildList {
         val days = (-1..1).map { day ->
-            GregorianCalendar().also { it.timeInMillis = now + (day.days.inWholeMilliseconds) }
+            GregorianCalendar().apply {
+                timeInMillis = now
+                add(GregorianCalendar.DAY_OF_MONTH, day)
+            }
         }
         val daysChaldeanIndices = days.map { chaldeanIndexFromJdn(Jdn(it.toCivilDate())) }
         val times = days.mapIndexed { i, day ->
