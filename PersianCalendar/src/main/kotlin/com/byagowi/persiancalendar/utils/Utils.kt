@@ -2,7 +2,6 @@ package com.byagowi.persiancalendar.utils
 
 import android.content.Context
 import android.widget.Toast
-import androidx.annotation.VisibleForTesting
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.global.asrMethod
@@ -62,8 +61,7 @@ fun Coordinates.calculatePrayTimes(calendar: GregorianCalendar = GregorianCalend
         midnightMethod = midnightMethod,
     )
 
-@VisibleForTesting
-fun Coordinates.calculatePrayTimes(
+internal fun Coordinates.calculatePrayTimes(
     calendar: GregorianCalendar,
     calculationMethod: CalculationMethod,
     asrMethod: AsrMethod,
