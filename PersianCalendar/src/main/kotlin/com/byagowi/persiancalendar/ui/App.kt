@@ -149,6 +149,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun App(
     intentStartDestination: String?,
+    modifier: Modifier = Modifier,
     initialJdn: Jdn? = null,
     newIntentCount: Int = 0,
     finish: () -> Unit,
@@ -164,7 +165,7 @@ fun App(
     // Display time and provider invalidation have different lifetimes and causes.
     val now by rememberAppClock()
     LockOrientationForCompassAndLevel(backStack)
-    Row {
+    Row(modifier) {
         AppNavigationRail(now, railState, backStack, finish) { destination ->
             if (sections.last() == destination) backStack.popToRoot()
             else sections.selectSection(destination)
