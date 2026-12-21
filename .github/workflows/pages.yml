@@ -1,0 +1,75 @@
+name: Library Pages
+
+on:
+  push:
+    branches: [library-pilot, main]
+    paths: &pages
+      - 'libs/**'
+      - '.github/pages/**'
+      - '.github/workflows/pages.yml'
+  pull_request:
+    paths: *pages
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6.4.1
+      - name: Build the four standalone web apps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          mkdir site
+          cp .github/pages/index.html site/
+          for app in calculator calendar equinox qr; do
+            (
+              cd "libs/$app"
+              ./gradlew :web:generateWebIcons
+              ./gradlew :web:webStandalone
+            )
+            cp -R "libs/$app/web/build/dist/js/standalone" "site/$app"
+            sed -i "s/const BUILD = 'dev';/const BUILD = '${GITHUB_SHA::12}';/" "site/$app/sw.js"
+            node .github/pages/check.mjs "site/$app" "${GITHUB_SHA::12}"
+          done
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: library-pages
+          path: site/
+          if-no-files-found: error
+
+      - name: Check out the organization site
+        if: github.ref == 'refs/heads/main' && vars.PUBLISH_LIBRARY_PAGES == 'true'
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: persian-calendar/persian-calendar.github.io
+          ref: gh-pages
+          token: ${{ secrets.ORG_PAGES_TOKEN }}
+          path: published
+      - name: Update the organization site
+        if: github.ref == 'refs/heads/main' && vars.PUBLISH_LIBRARY_PAGES == 'true'
+        run: |
+          cp site/index.html published/
+          for app in site/*/; do
+            rsync -a --delete "$app" "published/$(basename "$app")/"
+          done
+          cd published
+          git add -- index.html calculator calendar equinox qr
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Publish library sites from persian-calendar/persian-calendar@$GITHUB_SHA"
+          git push origin HEAD:gh-pages

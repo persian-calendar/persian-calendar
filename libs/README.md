@@ -61,3 +61,19 @@ This group is a local example. No Central namespace is assumed.
    for [Central validation](https://central.sonatype.org/publish/publish-portal-api/).
    Review the deployment and publish it in the Portal. Verify the released
    coordinates from a clean consumer before announcing the migration.
+
+## Web demos
+
+[Library Pages](../.github/workflows/pages.yml) builds a single `library-pages`
+artifact with a landing page and four apps under `/calculator/`, `/calendar/`,
+`/equinox/` and `/qr/`. Extract the artifact and run `python -m http.server 8000`
+from its root to test on localhost. Use a fresh browser profile when checking
+offline behavior. The pilot branch only uploads previews.
+
+For the later cutover, initialize the `gh-pages` branch of
+`persian-calendar/persian-calendar.github.io` and configure Pages to serve
+its root. Set `ORG_PAGES_TOKEN` to a fine-grained token with Contents write
+access to that repository alone. After integration, enable the repository
+variable `PUBLISH_LIBRARY_PAGES=true` and run the workflow on `main`.
+It replaces the landing page and the four app directories. Keep the existing
+project sites active until the replacement has been validated.

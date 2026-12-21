@@ -4,7 +4,8 @@
 // ordinary build leaves it at 'dev', where the name of the cache does not matter.
 const BUILD = 'dev';
 
-const CACHE = 'qr-web-' + BUILD;
+const CACHE_PREFIX = 'qr-web-';
+const CACHE = CACHE_PREFIX + BUILD;
 
 const PRECACHE = [
   './',
@@ -26,7 +27,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys
+        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
+        .map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
