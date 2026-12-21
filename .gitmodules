@@ -6,10 +6,6 @@
 	path = shared/data/events
 	url = https://github.com/persian-calendar/events.git
 	branch = main
-[submodule "libs/calculator"]
-	path = libs/calculator
-	url = https://github.com/persian-calendar/calculator.git
-	branch = main
 [submodule "libs/calendar"]
 	path = libs/calendar
 	url = https://github.com/persian-calendar/calendar.git
