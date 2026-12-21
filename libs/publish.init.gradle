@@ -1,0 +1,46 @@
+// Applied only to standalone library builds via --init-script.
+gradle.afterProject { project ->
+    if (project.parent != null || !project.plugins.hasPlugin('maven-publish')) return
+
+    def library = project.name
+    def repo = 'https://github.com/persian-calendar/persian-calendar'
+    def releaseTag = "${library}-v${project.version}"
+    def licenseNames = [calendar: 'GPL-2.0', equinox: 'MIT']
+    def documentation = project.tasks.register('documentationJar', Jar) {
+        archiveClassifier = 'javadoc'
+        from project.file('README.md'), project.file('LICENSE')
+    }
+    project.publishing {
+        repositories.maven {
+            name = 'staging'
+            url = project.layout.buildDirectory.dir('staging')
+        }
+        publications.withType(MavenPublication).configureEach {
+            artifact documentation
+            pom {
+                name = library
+                description = "Persian Calendar Kotlin Multiplatform library for ${library}"
+                url = "${repo}/tree/${releaseTag}/libs/${library}"
+                licenses {
+                    license {
+                        name = licenseNames.getOrDefault(library, 'LGPL-3.0')
+                        url = "${repo}/blob/${releaseTag}/libs/${library}/LICENSE"
+                    }
+                }
+                developers {
+                    developer {
+                        id = 'persian-calendar'
+                        name = 'Persian Calendar contributors'
+                        url = 'https://github.com/persian-calendar'
+                    }
+                }
+                scm {
+                    url = repo
+                    connection = "scm:git:${repo}.git"
+                    developerConnection = 'scm:git:ssh://git@github.com/persian-calendar/persian-calendar.git'
+                    tag = releaseTag
+                }
+            }
+        }
+    }
+}

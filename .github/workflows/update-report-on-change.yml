@@ -2,6 +2,7 @@ name: Update dependencies report on dependency changes
 
 on:
   push:
+    branches: ['**']
     paths:
       - 'gradle/libs.versions.toml'
       - 'gradle.properties'

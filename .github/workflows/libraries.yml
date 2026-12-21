@@ -1,0 +1,77 @@
+name: Standalone libraries
+
+on:
+  pull_request:
+    paths:
+      - 'libs/**'
+      - '.github/workflows/libraries.yml'
+  push:
+    tags: ['calculator-v*', 'calendar-v*', 'equinox-v*', 'praytimes-v*', 'qr-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        library: [calculator, calendar, equinox, praytimes, qr]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6.4.1
+      - working-directory: libs/${{ matrix.library }}
+        run: |
+          ./gradlew -I ../publish.init.gradle -Pgroup=io.github.persiancalendar -Pversion=0.0.0-test \
+            :jvmTest :publishJvmPublicationToStagingRepository :publishKotlinMultiplatformPublicationToStagingRepository
+
+  release:
+    if: github.event_name == 'push'
+    environment: maven-central
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Test and stage the tagged library
+        env:
+          CENTRAL_GROUP: ${{ vars.CENTRAL_GROUP }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^(calculator|calendar|equinox|praytimes|qr)-v([0-9]+\.[0-9]+\.[0-9]+)$ ]] || exit 1
+          library="${BASH_REMATCH[1]}"
+          version="${BASH_REMATCH[2]}"
+          cd "libs/$library"
+          ./gradlew --no-daemon -I ../publish.init.gradle "-Pgroup=${CENTRAL_GROUP:?}" "-Pversion=$version" \
+            :jvmTest :publishAllPublicationsToStagingRepository
+          echo "STAGING=$PWD/build/staging" >> "$GITHUB_ENV"
+      - name: Set up GnuPG
+        run: command -v gpg || brew install gnupg
+      - name: Sign release artifacts
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          export GNUPGHOME="$(mktemp -d)"
+          printf '%s' "$SIGNING_KEY" | gpg --batch --import
+          bash libs/sign-bundle.sh "$STAGING"
+      - name: Submit for validation and manual release in Central Portal
+        env:
+          CENTRAL_TOKEN: ${{ secrets.CENTRAL_TOKEN }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer ${CENTRAL_TOKEN:?}" \
+            --form bundle=@bundle.zip \
+            "https://central.sonatype.com/api/v1/publisher/upload?name=$GITHUB_REF_NAME&publishingType=USER_MANAGED"
