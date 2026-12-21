@@ -1,0 +1,2 @@
+# webStandalone matches script tags followed by a literal LF.
+*/web/src/webMain/resources/index.html text eol=lf
