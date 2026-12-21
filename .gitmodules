@@ -6,10 +6,6 @@
 	path = shared/data/events
 	url = https://github.com/persian-calendar/events.git
 	branch = main
-[submodule "libs/praytimes"]
-	path = libs/praytimes
-	url = https://github.com/persian-calendar/praytimes.git
-	branch = main
 [submodule "libs/calendar/src/test/resources/qamari"]
 	path = libs/calendar/src/test/resources/qamari
 	url = https://github.com/roozbehp/qamari
