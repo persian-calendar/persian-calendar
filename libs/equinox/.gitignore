@@ -1,0 +1,10 @@
+/.gradle/
+/.idea/
+/build/
+local.properties
+/bin
+kotlin-js-store/
+.kotlin
+.DS_Store
+web/build
+web/src/webMain/resources/icons/*.png

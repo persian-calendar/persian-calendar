@@ -6,10 +6,6 @@
 	path = shared/data/events
 	url = https://github.com/persian-calendar/events.git
 	branch = main
-[submodule "libs/equinox"]
-	path = libs/equinox
-	url = https://github.com/persian-calendar/equinox.git
-	branch = main
 [submodule "libs/praytimes"]
 	path = libs/praytimes
 	url = https://github.com/persian-calendar/praytimes.git
@@ -17,4 +13,8 @@
 [submodule "libs/calendar/src/test/resources/qamari"]
 	path = libs/calendar/src/test/resources/qamari
 	url = https://github.com/roozbehp/qamari
+	branch = main
+[submodule "libs/equinox/python/equinox-research"]
+	path = libs/equinox/python/equinox-research
+	url = https://github.com/persian-calendar/equinox-research.git
 	branch = main
