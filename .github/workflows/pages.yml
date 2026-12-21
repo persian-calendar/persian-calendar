@@ -35,7 +35,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin
           mkdir site
-          cp .github/pages/index.html site/
+          cp .github/pages/{index.html,twilight.jpg} site/
           for app in calculator calendar equinox qr; do
             (
               cd "libs/$app"
@@ -63,12 +63,12 @@ jobs:
       - name: Update the organization site
         if: github.ref == 'refs/heads/main' && vars.PUBLISH_LIBRARY_PAGES == 'true'
         run: |
-          cp site/index.html published/
+          cp site/{index.html,twilight.jpg} published/
           for app in site/*/; do
             rsync -a --delete "$app" "published/$(basename "$app")/"
           done
           cd published
-          git add -- index.html calculator calendar equinox qr
+          git add -- index.html twilight.jpg calculator calendar equinox qr
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m "Publish library sites from persian-calendar/persian-calendar@$GITHUB_SHA"

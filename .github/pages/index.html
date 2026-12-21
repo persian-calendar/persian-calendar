@@ -4,17 +4,94 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Persian Calendar tools</title>
 <style>
-  :root { color-scheme: light dark; font: 1.125rem/1.6 system-ui, sans-serif }
-  main { max-width: 32rem; margin: 10vh auto; padding: 1rem }
-  a { display: block; padding: .8rem 0; border-top: 1px solid #8886 }
+  :root { color-scheme: dark; background: #071940; color: #fff6dd; font-family: Georgia, serif }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background: url(./twilight.jpg) center 60% / cover no-repeat;
+  }
+  main { width: min(86%, 62rem); margin: auto; padding: 9svh 0 3rem; text-align: center }
+  h1 { margin: .25em 0 .65em; font-size: clamp(2.4rem, 5.2vw, 5rem); font-weight: normal; letter-spacing: -.035em }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2em;
+    font: 600 .75rem system-ui, sans-serif;
+    letter-spacing: .3em;
+    color: #ffda93;
+  }
+  .eyebrow::before, .eyebrow::after {
+    content: "";
+    width: 4rem;
+    height: 1px;
+    background: linear-gradient(to right, transparent, currentColor);
+  }
+  .eyebrow::after { transform: rotate(180deg) }
+  nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(.65rem, 1.4vw, 1.4rem) }
+  a {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 1rem;
+    padding: clamp(1.2rem, 3svh, 2.4rem) .6rem;
+    border-radius: 1rem;
+    border: 1px solid #ffdc9880;
+    background: linear-gradient(150deg, #163970ed, #061b45ed);
+    box-shadow: 0 8px 22px #04133244;
+    color: inherit;
+    text-decoration: none;
+    font-size: clamp(1.05rem, 1.55vw, 1.35rem);
+  }
+  svg { width: 2.8rem; height: 2.8rem; fill: none; stroke: #ffd58a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+  a:hover, a:focus-visible { background: #1b4378; border-color: #ffda93 }
+  a:focus-visible { outline: 3px solid #ffda93; outline-offset: 4px }
+  @media (max-width: 58rem) {
+    main { max-width: 30rem; padding-top: 7svh }
+    nav { grid-template-columns: repeat(2, 1fr) }
+    a { gap: .65rem; padding: 1rem .5rem; font-size: 1.1rem }
+    svg { width: 2.2rem; height: 2.2rem }
+    body { background-position: 91% center }
+  }
+  @media (max-width: 32rem) {
+    main { width: 92%; padding-top: 11svh }
+    h1 { font-size: 10.5vw }
+    a { font-size: 1rem }
+  }
 </style>
 <main>
-  <h1>Persian Calendar tools</h1>
-  <nav>
-    <a href="./calendar/">Calendar converter</a>
-    <a href="./calculator/">Calculator</a>
-    <a href="./equinox/">Equinox countdown</a>
-    <a href="./qr/">QR code generator</a>
+  <div class="eyebrow">WEB TOOLS</div>
+  <h1>Persian Calendar</h1>
+  <nav aria-label="Tools">
+    <a href="./calendar/">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="5" y="9" width="38" height="33" rx="5"/>
+        <path d="M5 19h38M15 5v8M33 5v8M14 27h19l-4-4M34 34H15l4 4"/>
+      </svg>
+      Calendar converter
+    </a>
+    <a href="./calculator/">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="8" y="4" width="32" height="40" rx="5"/>
+        <rect x="14" y="10" width="20" height="8" rx="1"/>
+        <path d="M15 26h6m-3-3v6m9-3h6M16 34l4 4m0-4-4 4m11-4h6m-6 4h6"/>
+      </svg>
+      Calculator
+    </a>
+    <a href="./equinox/">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M3 30h42M13 30a11 11 0 0 1 22 0M24 7v6M9 14l4 4m26-4-4 4M4 23l4 1m36-1-4 1M10 36h28M17 42h14"/>
+      </svg>
+      Equinox countdown
+    </a>
+    <a href="./qr/">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M6 6h14v14H6zM28 6h14v14H28zM6 28h14v14H6z"/>
+        <path stroke-width="4" d="M13 13h.1M35 13h.1M13 35h.1"/>
+        <path d="M28 28h6v6h8v8h-7m-7 0v-7m14-7h-1"/>
+      </svg>
+      QR code generator
+    </a>
   </nav>
 </main>
 </html>
