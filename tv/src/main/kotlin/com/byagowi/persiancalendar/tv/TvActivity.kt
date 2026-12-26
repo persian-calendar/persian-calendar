@@ -161,12 +161,15 @@ private fun TvHome(state: TvState) {
                     ) {
                         holder.SaveableStateProvider(current.name) {
                             val last = rememberSaveable { mutableStateOf<Long?>(null) }
+                            val restore = remember {
+                                if (current == Destination.Settings && state.enteringLocationSettings) null else last
+                            }
                             LaunchedEffect(current) {
                                 // Lazy items request their saved focus during the first layout.
-                                if (last.value != null) withFrameNanos {}
+                                if (restore?.value != null) withFrameNanos {}
                                 if (!inBody) entry.requestFocus()
                             }
-                            CompositionLocalProvider(LocalTvFocus provides last) {
+                            CompositionLocalProvider(LocalTvFocus provides restore) {
                                 when (current) {
                                     Destination.Calendar -> CalendarScreen(state, entry)
                                     Destination.Settings -> SettingsScreen(state, entry)

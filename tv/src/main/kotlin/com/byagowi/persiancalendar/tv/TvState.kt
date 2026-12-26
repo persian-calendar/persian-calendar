@@ -17,7 +17,9 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.WeekDay
+import com.byagowi.persiancalendar.generated.citiesStore
 import io.github.persiancalendar.calendar.CivilDate
+import io.github.persiancalendar.praytimes.Coordinates
 import java.util.GregorianCalendar
 import java.util.Locale
 import java.util.TimeZone
@@ -34,6 +36,9 @@ private inline fun <reified E : Enum<E>> SharedPreferences.choice(key: String, d
     val name = getString(key, null)
     return enumValues<E>().find { it.name == name } ?: default
 }
+
+internal fun validCoordinates(lat: Double?, lon: Double?): Coordinates? =
+    if (lat != null && lat in -90.0..90.0 && lon != null && lon in -180.0..180.0) Coordinates(lat, lon, 0.0) else null
 
 internal fun dayInZone(now: Long, zone: TimeZone): Jdn =
     Jdn(Math.floorDiv(now + zone.getOffset(now), 86_400_000L) + 2_440_588L)
@@ -52,6 +57,7 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
     )
         private set
     val destination get() = path.last()
+    val enteringLocationSettings get() = path.size > 1 && coordinates == null
 
     fun goTo(destination: Destination) {
         path += destination
@@ -80,7 +86,16 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
     val hasProvider get() = app.packageManager.resolveContentProvider(CalendarContract.AUTHORITY, 0) != null
     var deviceEvents by mutableStateOf(canReadCalendar())
         private set
-    var zone: TimeZone by mutableStateOf(TimeZone.getDefault())
+    private var cityKey by mutableStateOf(prefs.getString("city", null))
+    var coordinates by mutableStateOf(
+        citiesStore[cityKey]?.coordinates ?: validCoordinates(
+            prefs.getString("lat", null)?.toDoubleOrNull(), prefs.getString("lon", null)?.toDoubleOrNull(),
+        ),
+    )
+        private set
+    val city: String get() = citiesStore[cityKey]?.let { if (persian) it.fa else it.en }
+        ?: coordinates?.let { format("${it.latitude}, ${it.longitude}") }.orEmpty()
+    var zone: TimeZone by mutableStateOf(prefs.getString("zone", null)?.let(TimeZone::getTimeZone) ?: TimeZone.getDefault())
         private set
 
     var now by mutableLongStateOf(System.currentTimeMillis())
@@ -94,7 +109,7 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
     fun refresh() {
         val followingToday = selected == today
         now = System.currentTimeMillis()
-        zone = TimeZone.getDefault()
+        if (!prefs.contains("zone")) zone = TimeZone.getDefault()
         if (followingToday) selected = today
         deviceEvents = canReadCalendar()
     }
@@ -127,6 +142,23 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
             putString("weekStart", weekStart.name)
             putBoolean("events", showEvents)
             putBoolean("holidays", showHolidays)
+        }
+    }
+
+    var locating by mutableStateOf(false)
+
+    fun setLocation(point: Coordinates?, key: String?, timeZone: TimeZone? = zone.takeIf { prefs.contains("zone") }) {
+        locating = false
+        val followingToday = selected == today
+        coordinates = point
+        cityKey = key
+        zone = timeZone ?: TimeZone.getDefault()
+        if (followingToday) selected = today
+        prefs.edit {
+            putString("lat", point?.latitude?.toString())
+            putString("lon", point?.longitude?.toString())
+            putString("zone", timeZone?.id)
+            putString("city", key)
         }
     }
 

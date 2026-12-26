@@ -3,11 +3,22 @@
     <string name="tv_main_calendar">تقویم اصلی</string>
     <string name="tv_holidays">تعطیلات ایران</string>
     <string name="tv_other_events">دیگر رویدادهای ایران</string>
+    <string name="tv_city">انتخاب شهر</string>
+    <string name="tv_search_city">جستجوی شهر یا کشور</string>
+    <string name="tv_no_city">شهری پیدا نشد</string>
+    <string name="tv_find_location">یافتن مکان تقریبی</string>
+    <string name="tv_no_location">مکانی انتخاب نشده است</string>
+    <string name="tv_remove_location">پاک کردن مکان</string>
+    <string name="tv_location_error">مکان در دسترس نیست. شهر را انتخاب کنید یا مختصات را وارد کنید.</string>
     <string name="tv_no_access">دسترسی داده نشد. می‌توانید بدون آن ادامه دهید.</string>
+    <string name="tv_zones">منطقهٔ زمانی</string>
+    <string name="tv_device_zone">منطقهٔ زمانی دستگاه</string>
+    <string name="tv_bad_position">عرض جغرافیایی بین ۹۰− و ۹۰ و طول جغرافیایی بین ۱۸۰− و ۱۸۰ وارد کنید.</string>
     <string name="tv_calendar_access">خواندن رویدادهای دستگاه</string>
     <string name="tv_language_fa">فارسی</string>
     <string name="tv_language_en">English</string>
     <string name="tv_on">روشن</string>
     <string name="tv_off">خاموش</string>
+    <string name="tv_now">در حال یافتن مکان…</string>
     <string name="tv_date_jump">سال</string>
 </resources>

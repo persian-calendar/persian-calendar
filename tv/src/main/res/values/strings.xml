@@ -3,11 +3,22 @@
     <string name="tv_main_calendar">Main calendar</string>
     <string name="tv_holidays">Iranian holidays</string>
     <string name="tv_other_events">Other Iranian events</string>
+    <string name="tv_city">Choose a city</string>
+    <string name="tv_search_city">Search cities or countries</string>
+    <string name="tv_no_city">No matching cities</string>
+    <string name="tv_find_location">Use approximate location</string>
+    <string name="tv_no_location">No location selected</string>
+    <string name="tv_remove_location">Clear location</string>
+    <string name="tv_location_error">Location unavailable. Choose a city or enter coordinates.</string>
     <string name="tv_no_access">Access was declined. You can continue without it.</string>
+    <string name="tv_zones">Time zone</string>
+    <string name="tv_device_zone">Use device time zone</string>
+    <string name="tv_bad_position">Enter latitude from −90 to 90 and longitude from −180 to 180.</string>
     <string name="tv_calendar_access">Read events on this device</string>
     <string name="tv_language_fa">فارسی</string>
     <string name="tv_language_en">English</string>
     <string name="tv_on">On</string>
     <string name="tv_off">Off</string>
+    <string name="tv_now">Locating…</string>
     <string name="tv_date_jump">Years</string>
 </resources>
