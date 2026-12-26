@@ -1,5 +1,12 @@
 package com.byagowi.persiancalendar.tv
 
+import android.Manifest
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.content.pm.ProviderInfo
+import android.database.MatrixCursor
+import android.net.Uri
+import android.provider.CalendarContract
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasSetTextAction
@@ -13,11 +20,14 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import androidx.lifecycle.Lifecycle
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowContentResolver
 import com.byagowi.persiancalendar.shared.R as SharedR
 
 @RunWith(RobolectricTestRunner::class)
@@ -37,6 +47,46 @@ class TvNavigationTest {
 
     private fun focused(label: Int) {
         rule.onNode(isFocused()).assert(hasText(rule.activity.getString(label), substring = true))
+    }
+
+    @Test
+    fun resumingTheCalendarReplacesExternalEventsAndRechecksAccess() {
+        val app = rule.activity.application
+        val provider = object : ContentProvider() {
+            @Volatile var title = "Original appointment"
+            override fun onCreate() = true
+            override fun getType(uri: Uri): String? = null
+            override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+            override fun update(uri: Uri, values: ContentValues?, where: String?, args: Array<out String>?) = 0
+            override fun delete(uri: Uri, where: String?, args: Array<out String>?) = 0
+            override fun query(
+                uri: Uri, columns: Array<out String>?, where: String?, args: Array<out String>?, sort: String?,
+            ) = MatrixCursor(requireNotNull(columns)).apply {
+                val now = System.currentTimeMillis()
+                addRow(arrayOf<Any>(title, now, now + 60_000L, 0))
+            }
+        }
+        shadowOf(app.packageManager).addOrUpdateProvider(ProviderInfo().apply {
+            name = provider.javaClass.name
+            packageName = app.packageName
+            authority = CalendarContract.AUTHORITY
+            exported = true
+        })
+        ShadowContentResolver.registerProviderInternal(CalendarContract.AUTHORITY, provider)
+        shadowOf(app).grantPermissions(Manifest.permission.READ_CALENDAR)
+        TvState(app).enableDeviceEvents(true)
+        val scenario = rule.activityRule.scenario
+        fun hasEvent(title: String) = rule.onAllNodes(hasText(title, substring = true)).fetchSemanticsNodes().isNotEmpty()
+        scenario.recreate()
+        rule.waitUntil(5_000) { hasEvent("Original appointment") }
+        scenario.moveToState(Lifecycle.State.CREATED)
+        provider.title = "Updated appointment"
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        rule.waitUntil(5_000) { hasEvent("Updated appointment") && !hasEvent("Original appointment") }
+        scenario.moveToState(Lifecycle.State.CREATED)
+        shadowOf(app).denyPermissions(Manifest.permission.READ_CALENDAR)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        rule.waitUntil(5_000) { !hasEvent("Updated appointment") }
     }
 
     private fun focusSearch() {

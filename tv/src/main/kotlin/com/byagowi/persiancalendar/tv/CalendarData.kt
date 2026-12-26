@@ -25,6 +25,7 @@ internal data class CalendarEntry(
     val title: String,
     val holiday: Boolean = false,
     val alias: String? = null,
+    val time: Long? = null,
 )
 
 private fun String.searchText() = trim().replace('ي', 'ی').replace('ك', 'ک').replace('‌', ' ')

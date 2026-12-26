@@ -167,6 +167,7 @@ internal fun CalendarScreen(state: TvState, focusRequester: FocusRequester) {
             TvAction(stringResource(SharedR.string.shift_work_settings), Modifier.weight(1f)) {
                 popup = Popup.Shifts
             }
+            AddEventAction(selected, Modifier.weight(1f))
         }
     }
 
@@ -301,6 +302,7 @@ private fun CalendarGrid(
 }
 
 private fun CalendarEntry.label(state: TvState) = when {
+    time != null -> "${state.time(time)}  $title"
     holiday -> "◆  $title"
     else -> title
 }

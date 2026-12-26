@@ -1,6 +1,9 @@
 package com.byagowi.persiancalendar.tv
 
+import android.Manifest
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,6 +62,7 @@ internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {
                 ) { state.setCalendars(start = it) }
                 Toggle(stringResource(R.string.tv_holidays), state.showHolidays) { state.setCalendars(holidays = it) }
                 Toggle(stringResource(R.string.tv_other_events), state.showEvents) { state.setCalendars(events = it) }
+                if (state.hasProvider) DeviceCalendarSwitch(state)
             }
         }
     }
@@ -89,4 +93,18 @@ private fun <T> Choice(
             }
         }
     }
+}
+
+@Composable
+private fun DeviceCalendarSwitch(state: TvState) {
+    var denied by rememberSaveable { mutableStateOf(false) }
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        state.enableDeviceEvents(allowed)
+        denied = !state.deviceEvents
+    }
+    Toggle(stringResource(R.string.tv_calendar_access), state.deviceEvents) { enable ->
+        if (!enable) state.enableDeviceEvents(false)
+        else runCatching { request.launch(Manifest.permission.READ_CALENDAR) }.onFailure { denied = true }
+    }
+    if (denied) TvText(stringResource(R.string.tv_no_access))
 }

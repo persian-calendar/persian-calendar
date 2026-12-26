@@ -1,10 +1,13 @@
 package com.byagowi.persiancalendar.tv
 
+import android.Manifest
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.icu.text.DateFormatSymbols
 import android.icu.util.ULocale
+import android.provider.CalendarContract
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -74,6 +77,9 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
         private set
     var showHolidays by mutableStateOf(prefs.getBoolean("holidays", true))
         private set
+    val hasProvider get() = app.packageManager.resolveContentProvider(CalendarContract.AUTHORITY, 0) != null
+    var deviceEvents by mutableStateOf(canReadCalendar())
+        private set
     var zone: TimeZone by mutableStateOf(TimeZone.getDefault())
         private set
 
@@ -90,6 +96,15 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
         now = System.currentTimeMillis()
         zone = TimeZone.getDefault()
         if (followingToday) selected = today
+        deviceEvents = canReadCalendar()
+    }
+
+    private fun canReadCalendar() = prefs.getBoolean("deviceEvents", false) && hasProvider &&
+        app.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
+
+    fun enableDeviceEvents(enabled: Boolean) {
+        prefs.edit { putBoolean("deviceEvents", enabled) }
+        deviceEvents = canReadCalendar()
     }
 
     fun setAppearance(isDark: Boolean) {

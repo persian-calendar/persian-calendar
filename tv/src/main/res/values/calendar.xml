@@ -5,5 +5,6 @@
     <string name="cal_preset">Change type</string>
     <string name="cal_shorter">Shorten shift by one day</string>
     <string name="cal_longer">Extend shift by one day</string>
+    <string name="cal_untitled">Untitled event</string>
     <string name="cal_no_matches">No matching events this year</string>
 </resources>
