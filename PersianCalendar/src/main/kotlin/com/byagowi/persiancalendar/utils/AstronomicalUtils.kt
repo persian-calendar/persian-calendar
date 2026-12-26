@@ -13,40 +13,18 @@ import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.chinese
-import com.byagowi.persiancalendar.shared.generated.resources.earth
-import com.byagowi.persiancalendar.shared.generated.resources.empty
-import com.byagowi.persiancalendar.shared.generated.resources.jupiter
-import com.byagowi.persiancalendar.shared.generated.resources.mars
-import com.byagowi.persiancalendar.shared.generated.resources.mercury
-import com.byagowi.persiancalendar.shared.generated.resources.moon
-import com.byagowi.persiancalendar.shared.generated.resources.neptune
 import com.byagowi.persiancalendar.shared.generated.resources.persian_calendar_short
-import com.byagowi.persiancalendar.shared.generated.resources.pluto
-import com.byagowi.persiancalendar.shared.generated.resources.saturn
-import com.byagowi.persiancalendar.shared.generated.resources.sun
-import com.byagowi.persiancalendar.shared.generated.resources.uranus
-import com.byagowi.persiancalendar.shared.generated.resources.venus
 import com.byagowi.persiancalendar.shared.generated.resources.year_name
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
-import io.github.cosinekitty.astronomy.Aberration
-import io.github.cosinekitty.astronomy.Body
-import io.github.cosinekitty.astronomy.EquatorEpoch
-import io.github.cosinekitty.astronomy.Observer
-import io.github.cosinekitty.astronomy.Refraction
 import io.github.cosinekitty.astronomy.Time
 import io.github.cosinekitty.astronomy.eclipticGeoMoon
-import io.github.cosinekitty.astronomy.equator
-import io.github.cosinekitty.astronomy.horizon
-import io.github.cosinekitty.astronomy.rotationEqdHor
 import io.github.cosinekitty.astronomy.search
 import io.github.cosinekitty.astronomy.sunPosition
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import java.util.Date
 import java.util.GregorianCalendar
 import java.util.TimeZone
-import kotlin.math.atan2
 
 fun isMoonInScorpio(time: Time) = eclipticGeoMoon(time).lon in Zodiac.scorpioRange
 
@@ -149,45 +127,3 @@ fun generateYearName(
     ).let { if (language.isUserAbleToReadPersian) it else it.reversed() }.joinToString(" ")
     return "${stringResource(Res.string.year_name)}$spacedColon$yearNames"
 }
-
-// https://github.com/cosinekitty/astronomy/blob/0547aaf/demo/csharp/camera/camera.cs#L98
-fun sunlitSideMoonTiltAngle(time: Time, observer: Observer): Double {
-    val moonEquator = equator(Body.Moon, time, observer, EquatorEpoch.OfDate, Aberration.None)
-    val sunEquator = equator(Body.Sun, time, observer, EquatorEpoch.OfDate, Aberration.None)
-    val moonHorizontal = horizon(time, observer, moonEquator.ra, moonEquator.dec, Refraction.None)
-    val vec = rotationEqdHor(time, observer).pivot(2, moonHorizontal.azimuth)
-        .pivot(1, moonHorizontal.altitude).rotate(sunEquator.vec)
-    return Math.toDegrees(atan2(vec.z, vec.y))
-}
-
-val Body.titleStringRes
-    get(): StringResource = when (this) {
-        Body.Mercury -> Res.string.mercury
-        Body.Venus -> Res.string.venus
-        Body.Earth -> Res.string.earth
-        Body.Mars -> Res.string.mars
-        Body.Jupiter -> Res.string.jupiter
-        Body.Saturn -> Res.string.saturn
-        Body.Uranus -> Res.string.uranus
-        Body.Neptune -> Res.string.neptune
-        Body.Pluto -> Res.string.pluto
-        Body.Sun -> Res.string.sun
-        Body.Moon -> Res.string.moon
-        else -> Res.string.empty
-    }
-
-val Body.symbol
-    get() = when (this) {
-        Body.Sun -> "☉"
-        Body.Earth -> "🜨"
-        Body.Moon -> "☽"
-        Body.Mars -> "♂"
-        Body.Mercury -> "☿"
-        Body.Jupiter -> "♃"
-        Body.Venus -> "♀"
-        Body.Saturn -> "♄"
-        Body.Uranus -> "⛢"
-        Body.Neptune -> "♆"
-        Body.Pluto -> "♇"
-        else -> ""
-    }

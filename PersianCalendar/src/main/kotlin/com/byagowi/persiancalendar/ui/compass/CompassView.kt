@@ -1,64 +1,23 @@
-// copyedited from https://code.google.com/p/android-salat-times/source/browse/src/com/cepmuvakkit/times/view/QiblaCompassView.java
-// licensed under GPLv3
 package com.byagowi.persiancalendar.ui.compass
 
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.DashPathEffect
-import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.Typeface
-import android.graphics.drawable.Drawable
-import androidx.annotation.ColorInt
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.FloatState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.core.graphics.withRotation
+import androidx.compose.ui.res.painterResource
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.showQibla
 import com.byagowi.persiancalendar.global.showTrueNorth
-import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.east
-import com.byagowi.persiancalendar.shared.generated.resources.kilometer
-import com.byagowi.persiancalendar.shared.generated.resources.north
-import com.byagowi.persiancalendar.shared.generated.resources.south
-import com.byagowi.persiancalendar.shared.generated.resources.west
 import com.byagowi.persiancalendar.ui.calendar.detectZoom
-import com.byagowi.persiancalendar.ui.common.SolarDraw
-import com.byagowi.persiancalendar.ui.theme.animateColor
-import com.byagowi.persiancalendar.ui.theme.resolveAndroidCustomTypeface
-import com.byagowi.persiancalendar.ui.utils.getDrawableOrFallback
-import com.byagowi.persiancalendar.utils.titleStringRes
 import com.byagowi.persiancalendar.utils.toObserver
-import io.github.cosinekitty.astronomy.Body
-import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
-import kotlin.math.cbrt
-import kotlin.math.min
-import kotlin.math.roundToInt
 
 @Composable
 fun Compass(
@@ -68,277 +27,18 @@ fun Compass(
     angle: FloatState,
     modifier: Modifier = Modifier,
 ) {
-    val resources = LocalResources.current
-    val density = LocalDensity.current
-    val compassView = remember {
-        val kaaba = resources.getDrawableOrFallback(R.drawable.kaaba)
-        CompassView(density.density, kaaba, SolarDraw(resources))
-    }
-    compassView.directions = (0..<24).map {
-        when {
-            it == 0 -> stringResource(Res.string.north)
-            it == 6 -> stringResource(Res.string.east)
-            it == 12 -> stringResource(Res.string.south)
-            it == 18 -> stringResource(Res.string.west)
-            it % 3 == 0 -> numeral.format(it * 15) + "°" // Draw the text every alternate 45deg
-            else -> ""
-        }
-    }
-    compassView.declination = declination
-    compassView.isShowQibla = showQibla
-    compassView.isTrueNorth = showTrueNorth
     var zoom by rememberSaveable { mutableFloatStateOf(1f) }
-    with(density) {
-        val textSizePx = (12 * zoom).sp.toPx()
-        val strokeWidthPx = (1 * zoom).dp.toPx()
-        compassView.setScale(textSizePx, strokeWidthPx, zoom)
-    }
-    val onEnterAnimation = remember { Animatable(listOf(15f, -15f).random()) }
-    LaunchedEffect(Unit) {
-        onEnterAnimation.animateTo(
-            targetValue = 0f,
-            animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow),
-        )
-    }
-    compassView.qiblaHeading = qiblaHeading
-    compassView.qiblaDistance = qiblaHeading?.let {
-        numeral.formatLongNumber(qiblaHeading.km) + " " + stringResource(Res.string.kilometer)
-    }.orEmpty()
-    compassView.setFont(resolveAndroidCustomTypeface())
-    compassView.setSurfaceColor(animateColor(MaterialTheme.colorScheme.surface).value.toArgb())
-    compassView.astronomyState = coordinates?.toObserver()?.let { observer ->
-        // Naked-eye planets
-        val visiblePlanets = listOf(
-            Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn,
-        ).associateWith { stringResource(it.titleStringRes) }
-        AstronomyState(observer, time, visiblePlanets)
-    }
-    BoxWithConstraints(modifier.detectZoom { zoom = (zoom * it).coerceIn(1f, 2f) }) {
-        val width = this.maxWidth
-        val height = this.maxHeight
-        with(density) { compassView.updateSize(width.toPx() / 2f, height.toPx() / 2f) }
-        Crossfade(showQibla) { showQibla ->
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                showTrueNorth.let {}
-                showQibla.let {}
-                time.let {}
-                zoom.let {}
-                compassView.draw(
-                    this.drawContext.canvas.nativeCanvas,
-                    angle.floatValue + onEnterAnimation.value,
-                )
-            }
-        }
-    }
-}
-
-private class CompassView(val dp: Float, val kaaba: Drawable, val solarDraw: SolarDraw) {
-    var directions = emptyList<String>()
-    var isTrueNorth: Boolean = true
-    var declination = 0f
-    fun trueNorth(angle: Float) = angle + if (isTrueNorth) declination else 0f
-
-    var qiblaHeading: EarthPosition.EarthHeading? = null
-    var qiblaDistance: String = ""
-    var isShowQibla: Boolean = false
-
-    // This applies true north correction if it isn't enabled by user but does nothing if is already on
-    private fun fixForTrueNorth(angle: Float) = angle - (if (!isTrueNorth) declination else 0f)
-
-    private val northwardShapePath = Path()
-    private val northArrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).also {
-        it.color = Color.RED
-    }
-    private val markerPaint = Paint(Paint.FAKE_BOLD_TEXT_FLAG).also {
-        it.color = Color.GRAY
-    }
-    private val circlePaint = Paint(Paint.ANTI_ALIAS_FLAG).also {
-        it.color = Color.GRAY
-        it.strokeWidth = .5f * dp
-        it.style = Paint.Style.STROKE // Only drawing a circle.
-    }
-    private val moonPaint = Paint(Paint.ANTI_ALIAS_FLAG).also {
-        it.style = Paint.Style.STROKE
-        it.color = Color.LTGRAY
-    }
-    private val moonShadePaint = Paint(Paint.ANTI_ALIAS_FLAG).also {
-        it.color = 0x808080FF.toInt()
-        it.style = Paint.Style.STROKE
-        it.strokeWidth = 9 * dp
-        it.strokeCap = Paint.Cap.ROUND
-    }
-    private val sunPaint = Paint(Paint.ANTI_ALIAS_FLAG).also { it.style = Paint.Style.STROKE }
-    private val sunShadePaint = Paint(Paint.ANTI_ALIAS_FLAG).also {
-        it.color = 0x80808080.toInt()
-        it.style = Paint.Style.STROKE
-        it.strokeWidth = 9 * dp
-        it.strokeCap = Paint.Cap.ROUND
-    }
-    private val qiblaPaint = Paint(Paint.ANTI_ALIAS_FLAG).also {
-        it.color = 0xFF009000.toInt()
-        val dashSize = 4 * dp
-        it.pathEffect = DashPathEffect(floatArrayOf(dashSize, dashSize / 2), 0f)
-    }
-
-    private var cx = 0f
-    private var cy = 0f // Center of Compass (cx, cy)
-    private var radius = 0f // radius of Compass dial
-    private var r = 0f // radius of Sun and Moon
-    var astronomyState: AstronomyState? = null
-    private val enableShade = false
-
-    private val planetsPaint = Paint(Paint.FAKE_BOLD_TEXT_FLAG).also {
-        it.color = Color.GRAY
-        it.textAlign = Paint.Align.CENTER
-    }
-    private val textPaint = Paint(Paint.FAKE_BOLD_TEXT_FLAG).also {
-        it.color = Color.GRAY
-        it.textAlign = Paint.Align.CENTER
-    }
-    private val textStrokePaint = Paint(Paint.FAKE_BOLD_TEXT_FLAG).also {
-        it.strokeWidth = 5 * dp
-        it.style = Paint.Style.STROKE
-        it.textAlign = Paint.Align.CENTER
-    }
-
-    fun setFont(typeface: Typeface?) {
-        textPaint.typeface = typeface
-        planetsPaint.typeface = typeface
-    }
-
-    fun updateSize(cx: Float, cy: Float) {
-        this.cx = cx
-        this.cy = cy
-        radius = min(cx - cx / 12, cy - cy / 12)
-        r = radius / 10 // Sun Moon radius
-        // Construct a wedge-shaped path
-        northwardShapePath.also {
-            val r = radius / 12
-            it.rewind()
-            it.moveTo(cx, cy - radius)
-            it.lineTo(cx - r, cy)
-            it.arcTo(cx - r, cy - r, cx + r, cy + r, 180f, -180f, false)
-            it.close()
-        }
-    }
-
-    fun setScale(textSize: Float, strokeWidth: Float, scale: Float) {
-        planetsPaint.textSize = textSize
-        textPaint.textSize = textSize
-        textStrokePaint.textSize = textSize
-        northArrowPaint.alpha = ((100 * cbrt(scale)).roundToInt()).coerceIn(0, 255)
-        qiblaPaint.strokeWidth = strokeWidth
-        moonPaint.strokeWidth = strokeWidth
-        sunPaint.strokeWidth = strokeWidth
-    }
-
-    fun setSurfaceColor(@ColorInt color: Int) {
-        textStrokePaint.color = color
-    }
-
-    fun draw(canvas: Canvas, angle: Float) {
-        val trueNorth = trueNorth(angle)
-        canvas.withRotation(-trueNorth, cx, cy) {
-            drawDial()
-            drawPath(northwardShapePath, northArrowPaint)
-            if (coordinates != null) {
-                drawMoon(trueNorth)
-                drawSun()
-                drawQibla()
-                drawPlanets(trueNorth)
-            }
-        }
-    }
-
-    private fun Canvas.drawDial() {
-        // Draw the background
-        drawCircle(cx, cy, radius, circlePaint)
-        drawCircle(cx, cy, radius * .975f, circlePaint)
-        // Rotate our perspective so that the "top" is
-        // facing the current bearing.
-        val cardinalX = cx
-        val cardinalY = cy - radius * .85f
-//        val cardinalSecondY = cy - radius * .70f
-
-        // Draw the marker every 15 degrees and text every 45.
-        repeat(24) {
-            withRotation(15f * it, cx, cy) {
-                drawLine(cx, cy - radius, cx, cy - radius * .975f, markerPaint)
-                // Draw the cardinal points
-                drawText(directions[it], cardinalX, cardinalY, textPaint)
-//                if (it == 0 || it == 6 || it == 12 || it == 18) {
-//                    val label = cardinalDirection(it)
-//                    drawText(label, cardinalX, cardinalSecondY, textSecondPaint)
-//                }
-            }
-        }
-    }
-
-    private val shadeFactor = 1.5f
-
-    private fun Canvas.drawSun() {
-        val astronomyState = astronomyState ?: return
-        if (astronomyState.isNight) return
-        val rotation = fixForTrueNorth(astronomyState.sunHorizon.azimuth.toFloat())
-        withRotation(rotation, cx, cy) {
-            val sunHeight = (astronomyState.sunHorizon.altitude.toFloat() / 90 - 1) * radius
-            val sunColor = solarDraw.sunColor(astronomyState.sunProgress)
-            sunPaint.color = sunColor
-            drawLine(cx, cy - radius, cx, cy + radius, sunPaint)
-            if (enableShade) drawLine(cx, cy, cx, cy - sunHeight / shadeFactor, sunShadePaint)
-            solarDraw.sun(this, cx, cy + sunHeight, r, sunColor)
-        }
-    }
-
-    private fun Canvas.drawMoon(trueNorth: Float) {
-        val astronomyState = astronomyState ?: return
-        if (astronomyState.isMoonGone) return
-        val azimuth = fixForTrueNorth(astronomyState.moonHorizon.azimuth.toFloat())
-        withRotation(azimuth, cx, cy) {
-            val moonHeight = (astronomyState.moonHorizon.altitude.toFloat() / 90 - 1) * radius
-            drawLine(cx, cy - radius, cx, cy + radius, moonPaint)
-            if (enableShade) drawLine(cx, cy, cx, cy - moonHeight / shadeFactor, moonShadePaint)
-            withRotation(-azimuth + trueNorth, cx, cy + moonHeight) {
-                solarDraw.moon(
-                    this, astronomyState.sun, astronomyState.moon, cx, cy + moonHeight,
-                    r * .8f, astronomyState.moonTiltAngle,
-                )
-            }
-        }
-    }
-
-    private fun Canvas.drawPlanets(trueNorth: Float) {
-        val astronomyState = astronomyState ?: return
-        planetsPaint.alpha = (127 - astronomyState.sunHorizon.altitude.toInt() * 3).coerceIn(0, 255)
-        astronomyState.planets.forEach { [title, planetHorizon] ->
-            val azimuth = fixForTrueNorth(planetHorizon.azimuth.toFloat())
-            val planetHeight = (planetHorizon.altitude.toFloat() / 90 - 1) * radius
-            withRotation(azimuth, cx, cy) {
-                drawCircle(cx, cy + planetHeight, radius / 120, planetsPaint)
-                withRotation(-azimuth + trueNorth, cx, cy + planetHeight) {
-                    drawText(title, cx, cy + planetHeight - radius / 40, planetsPaint)
-                }
-            }
-        }
-    }
-
-    private fun Canvas.drawQibla() {
-        if (!isShowQibla) return
-        val qiblaHeading = qiblaHeading ?: return
-        withRotation(fixForTrueNorth(qiblaHeading.heading), cx, cy) {
-            drawLine(cx, cy - radius, cx, cy + radius, qiblaPaint)
-            kaaba.setBounds(
-                (cx - 16 * dp).toInt(),
-                (cy - radius - 16 * dp).toInt(),
-                (cx + 16 * dp).toInt(),
-                (cy - radius + 16 * dp).toInt(),
-            )
-            kaaba.draw(this)
-            val textCenter = cy - radius / 2
-            withRotation(90f, cx, textCenter) {
-                drawText(qiblaDistance, cx, textCenter + 4 * dp, textStrokePaint)
-                drawText(qiblaDistance, cx, textCenter + 4 * dp, textPaint)
-            }
-        }
-    }
+    CompassCanvas(
+        angle = { angle.floatValue },
+        declination = declination,
+        trueNorth = showTrueNorth,
+        qibla = qiblaHeading.takeIf { showQibla },
+        observer = coordinates?.toObserver(),
+        timeInMillis = time.timeInMillis,
+        sunProgress = (Clock(time).value / 24).toFloat(),
+        numeral = numeral,
+        kaaba = painterResource(R.drawable.kaaba),
+        zoom = zoom,
+        modifier = modifier.detectZoom { zoom = (zoom * it).coerceIn(1f, 2f) },
+    )
 }

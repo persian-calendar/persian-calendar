@@ -1,6 +1,5 @@
 package com.byagowi.persiancalendar.ui.compass
 
-import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.utils.sunlitSideMoonTiltAngle
 import io.github.cosinekitty.astronomy.Aberration
 import io.github.cosinekitty.astronomy.Body
@@ -12,15 +11,13 @@ import io.github.cosinekitty.astronomy.eclipticGeoMoon
 import io.github.cosinekitty.astronomy.equator
 import io.github.cosinekitty.astronomy.horizon
 import io.github.cosinekitty.astronomy.sunPosition
-import java.util.GregorianCalendar
 
-class AstronomyState(
+internal class AstronomyState(
     observer: Observer,
-    date: GregorianCalendar,
+    timeInMillis: Long,
     visiblePlanets: Map<Body, String>,
 ) {
-    private val time = Time.fromMillisecondsSince1970(date.time.time)
-    val sunProgress = (Clock(date).value / 24).toFloat()
+    private val time = Time.fromMillisecondsSince1970(timeInMillis)
     val sun = sunPosition(time)
     val moon = eclipticGeoMoon(time)
     private val sunEquator =

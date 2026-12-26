@@ -1,8 +1,8 @@
 package com.byagowi.persiancalendar.entities
 
-import android.os.Parcelable
+import com.byagowi.persiancalendar.parcelize.CommonParcelable
+import com.byagowi.persiancalendar.parcelize.CommonParcelize
 import io.github.persiancalendar.praytimes.Coordinates
-import kotlinx.parcelize.Parcelize
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.atan2
@@ -13,8 +13,8 @@ import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-@Parcelize
-data class EarthPosition(val latitude: Double, val longitude: Double) : Parcelable {
+@CommonParcelize
+data class EarthPosition(val latitude: Double, val longitude: Double) : CommonParcelable {
     class EarthHeading(val metres: Float, val heading: Float) {
         val km: Long = (metres / 1000).roundToLong()
     }
@@ -52,10 +52,10 @@ data class EarthPosition(val latitude: Double, val longitude: Double) : Parcelab
     fun intermediatePoints(
         target: EarthPosition, pointsCount: Int,
     ): Sequence<EarthPosition> = sequence {
-        val φ1 = Math.toRadians(latitude)
-        val λ1 = Math.toRadians(longitude)
-        val φ2 = Math.toRadians(target.latitude)
-        val λ2 = Math.toRadians(target.longitude)
+        val φ1 = latitude.toRadians()
+        val λ1 = longitude.toRadians()
+        val φ2 = target.latitude.toRadians()
+        val λ2 = target.longitude.toRadians()
         // distance between points
         val Δφ = φ2 - φ1
         val Δλ = λ2 - λ1
@@ -68,7 +68,11 @@ data class EarthPosition(val latitude: Double, val longitude: Double) : Parcelab
         val sinφ1 = sin(φ1)
         val sinφ2 = sin(φ2)
         val a = sin(Δφ / 2) * sin(Δφ / 2) + cosφ1 * cosφ2 * sin(Δλ / 2) * sin(Δλ / 2)
-        val δ = 2 * atan2(sqrt(a), sqrt(1 - a))
+        val δ = 2 * atan2(sqrt(a), sqrt((1 - a).coerceAtLeast(0.0)))
+        if (δ == 0.0) {
+            yield(target)
+            return@sequence
+        }
         val sinδ = sin(δ)
         repeat(pointsCount + 1) {
             val fraction = it.toDouble() / pointsCount
@@ -79,7 +83,7 @@ data class EarthPosition(val latitude: Double, val longitude: Double) : Parcelab
             val z = A * sinφ1 + B * sinφ2
             val φ3 = atan2(z, hypot(x, y))
             val λ3 = atan2(y, x)
-            yield(EarthPosition(Math.toDegrees(φ3), Math.toDegrees(λ3)))
+            yield(EarthPosition(φ3.toDegrees(), λ3.toDegrees()))
         }
     }
 
@@ -89,18 +93,18 @@ data class EarthPosition(val latitude: Double, val longitude: Double) : Parcelab
      */
     fun rectangularBoundsOfRadius(radius: Double): Pair<EarthPosition, EarthPosition> {
         // https://github.com/openstreetmap/openstreetmap-website/blob/e72acac/lib/osm.rb#L452
-        val lat = Math.toRadians(latitude)
-        val lon = Math.toRadians(longitude)
+        val lat = latitude.toRadians()
+        val lon = longitude.toRadians()
         val latRadius = 2 * asin(sqrt(sin(radius / (R / 1000) / 2).pow(2)))
         val lonRadius = runCatching {
             2 * asin(sqrt(sin(radius / (R / 1000) / 2).pow(2) / cos(lat).pow(2)))
         }.getOrNull() ?: PI
         return EarthPosition(
-            Math.toDegrees(lat - latRadius).coerceAtLeast(-90.0),
-            Math.toDegrees(lon - lonRadius).coerceAtLeast(-180.0),
+            (lat - latRadius).toDegrees().coerceAtLeast(-90.0),
+            (lon - lonRadius).toDegrees().coerceAtLeast(-180.0),
         ) to EarthPosition(
-            Math.toDegrees(lat + latRadius).coerceAtMost(90.0),
-            Math.toDegrees(lon + lonRadius).coerceAtMost(180.0),
+            (lat + latRadius).toDegrees().coerceAtMost(90.0),
+            (lon + lonRadius).toDegrees().coerceAtMost(180.0),
         )
     }
 

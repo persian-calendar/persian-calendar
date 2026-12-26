@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar
 
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.Season
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
@@ -36,12 +37,18 @@ import com.byagowi.persiancalendar.ui.astronomy.isDiurnal
 import com.byagowi.persiancalendar.ui.astronomy.meanApogee
 import com.byagowi.persiancalendar.ui.astronomy.meanAscendingNode
 import com.byagowi.persiancalendar.ui.astronomy.nairAlSaif
+import com.byagowi.persiancalendar.ui.astronomy.planetaryHours
 import com.byagowi.persiancalendar.ui.astronomy.toAbjad
+import io.github.cosinekitty.astronomy.Body
 import io.github.cosinekitty.astronomy.seasons
 import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.PersianDate
 import io.github.persiancalendar.equinox.Equinox
+import io.github.persiancalendar.praytimes.AsrMethod
+import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.Coordinates
+import io.github.persiancalendar.praytimes.HighLatitudesMethod
+import io.github.persiancalendar.praytimes.PrayTimes
 import java.util.GregorianCalendar
 import java.util.TimeZone
 import kotlin.math.floor
@@ -451,19 +458,27 @@ class AstronomyTests {
 
     @Test
     fun `Planetary hours`() {
-//        val splits = getDaySplits(1750716418782, Coordinates(35.68, 51.42, 0.0))
-//        run {
-//            assertEquals(Body.Moon, splits[0].planet.body)
-//            assertEquals(4.822251765217631, splits[0].from.value, 1.0e-5)
-//            assertEquals(6.036834861898111, splits[0].to.value, 1.0e-5)
-//            assertFalse(splits[0].highlighted)
-//        }
-//        run {
-//            val split = splits.first { it.highlighted }
-//            assertEquals(Body.Venus, split.planet.body)
-//            assertEquals(0.8978681192065139, split.from.value, 1.0e-5)
-//            assertEquals(1.6836708611812483, split.to.value, 1.0e-5)
-//        }
+        fun times(day: Jdn): PrayTimes {
+            val (year, month, date) = day.toCivilDate()
+            return PrayTimes(
+                CalculationMethod.Tehran, year, month, date, 3.5, Coordinates(35.68, 51.42, 0.0),
+                AsrMethod.Standard, HighLatitudesMethod.NightMiddle,
+            )
+        }
+        val monday = Jdn(CivilDate(2025, 6, 23))
+        val sunrise = times(monday).sunrise
+        val rows = planetaryHours(monday, sunrise, true, ::times)
+        assertEquals(24, rows.size)
+        assertEquals(12, rows.count { it.isDay })
+        assertEquals(Body.Moon, rows.first().planet.body)
+        assertEquals(rows.first(), rows.single { it.upcoming })
+        assertEquals(times(monday + 1).sunrise, rows.last().to, 1e-10)
+        rows.zipWithNext().forEach { [current, next] -> assertEquals(current.to, next.from) }
+        val sunset = planetaryHours(monday, times(monday).sunset, true, ::times)
+        assertEquals(sunset[12], sunset.single { it.upcoming })
+        val beforeDawn = planetaryHours(monday + 1, 1.0, true, ::times)
+        assertEquals(Body.Moon, beforeDawn.first().planet.body)
+        assertEquals(false, beforeDawn.single { it.upcoming }.isDay)
     }
 
     /*
@@ -574,7 +589,7 @@ class AstronomyTests {
             27.99 to "\u200E۲۷°:۵۹’\u200E",
             27.996 to "\u200E۲۸°:۰۰’\u200E",
         ).forEach { [input, expected] ->
-            assertEquals(expected, formatAngle(input), "$input")
+            assertEquals(expected, formatAngle(input, isAbjad = false, numeral = Numeral.PERSIAN), "$input")
         }
     }
 
