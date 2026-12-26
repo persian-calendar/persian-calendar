@@ -19,6 +19,7 @@ class AstronomyState(timeInMillis: Long, private val observer: Observer?) {
     private val time = Time.fromMillisecondsSince1970(timeInMillis)
     val sun = sunPosition(time)
     val moon = eclipticGeoMoon(time)
+    val phase get() = moon.lon - sun.elon
     val moonTilt by lazy(LazyThreadSafetyMode.NONE) {
         observer?.let { observer -> sunlitSideMoonTiltAngle(time, observer).toFloat() }
     }

@@ -71,7 +71,7 @@ enum class Zodiac(
     PISCES(348.58, "♓", Res.string.pisces); // 330-360
 
     // Some language have translation of Zodiac signs in a parenthesis which isn't always needed
-    val shortTitle @Composable get() = stringResource(titleRes).split(" (")[0]
+    val shortTitle @Composable get() = stringResource(titleRes).substringBefore(" (")
 
     private val iauNextRangeStart: Double
         get() = entries.getOrNull(ordinal + 1)?.iauRangeStart
