@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,13 +12,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
@@ -47,7 +44,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -60,7 +56,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -148,7 +143,6 @@ fun eventColor(event: CalendarEvent<*>): Color {
 }
 
 fun eventTextColor(color: Int): Int = eventTextColor(Color(color)).toArgb()
-fun eventTextColor(color: Color): Color = if (color.isLight) Color.Black else Color.White
 
 val String.directionality
     get() = this.firstNotNullOfOrNull {
@@ -238,46 +232,24 @@ private fun DayEventContent(
         event.source == EventSource.Afghanistan -> true
         else -> false
     }
-    val shape = if (compact) MaterialTheme.shapes.small else MaterialTheme.shapes.medium
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(backgroundColor)
-            .clickable(onClickLabel = stringResource(Res.string.view_source)) {
-                if (event is CalendarEvent.DeviceCalendarEvent) {
-                    viewEvent(event)
-                } else if (hasTooltip) coroutineScope.launch {
-                    if (tooltipState.isVisible) tooltipState.dismiss() else tooltipState.show()
-                }
+    CalendarEventCard(
+        title = title,
+        backgroundColor = backgroundColor,
+        compact = compact,
+        description = event.oneLinerTitleWithTime,
+        onClick = {
+            if (event is CalendarEvent.DeviceCalendarEvent) {
+                viewEvent(event)
+            } else if (hasTooltip) coroutineScope.launch {
+                if (tooltipState.isVisible) tooltipState.dismiss() else tooltipState.show()
             }
-            .focusable(true)
-            .semantics {
-                this.contentDescription = event.oneLinerTitleWithTime
-            }
-            .padding(
-                horizontal = (if (compact) 6 else 8).dp,
-                vertical = (if (compact) 4 else 8).dp,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        val contentColor by animateColor(eventTextColor(backgroundColor))
-        Column(modifier = Modifier.weight(1f, fill = false)) {
-            SelectionContainer(Modifier.semantics { this.hideFromAccessibility() }) {
-                Text(
-                    text = title,
-                    color = contentColor,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        textDirection = TextDirection.Content,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+        },
+        extra = { contentColor ->
             if (event is CalendarEvent.EquinoxCalendarEvent) {
                 EquinoxCountDown(contentColor, event, backgroundColor)
             }
-        }
+        },
+    ) { contentColor, shape ->
         AnimatedVisibility(
             when (event) {
                 is CalendarEvent.DeviceCalendarEvent -> !language.isPersianOrDari
@@ -309,11 +281,9 @@ private fun DayEventContent(
                     val text = listOfNotNull(
                         when {
                             event is CalendarEvent.DeviceCalendarEvent -> stringResource(Res.string.device_event_source)
-                            event.source == EventSource.Afghanistan -> "افغانستان"
-                            event.source == EventSource.International -> "بین‌المللی"
-                            event.source == EventSource.AncientIran -> "ممکن است در برخی منابع این رویداد در روز دیگری آورده شده باشد ولی در تقویم‌های رسمی معتبر این رویدادها با منطق ماه‌های تقویم جلالی (ماه‌های ۳۰روزه) و نه تقویم خورشیدی فعلی آورده می‌شود."
-                            event.source == EventSource.Iran -> "این رویداد با نام «${event.metadata[EventsRepository.ORIGINAL_TITLE] ?: event.title}» در تقویم رسمی تنظیم شورای مرکز تقویم مؤسسهٔ ژئوفیزیک دانشگاه تهران آمده است."
-                            else -> null
+                            else -> event.source?.description(
+                                event.metadata[EventsRepository.ORIGINAL_TITLE]?.toString() ?: event.title,
+                            )
                         },
                         wikipediaEntry?.let {
                             "دانشنامهٔ ویکی‌پدیا در این باره دارای مدخلی با نام «${
@@ -481,25 +451,6 @@ private fun DayEventContent(
                 enableUserInput = false,
                 state = tooltipState,
             ) {
-                val chipTextColor = when {
-                    event is CalendarEvent.DeviceCalendarEvent -> MaterialTheme.colorScheme.onSurface
-                    event.isHoliday -> MaterialTheme.colorScheme.onPrimaryFixed
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                }.copy(alpha = .65f)
-                val chipBackgroundColor = when {
-                    event is CalendarEvent.DeviceCalendarEvent -> MaterialTheme.colorScheme.surface
-                    event.isHoliday -> MaterialTheme.colorScheme.primaryFixed
-                    else -> MaterialTheme.colorScheme.surfaceContainerLow
-                }.copy(alpha = .65f)
-                val parts = if (event is CalendarEvent.DeviceCalendarEvent) {
-                    listOf("تقویم شخصی")
-                } else when (event.source) {
-                    EventSource.Iran, EventSource.IranFormer -> listOf("دانشگاه تهران")
-                    EventSource.Afghanistan -> listOf("افغانستان")
-                    EventSource.International -> listOf("بین‌المللی")
-                    EventSource.AncientIran -> listOf("ایران باستان", "جلالی")
-                    EventSource.Nepal, null -> emptyList()
-                }
                 val isClickable = when {
                     event.source == EventSource.Iran -> true
                     event.source == EventSource.AncientIran -> true
@@ -515,39 +466,13 @@ private fun DayEventContent(
                         if (tooltipState.isVisible) tooltipState.dismiss() else tooltipState.show()
                     }
                 } else Modifier
-                Row(
-                    Modifier
-                        .padding(start = 8.dp)
-                        .clip(shape)
-                        .then(clickModifier),
-                ) {
-                    val partsCount = parts.size // + if ("wikipedia" in event.metadata) 1 else 0
-                    repeat(partsCount) { i ->
-                        val partModifier = Modifier
-                            .padding(start = if (i != 0) 2.dp else 0.dp)
-                            .clip(MaterialTheme.shapes.extraSmall)
-                            .heightIn(min = 20.dp)
-                            .background(animateColor(chipBackgroundColor).value)
-                            .padding(
-                                start = if (i == 0) 8.dp else 4.dp,
-                                end = if (i == partsCount - 1) 8.dp else 4.dp,
-                            )
-                        val part = parts.getOrNull(i)
-                        val color by animateColor(chipTextColor)
-                        if (part != null) Text(
-                            text = part,
-                            color = color,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = partModifier,
-                        )
-//                        else Icon(
-//                            imageVector = WikipediaIcon,
-//                            contentDescription = null,
-//                            tint = color,
-//                            modifier = partModifier.size(16.dp),
-//                        )
-                    }
-                }
+                CalendarEventSource(
+                    source = event.source,
+                    holiday = event.isHoliday,
+                    isPersonal = event is CalendarEvent.DeviceCalendarEvent,
+                    shape = shape,
+                    modifier = clickModifier,
+                )
             }
         }
     }

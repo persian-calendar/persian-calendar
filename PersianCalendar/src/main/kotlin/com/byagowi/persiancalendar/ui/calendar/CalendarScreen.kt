@@ -28,7 +28,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,7 +39,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -56,7 +54,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -69,7 +66,6 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExpandedFullScreenSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -80,12 +76,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SearchBar
-import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.SearchBarValue
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -98,7 +88,6 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.material3.rememberTooltipState
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -122,7 +111,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
@@ -211,16 +199,12 @@ import com.byagowi.persiancalendar.shared.generated.resources.exempt_from_batter
 import com.byagowi.persiancalendar.shared.generated.resources.month_pray_times
 import com.byagowi.persiancalendar.shared.generated.resources.more
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
-import com.byagowi.persiancalendar.shared.generated.resources.none
 import com.byagowi.persiancalendar.shared.generated.resources.planetary_hours
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.search_in_events
 import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.select_year
 import com.byagowi.persiancalendar.shared.generated.resources.shift_work_settings
-import com.byagowi.persiancalendar.shared.generated.resources.show_secondary_calendar
-import com.byagowi.persiancalendar.shared.generated.resources.times
-import com.byagowi.persiancalendar.shared.generated.resources.week_number
 import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.shared.generated.resources.year_view
 import com.byagowi.persiancalendar.shared.generated.resources.yes
@@ -238,10 +222,7 @@ import com.byagowi.persiancalendar.ui.calendar.yearview.YearViewCommand
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewIsInYearSelection
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewLazyListState
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewOffset
-import com.byagowi.persiancalendar.ui.common.AppDropdownMenuCheckableItem
-import com.byagowi.persiancalendar.ui.common.AppDropdownMenuExpandableItem
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
-import com.byagowi.persiancalendar.ui.common.AppDropdownMenuRadioItem
 import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.AppModesDropDown
@@ -254,7 +235,6 @@ import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.addIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.closeIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.editIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowDownIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowUpIcon
@@ -264,7 +244,6 @@ import com.byagowi.persiancalendar.ui.icons.material.outlined.swipeUpOutlinedIco
 import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
-import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.ui.utils.FoldPanes
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
@@ -290,7 +269,6 @@ import com.byagowi.persiancalendar.utils.requestExactAlarmAccess
 import com.byagowi.persiancalendar.utils.viewEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
 
@@ -1116,43 +1094,13 @@ private fun Details(
             if (tabs.isNotEmpty()) CompositionLocalProvider(
                 LocalMinimumInteractiveComponentSize provides 0.dp,
             ) {
-                SingleChoiceSegmentedButtonRow(
+                CalendarDetailTabs(
+                    tabs.keys.toList(), selectedTab, onSelectedTabChange,
                     modifier = Modifier
                         .verticalSwipeModifier(headerScrollState)
                         .then(horizontalSwipeModifier)
                         .align(Alignment.CenterHorizontally),
-                ) {
-                    val defaultColors = SegmentedButtonDefaults.colors()
-                    val colors = defaultColors.copy(
-                        inactiveContainerColor = animateColor(MaterialTheme.colorScheme.surfaceContainer).value,
-                        inactiveContentColor = animateColor(defaultColors.inactiveContentColor).value,
-                        activeContainerColor = animateColor(defaultColors.activeContainerColor).value,
-                        activeContentColor = animateColor(defaultColors.activeContentColor).value,
-                    )
-                    tabs.entries.forEachIndexed { index, [button, _] ->
-                        SegmentedButton(
-                            modifier = Modifier.defaultMinSize(minHeight = 38.dp),
-                            onClick = {
-                                onSelectedTabChange(if (selectedTab == button) null else button)
-                            },
-                            contentPadding = PaddingValues.Zero,
-                            colors = colors,
-                            border = BorderStroke(
-                                width = 1.dp,
-                                color = animateColor(MaterialTheme.colorScheme.outlineVariant).value,
-                            ),
-                            selected = selectedTab == button,
-                            icon = {},
-                            shape = SegmentedButtonDefaults.itemShape(index, tabs.size),
-                            label = {
-                                Text(
-                                    text = stringResource(button.title),
-                                    modifier = Modifier.alpha(AppBlendAlpha),
-                                )
-                            },
-                        )
-                    }
-                }
+                )
             }
             AnimatedContent(
                 targetState = selectedTab,
@@ -1218,10 +1166,6 @@ private fun ShiftWorkView(shiftWorkTitle: String?, today: Jdn, selectedDay: Jdn)
             }
         }
     }
-}
-
-private enum class DetailsTab(val title: StringResource) {
-    Calendar(Res.string.calendar), Events(Res.string.events), Times(Res.string.times),
 }
 
 @Composable
@@ -1367,52 +1311,18 @@ private fun Search(
     }
 
     val searchBarState = rememberSearchBarState()
-    LaunchedEffect(textFieldState.text.isNotEmpty()) {
-        if (textFieldState.text.isEmpty() && searchBarState.currentValue == SearchBarValue.Expanded) {
-            searchBarState.animateToCollapsed()
-        } else if (textFieldState.text.isNotEmpty() && searchBarState.currentValue == SearchBarValue.Collapsed) {
-            searchBarState.animateToExpanded()
-        }
-    }
-
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(requestFocus) { if (requestFocus) focusRequester.requestFocus() }
-    val inputField = @Composable {
-        SearchBarDefaults.InputField(
-            modifier = Modifier.focusRequester(focusRequester),
-            onSearch = {},
-            textFieldState = textFieldState,
-            searchBarState = searchBarState,
-            placeholder = { Text(stringResource(Res.string.search_in_events)) },
-            trailingIcon = {
-                AppIconButton(
-                    icon = closeIcon,
-                    title = stringResource(Res.string.close),
-                ) {
-                    coroutineScope.launch {
-                        searchBarState.animateToCollapsed()
-                        closeSearch()
-                    }
-                }
-            },
-        )
-    }
-
-    SearchBar(
-        state = searchBarState,
-        inputField = inputField,
-        modifier = Modifier
-            .windowInsetsPadding(
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-            )
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .widthIn(max = 600.dp)
-            .fillMaxWidth()
-            .height(54.dp),
-    )
-
     val gradientHeight = WindowInsets.safeDrawing.getTop(LocalDensity.current)
-    ExpandedFullScreenSearchBar(state = searchBarState, inputField = { inputField() }) {
+    CalendarSearchBar(
+        textFieldState, searchBarState, Modifier.focusRequester(focusRequester),
+        onClose = {
+            coroutineScope.launch {
+                searchBarState.animateToCollapsed()
+                closeSearch()
+            }
+        },
+    ) {
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
             Box(Modifier.expandedSearchTopGradient(gradientHeight = gradientHeight)) {
                 val lazyListState = rememberLazyListState()
@@ -1825,28 +1735,13 @@ private fun SharedTransitionScope.Menu(
 
         HorizontalDivider()
 
-        @Composable
-        fun <T> ActionItem(
-            item: T,
-            action: () -> Unit,
-            prefKey: String,
-            titleRes: StringResource,
-            preferredAction: T,
-            swipeIcon: ImageVector,
-            valueToStoreOnClick: () -> String,
-        ) {
-            AppDropdownMenuItem(
-                text = { Text(stringResource(titleRes)) },
-                trailingIcon = {
-                    if (!isTalkBackEnabled) Box(
-                        Modifier.clickable(null, ripple(bounded = false)) {
-                            context.preferences.edit { putString(prefKey, valueToStoreOnClick()) }
-                        },
-                    ) {
-                        val alpha by animateFloatAsState(if (preferredAction == item) 1f else .2f)
-                        val color = LocalContentColor.current.copy(alpha = alpha)
-                        Icon(imageVector = swipeIcon, contentDescription = null, tint = color)
-                    }
+        swipeUpActions.forEach { [item, action] ->
+            if (item != SwipeUpAction.None) CalendarSwipeMenuItem(
+                item.titleRes, swipeUpOutlinedIcon.takeUnless { isTalkBackEnabled },
+                preferred = item == preferredSwipeUpAction,
+                onToggle = {
+                    val value = if (preferredSwipeUpAction == item) SwipeUpAction.None else item
+                    context.preferences.edit { putString(PREF_SWIPE_UP_ACTION, value.name) }
                 },
             ) {
                 closeMenu()
@@ -1854,70 +1749,44 @@ private fun SharedTransitionScope.Menu(
             }
         }
 
-        swipeUpActions.forEach { [item, action] ->
-            if (item != SwipeUpAction.None) ActionItem(
-                item = item,
-                action = action,
-                prefKey = PREF_SWIPE_UP_ACTION,
-                titleRes = item.titleRes,
-                preferredAction = preferredSwipeUpAction,
-                swipeIcon = swipeUpOutlinedIcon,
-            ) { (if (preferredSwipeUpAction == item) SwipeUpAction.None else item).name }
-        }
-
         swipeDownActions.forEach { [item, action] ->
-            if (item != SwipeDownAction.None) ActionItem(
-                item = item,
-                action = action,
-                prefKey = PREF_SWIPE_DOWN_ACTION,
-                titleRes = item.titleRes,
-                preferredAction = preferredSwipeDownAction,
-                swipeIcon = swipeDownOutlinedIcon,
-            ) { (if (preferredSwipeDownAction == item) SwipeDownAction.None else item).name }
+            if (item != SwipeDownAction.None) CalendarSwipeMenuItem(
+                item.titleRes, swipeDownOutlinedIcon.takeUnless { isTalkBackEnabled },
+                preferred = item == preferredSwipeDownAction,
+                onToggle = {
+                    val value = if (preferredSwipeDownAction == item) SwipeDownAction.None else item
+                    context.preferences.edit { putString(PREF_SWIPE_DOWN_ACTION, value.name) }
+                },
+            ) {
+                closeMenu()
+                action()
+            }
         }
 
         HorizontalDivider()
 
-        AppDropdownMenuCheckableItem(
-            text = { Text(stringResource(Res.string.week_number)) },
-            isChecked = isShowWeekOfYearEnabled,
-            onValueChange = {
+        CalendarDisplayOptions(
+            weekNumbers = isShowWeekOfYearEnabled,
+            calendars = if (isTalkBackEnabled) emptyList() else enabledCalendars,
+            secondaryCalendar = secondaryCalendar,
+            onWeekNumbersChange = {
                 context.preferences.edit { putBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, it) }
                 closeMenu()
             },
-        )
-
-        // It doesn't have any effect in talkback ui, let's disable it there to avoid the confusion
-        if (isTalkBackEnabled || enabledCalendars.size == 1) return@ThreeDotsDropdownMenu
-
-        var showSecondaryCalendarSubMenu by rememberSaveable { mutableStateOf(false) }
-        AppDropdownMenuExpandableItem(
-            text = { Text(stringResource(Res.string.show_secondary_calendar)) },
-            isExpanded = showSecondaryCalendarSubMenu,
-            onClick = { showSecondaryCalendarSubMenu = !showSecondaryCalendarSubMenu },
-        )
-
-        (listOf(null) + enabledCalendars.drop(1)).forEach { calendar ->
-            AnimatedVisibility(showSecondaryCalendarSubMenu) {
-                AppDropdownMenuRadioItem(
-                    text = { Text(stringResource(calendar?.title ?: Res.string.none)) },
-                    isSelected = calendar == secondaryCalendar,
-                ) {
-                    context.preferences.edit {
-                        if (calendar == null) remove(PREF_SECONDARY_CALENDAR_IN_TABLE) else {
-                            putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, true)
-                            val newOtherCalendars =
-                                listOf(calendar) + (enabledCalendars.drop(1) - calendar)
-                            putString(
-                                PREF_OTHER_CALENDARS_KEY,
-                                // Put the chosen calendars at the first of calendars priorities
-                                newOtherCalendars.joinToString(","),
-                            )
-                        }
-                    }
-                    closeMenu()
+        ) { calendar ->
+            context.preferences.edit {
+                if (calendar == null) remove(PREF_SECONDARY_CALENDAR_IN_TABLE) else {
+                    putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, true)
+                    val newOtherCalendars =
+                        listOf(calendar) + (enabledCalendars.drop(1) - calendar)
+                    putString(
+                        PREF_OTHER_CALENDARS_KEY,
+                        // Put the chosen calendars at the first of calendars priorities
+                        newOtherCalendars.joinToString(","),
+                    )
                 }
             }
+            closeMenu()
         }
     }
 }

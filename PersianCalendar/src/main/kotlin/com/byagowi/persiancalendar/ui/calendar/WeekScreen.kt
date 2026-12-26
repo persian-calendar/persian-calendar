@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -78,7 +77,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -1267,81 +1265,26 @@ fun EventsRow(
     header: @Composable () -> Unit = {},
     content: @Composable ColumnScope.(i: Int, content: @Composable () -> Unit) -> Unit = { _, content -> content() },
 ) {
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
-    val clickToExpandModifier = Modifier.clickable(
-        onClickLabel = stringResource(Res.string.more),
-        interactionSource = null,
-        indication = null,
-    ) { isExpanded = !isExpanded }
-    val maxEventsCount = events.maxOf { it.size }
-    Box {
-        Row(
-            verticalAlignment = Alignment.Bottom,
-            modifier = modifier.then(
-                if (maxEventsCount > defaultItems) clickToExpandModifier else Modifier,
-            ),
-        ) {
-            Row(
-                Modifier
-                    .animateContentSize(appContentSizeAnimationSpec)
-                    .padding(horizontal = horizontalPadding),
-            ) {
-                header()
-                val coroutineScope = rememberCoroutineScope()
-                events.forEachIndexed { i, dayEvents ->
-                    Column(modifier = Modifier.weight(1f)) {
-                        content(i) {
-                            dayEvents.forEachIndexed { i, event ->
-                                if (isExpanded || i < (defaultItems - 1) || (i == (defaultItems - 1) && dayEvents.size == defaultItems)) Box(
-                                    Modifier
-                                        .requiredHeight(height = itemHeight)
-                                        .fillMaxSize()
-                                        .padding(
-                                            top = if (i == 0) 2.dp else 0.dp,
-                                            bottom = 2.dp,
-                                            start = defaultWidthReduction / 2,
-                                            end = defaultWidthReduction / 2,
-                                        )
-                                        .clip(shape)
-                                        .background(eventColor(event))
-                                        .clickable {
-                                            if (event is CalendarEvent.DeviceCalendarEvent) {
-                                                viewEvent(event)
-                                            } else coroutineScope.launch {
-                                                snackbarHostState.showSnackbar(event.title)
-                                            }
-                                        },
-                                    contentAlignment = Alignment.CenterStart,
-                                ) {
-                                    Text(
-                                        " " + event.title,
-                                        maxLines = 1,
-                                        style = itemsTextStyle,
-                                        color = eventTextColor(eventColor(event)),
-                                    )
-                                }
-                                if (i == defaultItems - 1 && dayEvents.size > defaultItems && !isExpanded) Text(
-                                    " +" + numeral.format(dayEvents.size - defaultItems + 1),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(bottom = 4.dp),
-                                    maxLines = 1,
-                                    style = itemsTextStyle,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Box(
-            Modifier
-                .width(pagerArrowSizeAndPadding.dp)
-                .padding(bottom = 2.dp)
-                .align(Alignment.BottomStart),
-            contentAlignment = Alignment.BottomCenter,
-        ) { if (maxEventsCount > defaultItems) ExpandArrow(isExpanded = isExpanded) }
-    }
+    val scope = rememberCoroutineScope()
+    CalendarEventsRow(
+        events = events,
+        numeral = numeral,
+        eventTitle = { it.title },
+        eventColor = { eventColor(it) },
+        onEventClick = { _, event ->
+            if (event is CalendarEvent.DeviceCalendarEvent) viewEvent(event)
+            else scope.launch { snackbarHostState.showSnackbar(event.title) }
+        },
+        defaultWidthReduction = defaultWidthReduction,
+        horizontalPadding = horizontalPadding,
+        itemsTextStyle = itemsTextStyle,
+        defaultItems = defaultItems,
+        itemHeight = itemHeight,
+        shape = shape,
+        modifier = modifier,
+        header = { header() },
+        content = content,
+    )
 }
 
 private enum class Interaction { ExtendUp, ExtendDown, Move, Zoom, AddBox }
