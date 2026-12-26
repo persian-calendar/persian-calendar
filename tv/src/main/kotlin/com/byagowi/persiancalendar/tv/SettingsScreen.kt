@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -31,6 +32,7 @@ import com.byagowi.persiancalendar.shared.R as SharedR
 internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {
     val activity = LocalActivity.current
     val wide = Modifier.fillMaxWidth()
+    val openLocation = remember { state.enteringLocationSettings }
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         TvPanel(Modifier.weight(1f).fillMaxHeight()) {
             TvTitle(stringResource(SharedR.string.settings))
@@ -40,7 +42,7 @@ internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {
             ) {
                 Choice(
                     stringResource(SharedR.string.language), listOf("en", "fa"), if (state.persian) "fa" else "en",
-                    modifier = wide.focusRequester(focusRequester),
+                    modifier = if (openLocation) wide else wide.focusRequester(focusRequester),
                     label = { stringResource(if (it == "fa") R.string.tv_language_fa else R.string.tv_language_en) },
                 ) { language ->
                     if ((language == "fa") != state.persian) {
@@ -63,6 +65,15 @@ internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {
                 Toggle(stringResource(R.string.tv_holidays), state.showHolidays) { state.setCalendars(holidays = it) }
                 Toggle(stringResource(R.string.tv_other_events), state.showEvents) { state.setCalendars(events = it) }
                 if (state.hasProvider) DeviceCalendarSwitch(state)
+            }
+        }
+        TvPanel(Modifier.weight(1f).fillMaxHeight()) {
+            TvTitle(stringResource(SharedR.string.location))
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(4.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                LocationSettings(state, if (openLocation) wide.focusRequester(focusRequester) else wide)
             }
         }
     }
