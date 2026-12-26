@@ -29,9 +29,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
-import com.byagowi.persiancalendar.ui.utils.appStringResource
 import com.byagowi.persiancalendar.utils.titleStringRes
 import com.byagowi.persiancalendar.shared.R as SharedR
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun PrayerScreen(state: TvState, focusRequester: FocusRequester) {
@@ -64,7 +64,7 @@ internal fun PrayerScreen(state: TvState, focusRequester: FocusRequester) {
             TvAction(stringResource(SharedR.string.settings)) { state.goTo(Destination.Settings) }
         }
         TvPanel(Modifier.fillMaxWidth()) {
-            TvText("${state.city} · ${appStringResource(state.method.titleStringRes)}")
+            TvText("${state.city} · ${stringResource(state.method.titleStringRes)}")
             Prayer.entries.chunked(3).forEach { row ->
                 Row {
                     row.forEach { prayer ->

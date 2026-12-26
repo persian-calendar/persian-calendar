@@ -28,7 +28,6 @@ import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.astronomy.geocentricPlanetsList
 import com.byagowi.persiancalendar.ui.astronomy.planetaryHours
 import com.byagowi.persiancalendar.ui.astronomy.rememberMoonRenderer
-import com.byagowi.persiancalendar.ui.utils.appStringResource
 import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.cosinekitty.astronomy.Body
 import io.github.cosinekitty.astronomy.KM_PER_AU
@@ -37,6 +36,7 @@ import com.byagowi.persiancalendar.shared.R as Shared
 import java.util.Calendar
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun AstronomyScreen(state: TvState, focusRequester: FocusRequester) {
@@ -71,7 +71,7 @@ internal fun AstronomyScreen(state: TvState, focusRequester: FocusRequester) {
                 Canvas(Modifier.weight(1f).fillMaxWidth()) {
                     moon.draw(this, sky.phase, angle = sky.moonTilt, altitude = sky.moonAltitude)
                 }
-                val phase = appStringResource(age.toPhase().title)
+                val phase = stringResource(age.toPhase().title)
                 TvTitle("$phase  " + state.format((age.absolutePhaseValue * 100).roundToInt()) + "%")
                 val distance = state.numeral.formatLongNumber((sky.moon.dist * KM_PER_AU).roundToLong())
                 TvText("$distance " + stringResource(Shared.string.kilometer), muted = true)
@@ -99,7 +99,7 @@ internal fun AstronomyScreen(state: TvState, focusRequester: FocusRequester) {
                     val lon = longitudes[index]
                     val sign = if (tropical) Zodiac.fromTropical(lon) else Zodiac.fromIau(lon)
                     Row(Modifier.fillMaxWidth()) {
-                        TvText(appStringResource(body.titleStringRes), Modifier.weight(1f))
+                        TvText(stringResource(body.titleStringRes), Modifier.weight(1f))
                         TvText(state.format((lon * 10).roundToInt() / 10.0) + "°", Modifier.weight(.85f))
                         TvText(sign.shortTitle, Modifier.weight(1.15f))
                     }
@@ -171,8 +171,8 @@ private fun PlanetaryHoursDialog(
             Row(Modifier.fillMaxWidth()) {
                 val range = state.formatHour(row.from) + " – " + state.formatHour(row.to)
                 TvText(if (row.upcoming) "●  $range" else range, Modifier.weight(1.2f))
-                TvText(appStringResource(row.planet.body.titleStringRes), Modifier.weight(.85f))
-                TvText(appStringResource(row.planet.stringRes), Modifier.weight(1.45f), muted = true)
+                TvText(stringResource(row.planet.body.titleStringRes), Modifier.weight(.85f))
+                TvText(stringResource(row.planet.stringRes), Modifier.weight(1.45f), muted = true)
             }
         }
     }
