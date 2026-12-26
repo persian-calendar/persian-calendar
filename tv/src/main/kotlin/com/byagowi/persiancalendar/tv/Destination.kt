@@ -10,4 +10,5 @@ internal enum class Destination(val title: Int) {
     Map(SharedR.string.map),
     Compass(SharedR.string.compass),
     Settings(SharedR.string.settings),
+    About(SharedR.string.about),
 }

@@ -16,11 +16,16 @@
     <string name="tv_device_zone">Use device time zone</string>
     <string name="tv_bad_position">Enter latitude from −90 to 90 and longitude from −180 to 180.</string>
     <string name="tv_calendar_access">Read events on this device</string>
+    <string name="tv_system">Android %1$s · API %2$s</string>
+    <string name="tv_resolution">Window size  %1$s × %2$s</string>
+    <string name="tv_name">Persian Calendar for TV</string>
     <string name="tv_select_time">From %1$s to %2$s</string>
+    <string name="tv_help">Use the arrow keys to move and OK to select. Back returns to the menu.</string>
     <string name="tv_language_fa">فارسی</string>
     <string name="tv_language_en">English</string>
     <string name="tv_on">On</string>
     <string name="tv_off">Off</string>
+    <string name="tv_read_license">Press Up or Down to read the license.</string>
     <string name="tv_now">Locating…</string>
     <string name="tv_date_jump">Years</string>
 </resources>
