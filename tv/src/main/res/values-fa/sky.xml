@@ -14,4 +14,7 @@
     <string name="sky_north_up">قبله از نقطهٔ قرمز · شمال بالای نقشه است</string>
     <string name="sky_layer_error">بارگذاری این لایهٔ نقشه امکان‌پذیر نیست.</string>
     <string name="sky_loading">در حال بارگذاری…</string>
+    <string name="sky_magnetic_north">شمال مغناطیسی</string>
+    <string name="sky_no_sensor">حسگر در دسترس نیست</string>
+    <string name="sky_tilt">افقی %1$s° · عمودی %2$s°</string>
 </resources>

@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -111,8 +112,12 @@ private val day = lightColorScheme(
 
 @Composable
 private fun TvHome(state: TvState) {
-    val sections = Destination.entries
-    val current = state.destination
+    val context = LocalContext.current
+    val compass = remember { hasCompass(context) }
+    val sections = remember {
+        Destination.entries.filter { it != Destination.Compass || compass || hasLevel(context) }
+    }
+    val current = state.destination.takeIf { it in sections } ?: Destination.Calendar
     val rail = remember { FocusRequester() }
     val entry = remember(current) { FocusRequester() }
     val body = remember { FocusRequester() }
@@ -146,9 +151,10 @@ private fun TvHome(state: TvState) {
                             TvTitle(state.time(state.now))
                         }
                         sections.forEach { screen ->
+                            val label = if (screen == Destination.Compass && !compass) SharedR.string.level else screen.title
                             val active = screen == current
                             TvAction(
-                                text = stringResource(screen.title),
+                                text = stringResource(label),
                                 modifier = if (active) Modifier.fillMaxWidth().focusRequester(rail) else Modifier.fillMaxWidth(),
                                 selected = active,
                             ) {
@@ -177,6 +183,7 @@ private fun TvHome(state: TvState) {
                                     Destination.Converter -> ConverterScreen(state, entry)
                                     Destination.Astronomy -> AstronomyScreen(state, entry)
                                     Destination.Map -> MapScreen(state, entry)
+                                    Destination.Compass -> CompassScreen(state, entry)
                                     Destination.Settings -> SettingsScreen(state, entry)
                                 }
                             }

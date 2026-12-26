@@ -28,6 +28,22 @@ class TvPreferencesTest {
     private fun state() = TvState(localizedContext(app))
 
     @Test
+    fun nestedNavigationSurvivesRecreationAndRailSelectionClearsHistory() {
+        val state = state()
+        state.select(Destination.Compass)
+        state.goTo(Destination.Map)
+        state.goTo(Destination.Settings)
+        val restored = TvState(app, state.path.map { it.name }.toTypedArray())
+        assertTrue(restored.returnToSource())
+        assertEquals(Destination.Map, restored.destination)
+        assertTrue(restored.returnToSource())
+        assertEquals(Destination.Compass, restored.destination)
+        assertFalse(restored.returnToSource())
+        state.select(Destination.Calendar)
+        assertFalse(state.returnToSource())
+    }
+
+    @Test
     fun manualLocationInvalidatesPendingFixAndPreservesDeviceZone() {
         val state = state()
         state.locating = true
