@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -34,7 +33,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.open
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
-import com.byagowi.persiancalendar.ui.utils.performLongPress
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -44,9 +42,9 @@ fun <T> AppModesDropDown(
     items: Map<T, String>,
     modifier: Modifier = Modifier,
     small: Boolean = false,
+    onHapticFeedback: () -> Unit = {},
 ) {
     var showMenu by rememberSaveable { mutableStateOf(false) }
-    val hapticFeedback = LocalHapticFeedback.current
     Box(
         modifier
             .clip(MaterialTheme.shapes.extraLarge)
@@ -55,7 +53,7 @@ fun <T> AppModesDropDown(
                 onClickLabel = stringResource(if (showMenu) Res.string.close else Res.string.open),
             ) {
                 showMenu = !showMenu
-                if (showMenu) hapticFeedback.performLongPress()
+                if (showMenu) onHapticFeedback()
             },
     ) {
         var dropDownWidth by remember { mutableIntStateOf(0) }
@@ -96,7 +94,7 @@ fun <T> AppModesDropDown(
                     withRadio = false,
                 ) {
                     showMenu = false
-                    hapticFeedback.performLongPress()
+                    onHapticFeedback()
                     onValueChange(entry)
                 }
             }

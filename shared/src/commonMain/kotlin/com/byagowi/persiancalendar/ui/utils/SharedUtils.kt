@@ -14,3 +14,9 @@ val appBoundsTransform: BoundsTransform
 
 val appContentSizeAnimationSpec
     @Composable get() = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+
+// Common alpha value to blend a component with its background
+const val AppBlendAlpha = .75f
+
+// analogous to compat's listPreferredItemPaddingLeft/Right, it's in .dp
+const val ItemWidth = 100f

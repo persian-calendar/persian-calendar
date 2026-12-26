@@ -1,0 +1,195 @@
+package com.byagowi.persiancalendar.ui.common
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.select_type_date
+import com.byagowi.persiancalendar.ui.theme.animateColor
+import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import kotlin.math.min
+
+@Composable
+fun <T> SegmentedButtonItemsPicker(
+    value: T,
+    onValueChange: (T) -> Unit,
+    items: Map<T, String>,
+    backgroundColor: Color,
+    height: Dp,
+    isGradient: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier = modifier) {
+        val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        fun visualIndex(item: T) =
+            if (isRtl) items.size - 1 - items.keys.indexOf(item) else items.keys.indexOf(item)
+
+        val selectDateTypeString = stringResource(Res.string.select_type_date)
+        val density = LocalDensity.current
+        val capsuleShape = RoundedCornerShape(height / 2)
+        val cornerRadius = CornerRadius(with(density) { height.toPx() / 2 })
+        val cellColor by animateColor(MaterialTheme.colorScheme.primary.copy(alpha = .85f))
+        val backgroundColor by animateColor(backgroundColor)
+        val inactiveContentColor by animateColor(MaterialTheme.colorScheme.onSurface)
+        val outlineColor by animateColor(MaterialTheme.colorScheme.outlineVariant)
+        val coroutineScope = rememberCoroutineScope()
+        val maxWidth = with(density) { this@BoxWithConstraints.maxWidth.toPx() }
+        val cellWidth = maxWidth / items.size
+        val cellLeft = remember { Animatable(cellWidth * visualIndex(value)) }
+        val cellRight = remember { Animatable(cellWidth * (visualIndex(value) + 1)) }
+        val fastEffectsSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+        val slowEffectsSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+        LaunchedEffect(items, value, cellWidth, isRtl) {
+            val destinationVisualIndex = visualIndex(value)
+            val isForward = cellLeft.value < cellWidth * destinationVisualIndex
+            coroutineScope.launch {
+                cellLeft.animateTo(
+                    targetValue = cellWidth * destinationVisualIndex,
+                    animationSpec = if (isForward) slowEffectsSpec else fastEffectsSpec,
+                )
+            }
+            coroutineScope.launch {
+                cellRight.animateTo(
+                    targetValue = cellWidth * (destinationVisualIndex + 1),
+                    animationSpec = if (isForward) fastEffectsSpec else slowEffectsSpec,
+                )
+            }
+        }
+        SingleChoiceSegmentedButtonRow(
+            space = 0.dp,
+            modifier = Modifier
+                .dropShadow(shape = capsuleShape) {
+                    this.color = outlineColor
+                    if (isGradient) {
+                        this.offset = Offset(0f, 4.dp.toPx())
+                        this.alpha = .325f
+                        this.spread = 8.dp.toPx()
+                        this.radius = 8.dp.toPx()
+                    } else {
+                        this.offset = Offset.Zero
+                        this.alpha = AppBlendAlpha
+                        this.spread = 1.dp.toPx()
+                    }
+                }
+                .fillMaxWidth()
+                .semantics { this.contentDescription = selectDateTypeString }
+                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                .drawWithCache {
+                    onDrawWithContent {
+                        drawContent()
+                        drawRoundRect(
+                            color = cellColor,
+                            topLeft = Offset(x = cellLeft.value.coerceAtLeast(0f), y = 0f),
+                            size = this.size.copy(
+                                width = cellRight.value.coerceAtMost(maxWidth) - cellLeft.value,
+                            ),
+                            cornerRadius = cornerRadius,
+                            blendMode = BlendMode.SrcOut,
+                        )
+                        (1..<items.size).forEach { i ->
+                            val x = cellWidth * i
+                            drawLine(
+                                color = outlineColor.copy(
+                                    alpha = min(
+                                        abs(i - cellLeft.value / cellWidth),
+                                        abs(i - cellRight.value / cellWidth),
+                                    ).coerceAtMost(AppBlendAlpha),
+                                ),
+                                strokeWidth = 1.dp.toPx(),
+                                start = Offset(x, 0f),
+                                end = Offset(x, size.height),
+                                blendMode = BlendMode.DstOver,
+                            )
+                        }
+                        drawRoundRect(
+                            color = backgroundColor,
+                            cornerRadius = cornerRadius,
+                            blendMode = BlendMode.DstOver,
+                        )
+                    }
+                },
+        ) {
+            CompositionLocalProvider(
+                LocalRippleConfiguration provides when {
+                    cellLeft.isRunning || cellRight.isRunning -> null
+                    else -> LocalRippleConfiguration.current
+                },
+            ) {
+                items.toList().forEachIndexed { index, [item, title] ->
+                    SegmentedButton(
+                        border = BorderStroke(0.dp, Color.Transparent),
+                        selected = value == item,
+                        onClick = {
+                            onValueChange(item)
+                        },
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                        icon = {},
+                        colors = SegmentedButtonDefaults.colors(
+                            inactiveContainerColor = Color.Transparent,
+                            inactiveContentColor = inactiveContentColor,
+                            activeContainerColor = Color.Transparent,
+                            activeContentColor = inactiveContentColor,
+                        ),
+                        shape = SegmentedButtonDefaults.itemShape(index, items.size),
+                        modifier = Modifier
+                            .requiredHeight(height)
+                            .clip(capsuleShape)
+                            .weight(1f),
+                    ) {
+                        Text(
+                            text = title,
+                            maxLines = 1,
+                            softWrap = false,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = 6.sp,
+                                maxFontSize = LocalTextStyle.current.fontSize,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+fun calendarPickerHeight() =
+    40.dp // LocalMinimumInteractiveComponentSize.current.coerceAtLeast(48.dp)

@@ -42,10 +42,10 @@ fun Modifier.appTransformable(
     val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
     return this.pointerInput(disablePan) {
-        val size = this@pointerInput.size.toSize()
         var lastPointerId: PointerId? = null
         val tracker = if (disablePan) null else VelocityTracker()
         awaitEachGesture {
+            val size = this@pointerInput.size.toSize()
             var xBound = Float.POSITIVE_INFINITY
             var yBound = Float.POSITIVE_INFINITY
             fun updateBounds(scale: Float) {

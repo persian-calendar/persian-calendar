@@ -9,7 +9,6 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -61,7 +60,6 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.isCrossWindowBlurEnabled
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -85,6 +83,8 @@ import com.byagowi.persiancalendar.global.systemLightTheme
 import com.byagowi.persiancalendar.global.userSetTheme
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.MonthColors
 import com.byagowi.persiancalendar.ui.calendar.times.SunViewColors
+import com.byagowi.persiancalendar.ui.common.LocalNumberEditEffects
+import com.byagowi.persiancalendar.ui.common.NumberEditEffects
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.ui.utils.getResourcesColor
 import com.byagowi.persiancalendar.ui.utils.isDynamicGrayscale
@@ -108,6 +108,7 @@ fun AppTheme(content: @Composable () -> Unit) {
         val context = LocalContext.current
         CompositionLocalProvider(
             LocalContentColor provides contentColor,
+            LocalNumberEditEffects provides { error, clear -> NumberEditEffects(error, clear) },
             LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
             LocalUriHandler provides remember {
                 object : UriHandler {
@@ -183,53 +184,6 @@ fun resolveTypography(): Typography {
     val font = remember(fontFile, customFontName) { fontFile?.let { FontFamily(Font(it)) } }
     val bold = isBoldFont
     return remember(typography, font, bold) { styledTypography(typography, font, bold) }
-}
-
-private fun styledTypography(typography: Typography, font: FontFamily?, bold: Boolean): Typography {
-    val result = if (font == null) typography else {
-        typography.copy(
-            displayLarge = typography.displayLarge.copy(fontFamily = font),
-            displayMedium = typography.displayMedium.copy(fontFamily = font),
-            displaySmall = typography.displaySmall.copy(fontFamily = font),
-
-            headlineLarge = typography.headlineLarge.copy(fontFamily = font),
-            headlineMedium = typography.headlineMedium.copy(fontFamily = font),
-            headlineSmall = typography.headlineSmall.copy(fontFamily = font),
-
-            titleLarge = typography.titleLarge.copy(fontFamily = font),
-            titleMedium = typography.titleMedium.copy(fontFamily = font),
-            titleSmall = typography.titleSmall.copy(fontFamily = font),
-
-            bodyLarge = typography.bodyLarge.copy(fontFamily = font),
-            bodyMedium = typography.bodyMedium.copy(fontFamily = font),
-            bodySmall = typography.bodySmall.copy(fontFamily = font),
-
-            labelLarge = typography.labelLarge.copy(fontFamily = font),
-            labelMedium = typography.labelMedium.copy(fontFamily = font),
-            labelSmall = typography.labelSmall.copy(fontFamily = font),
-        )
-    }
-    return if (bold) result.copy(
-        displayLarge = result.displayLarge.copy(fontWeight = FontWeight.Bold),
-        displayMedium = result.displayMedium.copy(fontWeight = FontWeight.Bold),
-        displaySmall = result.displaySmall.copy(fontWeight = FontWeight.Bold),
-
-        headlineLarge = result.headlineLarge.copy(fontWeight = FontWeight.Bold),
-        headlineMedium = result.headlineMedium.copy(fontWeight = FontWeight.Bold),
-        headlineSmall = result.headlineSmall.copy(fontWeight = FontWeight.Bold),
-
-        titleLarge = result.titleLarge.copy(fontWeight = FontWeight.Bold),
-        titleMedium = result.titleMedium.copy(fontWeight = FontWeight.Bold),
-        titleSmall = result.titleSmall.copy(fontWeight = FontWeight.Bold),
-
-        bodyLarge = result.bodyLarge.copy(fontWeight = FontWeight.Bold),
-        bodyMedium = result.bodyMedium.copy(fontWeight = FontWeight.Bold),
-        bodySmall = result.bodySmall.copy(fontWeight = FontWeight.Bold),
-
-        labelLarge = result.labelLarge.copy(fontWeight = FontWeight.Bold),
-        labelMedium = result.labelMedium.copy(fontWeight = FontWeight.Bold),
-        labelSmall = result.labelSmall.copy(fontWeight = FontWeight.Bold),
-    ) else result
 }
 
 // The app's theme after custom dark/light theme is applied
@@ -348,13 +302,6 @@ fun appSwitchColors(useUncheckedBorderColorForChecked: Boolean = false): SwitchC
         uncheckedIconColor = animateColor(defaultColors.uncheckedIconColor).value,
     )
 }
-
-/** This is similar to what [androidx.compose.animation.Crossfade] uses */
-private val crossfadeSpec = fadeIn(tween()) togetherWith fadeOut(tween())
-
-// Our own cross-fade spec where AnimatedContent() has nicer effect
-// than Crossfade() (usually on non binary changes) but we need a crossfade effect also
-val appCrossfadeSpec: AnimatedContentTransitionScope<*>.() -> ContentTransform = { crossfadeSpec }
 
 // This works better than (Enter|Exit)Transition.None in days screen switches for some reason
 private val noTransition = fadeIn(snap()) togetherWith fadeOut(snap())

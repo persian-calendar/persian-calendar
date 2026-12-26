@@ -1,7 +1,5 @@
 package com.byagowi.persiancalendar.ui.common
 
-import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationResult
@@ -38,9 +36,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -49,7 +47,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -65,20 +62,22 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.incorrect_date
+import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.ui.theme.animateColor
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+val LocalNumberEditEffects = staticCompositionLocalOf<@Composable (Boolean, () -> Unit) -> Unit> {
+    { _, _ -> }
+}
 
 // The following is brought from
 // https://github.com/ChargeMap/Compose-NumberPicker and customized to support number edits
 // MIT licensed
 @Composable
 fun NumberPicker(
+    numeral: Numeral,
     value: Int,
     range: IntRange,
     pendingConfirms: SnapshotStateList<() -> Unit>,
@@ -184,6 +183,7 @@ fun NumberPicker(
                 var showTextEdit by remember { mutableStateOf(false) }
                 Crossfade(targetState = showTextEdit) { isInNumberEdit ->
                     if (isInNumberEdit) NumberEdit(
+                        numeral,
                         dismissNumberEdit = { showTextEdit = false },
                         modifier = Modifier.height(numbersColumnHeight / 3),
                         pendingConfirms = pendingConfirms,
@@ -255,6 +255,7 @@ fun NumberPicker(
 
 @Composable
 fun NumberEdit(
+    numeral: Numeral,
     initialValue: Int,
     isValid: (Int) -> Boolean,
     dismissNumberEdit: () -> Unit,
@@ -287,22 +288,11 @@ fun NumberEdit(
         pendingConfirms += clearFocus
         onDispose { pendingConfirms -= clearFocus }
     }
-    @Suppress("UseBackHandlerInsteadOfPredictiveBackHandler")
-    BackHandler { clearFocus() }
-
     fun resolveValue() = textFieldState.text.toString().toIntOrNull()?.takeIf(isValid)
 
     Box(modifier, contentAlignment = Alignment.Center) {
         val inError = resolveValue() == null
-        val context = LocalContext.current
-        val incorrectDateTitle by rememberUpdatedState(stringResource(Res.string.incorrect_date))
-        LaunchedEffect(inError) {
-            if (textFieldState.text.isNotEmpty() && inError) Toast.makeText(
-                context,
-                incorrectDateTitle,
-                Toast.LENGTH_SHORT,
-            )?.show()
-        }
+        LocalNumberEditEffects.current(textFieldState.text.isNotEmpty() && inError, clearFocus)
         val textBackground by animateColor(
             if (inError) MaterialTheme.colorScheme.error.copy(alpha = .1f)
             else Color.Transparent,

@@ -28,7 +28,7 @@ fun SharedTransitionScope.ThreeDotsDropdownMenu(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.(onDismissRequest: () -> Unit) -> Unit,
 ) {
-    Box(
+    OverflowMenu(
         modifier.sharedElement(
             sharedContentState = rememberSharedContentState(
                 key = SHARED_CONTENT_KEY_THREE_DOTS_MENU,
@@ -36,7 +36,16 @@ fun SharedTransitionScope.ThreeDotsDropdownMenu(
             animatedVisibilityScope = LocalNavAnimatedContentScope.current,
             boundsTransform = appBoundsTransform,
         ),
-    ) {
+        content = content,
+    )
+}
+
+@Composable
+fun OverflowMenu(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.(onDismissRequest: () -> Unit) -> Unit,
+) {
+    Box(modifier) {
         var expanded by rememberSaveable { mutableStateOf(false) }
         run {
             val rotation by animateFloatAsState(
