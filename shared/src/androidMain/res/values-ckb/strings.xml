@@ -493,4 +493,12 @@
     <string name="planetary_hour_lesser_auspicious">کەمێک بەختەوەر</string>
     <string name="planetary_hour_mixed">تێکەڵ</string>
     <string name="reinstallation_may_is_needed">ئەگەر نەتوانرێت ئاگادارکردنەوەکان چالاک بکرێن، لەوانەیە پێویست بە سڕینەوە و دووبارە دامەزراندنی ئەپەکە بکات.</string>
+    <string name="personal_calendar">ڕۆژژمێری کەسی</string>
+    <string name="tehran_university">زانکۆی تاران</string>
+    <string name="afghanistan">ئەفغانستان</string>
+    <string name="international_source">نێودەوڵەتی</string>
+    <string name="ancient_iran">ئێرانی کۆن</string>
+    <string name="jalali">جەلالی</string>
+    <string name="iran_event_source">ناوەندی ڕۆژژمێری زانکۆی تاران «%1$s»ی لە ڕۆژژمێری فەرمیی ئێراندا تۆمار کردووە.</string>
+    <string name="ancient_event_source">لەوانەیە بەروارەکان جیاواز بن چونکە هەندێک سەرچاوە لە جیاتی ڕۆژژمێری کۆچیی خۆریی ئێستا مانگە ٣٠ ڕۆژییەکانی ڕۆژژمێری جەلالی بەکاردەهێنن.</string>
 </resources>

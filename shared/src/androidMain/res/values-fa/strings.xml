@@ -497,4 +497,12 @@
     <string name="planetary_hour_lesser_auspicious">سعد اصغر</string>
     <string name="planetary_hour_mixed">ممترج</string>
     <string name="reinstallation_may_is_needed">اگر امکان فعال‌سازی اعلان وجود ندارد احتمالاً نیاز باشد برنامه را حذف و مجدداً نصب کنید.</string>
+    <string name="personal_calendar">تقویم شخصی</string>
+    <string name="tehran_university">دانشگاه تهران</string>
+    <string name="afghanistan">افغانستان</string>
+    <string name="international_source">بین‌المللی</string>
+    <string name="ancient_iran">ایران باستان</string>
+    <string name="jalali">جلالی</string>
+    <string name="iran_event_source">این رویداد با نام «%1$s» در تقویم رسمی تنظیم شورای مرکز تقویم مؤسسهٔ ژئوفیزیک دانشگاه تهران آمده است.</string>
+    <string name="ancient_event_source">ممکن است در برخی منابع این رویداد در روز دیگری آورده شده باشد ولی در تقویم‌های رسمی معتبر این رویدادها با منطق ماه‌های تقویم جلالی (ماه‌های ۳۰روزه) و نه تقویم خورشیدی فعلی آورده می‌شود.</string>
 </resources>

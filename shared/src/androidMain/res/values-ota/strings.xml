@@ -489,4 +489,12 @@
     <string name="planetary_hour_lesser_auspicious">سعد اصغر</string>
     <string name="planetary_hour_mixed">ممتزج</string>
     <string name="reinstallation_may_is_needed">اگر اشعار اذنی تفعیل اولونمزسه، برنامه‌یی قالدیریب یڭیدن نصب اتمك لازم اوله‌بیلیر.</string>
+    <string name="personal_calendar">شخصی تقویم</string>
+    <string name="tehran_university">طهران دارالفنونی</string>
+    <string name="afghanistan">افغانستان</string>
+    <string name="international_source">بین‌الملل</string>
+    <string name="ancient_iran">ایران قدیم</string>
+    <string name="jalali">جلالی</string>
+    <string name="iran_event_source">طهران دارالفنونی تقویم مرکزی «%1$s»ی ایرانڭ رسمی تقویمنده قید ایلمشدر.</string>
+    <string name="ancient_event_source">بعضی مآخذ حال حاضردکی هجری شمسی تقویم یرینه جلالی تقویمڭ اوتوز گونلک آیلرینی استعمال ایتدیگلرندن تاریخ‌لر مختلف اولابلر.</string>
 </resources>

@@ -491,4 +491,12 @@
     <string name="planetary_hour_lesser_auspicious">Biraz uğurlu</string>
     <string name="planetary_hour_mixed">Karışık</string>
     <string name="reinstallation_may_is_needed">Bildirimler etkinleştirilemiyorsa uygulamayı kaldırıp yeniden yüklemeniz gerekebilir.</string>
+    <string name="personal_calendar">Kişisel takvim</string>
+    <string name="tehran_university">Tahran Üniversitesi</string>
+    <string name="afghanistan">Afganistan</string>
+    <string name="international_source">Uluslararası</string>
+    <string name="ancient_iran">Eski İran</string>
+    <string name="jalali">Celali</string>
+    <string name="iran_event_source">Tahran Üniversitesi Takvim Merkezi, İran’ın resmî takviminde “%1$s” etkinliğine yer vermiştir.</string>
+    <string name="ancient_event_source">Bazı kaynaklar günümüz İran güneş takvimi yerine Celali takviminin 30 günlük aylarını kullandığından tarihler değişebilir.</string>
 </resources>

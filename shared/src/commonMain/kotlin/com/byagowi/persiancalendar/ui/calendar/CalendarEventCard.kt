@@ -28,6 +28,14 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.afghanistan
+import com.byagowi.persiancalendar.shared.generated.resources.ancient_event_source
+import com.byagowi.persiancalendar.shared.generated.resources.ancient_iran
+import com.byagowi.persiancalendar.shared.generated.resources.international_source
+import com.byagowi.persiancalendar.shared.generated.resources.iran_event_source
+import com.byagowi.persiancalendar.shared.generated.resources.jalali
+import com.byagowi.persiancalendar.shared.generated.resources.personal_calendar
+import com.byagowi.persiancalendar.shared.generated.resources.tehran_university
 import com.byagowi.persiancalendar.shared.generated.resources.view_source
 import com.byagowi.persiancalendar.ui.theme.animateColor
 import org.jetbrains.compose.resources.stringResource
@@ -97,12 +105,12 @@ fun CalendarEventSource(
         else -> MaterialTheme.colorScheme.surfaceContainerLow
     }.copy(alpha = .65f)
     val parts = if (isPersonal) {
-        listOf("تقویم شخصی")
+        listOf(stringResource(Res.string.personal_calendar))
     } else when (source) {
-        EventSource.Iran, EventSource.IranFormer -> listOf("دانشگاه تهران")
-        EventSource.Afghanistan -> listOf("افغانستان")
-        EventSource.International -> listOf("بین‌المللی")
-        EventSource.AncientIran -> listOf("ایران باستان", "جلالی")
+        EventSource.Iran, EventSource.IranFormer -> listOf(stringResource(Res.string.tehran_university))
+        EventSource.Afghanistan -> listOf(stringResource(Res.string.afghanistan))
+        EventSource.International -> listOf(stringResource(Res.string.international_source))
+        EventSource.AncientIran -> listOf(stringResource(Res.string.ancient_iran), stringResource(Res.string.jalali))
         EventSource.Nepal, null -> emptyList()
     }
     Row(
@@ -132,11 +140,12 @@ fun CalendarEventSource(
     }
 }
 
+@Composable
 fun EventSource.description(title: String): String? = when (this) {
-    EventSource.Afghanistan -> "افغانستان"
-    EventSource.International -> "بین‌المللی"
-    EventSource.AncientIran -> "ممکن است در برخی منابع این رویداد در روز دیگری آورده شده باشد ولی در تقویم‌های رسمی معتبر این رویدادها با منطق ماه‌های تقویم جلالی (ماه‌های ۳۰روزه) و نه تقویم خورشیدی فعلی آورده می‌شود."
-    EventSource.Iran -> "این رویداد با نام «$title» در تقویم رسمی تنظیم شورای مرکز تقویم مؤسسهٔ ژئوفیزیک دانشگاه تهران آمده است."
+    EventSource.Afghanistan -> stringResource(Res.string.afghanistan)
+    EventSource.International -> stringResource(Res.string.international_source)
+    EventSource.AncientIran -> stringResource(Res.string.ancient_event_source)
+    EventSource.Iran -> stringResource(Res.string.iran_event_source, title)
     else -> null
 }
 

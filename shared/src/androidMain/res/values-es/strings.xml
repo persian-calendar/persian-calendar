@@ -502,4 +502,12 @@
     <string name="planetary_hour_lesser_auspicious">Ligeramente favorable</string>
     <string name="planetary_hour_mixed">Mixta</string>
     <string name="reinstallation_may_is_needed">Si no es posible activar las notificaciones, es posible que tengas que desinstalar y volver a instalar la aplicación.</string>
+    <string name="personal_calendar">Calendario personal</string>
+    <string name="tehran_university">Universidad de Teherán</string>
+    <string name="afghanistan">Afganistán</string>
+    <string name="international_source">Internacional</string>
+    <string name="ancient_iran">Antiguo Irán</string>
+    <string name="jalali">Yalalí</string>
+    <string name="iran_event_source">El Centro del Calendario de la Universidad de Teherán incluye «%1$s» en el calendario oficial de Irán.</string>
+    <string name="ancient_event_source">Las fechas pueden variar porque algunas fuentes usan los meses de 30 días del calendario yalalí en lugar del calendario solar iraní moderno.</string>
 </resources>

@@ -491,4 +491,12 @@
     <string name="planetary_hour_lesser_auspicious">Саъди асғар</string>
     <string name="planetary_hour_mixed">Омехта</string>
     <string name="reinstallation_may_is_needed">Агар фаъол кардани огоҳиномаҳо имконнопазир бошад, эҳтимол барномаро нест карда, аз нав насб кардан лозим шавад.</string>
+    <string name="personal_calendar">Тақвими шахсӣ</string>
+    <string name="tehran_university">Донишгоҳи Теҳрон</string>
+    <string name="afghanistan">Афғонистон</string>
+    <string name="international_source">Байналмилалӣ</string>
+    <string name="ancient_iran">Эрони бостон</string>
+    <string name="jalali">Ҷалолӣ</string>
+    <string name="iran_event_source">Маркази тақвими Донишгоҳи Теҳрон «%1$s»-ро дар тақвими расмии Эрон овардааст.</string>
+    <string name="ancient_event_source">Санаҳо метавонанд фарқ кунанд, зеро баъзе манбаъҳо ба ҷойи тақвими ҳиҷрии шамсии имрӯза моҳҳои 30-рӯзаи тақвими Ҷалолиро истифода мебаранд.</string>
 </resources>

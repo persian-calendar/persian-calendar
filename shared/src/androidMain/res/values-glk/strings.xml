@@ -493,4 +493,12 @@
     <string name="planetary_hour_lesser_auspicious">سعد اصغر</string>
     <string name="planetary_hour_mixed">آمیخته</string>
     <string name="reinstallation_may_is_needed">اگر اعلانˇ فعال کودن امکان ندأنه، احتمالاً وا برنامه پاک بۊکۊنيد ؤ دۊواره نصب بۊکۊنيد.</string>
+    <string name="personal_calendar">شخصی تقویم</string>
+    <string name="tehran_university">تهران دانشگاه</string>
+    <string name="afghanistan">افغانستان</string>
+    <string name="international_source">بین‌المللی</string>
+    <string name="ancient_iran">باستانی ایران</string>
+    <string name="jalali">جلالی</string>
+    <string name="iran_event_source">تهران دانشگاه تقویم مرکز «%1$s» ایران رسمی تقویم دله بنویشته.</string>
+    <string name="ancient_event_source">تاریخ‌ئون فرق داره، چون بعضی منبع‌ئون امروزی خورشیدی تقویم جا جلالی تقویم سی‌روزه ماه‌ئون استفاده کونن.</string>
 </resources>

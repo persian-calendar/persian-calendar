@@ -491,4 +491,12 @@
     <string name="planetary_hour_lesser_auspicious">لږ نېکمرغه</string>
     <string name="planetary_hour_mixed">ګډ</string>
     <string name="reinstallation_may_is_needed">که د خبرتیاوو فعالول ممکن نه وي، کېدای شي اپلیکیشن لرې کړئ او بیا یې نصب کړئ.</string>
+    <string name="personal_calendar">شخصي کلیزه</string>
+    <string name="tehran_university">د تهران پوهنتون</string>
+    <string name="afghanistan">افغانستان</string>
+    <string name="international_source">نړیوال</string>
+    <string name="ancient_iran">لرغونی ایران</string>
+    <string name="jalali">جلالي</string>
+    <string name="iran_event_source">د تهران پوهنتون د کلیزې مرکز «%1$s» د ایران په رسمي کلیزه کې ثبت کړې ده.</string>
+    <string name="ancient_event_source">نېټې توپیر لرلی شي، ځکه ځینې سرچینې د اوسنۍ لمریزې هجري کلیزې پر ځای د جلالي کلیزې ۳۰ ورځنۍ میاشتې کاروي.</string>
 </resources>

@@ -489,4 +489,12 @@
     <string name="planetary_hour_lesser_auspicious">Leicht günstig</string>
     <string name="planetary_hour_mixed">Gemischt</string>
     <string name="reinstallation_may_is_needed">Wenn Benachrichtigungen nicht aktiviert werden können, müssen Sie die App möglicherweise deinstallieren und neu installieren.</string>
+    <string name="personal_calendar">Persönlicher Kalender</string>
+    <string name="tehran_university">Universität Teheran</string>
+    <string name="afghanistan">Afghanistan</string>
+    <string name="international_source">International</string>
+    <string name="ancient_iran">Altes Iran</string>
+    <string name="jalali">Dschalali</string>
+    <string name="iran_event_source">Das Kalenderzentrum der Universität Teheran führt „%1$s“ im offiziellen iranischen Kalender auf.</string>
+    <string name="ancient_event_source">Datumsangaben können abweichen, da einige Quellen die 30-Tage-Monate des Dschalali-Kalenders statt des modernen iranischen Sonnenkalenders verwenden.</string>
 </resources>
