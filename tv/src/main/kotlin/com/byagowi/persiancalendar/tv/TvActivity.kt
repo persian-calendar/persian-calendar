@@ -79,6 +79,7 @@ class TvActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                if (!state.prefs.getStringSet(PRAYER_ALERTS, null).isNullOrEmpty()) schedulePrayerAlerts(applicationContext)
                 while (true) {
                     state.refresh()
                     delay(60_000L - state.now.mod(60_000L))
@@ -172,6 +173,7 @@ private fun TvHome(state: TvState) {
                             CompositionLocalProvider(LocalTvFocus provides restore) {
                                 when (current) {
                                     Destination.Calendar -> CalendarScreen(state, entry)
+                                    Destination.Prayers -> PrayerScreen(state, entry)
                                     Destination.Settings -> SettingsScreen(state, entry)
                                 }
                             }
