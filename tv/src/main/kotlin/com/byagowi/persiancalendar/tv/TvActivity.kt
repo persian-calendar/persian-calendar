@@ -185,6 +185,7 @@ private fun TvHome(state: TvState) {
                                     Destination.Map -> MapScreen(state, entry)
                                     Destination.Compass -> CompassScreen(state, entry)
                                     Destination.Settings -> SettingsScreen(state, entry)
+                                    Destination.About -> AboutScreen(state, entry)
                                 }
                             }
                         }

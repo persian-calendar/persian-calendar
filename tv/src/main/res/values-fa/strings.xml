@@ -16,11 +16,16 @@
     <string name="tv_device_zone">منطقهٔ زمانی دستگاه</string>
     <string name="tv_bad_position">عرض جغرافیایی بین ۹۰− و ۹۰ و طول جغرافیایی بین ۱۸۰− و ۱۸۰ وارد کنید.</string>
     <string name="tv_calendar_access">خواندن رویدادهای دستگاه</string>
+    <string name="tv_system">اندروید %1$s · API %2$s</string>
+    <string name="tv_resolution">اندازهٔ پنجره  \u2066%1$s × %2$s\u2069</string>
+    <string name="tv_name">تقویم فارسی برای تلویزیون</string>
     <string name="tv_select_time">از %1$s تا %2$s</string>
+    <string name="tv_help">با کلیدهای جهت حرکت کنید و با تأیید انتخاب کنید. با بازگشت به منو برگردید.</string>
     <string name="tv_language_fa">فارسی</string>
     <string name="tv_language_en">English</string>
     <string name="tv_on">روشن</string>
     <string name="tv_off">خاموش</string>
+    <string name="tv_read_license">با بالا و پایین متن مجوز را بخوانید.</string>
     <string name="tv_now">در حال یافتن مکان…</string>
     <string name="tv_date_jump">سال</string>
 </resources>
