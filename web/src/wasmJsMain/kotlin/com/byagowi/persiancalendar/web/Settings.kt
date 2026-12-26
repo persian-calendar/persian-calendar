@@ -140,8 +140,8 @@ private fun InterfaceSettings(state: CalendarState) {
         "dark" to stringResource(Res.string.theme_dark),
         "light" to stringResource(Res.string.theme_light),
     ), state::setAppearance)
-    SettingsLayout(stringResource(Res.string.language), "فارسی")
-    Option("ماه‌های میلادی با نام انگلیسی", "جون، جولای، آگوست، …", englishMonths) {
+    Choice(stringResource(Res.string.language), state.language, languages, state::selectLanguage)
+    if (state.language == "fa") Option("ماه‌های میلادی با نام انگلیسی", "جون، جولای، آگوست، …", englishMonths) {
         englishMonths = it
         localStorage.setItem("englishMonths", it.toString())
     }

@@ -113,14 +113,20 @@ fun Lint.applyProjectLintOptions() {
 
 lint { applyProjectLintOptions() }
 
+// Browsers canonicalize Android's Indonesian and Northern Kurdish codes to id and ku.
+val composeResources = tasks.register<Sync>("prepareSharedComposeResources") {
+    into(layout.buildDirectory.dir("generated/sharedComposeResources"))
+    from("src/androidMain/res")
+    from("src/androidMain/res/values-in") { into("values-id") }
+    from("src/androidMain/res/values-kmr") { into("values-ku") }
+}
+
 compose.resources {
     publicResClass = true
     packageOfResClass = "com.byagowi.persiancalendar.shared.generated.resources"
-    // Point CMP's commonMain resources at the Android res directory so both
-    // AAPT (R.string) and Compose resources (Res.string) read the same files.
     customDirectory(
         sourceSetName = "commonMain",
-        directoryProvider = provider { layout.projectDirectory.dir("src/androidMain/res") },
+        directoryProvider = composeResources.map { layout.buildDirectory.dir("generated/sharedComposeResources").get() },
     )
 }
 
