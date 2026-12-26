@@ -497,4 +497,12 @@
     <string name="planetary_hour_lesser_auspicious">کیچیک سعد</string>
     <string name="planetary_hour_mixed">قاریشیق</string>
     <string name="reinstallation_may_is_needed">بیلدیریشلری فعال ائتمک مۆمکون اولمازسا، بلکه برنامه‌نی سیلیب یئنیدن قورمالی‌سیز.</string>
+    <string name="personal_calendar">شخصی تقویم</string>
+    <string name="tehran_university">تهران بیلیم‌یوردو</string>
+    <string name="afghanistan">افغانستان</string>
+    <string name="international_source">اولوسلارآراسی</string>
+    <string name="ancient_iran">قدیم ایران</string>
+    <string name="jalali">جلالی</string>
+    <string name="iran_event_source">تهران بیلیم‌یوردونون تقویم مرکزی «%1$s»ی ایرانین رسمی تقویمینده قئید ائدیب.</string>
+    <string name="ancient_event_source">بعضی قایناقلار ایندیکی گونش تقویمی یئرینه جلالی تقویمینین ۳۰ گونلوک آیلارینی ایشلتدیکلری اوچون تاریخ‌لر فرقلی اولا بیلر.</string>
 </resources>

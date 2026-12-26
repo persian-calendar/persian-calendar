@@ -480,4 +480,12 @@
     <string name="planetary_hour_lesser_auspicious">Cukup baik</string>
     <string name="planetary_hour_mixed">Campuran</string>
     <string name="reinstallation_may_is_needed">Jika notifikasi tidak dapat diaktifkan, Anda mungkin perlu menghapus instalan dan memasang ulang aplikasi.</string>
+    <string name="personal_calendar">Kalender pribadi</string>
+    <string name="tehran_university">Universitas Teheran</string>
+    <string name="afghanistan">Afganistan</string>
+    <string name="international_source">Internasional</string>
+    <string name="ancient_iran">Iran kuno</string>
+    <string name="jalali">Jalali</string>
+    <string name="iran_event_source">Pusat Kalender Universitas Teheran mencantumkan “%1$s” dalam kalender resmi Iran.</string>
+    <string name="ancient_event_source">Tanggal dapat berbeda karena beberapa sumber menggunakan bulan 30 hari dalam kalender Jalali, bukan kalender surya Iran modern.</string>
 </resources>

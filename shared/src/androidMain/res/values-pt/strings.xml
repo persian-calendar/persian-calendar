@@ -489,4 +489,12 @@
     <string name="planetary_hour_lesser_auspicious">Levemente favorável</string>
     <string name="planetary_hour_mixed">Mista</string>
     <string name="reinstallation_may_is_needed">Se não for possível ativar as notificações, talvez seja necessário desinstalar e reinstalar o aplicativo.</string>
+    <string name="personal_calendar">Calendário pessoal</string>
+    <string name="tehran_university">Universidade de Teerã</string>
+    <string name="afghanistan">Afeganistão</string>
+    <string name="international_source">Internacional</string>
+    <string name="ancient_iran">Irã antigo</string>
+    <string name="jalali">Jalali</string>
+    <string name="iran_event_source">O Centro do Calendário da Universidade de Teerã inclui “%1$s” no calendário oficial do Irã.</string>
+    <string name="ancient_event_source">As datas podem variar porque algumas fontes usam os meses de 30 dias do calendário Jalali em vez do calendário solar iraniano moderno.</string>
 </resources>

@@ -489,4 +489,12 @@
     <string name="planetary_hour_lesser_auspicious">چھوٹا سعد</string>
     <string name="planetary_hour_mixed">رلیاں ملیاں</string>
     <string name="reinstallation_may_is_needed">جے اطلاع فعال نئیں ہو سکدی تاں ایپ نوں ہٹا کے دوبارہ نصب کرنا پے سکدا اے۔</string>
+    <string name="personal_calendar">ذاتی کیلنڈر</string>
+    <string name="tehran_university">تہران یونیورسٹی</string>
+    <string name="afghanistan">افغانستان</string>
+    <string name="international_source">بین الاقوامی</string>
+    <string name="ancient_iran">پرانا ایران</string>
+    <string name="jalali">جلالی</string>
+    <string name="iran_event_source">تہران یونیورسٹی دے کیلنڈر مرکز نے «%1$s» نوں ایران دے سرکاری کیلنڈر وچ شامل کیتا اے۔</string>
+    <string name="ancient_event_source">تاریخاں وکھ ہو سکدیاں نیں کیوں جے کجھ ذریعے اج دے شمسی ہجری کیلنڈر دی تھاں جلالی کیلنڈر دے ۳۰ دناں دے مہینے ورتدے نیں۔</string>
 </resources>

@@ -529,4 +529,12 @@
     <string name="planetary_hour_lesser_auspicious">Lesser Auspicious</string>
     <string name="planetary_hour_mixed">Mixed</string>
     <string name="reinstallation_may_is_needed">If notifications cannot be enabled, you may need to uninstall and reinstall the app.</string>
+    <string name="personal_calendar">Personal calendar</string>
+    <string name="tehran_university">University of Tehran</string>
+    <string name="afghanistan">Afghanistan</string>
+    <string name="international_source">International</string>
+    <string name="ancient_iran">Ancient Iran</string>
+    <string name="jalali">Jalali</string>
+    <string name="iran_event_source">The University of Tehran’s Calendar Center lists “%1$s” in Iran’s official calendar.</string>
+    <string name="ancient_event_source">Dates may differ across sources because some use the Jalali calendar’s 30-day months instead of the modern Solar Hijri calendar.</string>
 </resources>

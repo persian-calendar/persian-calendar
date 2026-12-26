@@ -489,4 +489,12 @@
     <string name="planetary_hour_lesser_auspicious">Lievemente favorevole</string>
     <string name="planetary_hour_mixed">Mista</string>
     <string name="reinstallation_may_is_needed">Se non è possibile attivare le notifiche, potrebbe essere necessario disinstallare e reinstallare l’app.</string>
+    <string name="personal_calendar">Calendario personale</string>
+    <string name="tehran_university">Università di Teheran</string>
+    <string name="afghanistan">Afghanistan</string>
+    <string name="international_source">Internazionale</string>
+    <string name="ancient_iran">Iran antico</string>
+    <string name="jalali">Jalali</string>
+    <string name="iran_event_source">Il Centro del calendario dell’Università di Teheran include «%1$s» nel calendario ufficiale iraniano.</string>
+    <string name="ancient_event_source">Le date possono variare perché alcune fonti usano i mesi di 30 giorni del calendario Jalali invece del moderno calendario solare iraniano.</string>
 </resources>

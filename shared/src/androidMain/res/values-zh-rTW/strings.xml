@@ -480,4 +480,12 @@
     <string name="planetary_hour_lesser_auspicious">小吉</string>
     <string name="planetary_hour_mixed">吉凶參半</string>
     <string name="reinstallation_may_is_needed">如果無法啟用通知，可能需要解除安裝並重新安裝應用程式。</string>
+    <string name="personal_calendar">個人日曆</string>
+    <string name="tehran_university">德黑蘭大學</string>
+    <string name="afghanistan">阿富汗</string>
+    <string name="international_source">國際</string>
+    <string name="ancient_iran">古代伊朗</string>
+    <string name="jalali">賈拉利曆</string>
+    <string name="iran_event_source">德黑蘭大學曆法中心將「%1$s」列入伊朗官方日曆。</string>
+    <string name="ancient_event_source">部分資料採用每月30天的賈拉利曆，而非現代伊朗太陽曆，因此日期可能不同。</string>
 </resources>

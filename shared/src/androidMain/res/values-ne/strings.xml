@@ -491,4 +491,12 @@
     <string name="planetary_hour_lesser_auspicious">केही शुभ</string>
     <string name="planetary_hour_mixed">मिश्रित</string>
     <string name="reinstallation_may_is_needed">यदि सूचना सक्षम गर्न सम्भव छैन भने, तपाईंले एप हटाएर पुनः स्थापना गर्नुपर्ने हुन सक्छ।</string>
+    <string name="personal_calendar">व्यक्तिगत पात्रो</string>
+    <string name="tehran_university">तेहरान विश्वविद्यालय</string>
+    <string name="afghanistan">अफगानिस्तान</string>
+    <string name="international_source">अन्तर्राष्ट्रिय</string>
+    <string name="ancient_iran">प्राचीन इरान</string>
+    <string name="jalali">जलाली</string>
+    <string name="iran_event_source">तेहरान विश्वविद्यालयको पात्रो केन्द्रले इरानको आधिकारिक पात्रोमा “%1$s” समावेश गरेको छ।</string>
+    <string name="ancient_event_source">केही स्रोतले आधुनिक इरानी सौर्य पात्रोको सट्टा जलाली पात्रोका ३० दिने महिना प्रयोग गर्ने भएकाले मिति फरक पर्न सक्छ।</string>
 </resources>

@@ -480,4 +480,12 @@
     <string name="planetary_hour_lesser_auspicious">小吉</string>
     <string name="planetary_hour_mixed">吉凶混合</string>
     <string name="reinstallation_may_is_needed">通知を有効にできない場合は、アプリをアンインストールして再インストールする必要があるかもしれません。</string>
+    <string name="personal_calendar">個人カレンダー</string>
+    <string name="tehran_university">テヘラン大学</string>
+    <string name="afghanistan">アフガニスタン</string>
+    <string name="international_source">国際</string>
+    <string name="ancient_iran">古代イラン</string>
+    <string name="jalali">ジャラーリー暦</string>
+    <string name="iran_event_source">テヘラン大学暦センターはイランの公式暦に「%1$s」を掲載しています。</string>
+    <string name="ancient_event_source">現代のイラン太陽暦ではなく、ひと月を30日とするジャラーリー暦を使用する資料もあるため、日付が異なる場合があります。</string>
 </resources>

@@ -507,4 +507,12 @@
     <string name="planetary_hour_lesser_auspicious">Помірно сприятлива</string>
     <string name="planetary_hour_mixed">Змішана</string>
     <string name="reinstallation_may_is_needed">Якщо ввімкнути сповіщення неможливо, можливо, доведеться видалити та повторно встановити застосунок.</string>
+    <string name="personal_calendar">Особистий календар</string>
+    <string name="tehran_university">Тегеранський університет</string>
+    <string name="afghanistan">Афганістан</string>
+    <string name="international_source">Міжнародне</string>
+    <string name="ancient_iran">Давній Іран</string>
+    <string name="jalali">Джалалі</string>
+    <string name="iran_event_source">Календарний центр Тегеранського університету включив «%1$s» до офіційного календаря Ірану.</string>
+    <string name="ancient_event_source">Дати можуть відрізнятися, бо деякі джерела використовують 30-денні місяці календаря Джалалі замість сучасного іранського сонячного календаря.</string>
 </resources>

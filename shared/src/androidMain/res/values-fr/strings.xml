@@ -491,4 +491,12 @@
     <string name="planetary_hour_lesser_auspicious">Plutôt favorable</string>
     <string name="planetary_hour_mixed">Mitigée</string>
     <string name="reinstallation_may_is_needed">S’il n’est pas possible d’activer les notifications, vous devrez peut-être désinstaller puis réinstaller l’application.</string>
+    <string name="personal_calendar">Calendrier personnel</string>
+    <string name="tehran_university">Université de Téhéran</string>
+    <string name="afghanistan">Afghanistan</string>
+    <string name="international_source">International</string>
+    <string name="ancient_iran">Iran antique</string>
+    <string name="jalali">Jalali</string>
+    <string name="iran_event_source">Le centre du calendrier de l’université de Téhéran inscrit « %1$s » au calendrier officiel iranien.</string>
+    <string name="ancient_event_source">Les dates peuvent varier car certaines sources utilisent les mois de 30 jours du calendrier jalali au lieu du calendrier solaire iranien moderne.</string>
 </resources>

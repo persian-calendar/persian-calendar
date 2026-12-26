@@ -489,4 +489,12 @@
     <string name="planetary_hour_lesser_auspicious">Hinekî bişans</string>
     <string name="planetary_hour_mixed">Tevlihev</string>
     <string name="reinstallation_may_is_needed">Heke agahdarî neyên çalakirin, dibe ku pêwîst be bername were rakirin û ji nû ve were sazkirin.</string>
+    <string name="personal_calendar">Salnameya kesane</string>
+    <string name="tehran_university">Zanîngeha Tehranê</string>
+    <string name="afghanistan">Afganistan</string>
+    <string name="international_source">Navneteweyî</string>
+    <string name="ancient_iran">Îrana kevnar</string>
+    <string name="jalali">Celalî</string>
+    <string name="iran_event_source">Navenda salnameyê ya Zanîngeha Tehranê «%1$s» di salnameya fermî ya Îranê de tomar kiriye.</string>
+    <string name="ancient_event_source">Dîrok dikarin cuda bin ji ber ku hin çavkanî li şûna salnameya rojî ya îroyîn a Îranê mehên 30-rojî yên salnameya Celalî bi kar tînin.</string>
 </resources>
