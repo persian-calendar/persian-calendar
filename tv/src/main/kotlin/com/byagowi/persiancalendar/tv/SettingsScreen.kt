@@ -26,6 +26,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.ui.utils.appStringResource
+import com.byagowi.persiancalendar.utils.titleStringRes
+import io.github.persiancalendar.praytimes.CalculationMethod
+import io.github.persiancalendar.praytimes.HighLatitudesMethod
+import io.github.persiancalendar.praytimes.MidnightMethod
 import com.byagowi.persiancalendar.shared.R as SharedR
 
 @Composable
@@ -74,6 +78,32 @@ internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 LocationSettings(state, if (openLocation) wide.focusRequester(focusRequester) else wide)
+                TvTitle(stringResource(R.string.tv_prayers))
+                Choice(
+                    stringResource(SharedR.string.pray_methods), CalculationMethod.entries, state.method,
+                    label = { appStringResource(it.titleStringRes) },
+                ) { state.setPrayers(calculation = it) }
+                if (!state.method.isJafari) {
+                    Toggle(stringResource(SharedR.string.asr_hanafi_juristic), state.hanafi) {
+                        state.setPrayers(schoolHanafi = it)
+                    }
+                }
+                Choice(
+                    stringResource(SharedR.string.high_latitudes_method), HighLatitudesMethod.entries, state.highLatitudes,
+                    label = { appStringResource(it.titleStringRes) },
+                ) { state.setPrayers(high = it) }
+                Choice(
+                    stringResource(SharedR.string.midnight), MidnightMethod.entries.filter { state.method.isJafari || !it.isJafariOnly }, state.midnight,
+                    label = {
+                        val sunset = it == MidnightMethod.MidSunsetToFajr || it == MidnightMethod.MidSunsetToSunrise
+                        val fajr = it == MidnightMethod.MidSunsetToFajr || it == MidnightMethod.MidMaghribToFajr
+                        stringResource(
+                            R.string.tv_select_time,
+                            stringResource(if (sunset) SharedR.string.sunset else SharedR.string.maghrib),
+                            stringResource(if (fajr) SharedR.string.fajr else SharedR.string.sunrise),
+                        )
+                    },
+                ) { state.setPrayers(night = it) }
             }
         }
     }

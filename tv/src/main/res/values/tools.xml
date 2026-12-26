@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_prayer_location">Choose a city or enter coordinates to see local prayer times and set reminders.</string>
+    <string name="tools_alerts">Prayer alerts</string>
+    <string name="tools_alert_timing">Android may delay alerts. Alerts over 15 minutes late are skipped.</string>
+    <string name="tools_alert_blocked">To receive prayer alerts, allow notifications for Persian Calendar in your TV settings.</string>
+    <string name="tools_alert_failed">This TV couldn’t schedule the alert.</string>
+    <string name="tools_next_prayer">Next prayer</string>
+</resources>

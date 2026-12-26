@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tv_prayers">اوقات شرعی</string>
     <string name="tv_main_calendar">تقویم اصلی</string>
     <string name="tv_holidays">تعطیلات ایران</string>
     <string name="tv_other_events">دیگر رویدادهای ایران</string>
@@ -15,6 +16,7 @@
     <string name="tv_device_zone">منطقهٔ زمانی دستگاه</string>
     <string name="tv_bad_position">عرض جغرافیایی بین ۹۰− و ۹۰ و طول جغرافیایی بین ۱۸۰− و ۱۸۰ وارد کنید.</string>
     <string name="tv_calendar_access">خواندن رویدادهای دستگاه</string>
+    <string name="tv_select_time">از %1$s تا %2$s</string>
     <string name="tv_language_fa">فارسی</string>
     <string name="tv_language_en">English</string>
     <string name="tv_on">روشن</string>

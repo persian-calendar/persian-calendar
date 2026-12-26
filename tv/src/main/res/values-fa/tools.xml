@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_prayer_location">برای دیدن اوقات شرعی و تنظیم یادآور، شهر خود را انتخاب کنید یا مختصات جغرافیایی را وارد کنید.</string>
+    <string name="tools_alerts">یادآور نماز</string>
+    <string name="tools_alert_timing">ممکن است اندروید اعلان‌ها را با تأخیر نمایش دهد. اعلان‌هایی که بیش از ۱۵ دقیقه تأخیر دارند نمایش داده نمی‌شوند.</string>
+    <string name="tools_alert_blocked">برای دریافت یادآور نماز، در تنظیمات تلویزیون به تقویم فارسی اجازهٔ نمایش اعلان بدهید.</string>
+    <string name="tools_alert_failed">تنظیم یادآور روی این تلویزیون ممکن نشد.</string>
+    <string name="tools_next_prayer">نماز بعدی</string>
+</resources>

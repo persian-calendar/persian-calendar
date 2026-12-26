@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tv_prayers">Prayer times</string>
     <string name="tv_main_calendar">Main calendar</string>
     <string name="tv_holidays">Iranian holidays</string>
     <string name="tv_other_events">Other Iranian events</string>
@@ -15,6 +16,7 @@
     <string name="tv_device_zone">Use device time zone</string>
     <string name="tv_bad_position">Enter latitude from −90 to 90 and longitude from −180 to 180.</string>
     <string name="tv_calendar_access">Read events on this device</string>
+    <string name="tv_select_time">From %1$s to %2$s</string>
     <string name="tv_language_fa">فارسی</string>
     <string name="tv_language_en">English</string>
     <string name="tv_on">On</string>

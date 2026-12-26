@@ -19,7 +19,10 @@ import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.generated.citiesStore
 import io.github.persiancalendar.calendar.CivilDate
+import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.Coordinates
+import io.github.persiancalendar.praytimes.HighLatitudesMethod
+import io.github.persiancalendar.praytimes.MidnightMethod
 import java.util.GregorianCalendar
 import java.util.Locale
 import java.util.TimeZone
@@ -97,6 +100,14 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
         ?: coordinates?.let { format("${it.latitude}, ${it.longitude}") }.orEmpty()
     var zone: TimeZone by mutableStateOf(prefs.getString("zone", null)?.let(TimeZone::getTimeZone) ?: TimeZone.getDefault())
         private set
+    var method by mutableStateOf(prefs.choice("method", CalculationMethod.Tehran))
+        private set
+    var hanafi by mutableStateOf(prefs.getBoolean("hanafi", false))
+        private set
+    var highLatitudes by mutableStateOf(prefs.choice("highLatitudes", HighLatitudesMethod.NightMiddle))
+        private set
+    var midnight by mutableStateOf(prefs.choice("midnight", method.defaultMidnight))
+        private set
 
     var now by mutableLongStateOf(System.currentTimeMillis())
         private set
@@ -160,6 +171,26 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
             putString("zone", timeZone?.id)
             putString("city", key)
         }
+        schedulePrayerAlerts(app)
+    }
+
+    fun setPrayers(
+        calculation: CalculationMethod = method,
+        schoolHanafi: Boolean = hanafi,
+        high: HighLatitudesMethod = highLatitudes,
+        night: MidnightMethod = if (method == calculation) midnight else calculation.defaultMidnight,
+    ) {
+        method = calculation
+        hanafi = schoolHanafi
+        highLatitudes = high
+        midnight = night
+        prefs.edit {
+            putString("method", method.name)
+            putBoolean("hanafi", hanafi)
+            putString("highLatitudes", highLatitudes.name)
+            putString("midnight", midnight.name)
+        }
+        schedulePrayerAlerts(app)
     }
 
     private val locale = if (persian) "fa_IR" else "en"
