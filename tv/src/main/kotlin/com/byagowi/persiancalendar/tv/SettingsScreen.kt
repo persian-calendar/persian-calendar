@@ -1,0 +1,92 @@
+package com.byagowi.persiancalendar.tv
+
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
+import com.byagowi.persiancalendar.entities.WeekDay
+import com.byagowi.persiancalendar.ui.utils.appStringResource
+import com.byagowi.persiancalendar.shared.R as SharedR
+
+@Composable
+internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {
+    val activity = LocalActivity.current
+    val wide = Modifier.fillMaxWidth()
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        TvPanel(Modifier.weight(1f).fillMaxHeight()) {
+            TvTitle(stringResource(SharedR.string.settings))
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(4.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Choice(
+                    stringResource(SharedR.string.language), listOf("en", "fa"), if (state.persian) "fa" else "en",
+                    modifier = wide.focusRequester(focusRequester),
+                    label = { stringResource(if (it == "fa") R.string.tv_language_fa else R.string.tv_language_en) },
+                ) { language ->
+                    if ((language == "fa") != state.persian) {
+                        state.prefs.edit { putString("language", language) }
+                        activity?.recreate()
+                    }
+                }
+                TvAction(stringResource(if (state.dark) SharedR.string.switch_to_light_theme else SharedR.string.switch_to_dark_theme), wide) {
+                    state.setAppearance(!state.dark)
+                }
+                TvTitle(stringResource(SharedR.string.calendar))
+                Choice(
+                    stringResource(R.string.tv_main_calendar), state.calendars, state.calendar,
+                    label = { appStringResource(it.title) },
+                ) { state.setCalendars(main = it) }
+                Choice(
+                    stringResource(SharedR.string.week_start), WeekDay.entries, state.weekStart,
+                    label = { state.weekday(state.today + (it - state.today.weekDay)) },
+                ) { state.setCalendars(start = it) }
+                Toggle(stringResource(R.string.tv_holidays), state.showHolidays) { state.setCalendars(holidays = it) }
+                Toggle(stringResource(R.string.tv_other_events), state.showEvents) { state.setCalendars(events = it) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Toggle(title: String, checked: Boolean, change: (Boolean) -> Unit) {
+    val status = stringResource(if (checked) R.string.tv_on else R.string.tv_off)
+    TvAction("$title · $status", Modifier.fillMaxWidth(), selected = checked) { change(!checked) }
+}
+
+@Composable
+private fun <T> Choice(
+    title: String,
+    items: List<T>,
+    current: T,
+    modifier: Modifier = Modifier,
+    label: @Composable (T) -> String,
+    choose: (T) -> Unit,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    TvAction("$title · ${label(current)}", modifier.fillMaxWidth()) { open = true }
+    if (open) TvDialog(title, { open = false }) {
+        items.forEach { option ->
+            TvAction(label(option), Modifier.fillMaxWidth(), selected = current == option) {
+                open = false
+                choose(option)
+            }
+        }
+    }
+}

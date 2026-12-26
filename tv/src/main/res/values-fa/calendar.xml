@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cal_shift_start">روز آغاز دورهٔ شیفت‌کاری</string>
+    <string name="cal_shift">شیفت</string>
+    <string name="cal_preset">تغییر نوع</string>
+    <string name="cal_shorter">کاهش شیفت به اندازهٔ یک روز</string>
+    <string name="cal_longer">افزایش شیفت به اندازهٔ یک روز</string>
+    <string name="cal_no_matches">در این سال رویدادی با این عبارت پیدا نشد</string>
+</resources>

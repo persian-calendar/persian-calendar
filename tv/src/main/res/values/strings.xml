@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_main_calendar">Main calendar</string>
+    <string name="tv_holidays">Iranian holidays</string>
+    <string name="tv_other_events">Other Iranian events</string>
+    <string name="tv_language_fa">فارسی</string>
+    <string name="tv_language_en">English</string>
+    <string name="tv_on">On</string>
+    <string name="tv_off">Off</string>
+    <string name="tv_date_jump">Years</string>
+</resources>
