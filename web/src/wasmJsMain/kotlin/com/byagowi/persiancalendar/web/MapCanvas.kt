@@ -1,0 +1,149 @@
+package com.byagowi.persiancalendar.web
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.*
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import com.byagowi.persiancalendar.entities.EarthPosition
+import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.kilometer
+import com.byagowi.persiancalendar.shared.generated.resources.map
+import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
+import com.byagowi.persiancalendar.ui.map.*
+import com.byagowi.persiancalendar.web.resources.kaaba
+import io.github.cosinekitty.astronomy.Time
+import kotlinx.browser.localStorage
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.skia.Matrix33
+import org.jetbrains.skia.RuntimeEffect
+import org.jetbrains.skia.RuntimeShaderBuilder
+import com.byagowi.persiancalendar.web.resources.Res as WebRes
+
+internal fun raster(row: (Int) -> (Int) -> Int): ImageBitmap {
+    val image = ImageBitmap(360, 180)
+    val canvas = Canvas(image)
+    val paint = Paint().apply { isAntiAlias = false }
+    repeat(180) { y ->
+        val color = row(y)
+        repeat(360) { x ->
+            paint.color = Color(color(x))
+            canvas.drawRect(x.toFloat(), y.toFloat(), x + 1f, y + 1f, paint)
+        }
+    }
+    return image
+}
+
+@Composable
+internal fun MapCanvas(
+    layer: MapType, millis: Long, day: Jdn, globe: Boolean, grid: Boolean,
+    origin: EarthPosition?, marker: Boolean, target: EarthPosition?, onTap: (EarthPosition) -> Unit,
+) {
+    val sunIcon = painterResource(AstronomyMode.SUN.icon)
+    val moonIcon = painterResource(AstronomyMode.MOON.icon)
+    val kaaba = if (marker && origin != null && localStorage.getItem("qibla") != "false") {
+        painterResource(WebRes.drawable.kaaba)
+    } else null
+    val measure = rememberTextMeasurer()
+    val kilometer = stringResource(Res.string.kilometer)
+    val distance = remember(origin, target, kilometer) {
+        if (origin != null && target != null) {
+            numeral.formatLongNumber(origin.toEarthHeading(target).km) + " " + kilometer
+        } else null
+    }
+    val frame by produceState(MapLayer(MapType.NONE), layer, if (layer.isCrescentVisibility) day.value else millis) {
+        value = when (layer) {
+            MapType.NONE, MapType.TIME_ZONES, MapType.TECTONIC_PLATES -> MapLayer(layer)
+            MapType.DAY_NIGHT, MapType.MOON_VISIBILITY -> skyMap(millis, layer)
+            MapType.MAGNETIC_FIELD_STRENGTH, MapType.MAGNETIC_DECLINATION, MapType.MAGNETIC_INCLINATION ->
+                MapLayer(layer, magneticMap(millis, layer))
+            else -> {
+                val (year, month, date) = day.toCivilDate()
+                val map = CrescentVisibilityMap()
+                // Yield periodically so the browser can draw and cancel stale work.
+                map.update(Time(year, month, date, 0, 0, .0), layer, threads = 1) { delay(1) }
+                MapLayer(layer, map.bitmap)
+            }
+        }
+    }
+    val drawMap: DrawScope.(Float) -> Unit = { scale ->
+        drawWorldMap(frame, scale, grid, marker, origin, target,
+            decorations = {
+                if (kaaba != null) {
+                    val point = kaabaLocation.mapPoint
+                    translate(point.x - 8, point.y - 8) { with(kaaba) { draw(Size(16f, 16f)) } }
+                }
+            },
+            drawBody = { sun, point, radius ->
+                val icon = if (sun) sunIcon else moonIcon
+                translate(point.x - radius, point.y - radius) {
+                    with(icon) { draw(Size(radius * 2, radius * 2)) }
+                }
+            },
+            drawDistance = {
+                val text = measure.measure(
+                    distance.orEmpty(),
+                    TextStyle(color = Color.Black, fontSize = (worldMapWidth * .01f).toSp()),
+                )
+                drawText(text, topLeft = Offset(-text.size.width / 2f, -text.firstBaseline - 2 * density))
+            },
+        )
+    }
+    val zoom = remember { mutableFloatStateOf(1f) }
+    val dx = remember { mutableFloatStateOf(0f) }
+    val dy = remember { mutableFloatStateOf(0f) }
+    if (!globe) {
+        val name = distance ?: stringResource(Res.string.map)
+        WorldMapCanvas(zoom, dx, dy, onTap, Modifier.semantics { contentDescription = name }, drawMap)
+        return
+    }
+
+    val density = LocalDensity.current
+    val texture = remember(frame, grid, origin, marker, target, sunIcon, moonIcon, kaaba, density) {
+        val image = ImageBitmap(2048, 1024)
+        val factor = image.width.toFloat() / worldMapWidth
+        CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(image), Size(2048f, 1024f)) {
+            scale(factor, pivot = Offset.Zero) { drawMap(factor) }
+        }
+        image
+    }
+    Globe(texture)
+}
+
+private val projection by lazy { RuntimeEffect.makeForShader(globeCanvasShader) }
+
+@Composable
+private fun Globe(texture: ImageBitmap) {
+    var viewport by remember { mutableStateOf(IntSize.Zero) }
+    val shader = remember(texture, viewport) {
+        val matrix = Matrix33.makeScale(
+            viewport.width.coerceAtLeast(1).toFloat() / texture.width,
+            viewport.height.coerceAtLeast(1).toFloat() / texture.height,
+        )
+        RuntimeShaderBuilder(projection).apply {
+            child("content", ImageShader(texture).skiaShader.makeWithLocalMatrix(matrix))
+        }
+    }
+    GlobeCanvas(rememberGlobeZoom(), Modifier.onSizeChanged { viewport = it }) { size, time, yaw, pitch, zoom ->
+        shader.uniform("u_resolution", size.width, size.height)
+        shader.uniform("u_time", time)
+        shader.uniform("u_zoom", zoom)
+        shader.uniform("u_x", yaw)
+        shader.uniform("u_y", pitch)
+        ShaderBrush(shader.makeShader().asComposeShader())
+    }
+}
