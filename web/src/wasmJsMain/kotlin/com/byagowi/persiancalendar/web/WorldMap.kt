@@ -14,9 +14,14 @@ import com.byagowi.persiancalendar.shared.generated.resources.*
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.*
 import com.byagowi.persiancalendar.ui.map.*
+import com.byagowi.persiancalendar.web.resources.destination
+import com.byagowi.persiancalendar.web.resources.gps_failed
+import com.byagowi.persiancalendar.web.resources.layers
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
+import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
 private fun locate(found: (Double, Double) -> Unit, failed: () -> Unit): Unit = js(
@@ -80,7 +85,7 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             onMarker = { if (start == null) editing = here else marker = !marker },
             onLayers = { layers = true },
             content = {
-                AppIconButton(arrowBackIcon, "بازگشت") {
+                AppIconButton(arrowBackIcon, stringResource(Res.string.navigate_up)) {
                     if (globe) globe = false else state.closePage()
                 }
             },
@@ -90,7 +95,7 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             horizontalAlignment = Alignment.CenterHorizontally) {
             if (direct && !globe && destination == null) {
                 Surface(shape = CircleShape) {
-                    Text("مقصد را روی نقشه انتخاب کنید", Modifier.padding(12.dp, 4.dp))
+                    Text(stringResource(WebRes.string.destination), Modifier.padding(12.dp, 4.dp))
                 }
             }
             if (layer != MapType.NONE && layer != MapType.TECTONIC_PLATES && layer != MapType.TIME_ZONES) {
@@ -100,11 +105,12 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
                     val label = if (previous) Res.string.previous_x else Res.string.next_x
                     Icon(
                         if (previous) keyboardArrowLeftIcon else keyboardArrowRightIcon,
-                        stringResource(label, if (layer.isCrescentVisibility) "روز" else "ساعت"),
+                        stringResource(label, if (layer.isCrescentVisibility) stringResource(Res.string.day)
+                            else pluralStringResource(Res.plurals.hours, 1, 1.num())),
                         Modifier.combinedClickable(
                             onClick = { millis += amount * if (layer.isCrescentVisibility) dayMillis else 3600000L },
                             onLongClick = { millis += amount * 10 * dayMillis },
-                            onLongClickLabel = stringResource(label, "۱۰ روز"),
+                            onLongClickLabel = stringResource(label, pluralStringResource(Res.plurals.days, 10, 10.num())),
                         ).padding(12.dp),
                         tint = MaterialTheme.colorScheme.primary,
                     )
@@ -135,7 +141,7 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
     }
     if (layers) AlertDialog(
         onDismissRequest = { layers = false },
-        title = { Text("لایه‌های نقشه") },
+        title = { Text(stringResource(WebRes.string.layers)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 MapType.entries.forEach { type ->
@@ -158,7 +164,7 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             title = { Text(stringResource(Res.string.location)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (gpsFailed) Text("مکان‌یابی ممکن نیست. مختصات را وارد کنید.")
+                    if (gpsFailed) Text(stringResource(WebRes.string.gps_failed))
                     val fields = remember(point) {
                         listOf(point.latitude, point.longitude, state.location[2]).map { it.toString() }.toMutableStateList()
                     }

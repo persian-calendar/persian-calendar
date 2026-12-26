@@ -27,6 +27,7 @@ import com.byagowi.persiancalendar.ui.common.*
 import com.byagowi.persiancalendar.utils.supportedYearOfIranCalendar
 import com.byagowi.persiancalendar.web.resources.app_version
 import com.byagowi.persiancalendar.web.resources.splash_icon
+import com.byagowi.persiancalendar.web.resources.web_platform
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.byagowi.persiancalendar.web.resources.Res as WebRes
@@ -58,7 +59,7 @@ fun About(licenses: Boolean, showLicenses: () -> Unit) {
         Column(Modifier.verticalScroll(scroll)) {
             AboutHeader(
                 stringResource(Res.string.version, numeral.format(stringResource(WebRes.string.app_version), skipSeparators = true)) +
-                    " • وب\n" + stringResource(
+                    " • " + stringResource(WebRes.string.web_platform) + "\n" + stringResource(
                         Res.string.year_version, (supportedYearOfIranCalendar - 1).num(), supportedYearOfIranCalendar.num(),
                     ),
                 Modifier.offset { IntOffset(0, scroll.value * 3 / 4) },
@@ -76,7 +77,7 @@ fun About(licenses: Boolean, showLicenses: () -> Unit) {
                     TextButton(
                         onClick = { uri.openUri("https://github.com/persian-calendar/persian-calendar") },
                         modifier = Modifier.padding(horizontal = 24.dp),
-                    ) { Text("کد منبع و مشارکت در پروژه") }
+                    ) { Text(stringResource(Res.string.view_source)) }
                     Spacer(Modifier.height(24.dp))
                 }
             }

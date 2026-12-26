@@ -14,12 +14,20 @@ import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.shared.ShareFacilitator
+import com.byagowi.persiancalendar.shared.generated.resources.*
 import com.byagowi.persiancalendar.ui.common.*
 import com.byagowi.persiancalendar.ui.converter.*
 import kotlinx.browser.localStorage
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.time.Clock
+
+@Composable
+internal fun CalendarState.distanceLabel(): String {
+    val days = abs(selected - otherDay)
+    return pluralStringResource(Res.plurals.days, days, days.num())
+}
 
 @Composable
 private fun DateWheels(state: CalendarState, type: Calendar, day: Jdn, select: (Jdn) -> Unit) {
@@ -53,9 +61,9 @@ fun DateDialog(
                 focusManager.clearFocus()
                 select(day)
                 close()
-            }) { Text("تأیید") }
+            }) { Text(stringResource(Res.string.accept)) }
         },
-        dismissButton = { TextButton(close) { Text("انصراف") } },
+        dismissButton = { TextButton(close) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 
@@ -91,7 +99,7 @@ fun Converter(state: CalendarState) {
                         }
                     },
                     distancePicker = {
-                        TextWithSlideAnimation(abs(state.selected - state.otherDay).num() + " روز")
+                        TextWithSlideAnimation(state.distanceLabel())
                         DateWheels(state, state.calendar, state.otherDay) { state.otherDay = it }
                     },
                 )
@@ -186,7 +194,7 @@ private fun TimeZones(state: CalendarState, landscape: Boolean) {
         )
     }
     val difference = abs(offset(selected[0]) - offset(selected[1]))
-    val text = "${difference / 60} ساعت و ${difference % 60} دقیقه".num()
+    val text = stringResource(Res.string.n_hours_minutes, (difference / 60).num(), (difference % 60).num())
     val summary = selected.joinToString("\n") {
         val minutes = (millis / 60000 + offset(it)).mod(1440)
         "${zones[it]}: ${minutes / 60}:${(minutes % 60).pad()}".num()

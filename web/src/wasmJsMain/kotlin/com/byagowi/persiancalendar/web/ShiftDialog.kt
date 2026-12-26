@@ -20,9 +20,13 @@ import com.byagowi.persiancalendar.shared.generated.resources.*
 import com.byagowi.persiancalendar.ui.common.*
 import com.byagowi.persiancalendar.ui.icons.material.filled.expandMoreIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.removeCircleOutlineIcon
+import com.byagowi.persiancalendar.web.resources.leave
+import com.byagowi.persiancalendar.web.resources.shift_type
 import kotlinx.browser.localStorage
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 internal data class Shifts(val start: Jdn, val recurs: Boolean, val records: List<ShiftWorkRecord>) {
     private val period = records.sumOf { it.length }
@@ -35,8 +39,8 @@ internal data class Shifts(val start: Jdn, val recurs: Boolean, val records: Lis
             index -= it.length
             index < 0
         }.type
+        if (abbreviated && recurs && type == shiftOff) return null
         if (!abbreviated || type.length <= 2) return type
-        if (recurs && type == "استراحت") return null
         return type.split('/').mapNotNull { it.trim().firstOrNull() }.joinToString("/")
     }
 
@@ -64,10 +68,12 @@ internal fun readShifts(): Shifts? {
 @Composable
 internal fun ShiftDialog(state: CalendarState, close: () -> Unit) {
     val original = state.calendarOptions.shifts
+    val morning = stringResource(Res.string.shift_work_morning)
+    val evening = stringResource(Res.string.shift_work_evening)
+    val night = stringResource(Res.string.shift_work_night)
     val types = listOf(
-        stringResource(Res.string.shift_work_morning), stringResource(Res.string.shift_work_off),
-        stringResource(Res.string.shift_work_evening), stringResource(Res.string.shift_work_night),
-        "مرخصی", "صبح/شب", "صبح/عصر", "عصر/شب",
+        morning, shiftOff, evening, night, stringResource(WebRes.string.leave),
+        "$morning/$night", "$morning/$evening", "$evening/$night",
     )
     // Wasm string resources may be empty until their first asynchronous load finishes.
     if (types.any { it.isBlank() }) return
@@ -109,7 +115,9 @@ internal fun ShiftDialog(state: CalendarState, close: () -> Unit) {
                             editing = false
                             records.clear()
                         }, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.shift_work_reset_button)) }
-                        val summary = records.filter { it.length != 0 }.joinToString("، ") { it.length.num() + " روز " + it.type }
+                        val summary = records.filter { it.length != 0 }.map {
+                            pluralStringResource(Res.plurals.shift_work_record_title, it.length, it.length.num(), it.type)
+                        }.joinToString(spacedComma)
                         if (summary.isNotEmpty()) {
                             Text(summary, Modifier.fillMaxWidth().padding(16.dp), textAlign = TextAlign.Center)
                         }
@@ -164,7 +172,7 @@ private fun ShiftRow(
                 record.type, { update(record.copy(type = it.replace("\n", ""))) },
                 isError = record.length != 0 && record.type.isBlank(),
                 singleLine = true,
-                trailingIcon = { AppIconButton(expandMoreIcon, "نوع شیفت") { expanded = true } },
+                trailingIcon = { AppIconButton(expandMoreIcon, stringResource(WebRes.string.shift_type)) { expanded = true } },
             )
             AppDropdownMenu(expanded, { expanded = false }, minWidth = 40.dp) {
                 types.forEach { type ->

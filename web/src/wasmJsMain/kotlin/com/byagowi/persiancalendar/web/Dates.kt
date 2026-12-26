@@ -14,13 +14,22 @@ import com.byagowi.persiancalendar.generated.gregorianEvents
 import com.byagowi.persiancalendar.generated.islamicEvents
 import com.byagowi.persiancalendar.generated.persianEvents
 import com.byagowi.persiancalendar.shared.generated.resources.*
+import com.byagowi.persiancalendar.web.resources.afghan_holidays
+import com.byagowi.persiancalendar.web.resources.afghan_other
+import com.byagowi.persiancalendar.web.resources.ancient
+import com.byagowi.persiancalendar.web.resources.international
+import com.byagowi.persiancalendar.web.resources.iran_holidays
+import com.byagowi.persiancalendar.web.resources.iran_other
+import com.byagowi.persiancalendar.web.resources.month_variants
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.IslamicDate
 import kotlinx.browser.document
 import kotlinx.browser.localStorage
 import org.jetbrains.compose.resources.ResourceEnvironment
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
 private fun localDate(): String = js("new Date().toLocaleDateString('sv-SE')")
@@ -36,13 +45,23 @@ internal lateinit var shortWeekdays: List<String>
     private set
 val calendars = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC)
 var englishMonths by mutableStateOf(localStorage.getItem("englishMonths") == "true")
-private val englishNames = "جنوری فبروری مارچ اپریل می جون جولای آگوست سپتامبر اکتبر نوامبر دسامبر".split(" ")
+private lateinit var englishNames: List<String>
+internal lateinit var spacedComma: String
+    private set
+internal lateinit var shiftOff: String
+    private set
+internal lateinit var holidayTitle: String
+    private set
 private lateinit var months: Map<Calendar, List<String>>
 private var usePersianMonthVariants = false
 
 internal suspend fun loadDateNames(environment: ResourceEnvironment, language: String) {
     document.title = getString(environment, Res.string.app_name)
     usePersianMonthVariants = language == "fa"
+    englishNames = getString(environment, WebRes.string.month_variants).split(" ")
+    spacedComma = getString(environment, Res.string.spaced_comma)
+    shiftOff = getString(environment, Res.string.shift_work_off)
+    holidayTitle = getString(environment, Res.string.holiday_title)
     weekdays = listOf(
         Res.string.saturday, Res.string.sunday, Res.string.monday, Res.string.tuesday,
         Res.string.wednesday, Res.string.thursday, Res.string.friday,
@@ -86,13 +105,13 @@ fun AbstractDate.monthName(): String {
 }
 fun Jdn.label(calendar: Calendar = Calendar.SHAMSI) = (this on calendar).let { "${it.dayOfMonth.num()} ${it.monthName()} ${it.year.num()}" }
 
-enum class EventGroup(val title: String) {
-    Holidays("تعطیلات رسمی ایران"),
-    Other("سایر مناسبت‌های ایران"),
-    Ancient("مناسبت‌های ایران باستان"),
-    International("مناسبت‌های جهانی"),
-    AfghanHolidays("رخصتی‌های افغانستان"),
-    AfghanOther("سایر مناسبت‌های افغانستان"),
+enum class EventGroup(val title: StringResource) {
+    Holidays(WebRes.string.iran_holidays),
+    Other(WebRes.string.iran_other),
+    Ancient(WebRes.string.ancient),
+    International(WebRes.string.international),
+    AfghanHolidays(WebRes.string.afghan_holidays),
+    AfghanOther(WebRes.string.afghan_other),
 }
 
 val iranEvents = setOf(EventGroup.Holidays, EventGroup.Other)
@@ -135,7 +154,7 @@ internal fun CalendarRecord.forGroups(
     if (!always && !holiday && calendar == Calendar.ISLAMIC && source == EventSource.Iran && !inIran) return null
     // The title describes the official holiday even when its highlighting is disabled.
     if (!isHoliday && !recurring) return this
-    val displayTitle = if (recurringYear != null) "$title (${recurringYear.num()})" else "تعطیلی رسمی به مناسبت $title"
+    val displayTitle = if (recurringYear != null) "$title (${recurringYear.num()})" else holidayTitle.replace("%1\$s", title)
     return CalendarRecord(displayTitle, source, holiday, month, day, metadata)
 }
 

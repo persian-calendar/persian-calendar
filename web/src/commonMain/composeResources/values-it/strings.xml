@@ -1,0 +1,31 @@
+<resources>
+    <string name="clear">Cancella</string>
+    <string name="date_details">Dettagli della data</string>
+    <string name="hour_note">Nota per questa ora</string>
+    <string name="browser_only">Salvato solo in questo browser</string>
+    <string name="choose_city">Scegli città</string>
+    <string name="search_city">Cerca città</string>
+    <string name="utc_offset">Scarto da UTC</string>
+    <string name="save_location">Salva posizione</string>
+    <string name="map_only">Mostra solo sulla mappa</string>
+    <string name="destination">Seleziona una destinazione sulla mappa</string>
+    <string name="layers">Livelli della mappa</string>
+    <string name="gps_failed">Posizione non disponibile. Inserisci le coordinate.</string>
+    <string name="ruler">Righello approssimativo</string>
+    <string name="enable_sensor">Attiva sensore</string>
+    <string name="no_sensor">Nessun dato dal sensore</string>
+    <string name="denied">Accesso al sensore negato</string>
+    <string name="leave">Ferie</string>
+    <string name="shift_type">Tipo di turno</string>
+    <string name="no_sun">Nessuna alba o tramonto in questa data</string>
+    <string name="abjad">Abjad</string>
+    <string name="entry">Ingresso</string>
+    <string name="exit_time">Uscita</string>
+    <string name="iran_holidays">Festività ufficiali in Iran</string>
+    <string name="iran_other">Altri eventi in Iran</string>
+    <string name="ancient">Feste dell’antico Iran</string>
+    <string name="international">Eventi internazionali</string>
+    <string name="afghan_holidays">Festività ufficiali in Afghanistan</string>
+    <string name="afghan_other">Altri eventi in Afghanistan</string>
+    <string name="web_platform">Web</string>
+</resources>

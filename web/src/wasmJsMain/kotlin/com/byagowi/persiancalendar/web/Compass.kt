@@ -22,6 +22,8 @@ import com.byagowi.persiancalendar.ui.compass.CompassCanvas
 import com.byagowi.persiancalendar.ui.icons.in24HoursIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.infoIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.mapIcon
+import com.byagowi.persiancalendar.web.resources.denied
+import com.byagowi.persiancalendar.web.resources.enable_sensor
 import com.byagowi.persiancalendar.web.resources.kaaba
 import io.github.cosinekitty.astronomy.Observer
 import kotlinx.browser.localStorage
@@ -157,18 +159,21 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
             }
             AppIconButton(mapIcon, stringResource(Res.string.map)) { state.openPage("map") }
             Spacer(Modifier.weight(1f))
+            val enableSensor = stringResource(WebRes.string.enable_sensor)
+            val setLocation = stringResource(Res.string.set_location)
+            val denied = stringResource(WebRes.string.denied)
             AppIconButton(infoIcon, stringResource(Res.string.help)) {
                 scope.launch {
                     snackbar.currentSnackbarData?.dismiss()
                     val enable = missingSensor && !stopped && canRequestOrientation()
                     val action = when {
-                        enable -> "فعال‌سازی حسگر"
-                        position == null -> "تنظیم موقعیت"
+                        enable -> enableSensor
+                        position == null -> setLocation
                         else -> null
                     }
                     if (snackbar.showSnackbar(help, action, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
                         if (enable) requestOrientation {
-                            scope.launch { snackbar.showSnackbar("اجازهٔ دسترسی به حسگر داده نشد") }
+                            scope.launch { snackbar.showSnackbar(denied) }
                         } else {
                             state.locationSettings = true
                             state.navigate(RailDestination.Settings)

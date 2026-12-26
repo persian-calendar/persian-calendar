@@ -31,8 +31,7 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.shared.ShareFacilitator
-import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.no_event
+import com.byagowi.persiancalendar.shared.generated.resources.*
 import com.byagowi.persiancalendar.ui.RailDestination
 import com.byagowi.persiancalendar.ui.astronomy.CalendarMoon
 import com.byagowi.persiancalendar.ui.calendar.CalendarDetailTabs
@@ -44,12 +43,16 @@ import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPa
 import com.byagowi.persiancalendar.ui.common.*
 import com.byagowi.persiancalendar.ui.icons.material.filled.*
 import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
+import com.byagowi.persiancalendar.web.resources.browser_only
+import com.byagowi.persiancalendar.web.resources.date_details
+import com.byagowi.persiancalendar.web.resources.hour_note
 import io.github.cosinekitty.astronomy.Time
 import io.github.persiancalendar.calendar.AbstractDate
 import kotlinx.browser.localStorage
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.time.Clock
+import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 @Composable
 fun CalendarScreen(state: CalendarState) {
@@ -186,7 +189,7 @@ internal fun CalendarGrid(state: CalendarState, modifier: Modifier, wide: Boolea
 @Composable
 fun DateDetails(state: CalendarState, skip: Calendar? = null, expanded: Boolean = state.expanded) {
     val day = state.selected
-    val share = ShareFacilitator.create("تاریخ")
+    val share = ShareFacilitator.create(stringResource(Res.string.calendar))
     Row(
         Modifier.fillMaxWidth().padding(start = 24.dp, top = if (skip == null) 24.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -195,10 +198,11 @@ fun DateDetails(state: CalendarState, skip: Calendar? = null, expanded: Boolean 
             val time = remember(day, state.current) {
                 Time.fromMillisecondsSince1970(Clock.System.now().toEpochMilliseconds() + (day - state.current) * 86_400_000L)
             }
+            val astronomy = stringResource(Res.string.astronomy)
             CalendarMoon(
                 time, state.location[0] < 0,
                 Modifier.padding(end = 8.dp).size(20.dp)
-                    .semantics { contentDescription = "ستاره‌شناسی" }
+                    .semantics { contentDescription = astronomy }
                     .clickable { state.navigate(RailDestination.Astronomy) },
             )
         }
@@ -215,7 +219,7 @@ fun DateDetails(state: CalendarState, skip: Calendar? = null, expanded: Boolean 
     if (skip == null) {
         if (state.zodiac) CalendarZodiac(state)
         IconButton(onClick = { state.expanded = !state.expanded }) {
-            ExpandArrow(expanded, Modifier.size(20.dp), MaterialTheme.colorScheme.primary, "جزئیات تاریخ")
+            ExpandArrow(expanded, Modifier.size(20.dp), MaterialTheme.colorScheme.primary, stringResource(WebRes.string.date_details))
         }
     }
 }
@@ -294,7 +298,7 @@ internal fun HoursGrid(state: CalendarState, first: Jdn, count: Int, modifier: M
                     Column(Modifier.weight(1f).fillMaxHeight().clickable {
                         state.selected = day
                         state.noteHour = hour
-                    }.semantics { contentDescription = day.label(state.mainCalendar) + "، " + "$hour:00".num() }) {
+                    }.semantics { contentDescription = day.label(state.mainCalendar) + spacedComma + "$hour:00".num() }) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Text(state.notes[day]?.get(hour).orEmpty(), Modifier.padding(horizontal = 8.dp), maxLines = 2)
                     }
@@ -326,19 +330,19 @@ fun NoteDialog(state: CalendarState, initialHour: Int) {
                 OutlinedTextField(
                     state = field,
                     modifier = Modifier.focusRequester(focus),
-                    label = { Text("یادداشت این ساعت") },
+                    label = { Text(stringResource(WebRes.string.hour_note)) },
                     inputTransformation = InputTransformation.maxLengthTrim(160),
                 )
                 LaunchedEffect(Unit) { focus.requestFocus() }
-                Text("فقط در این مرورگر ذخیره می‌شود")
+                Text(stringResource(WebRes.string.browser_only))
             }
         },
         confirmButton = {
             TextButton({
                 state.saveNote(day, hour, field.text.trim().toString())
                 close()
-            }) { Text("ذخیره") }
+            }) { Text(stringResource(Res.string.save)) }
         },
-        dismissButton = { TextButton(close) { Text("انصراف") } },
+        dismissButton = { TextButton(close) { Text(stringResource(Res.string.cancel)) } },
     )
 }

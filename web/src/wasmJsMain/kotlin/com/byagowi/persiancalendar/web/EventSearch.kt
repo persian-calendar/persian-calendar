@@ -23,9 +23,11 @@ import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.dateIn
 import com.byagowi.persiancalendar.generated.CalendarRecord
+import com.byagowi.persiancalendar.shared.generated.resources.*
 import com.byagowi.persiancalendar.ui.calendar.CalendarSearchBar
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
+import org.jetbrains.compose.resources.stringResource
 
 private class SearchResult(val title: String, val date: Jdn, val alias: String? = null, val hour: Int? = null)
 
@@ -75,8 +77,9 @@ internal fun EventSearch(state: CalendarState, requestFocus: Boolean) {
     }
     LaunchedEffect(requestFocus) { if (requestFocus) bar.animateToExpanded() }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val search = stringResource(Res.string.search_in_events)
         CalendarSearchBar(
-            field, bar, Modifier.semantics { contentDescription = "جستجوی رویدادها" },
+            field, bar, Modifier.semantics { contentDescription = search },
             onClose = state::closePage,
         ) {
             LazyColumn {

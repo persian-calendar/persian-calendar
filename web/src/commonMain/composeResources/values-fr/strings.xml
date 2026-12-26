@@ -1,0 +1,31 @@
+<resources>
+    <string name="clear">Effacer</string>
+    <string name="date_details">Détails de la date</string>
+    <string name="hour_note">Note pour cette heure</string>
+    <string name="browser_only">Enregistré uniquement dans ce navigateur</string>
+    <string name="choose_city">Choisir une ville</string>
+    <string name="search_city">Rechercher une ville</string>
+    <string name="utc_offset">Décalage UTC</string>
+    <string name="save_location">Enregistrer la position</string>
+    <string name="map_only">Afficher uniquement sur la carte</string>
+    <string name="destination">Sélectionnez une destination sur la carte</string>
+    <string name="layers">Calques de la carte</string>
+    <string name="gps_failed">Position indisponible. Saisissez les coordonnées.</string>
+    <string name="ruler">Règle approximative</string>
+    <string name="enable_sensor">Activer le capteur</string>
+    <string name="no_sensor">Aucune donnée du capteur</string>
+    <string name="denied">Accès au capteur refusé</string>
+    <string name="leave">Congé</string>
+    <string name="shift_type">Type de poste</string>
+    <string name="no_sun">Pas de lever ou de coucher du soleil à cette date</string>
+    <string name="abjad">Abjad</string>
+    <string name="entry">Entrée</string>
+    <string name="exit_time">Sortie</string>
+    <string name="iran_holidays">Jours fériés en Iran</string>
+    <string name="iran_other">Autres événements en Iran</string>
+    <string name="ancient">Fêtes de l’Iran antique</string>
+    <string name="international">Événements internationaux</string>
+    <string name="afghan_holidays">Jours fériés en Afghanistan</string>
+    <string name="afghan_other">Autres événements en Afghanistan</string>
+    <string name="web_platform">Web</string>
+</resources>
