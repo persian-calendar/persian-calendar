@@ -133,7 +133,10 @@ class CrescentVisibilityMap {
         }
     }
 
-    suspend fun update(baseTime: Time, mapType: MapType, threads: Int) {
+    suspend fun update(
+        baseTime: Time, mapType: MapType, threads: Int,
+        yieldToUi: (suspend () -> Unit)? = null,
+    ) {
         val isYallop = mapType == MapType.MORNING_YALLOP || mapType == MapType.EVENING_YALLOP
         val isEvening = mapType == MapType.EVENING_YALLOP || mapType == MapType.EVENING_ODEH
         val direction = if (isEvening) Direction.Set else Direction.Rise
@@ -156,6 +159,7 @@ class CrescentVisibilityMap {
                         ensureActive()
                         val end = minOf(start + chunkSize, count)
                         (start..<end).forEach { index ->
+                            if (index % 32 == 0) yieldToUi?.invoke()
                             val gx = index % gw
                             val gy = index / gw
                             result[index] = computeGeo(

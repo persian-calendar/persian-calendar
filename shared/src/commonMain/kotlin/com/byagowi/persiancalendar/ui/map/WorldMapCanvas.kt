@@ -1,0 +1,73 @@
+package com.byagowi.persiancalendar.ui.map
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import com.byagowi.persiancalendar.entities.EarthPosition
+import com.byagowi.persiancalendar.ui.common.appTransformable
+import kotlin.math.abs
+import kotlin.math.min
+
+@Composable
+fun WorldMapCanvas(
+    zoom: MutableFloatState,
+    dx: MutableFloatState,
+    dy: MutableFloatState,
+    onTap: (EarthPosition) -> Unit,
+    modifier: Modifier = Modifier,
+    drawMap: DrawScope.(Float) -> Unit,
+) {
+    val tap by rememberUpdatedState(onTap)
+    Canvas(modifier.fillMaxSize().wheelZoom { factor, focus, size ->
+        val next = (zoom.floatValue * factor).coerceIn(1f, 512f)
+        val ratio = next / zoom.floatValue
+        val bound = ((min(size.width / 2f, size.height) * next - size.height) / 2).coerceAtLeast(0f)
+        dx.floatValue = focus.x + (dx.floatValue - focus.x) * ratio
+        dy.floatValue = (focus.y + (dy.floatValue - focus.y) * ratio).coerceIn(-bound, bound)
+        zoom.floatValue = next
+    }.appTransformable(zoom, dx, dy, disableHorizontalLimit = true,
+        contentSize = { Size(it.width, min(it.width / 2, it.height)) }, scaleRange = 1f..512f,
+        onClick = { x, y, size ->
+            val px = min(size.width / 360, size.height / 180)
+            val lat = (size.height / 2 - y) / px
+            val lon = (x - size.width / 2) / px
+            if (abs(lat) <= 90) tap(EarthPosition(lat.toDouble(), (lon + 180).mod(360f) - 180.0))
+        })) {
+        val px = min(size.width / 360, size.height / 180) * zoom.floatValue
+        val width = px * 360
+        val top = center.y + dy.floatValue - width / 4
+        if (width <= 0f) return@Canvas
+        var left = (center.x + dx.floatValue - width / 2).mod(width)
+        if (left > 0) left -= width
+        while (left < size.width) {
+            translate(left, top) {
+                scale(px / mapScaleFactor, pivot = Offset.Zero) {
+                    drawMap(px / mapScaleFactor)
+                }
+            }
+            left += width
+        }
+    }
+}
+
+fun Modifier.wheelZoom(change: (Float, Offset, Size) -> Unit) = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            if (event.type != PointerEventType.Scroll) continue
+            val pointer = event.changes.first()
+            val viewport = Size(size.width.toFloat(), size.height.toFloat())
+            change(if (pointer.scrollDelta.y > 0) .8f else 1.25f, pointer.position - viewport.center, viewport)
+            pointer.consume()
+        }
+    }
+}

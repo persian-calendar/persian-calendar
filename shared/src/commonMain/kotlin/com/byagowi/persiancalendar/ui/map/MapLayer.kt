@@ -1,0 +1,82 @@
+package com.byagowi.persiancalendar.ui.map
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
+import io.github.cosinekitty.astronomy.Aberration
+import io.github.cosinekitty.astronomy.Body
+import io.github.cosinekitty.astronomy.EquatorEpoch
+import io.github.cosinekitty.astronomy.Observer
+import io.github.cosinekitty.astronomy.RotationMatrix
+import io.github.cosinekitty.astronomy.Time
+import io.github.cosinekitty.astronomy.Vector
+import io.github.cosinekitty.astronomy.geoVector
+import io.github.cosinekitty.astronomy.rotationEqdHor
+import io.github.cosinekitty.astronomy.rotationEqjEqd
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
+class MapLayer(
+    val type: MapType,
+    val image: ImageBitmap? = null,
+    val sun: Offset = Offset.Zero,
+    val moon: Offset = Offset.Zero,
+)
+
+suspend fun skyMap(timeInMillis: Long, type: MapType, scaleDegree: Int = 1): MapLayer {
+    val image = ImageBitmap(360 / scaleDegree, 180 / scaleDegree)
+    val canvas = Canvas(image)
+    val paint = Paint().apply { isAntiAlias = false }
+    var sun = Offset.Zero
+    var moon = Offset.Zero
+    val time = Time.fromMillisecondsSince1970(timeInMillis)
+    var sunMaxAltitude = .0
+    var moonMaxAltitude = .0
+
+    val geoSunEqj = geoVector(Body.Sun, time, Aberration.Corrected)
+    val geoMoonEqj = geoVector(Body.Moon, time, Aberration.Corrected)
+    val rot = rotationEqjEqd(time)
+    val geoSunEqd = rot.rotate(geoSunEqj)
+    val geoMoonEqd = rot.rotate(geoMoonEqj)
+
+    val isMoonVisibility = type == MapType.MOON_VISIBILITY
+
+    // https://github.com/cosinekitty/astronomy/blob/edcf9248/demo/c/worldmap.cpp
+    (0..<360 step scaleDegree).forEach { x ->
+        currentCoroutineContext().ensureActive()
+        (0..<180 step scaleDegree).forEach { y ->
+            val latitude = 180 / 2.0 - y
+            val longitude = x - 360 / 2.0
+            val observer = Observer(latitude, longitude, .0)
+            val observerVec = observer.toVector(time, EquatorEpoch.OfDate)
+            val observerRot = rotationEqdHor(time, observer)
+            val sunAltitude = verticalComponent(observerRot, observerVec, geoSunEqd)
+            val moonAltitude = verticalComponent(observerRot, observerVec, geoMoonEqd)
+
+            val altitude = if (isMoonVisibility) moonAltitude else -sunAltitude
+            if (altitude > 0) {
+                val alpha = (altitude * 630).toInt().coerceAtMost(120)
+                paint.color = Color((alpha shl 24) or if (isMoonVisibility) 0xF4F4F4 else 0)
+                val left = (x / scaleDegree).toFloat()
+                val top = (y / scaleDegree).toFloat()
+                canvas.drawRect(left, top, left + 1, top + 1, paint)
+            }
+
+            if (sunAltitude > sunMaxAltitude) { // find y/x of a point with maximum sun altitude
+                sunMaxAltitude = sunAltitude
+                sun = Offset(x.toFloat(), y.toFloat()) * mapScaleFactor.toFloat()
+            }
+            if (moonAltitude > moonMaxAltitude) { // this time for moon
+                moonMaxAltitude = moonAltitude
+                moon = Offset(x.toFloat(), y.toFloat()) * mapScaleFactor.toFloat()
+            }
+        }
+    }
+    return MapLayer(type, image, sun, moon)
+}
+
+// https://github.com/cosinekitty/astronomy/blob/edcf9248/demo/c/worldmap.cpp#L122
+private fun verticalComponent(rot: RotationMatrix, oVec: Vector, bVec: Vector): Double =
+    rot.rotate(bVec - oVec).let { it.z / it.length() }
