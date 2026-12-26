@@ -114,9 +114,7 @@ fun main() {
     }
 }
 
-private val webDestinations = listOf(
-    RailDestination.Calendar, RailDestination.Converter, RailDestination.Settings, RailDestination.About,
-)
+private val webDestinations = RailDestination.entries - RailDestination.Exit
 
 private fun <T : Enum<T>> List<T>.saved(key: String, default: T): T {
     val name = localStorage.getItem(key)
@@ -326,7 +324,7 @@ private fun App(state: CalendarState) {
             }
             if (state.screen == RailDestination.Calendar && state.searching) {
                 EventSearch(state, requestFocus = state.keyboardSearch)
-            } else if (state.calendarPage == null) Row(
+            } else if (state.screen != RailDestination.Compass && !state.mapOpen && state.calendarPage == null) Row(
                 Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -339,9 +337,11 @@ private fun App(state: CalendarState) {
             when (state.screen) {
                 RailDestination.Calendar -> CalendarScreen(state)
                 RailDestination.Converter -> Converter(state)
+                RailDestination.Compass -> Compass(state, navigationIcon)
+                RailDestination.Astronomy -> Astronomy(state)
                 RailDestination.Settings -> Settings(state)
                 RailDestination.About -> About(state.licenses) { state.openPage("licenses") }
-                else -> Unit
+                RailDestination.Exit -> Unit
             }
         }
     }
@@ -362,8 +362,11 @@ private fun RowScope.Header(state: CalendarState) {
     }
     Spacer(Modifier.weight(1f))
     TodayActionButton(state.selected != state.current && state.screen in listOf(
-        RailDestination.Calendar, RailDestination.Converter,
+        RailDestination.Calendar, RailDestination.Converter, RailDestination.Astronomy,
     )) { state.selected = state.current }
+    if (state.screen == RailDestination.Astronomy) {
+        AstronomyActions(state)
+    }
     if (state.screen == RailDestination.Calendar) {
         AppIconButton(searchIcon, stringResource(Res.string.search_in_events), shortcut = "Ctrl+F") {
             state.openSearch(keyboard = false)
