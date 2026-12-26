@@ -1,0 +1,8 @@
+<resources>
+    <string name="sky_altitudes">ارتفاع · خورشید %1$s° · ماه %2$s°</string>
+    <string name="sky_ecliptic_longitude">طول دایرةالبروجی</string>
+    <string name="sky_previous">قبلی</string>
+    <string name="sky_next">بعدی</string>
+    <string name="sky_night">شب</string>
+    <string name="sky_no_sunrise">برای محاسبهٔ ساعات کواکب، زمان طلوع و غروب خورشید در این مکان لازم است.</string>
+</resources>

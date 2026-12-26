@@ -1,0 +1,8 @@
+<resources>
+    <string name="sky_altitudes">Altitude · Sun %1$s° · Moon %2$s°</string>
+    <string name="sky_ecliptic_longitude">Ecliptic longitude</string>
+    <string name="sky_previous">Previous</string>
+    <string name="sky_next">Next</string>
+    <string name="sky_night">Night</string>
+    <string name="sky_no_sunrise">Planetary hours need sunrise and sunset at this location.</string>
+</resources>

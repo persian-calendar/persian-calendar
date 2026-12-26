@@ -1,0 +1,179 @@
+package com.byagowi.persiancalendar.tv
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.ui.astronomy.AstronomyState
+import com.byagowi.persiancalendar.ui.astronomy.LunarAge
+import com.byagowi.persiancalendar.ui.astronomy.PlanetaryHourRow
+import com.byagowi.persiancalendar.ui.astronomy.Zodiac
+import com.byagowi.persiancalendar.ui.astronomy.geocentricPlanetsList
+import com.byagowi.persiancalendar.ui.astronomy.planetaryHours
+import com.byagowi.persiancalendar.ui.astronomy.rememberMoonRenderer
+import com.byagowi.persiancalendar.ui.utils.appStringResource
+import com.byagowi.persiancalendar.utils.titleStringRes
+import io.github.cosinekitty.astronomy.Body
+import io.github.cosinekitty.astronomy.KM_PER_AU
+import io.github.cosinekitty.astronomy.Observer
+import com.byagowi.persiancalendar.shared.R as Shared
+import java.util.Calendar
+import kotlin.math.roundToInt
+import kotlin.math.roundToLong
+
+@Composable
+internal fun AstronomyScreen(state: TvState, focusRequester: FocusRequester) {
+    val day = state.selected
+    val millis = if (day == state.today) state.now else state.millis(day)
+    val location = state.coordinates
+    val sky = remember(millis, location) {
+        AstronomyState(millis, location?.let { Observer(it.latitude, it.longitude, it.elevation) })
+    }
+    val age = LunarAge.fromDegrees(sky.phase)
+    val moon = rememberMoonRenderer()
+    var tropical by rememberSaveable { mutableStateOf(true) }
+    var hoursOpen by rememberSaveable { mutableStateOf(false) }
+    val gap = Arrangement.spacedBy(10.dp)
+    Column(verticalArrangement = gap) {
+        Row(horizontalArrangement = gap) {
+            val label = stringResource(Shared.string.day)
+            TvAction(
+                stringResource(Shared.string.previous_x, label),
+                enabled = day.value > supportedDates.first,
+            ) { state.selected = day - 1 }
+            TvDateAction(state, day, Modifier.weight(1f).focusRequester(focusRequester)) { state.selected = it }
+            TvAction(
+                stringResource(Shared.string.next_x, label),
+                enabled = day.value < supportedDates.last,
+            ) { state.selected = day + 1 }
+            TvAction(stringResource(Shared.string.today)) { state.selected = state.today }
+        }
+        Row(Modifier.weight(1f), horizontalArrangement = gap) {
+            TvPanel(Modifier.weight(.9f).fillMaxHeight()) {
+                TvText(listOf(state.time(millis), state.city).filter { it.isNotBlank() }.joinToString("  ·  "))
+                Canvas(Modifier.weight(1f).fillMaxWidth()) {
+                    moon.draw(this, sky.phase, angle = sky.moonTilt, altitude = sky.moonAltitude)
+                }
+                val phase = appStringResource(age.toPhase().title)
+                TvTitle("$phase  " + state.format((age.absolutePhaseValue * 100).roundToInt()) + "%")
+                val distance = state.numeral.formatLongNumber((sky.moon.dist * KM_PER_AU).roundToLong())
+                TvText("$distance " + stringResource(Shared.string.kilometer), muted = true)
+                if (location != null) {
+                    TvText(stringResource(
+                        R.string.sky_altitudes,
+                        state.format(sky.sunAltitude?.roundToInt() ?: 0),
+                        state.format(sky.moonAltitude?.roundToInt() ?: 0),
+                    ))
+                }
+            }
+            TvPanel(Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                Row(horizontalArrangement = gap) {
+                    TvAction(stringResource(Shared.string.zodiac_sign), Modifier.weight(1f), tropical) {
+                        tropical = true
+                    }
+                    TvAction(stringResource(Shared.string.constellation), Modifier.weight(1f), !tropical) {
+                        tropical = false
+                    }
+                }
+                TvText(stringResource(R.string.sky_ecliptic_longitude), muted = true)
+                val bodies = listOf(Body.Sun, Body.Moon) + geocentricPlanetsList
+                val longitudes = listOf(sky.sun.elon, sky.moon.lon) + sky.geocentricPlanets.map { it.elon }
+                bodies.forEachIndexed { index, body ->
+                    val lon = longitudes[index]
+                    val sign = if (tropical) Zodiac.fromTropical(lon) else Zodiac.fromIau(lon)
+                    Row(Modifier.fillMaxWidth()) {
+                        TvText(appStringResource(body.titleStringRes), Modifier.weight(1f))
+                        TvText(state.format((lon * 10).roundToInt() / 10.0) + "°", Modifier.weight(.85f))
+                        TvText(sign.shortTitle, Modifier.weight(1.15f))
+                    }
+                }
+                if (location == null) {
+                    TvAction(stringResource(Shared.string.set_location)) { state.goTo(Destination.Settings) }
+                } else {
+                    TvAction(stringResource(Shared.string.planetary_hours), Modifier.fillMaxWidth()) { hoursOpen = true }
+                    if (hoursOpen) {
+                        val hour = remember(millis, state.zone) {
+                            Calendar.getInstance(state.zone).apply { timeInMillis = millis }.run {
+                                get(Calendar.HOUR_OF_DAY) + get(Calendar.MINUTE) / 60.0
+                            }
+                        }
+                        val today = day == state.today
+                        val rows = remember(day, hour, location, state.zone, today) {
+                            planetaryHours(day, hour, today) { state.prayTimes(it, location) }
+                                .withOvernightSunset(hour, today)
+                        }
+                        PlanetaryHoursDialog(state, rows, hour) { hoursOpen = false }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Near the poles a sunset after midnight wraps to a clock time earlier than sunrise.
+internal fun List<PlanetaryHourRow>.withOvernightSunset(hour: Double, today: Boolean): List<PlanetaryHourRow> {
+    if (isEmpty() || first().from <= this[11].to) return this
+    val sunset = this[11].to + 24
+    val end = last().to + 24
+    if (sunset >= end) return emptyList()
+    val now = if (hour < last().to) hour + 24 else hour
+    return mapIndexed { index, row ->
+        val start = if (row.isDay) first().from else sunset
+        val step = ((if (row.isDay) sunset else end) - start) / 12
+        val from = start + step * (index % 12)
+        val to = start + step * (index % 12 + 1)
+        row.copy(from = from.mod(24.0), to = to.mod(24.0), upcoming = today && now >= from && now < to)
+    }
+}
+
+@Composable
+private fun PlanetaryHoursDialog(
+    state: TvState,
+    rows: List<PlanetaryHourRow>,
+    hour: Double,
+    dismiss: () -> Unit,
+) {
+    TvDialog(stringResource(Shared.string.planetary_hours), dismiss) {
+        if (rows.isEmpty()) {
+            TvText(stringResource(R.string.sky_no_sunrise))
+            return@TvDialog
+        }
+        val start = if (hour < rows.first().from) state.selected - 1 else state.selected
+        var page by rememberSaveable { mutableIntStateOf(rows.indexOfFirst { it.upcoming }.coerceAtLeast(0) / 6) }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TvAction(stringResource(R.string.sky_previous)) { page = (page + 3) % 4 }
+            val period = stringResource(if (page < 2) Shared.string.day else R.string.sky_night)
+            TvText(state.date(start) + "  ·  $period  " + state.format((page % 2 + 1).toString() + "/2"), Modifier.weight(1f))
+            TvAction(stringResource(R.string.sky_next)) { page = (page + 1) % 4 }
+        }
+        rows.subList(page * 6, page * 6 + 6).forEach { row ->
+            Row(Modifier.fillMaxWidth()) {
+                val range = state.formatHour(row.from) + " – " + state.formatHour(row.to)
+                TvText(if (row.upcoming) "●  $range" else range, Modifier.weight(1.2f))
+                TvText(appStringResource(row.planet.body.titleStringRes), Modifier.weight(.85f))
+                TvText(appStringResource(row.planet.stringRes), Modifier.weight(1.45f), muted = true)
+            }
+        }
+    }
+}
