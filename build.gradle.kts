@@ -1,3 +1,8 @@
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsPlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnPlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootEnvSpec
+
 plugins {
     // All the plugins used in subprojects and plugins should be listed here with "apply false"
 
@@ -15,6 +20,14 @@ plugins {
     alias(libs.plugins.kotlin.plugin.parcelize) apply false
     alias(libs.plugins.kotlin.plugin.serialization) apply false
     alias(libs.plugins.spotless)
+}
+
+// The toolchain Ivy repositories are already declared in settings.gradle.kts.
+plugins.withType<WasmNodeJsPlugin> {
+    extensions.getByType<WasmNodeJsEnvSpec>().downloadBaseUrl.unset()
+}
+plugins.withType<WasmYarnPlugin> {
+    extensions.getByType<WasmYarnRootEnvSpec>().downloadBaseUrl.unset()
 }
 
 spotless {
