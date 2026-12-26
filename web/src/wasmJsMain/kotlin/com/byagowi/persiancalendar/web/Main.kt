@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.ComposeViewport
 import com.byagowi.persiancalendar.entities.Calendar
+import com.byagowi.persiancalendar.entities.CityItem
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Season
 import com.byagowi.persiancalendar.entities.WeekDay
@@ -44,6 +45,7 @@ import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
 import com.byagowi.persiancalendar.ui.icons.material.filled.*
 import com.byagowi.persiancalendar.ui.theme.styledTypography
 import com.byagowi.persiancalendar.ui.utils.usePersistentRail
+import com.byagowi.persiancalendar.web.resources.clear
 import com.byagowi.persiancalendar.web.resources.noto_naskh_arabic_ui
 import com.byagowi.persiancalendar.web.resources.noto_naskh_arabic_ui_bold
 import com.byagowi.persiancalendar.web.resources.notosanssymbolsregularzodiacsubset
@@ -151,6 +153,13 @@ private fun applyLanguage(code: String, rtl: Boolean): Unit = js("""
     }
 """)
 
+internal fun CityItem.localizedName(language: String) = when (language) {
+    "fa" -> fa
+    "ar" -> ar
+    "ckb" -> ckb
+    else -> en
+}.ifBlank { en }
+
 class CalendarState {
     var language by mutableStateOf(localStorage.getItem("language")?.takeIf { it in languages } ?: "fa")
         private set
@@ -249,7 +258,7 @@ class CalendarState {
         savedLocation?.let { values ->
             citiesStore.values.firstOrNull {
                 it.key != "CUSTOM" && it.coordinates.latitude == values[0] && it.coordinates.longitude == values[1]
-            }?.fa
+            }?.localizedName(language)
         }
     }
 
@@ -342,6 +351,7 @@ private fun App(state: CalendarState) {
             state.current = date
         }
     }
+    val menu = stringResource(Res.string.open_navigation_rail)
     Row(Modifier.fillMaxSize().background(headerGradient(state.dark))) {
         AppNavigationRail(
             destinations = webDestinations,
@@ -357,7 +367,7 @@ private fun App(state: CalendarState) {
             val navigationIcon: @Composable () -> Unit = {
                 if (!size.usePersistentRail) IconButton(
                     onClick = { scope.launch { rail.expand() } },
-                    modifier = Modifier.semantics { contentDescription = "منو" },
+                    modifier = Modifier.semantics { contentDescription = menu },
                 ) { DrawerArrowDrawable(0f) }
             }
             if (state.screen == RailDestination.Calendar && state.searching) {
@@ -367,9 +377,9 @@ private fun App(state: CalendarState) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (state.licenses) {
-                    AppIconButton(arrowBackIcon, "بازگشت به درباره") { state.closePage() }
+                    AppIconButton(arrowBackIcon, stringResource(Res.string.navigate_up)) { state.closePage() }
                 } else navigationIcon()
-                if (state.licenses) Text("مجوزهای برنامه", style = MaterialTheme.typography.titleLarge)
+                if (state.licenses) Text(stringResource(Res.string.about_license_title), style = MaterialTheme.typography.titleLarge)
                 else Header(state)
             }
             when (state.screen) {
@@ -411,15 +421,16 @@ private fun RowScope.Header(state: CalendarState) {
         }
         CalendarMenu(state)
     } else if (state.screen == RailDestination.Converter && state.mode.backspaceReset) {
-        state.resetConverter?.let { AppIconButton(backspaceIcon, "پاک کردن", onClick = it) }
+        state.resetConverter?.let { AppIconButton(backspaceIcon, stringResource(WebRes.string.clear), onClick = it) }
         val share = ShareFacilitator.create(stringResource(state.mode.titleRes))
-        state.shareConverter?.let { action -> AppIconButton(shareIcon, "اشتراک‌گذاری") { action(share) } }
+        state.shareConverter?.let { action -> AppIconButton(shareIcon, stringResource(Res.string.share)) { action(share) } }
     } else if (state.screen == RailDestination.Converter) {
-        val share = ShareFacilitator.create("تاریخ")
-        AppIconButton(shareIcon, "اشتراک‌گذاری") {
+        val share = ShareFacilitator.create(stringResource(state.mode.titleRes))
+        val distance = if (state.mode == ConverterScreenMode.DISTANCE) state.distanceLabel() else ""
+        AppIconButton(shareIcon, stringResource(Res.string.share)) {
             val text = when (state.mode) {
                 ConverterScreenMode.TIME_ZONES -> state.zonesText
-                ConverterScreenMode.DISTANCE -> kotlin.math.abs(state.selected - state.otherDay).num() + " روز"
+                ConverterScreenMode.DISTANCE -> distance
                 else -> state.calendarOrder.joinToString("\n") { (state.selected on it).numeric() }
             }
             share.shareText(text)

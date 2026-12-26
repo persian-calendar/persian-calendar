@@ -1,0 +1,31 @@
+<resources>
+    <string name="clear">Temizle</string>
+    <string name="date_details">Tarih ayrıntıları</string>
+    <string name="hour_note">Bu saat için not</string>
+    <string name="browser_only">Yalnızca bu tarayıcıda kaydedilir</string>
+    <string name="choose_city">Şehir seç</string>
+    <string name="search_city">Şehir ara</string>
+    <string name="utc_offset">UTC farkı</string>
+    <string name="save_location">Konumu kaydet</string>
+    <string name="map_only">Yalnızca haritada göster</string>
+    <string name="destination">Haritada bir hedef seçin</string>
+    <string name="layers">Harita katmanları</string>
+    <string name="gps_failed">Konum bulunamadı. Koordinatları girin.</string>
+    <string name="ruler">Yaklaşık ölçüm cetveli</string>
+    <string name="enable_sensor">Sensörü etkinleştir</string>
+    <string name="no_sensor">Sensör verisi yok</string>
+    <string name="denied">Sensör erişimi reddedildi</string>
+    <string name="leave">İzin</string>
+    <string name="shift_type">Vardiya türü</string>
+    <string name="no_sun">Bu tarihte gün doğumu veya gün batımı yok</string>
+    <string name="abjad">Ebced</string>
+    <string name="entry">Giriş</string>
+    <string name="exit_time">Çıkış</string>
+    <string name="iran_holidays">İran resmî tatilleri</string>
+    <string name="iran_other">İran’daki diğer etkinlikler</string>
+    <string name="ancient">Eski İran bayramları</string>
+    <string name="international">Uluslararası etkinlikler</string>
+    <string name="afghan_holidays">Afganistan resmî tatilleri</string>
+    <string name="afghan_other">Afganistan’daki diğer etkinlikler</string>
+    <string name="web_platform">Web</string>
+</resources>

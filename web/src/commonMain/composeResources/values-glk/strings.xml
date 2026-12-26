@@ -1,0 +1,31 @@
+<resources>
+    <string name="clear">پاک کوردن</string>
+    <string name="date_details">تاریخ دۊنسته‌ئون</string>
+    <string name="hour_note">ای ساعته یادداشت</string>
+    <string name="browser_only">فقط ای مرورگر دله ذخیره بونه</string>
+    <string name="choose_city">شهر انتخاب بکون</string>
+    <string name="search_city">شهر بگرد</string>
+    <string name="utc_offset">UTC جه ساعت فرق</string>
+    <string name="save_location">جا ذخیره بکون</string>
+    <string name="map_only">فقط نقشه سر نیشان بده</string>
+    <string name="destination">مقصد نقشه سر انتخاب بکون</string>
+    <string name="layers">نقشه لایه‌ئون</string>
+    <string name="gps_failed">جا پیدا نوبو. مختصات بنویس.</string>
+    <string name="ruler">تقریبی خط‌کش</string>
+    <string name="enable_sensor">حسگر روشن بکون</string>
+    <string name="no_sensor">حسگر داده نِداره</string>
+    <string name="denied">حسگر دسترسی اجازه داده نوبو</string>
+    <string name="leave">مرخصی</string>
+    <string name="shift_type">شیفت جۊر</string>
+    <string name="no_sun">ای تاریخ دله آفتاب طلوع یا غروب نۊکونه</string>
+    <string name="abjad">ابجد</string>
+    <string name="entry">ورود</string>
+    <string name="exit_time">خروج</string>
+    <string name="iran_holidays">ایران رسمی تعطیلی‌ئون</string>
+    <string name="iran_other">ایران دیگه مناسبت‌ئون</string>
+    <string name="ancient">باستانی ایران مناسبت‌ئون</string>
+    <string name="international">جهانی مناسبت‌ئون</string>
+    <string name="afghan_holidays">افغانستان رسمی تعطیلی‌ئون</string>
+    <string name="afghan_other">افغانستان دیگه مناسبت‌ئون</string>
+    <string name="web_platform">وب</string>
+</resources>

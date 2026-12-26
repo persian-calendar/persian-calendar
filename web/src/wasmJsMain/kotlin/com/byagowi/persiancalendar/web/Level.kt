@@ -34,8 +34,12 @@ import com.byagowi.persiancalendar.shared.generated.resources.*
 import com.byagowi.persiancalendar.ui.common.AppBottomAppBar
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.*
+import com.byagowi.persiancalendar.web.resources.enable_sensor
+import com.byagowi.persiancalendar.web.resources.no_sensor
+import com.byagowi.persiancalendar.web.resources.ruler
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.*
+import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 @Composable
 internal fun Level(onBack: () -> Unit) {
@@ -53,10 +57,10 @@ internal fun Level(onBack: () -> Unit) {
                 Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AppIconButton(arrowBackIcon, "بازگشت", onClick = onBack)
+                AppIconButton(arrowBackIcon, stringResource(Res.string.navigate_up), onClick = onBack)
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(Res.string.level), style = MaterialTheme.typography.titleLarge)
-                    Text("خط‌کش تقریبی", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(WebRes.string.ruler), style = MaterialTheme.typography.bodySmall)
                 }
                 val rotation by animateFloatAsState(if (flipped) 180f else 0f)
                 AppIconButton(syncAltIcon, "$centimeter / $inch", Modifier.rotate(rotation)) { flipped = !flipped }
@@ -76,8 +80,8 @@ internal fun Level(onBack: () -> Unit) {
                         overlay = {
                             if (sensor == null) {
                                 if (canEnable && !stopped) {
-                                    TextButton(onClick = { requestOrientation { canEnable = false } }) { Text("فعال‌سازی حسگر") }
-                                } else Text("بدون دادهٔ حسگر", style = MaterialTheme.typography.bodySmall)
+                                    TextButton(onClick = { requestOrientation { canEnable = false } }) { Text(stringResource(WebRes.string.enable_sensor)) }
+                                } else Text(stringResource(WebRes.string.no_sensor), style = MaterialTheme.typography.bodySmall)
                             } else CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     AngleDisplay(tilt.first.label(), "88.8")

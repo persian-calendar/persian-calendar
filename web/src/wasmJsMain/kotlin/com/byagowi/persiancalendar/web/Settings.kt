@@ -19,11 +19,19 @@ import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.generated.resources.*
 import com.byagowi.persiancalendar.ui.settings.*
 import com.byagowi.persiancalendar.utils.titleStringRes
+import com.byagowi.persiancalendar.web.resources.choose_city
+import com.byagowi.persiancalendar.web.resources.english_month_examples
+import com.byagowi.persiancalendar.web.resources.english_months
+import com.byagowi.persiancalendar.web.resources.map_only
+import com.byagowi.persiancalendar.web.resources.save_location
+import com.byagowi.persiancalendar.web.resources.search_city
+import com.byagowi.persiancalendar.web.resources.utc_offset
 import io.github.persiancalendar.calendar.IslamicDate
 import io.github.persiancalendar.praytimes.*
 import kotlinx.browser.localStorage
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 private val keys = listOf("lat", "lon", "zone")
 private val limits = listOf(89.0, 180.0, 14.0)
@@ -48,9 +56,17 @@ fun hourLabel(hour: Double): String {
     return "${minutes / 60}:${(minutes % 60).toString().padStart(2, '0')}".num()
 }
 
+@Composable
+internal fun prayerLabels() = listOf(
+    stringResource(Res.string.prayer_athan, stringResource(Res.string.fajr)),
+    stringResource(Res.string.sunrise), stringResource(Res.string.dhuhr), stringResource(Res.string.asr),
+    stringResource(Res.string.sunset), stringResource(Res.string.maghrib), stringResource(Res.string.isha),
+    stringResource(Res.string.midnight),
+)
+
+@Composable
 fun prayerTimes(state: CalendarState): String = with(state.timesAt(state.selected)) {
-    listOf("اذان صبح" to fajr, "طلوع" to sunrise, "ظهر" to dhuhr, "عصر" to asr,
-        "غروب" to sunset, "مغرب" to maghrib, "عشاء" to isha, "نیمه‌شب" to midnight)
+    prayerLabels().zip(listOf(fajr, sunrise, dhuhr, asr, sunset, maghrib, isha, midnight))
         .joinToString("　") { (title, hour) -> "$title ${hourLabel(hour)}" }
 }
 
@@ -141,7 +157,9 @@ private fun InterfaceSettings(state: CalendarState) {
         "light" to stringResource(Res.string.theme_light),
     ), state::setAppearance)
     Choice(stringResource(Res.string.language), state.language, languages, state::selectLanguage)
-    if (state.language == "fa") Option("ماه‌های میلادی با نام انگلیسی", "جون، جولای، آگوست، …", englishMonths) {
+    if (state.language == "fa") Option(
+        stringResource(WebRes.string.english_months), stringResource(WebRes.string.english_month_examples), englishMonths,
+    ) {
         englishMonths = it
         localStorage.setItem("englishMonths", it.toString())
     }
@@ -151,12 +169,12 @@ private fun InterfaceSettings(state: CalendarState) {
     }
     SettingsSectionLayout(Res.string.calendar)
     MultiChoice(stringResource(Res.string.events), stringResource(Res.string.events_summary),
-        state.eventGroups, EventGroup.entries.associateWith { it.title }) { groups ->
+        state.eventGroups, EventGroup.entries.associateWith { stringResource(it.title) }) { groups ->
         state.eventGroups = groups
         state.updateIslamicCalendar()
         localStorage.setItem("eventGroups", groups.joinToString(",") { it.name })
     }
-    Option(stringResource(Res.string.show_device_calendar_events), "نمایش یادداشت‌های این مرورگر", state.showNotes) {
+    Option(stringResource(Res.string.show_device_calendar_events), stringResource(Res.string.show_device_calendar_events_summary), state.showNotes) {
         state.showNotes = it
         localStorage.setItem("showNotes", it.toString())
     }
@@ -164,7 +182,7 @@ private fun InterfaceSettings(state: CalendarState) {
         calendars.flatMap { first ->
             val rest = calendars - first
             listOf(listOf(first) + rest, listOf(first) + rest.reversed())
-        }.associateWith { order -> order.map { stringResource(it.title) }.joinToString("، ") },
+        }.associateWith { order -> order.map { stringResource(it.title) }.joinToString(spacedComma) },
     ) { order ->
         state.calendarOrder = order
         state.calendar = order.first()
@@ -189,7 +207,7 @@ private fun InterfaceSettings(state: CalendarState) {
         localStorage.setItem("weekStart", it.name)
     }
     MultiChoice(stringResource(Res.string.week_ends), WeekDay.entries.filter { it in state.weekends }
-        .joinToString("، ") { weekdays[it.ordinal] }, state.weekends, WeekDay.entries.associateWith { weekdays[it.ordinal] }) { days ->
+        .joinToString(spacedComma) { weekdays[it.ordinal] }, state.weekends, WeekDay.entries.associateWith { weekdays[it.ordinal] }) { days ->
         state.weekends = days
         localStorage.setItem("weekends", days.joinToString(",") { it.name })
     }
@@ -205,19 +223,26 @@ private fun LocationSettings(state: CalendarState) {
     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val fields = remember { state.location.map { it.toString() }.toMutableStateList() }
         var picking by remember { mutableStateOf(false) }
-        TextButton({ picking = true }) { Text("انتخاب شهر") }
+        TextButton({ picking = true }) { Text(stringResource(WebRes.string.choose_city)) }
         if (picking) {
             var query by remember { mutableStateOf("") }
             val cities = remember(query) {
-                citiesStore.values.filter { it.key != "CUSTOM" && (query in it.fa || it.en.contains(query, true)) }
+                citiesStore.values.filter { it.key != "CUSTOM" && (query in it.fa || it.en.contains(query, true) ||
+                    query in it.localizedName(state.language)) }
             }
             AlertDialog(
                 onDismissRequest = { picking = false },
-                title = { TextField(query, { query = it }, singleLine = true, label = { Text("جستجوی شهر") }) },
+                title = { TextField(query, { query = it }, singleLine = true, label = { Text(stringResource(WebRes.string.search_city)) }) },
                 text = {
                     LazyColumn {
                         items(cities) { city ->
-                            Text(city.fa + "، " + city.countryFa, Modifier.fillMaxWidth().clickable {
+                            val country = when (state.language) {
+                                "fa" -> city.countryFa
+                                "ar" -> city.countryAr
+                                "ckb" -> city.countryCkb
+                                else -> city.countryEn
+                            }.ifBlank { city.countryEn }
+                            Text(city.localizedName(state.language) + spacedComma + country, Modifier.fillMaxWidth().clickable {
                                 fields[0] = city.coordinates.latitude.toString()
                                 fields[1] = city.coordinates.longitude.toString()
                                 if (city.countryCode == "ir") fields[2] = "3.5"
@@ -250,11 +275,15 @@ private fun LocationSettings(state: CalendarState) {
         state.hanafi = it
         localStorage.setItem("hanafi", it.toString())
     }
+    val sunset = stringResource(Res.string.sunset)
+    val sunrise = stringResource(Res.string.sunrise)
+    val maghrib = stringResource(Res.string.maghrib)
+    val fajr = stringResource(Res.string.prayer_athan, stringResource(Res.string.fajr))
     Choice(stringResource(Res.string.midnight), state.midnight, mapOf(
-        MidnightMethod.MidSunsetToSunrise to "غروب تا طلوع",
-        MidnightMethod.MidSunsetToFajr to "غروب تا اذان صبح",
-        MidnightMethod.MidMaghribToSunrise to "مغرب تا طلوع",
-        MidnightMethod.MidMaghribToFajr to "مغرب تا اذان صبح",
+        MidnightMethod.MidSunsetToSunrise to "$sunset – $sunrise",
+        MidnightMethod.MidSunsetToFajr to "$sunset – $fajr",
+        MidnightMethod.MidMaghribToSunrise to "$maghrib – $sunrise",
+        MidnightMethod.MidMaghribToFajr to "$maghrib – $fajr",
     ).filterKeys { state.method.isJafari || !it.isJafariOnly }) {
         state.midnight = it
         localStorage.setItem("midnight", it.name)
@@ -271,7 +300,9 @@ internal fun LocationFields(
     val values = fields.mapIndexed { i, text ->
         numeral.parseDouble(text)?.takeIf { it in -limits[i]..limits[i] }
     }
-    listOf("عرض جغرافیایی", "طول جغرافیایی", "اختلاف ساعت با UTC").forEachIndexed { index, label ->
+    listOf(
+        stringResource(Res.string.latitude), stringResource(Res.string.longitude), stringResource(WebRes.string.utc_offset),
+    ).forEachIndexed { index, label ->
         OutlinedTextField(fields[index], { fields[index] = it }, Modifier.fillMaxWidth(),
             label = { Text(label) }, isError = values[index] == null, singleLine = true)
     }
@@ -279,12 +310,12 @@ internal fun LocationFields(
         state.savedLocation = values.filterNotNull()
         state.location.forEachIndexed { i, v -> localStorage.setItem(keys[i], v.toString()) }
         mark?.invoke(state.location[0], state.location[1])
-    }, enabled = null !in values) { Text("ذخیرهٔ موقعیت") }
+    }, enabled = null !in values) { Text(stringResource(WebRes.string.save_location)) }
     if (mark != null) {
         val lat = values[0]
         val lon = values[1]
         TextButton({ if (lat != null && lon != null) mark(lat, lon) }, enabled = lat != null && lon != null) {
-            Text("فقط روی نقشه نشان بده")
+            Text(stringResource(WebRes.string.map_only))
         }
     }
 }

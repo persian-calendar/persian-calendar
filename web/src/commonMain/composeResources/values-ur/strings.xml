@@ -1,0 +1,31 @@
+<resources>
+    <string name="clear">صاف کریں</string>
+    <string name="date_details">تاریخ کی تفصیلات</string>
+    <string name="hour_note">اس گھنٹے کا نوٹ</string>
+    <string name="browser_only">صرف اسی براؤزر میں محفوظ ہوتا ہے</string>
+    <string name="choose_city">شہر منتخب کریں</string>
+    <string name="search_city">شہر تلاش کریں</string>
+    <string name="utc_offset">UTC سے وقت کا فرق</string>
+    <string name="save_location">مقام محفوظ کریں</string>
+    <string name="map_only">صرف نقشے پر دکھائیں</string>
+    <string name="destination">نقشے پر منزل منتخب کریں</string>
+    <string name="layers">نقشے کی تہیں</string>
+    <string name="gps_failed">مقام دستیاب نہیں۔ نقاط درج کریں۔</string>
+    <string name="ruler">تخمینی پیمانہ</string>
+    <string name="enable_sensor">سینسر فعال کریں</string>
+    <string name="no_sensor">سینسر کا ڈیٹا نہیں ہے</string>
+    <string name="denied">سینسر تک رسائی کی اجازت نہیں ملی</string>
+    <string name="leave">رخصت</string>
+    <string name="shift_type">شفٹ کی قسم</string>
+    <string name="no_sun">اس تاریخ کو سورج طلوع یا غروب نہیں ہوتا</string>
+    <string name="abjad">ابجد</string>
+    <string name="entry">داخلہ</string>
+    <string name="exit_time">اخراج</string>
+    <string name="iran_holidays">ایران کی سرکاری تعطیلات</string>
+    <string name="iran_other">ایران کی دیگر تقریبات</string>
+    <string name="ancient">قدیم ایران کے تہوار</string>
+    <string name="international">بین الاقوامی تقریبات</string>
+    <string name="afghan_holidays">افغانستان کی سرکاری تعطیلات</string>
+    <string name="afghan_other">افغانستان کی دیگر تقریبات</string>
+    <string name="web_platform">ویب</string>
+</resources>

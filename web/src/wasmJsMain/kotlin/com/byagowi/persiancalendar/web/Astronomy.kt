@@ -56,7 +56,7 @@ internal fun Long.timeLabel(withSeconds: Boolean = false): String {
 }
 
 internal fun Long.labelWithTime(withSeconds: Boolean = false, calendar: Calendar = Calendar.SHAMSI) =
-    "${timeLabel(withSeconds)}، ${date().label(calendar)}"
+    "${timeLabel(withSeconds)}${spacedComma}${date().label(calendar)}"
 
 @Composable
 fun Astronomy(state: CalendarState) {
@@ -96,7 +96,9 @@ fun Astronomy(state: CalendarState) {
             AstronomyLine(stringResource(Res.string.next_x, title) + ": " + (peak.toMillisecondsSince1970() + offset).labelWithTime())
         }
         val persian = day.toPersianDate()
-        AstronomyLine("نام سال: " + ChineseZodiac.fromPersianCalendar(persian).format(false, true, true))
+        val isPersian = state.language == "fa"
+        val animal = ChineseZodiac.fromPersianCalendar(persian).format(false, isPersian, isPersian)
+        AstronomyLine(stringResource(Res.string.year_name) + stringResource(Res.string.spaced_colon) + animal)
         val instants = remember(persian.year) {
             val year = Jdn(PersianDate(persian.year, 1, 1)).toCivilDate().year
             val current = seasons(year)
@@ -130,9 +132,9 @@ fun Astronomy(state: CalendarState) {
         Text(local.labelWithTime(), Modifier.fillMaxWidth().clickable { state.picking = true }, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            AppIconButton(keyboardArrowLeftIcon, "روز قبل") { time.longValue -= dayMillis }
+            AppIconButton(keyboardArrowLeftIcon, stringResource(Res.string.previous_x, stringResource(Res.string.day))) { time.longValue -= dayMillis }
             AstronomyTimeSlider(time)
-            AppIconButton(keyboardArrowRightIcon, "روز بعد") { time.longValue += dayMillis }
+            AppIconButton(keyboardArrowRightIcon, stringResource(Res.string.next_x, stringResource(Res.string.day))) { time.longValue += dayMillis }
         }
     }
     Panel(Modifier.fillMaxSize()) {

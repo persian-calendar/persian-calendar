@@ -24,6 +24,7 @@ is running. Set `$env:BROWSER_CHANNEL = "msedge"` to use installed Edge.
 The interface defaults to Persian. Choose a language in Settings under Interface and
 Calendar. The choice is saved in this browser. The web app overrides
 `navigator.languages` for the page so Compose uses the shared translations.
+Event titles remain in their source language. Notes and saved shift names retain the text you entered.
 Use the arrow keys to select days and Page Up or Page Down to change months.
 W, M, Y and A open the week, month, year and schedule views. The calendar menu
 also includes date selection, work shifts, week numbers and a secondary calendar.

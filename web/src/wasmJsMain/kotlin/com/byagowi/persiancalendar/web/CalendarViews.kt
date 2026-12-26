@@ -107,11 +107,17 @@ internal fun CalendarViews(state: CalendarState) {
                 else -> reset(state.current)
             }
         }
+        val unit = stringResource(when {
+            isYear -> Res.string.year
+            isMonth -> Res.string.month
+            singleDay -> Res.string.day
+            else -> Res.string.week
+        })
         when {
             isWeek -> {
                 if (!tall) {
-                    AppIconButton(keyboardArrowLeftIcon, "قبلی") { state.selected -= if (singleDay) 1 else 7 }
-                    AppIconButton(keyboardArrowRightIcon, "بعدی") { state.selected += if (singleDay) 1 else 7 }
+                    AppIconButton(keyboardArrowLeftIcon, stringResource(Res.string.previous_x, unit)) { state.selected -= if (singleDay) 1 else 7 }
+                    AppIconButton(keyboardArrowRightIcon, stringResource(Res.string.next_x, unit)) { state.selected += if (singleDay) 1 else 7 }
                 }
                 AppIconButton(
                     if (singleDay) calendarViewWeekIcon else calendarViewDayIcon,
@@ -119,8 +125,8 @@ internal fun CalendarViews(state: CalendarState) {
                 ) { singleDay = !singleDay }
             }
             isMonth || isYear -> {
-                AppIconButton(keyboardArrowDownIcon, "بعدی") { jump(index + 1) }
-                AppIconButton(keyboardArrowUpIcon, "قبلی") { jump(index - 1) }
+                AppIconButton(keyboardArrowDownIcon, stringResource(Res.string.next_x, unit)) { jump(index + 1) }
+                AppIconButton(keyboardArrowUpIcon, stringResource(Res.string.previous_x, unit)) { jump(index - 1) }
             }
             else -> OverflowMenu { dismiss ->
                 AppDropdownMenuItem({ Text(stringResource(Res.string.select_date)) }) {
@@ -270,7 +276,9 @@ internal fun CalendarState.EventCards(day: Jdn, events: List<Entry>, modifier: M
                                     }
                                 },
                             ) {
-                                val title = event.title.removePrefix("تعطیلی رسمی به مناسبت ")
+                                val title = event.title.removeSurrounding(
+                                    holidayTitle.substringBefore("%1\$s"), holidayTitle.substringAfter("%1\$s"),
+                                )
                                 Text(source.description(title) ?: title, textAlign = TextAlign.Center)
                             }
                         },
@@ -478,7 +486,7 @@ internal fun PrayerDialog(state: CalendarState, close: () -> Unit) {
 @Composable
 private fun PrayerTable(state: CalendarState, first: Jdn, select: (Jdn) -> Unit) {
     val date = first on state.mainCalendar
-    val labels = listOf("روز", "اذان صبح", "طلوع", "ظهر", "عصر", "غروب", "مغرب", "عشاء", "نیمه‌شب")
+    val labels = listOf(stringResource(Res.string.day)) + prayerLabels()
     @Composable
     fun TimesRow(values: List<String>, modifier: Modifier = Modifier) {
         Row(modifier.padding(vertical = 6.dp)) {
