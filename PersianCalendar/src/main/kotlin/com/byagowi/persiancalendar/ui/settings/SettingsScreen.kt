@@ -10,15 +10,12 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.cutoutPath
@@ -37,12 +34,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -56,13 +49,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
@@ -101,13 +91,11 @@ import com.byagowi.persiancalendar.shared.generated.resources.dynamic_icon
 import com.byagowi.persiancalendar.shared.generated.resources.live_wallpaper_settings
 import com.byagowi.persiancalendar.shared.generated.resources.location
 import com.byagowi.persiancalendar.shared.generated.resources.prayer_times_settings_hint
-import com.byagowi.persiancalendar.shared.generated.resources.pref_interface
 import com.byagowi.persiancalendar.shared.generated.resources.pref_notification
 import com.byagowi.persiancalendar.shared.generated.resources.pref_ui
 import com.byagowi.persiancalendar.shared.generated.resources.pref_widget
 import com.byagowi.persiancalendar.shared.generated.resources.screensaver_settings
 import com.byagowi.persiancalendar.shared.generated.resources.settings
-import com.byagowi.persiancalendar.shared.generated.resources.spaced_and
 import com.byagowi.persiancalendar.ui.about.ColorSchemeDemoDialog
 import com.byagowi.persiancalendar.ui.about.ConverterDialog
 import com.byagowi.persiancalendar.ui.about.DynamicColorsDialog
@@ -127,13 +115,7 @@ import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
 import com.byagowi.persiancalendar.ui.common.appTransformable
 import com.byagowi.persiancalendar.ui.icons.material.filled.checkIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.locationOnIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.paletteIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.settingsIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.widgetsIcon
-import com.byagowi.persiancalendar.ui.icons.material.outlined.locationOnOutlinedIcon
-import com.byagowi.persiancalendar.ui.icons.material.outlined.paletteOutlinedIcon
-import com.byagowi.persiancalendar.ui.icons.material.outlined.widgetsOutlinedIcon
 import com.byagowi.persiancalendar.ui.settings.interfacecalendar.CalendarSettings
 import com.byagowi.persiancalendar.ui.settings.interfacecalendar.InterfaceSettings
 import com.byagowi.persiancalendar.ui.settings.locationathan.AthanSettings
@@ -145,7 +127,6 @@ import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetSettings
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.appDialogProperties
 import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
-import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.ui.utils.rememberSeparatingFold
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
@@ -155,7 +136,6 @@ import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.showUnsupportedActionToast
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -264,45 +244,7 @@ fun SharedTransitionScope.SettingsScreen(
                 pagerState = pagerState,
                 selectTab = selectTab,
             ) { Options() } else {
-                PrimaryTabRow(
-                    selectedTabIndex = pagerState.currentPage,
-                    contentColor = LocalContentColor.current,
-                    containerColor = Color.Transparent,
-                    divider = {},
-                    indicator = {
-                        TabRowDefaults.PrimaryIndicator(
-                            Modifier.tabIndicatorOffset(pagerState.currentPage),
-                            width = if (isLandscape()) 92.dp else 64.dp,
-                            color = LocalContentColor.current.copy(alpha = AppBlendAlpha),
-                        )
-                    },
-                ) {
-                    SettingsTab.entries.forEachIndexed { index, tab ->
-                        val tabModifier = Modifier.clip(MaterialTheme.shapes.large)
-                        val isSelected = pagerState.currentPage == index
-                        fun onClick() {
-                            selectTab(index)
-                        }
-                        if (isLandscape()) Tab(
-                            text = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    tab.Icon(isSelected)
-                                    Spacer(Modifier.width(8.dp))
-                                    tab.Title()
-                                }
-                            },
-                            modifier = tabModifier,
-                            selected = isSelected,
-                            onClick = ::onClick,
-                        ) else Tab(
-                            icon = { tab.Icon(isSelected) },
-                            text = { tab.Title() },
-                            modifier = tabModifier,
-                            selected = isSelected,
-                            onClick = ::onClick,
-                        )
-                    }
-                }
+                SettingsTabs(SettingsTab.categories, pagerState.currentPage, isLandscape(), selectTab)
                 Options()
             }
         }
@@ -310,10 +252,7 @@ fun SharedTransitionScope.SettingsScreen(
 }
 
 enum class SettingsTab(
-    private val outlinedIcon: ImageVector,
-    private val filledIcon: ImageVector,
-    private val firstTitle: StringResource,
-    private val secondTitle: StringResource,
+    private val category: SettingsCategory,
     val content: LazyListScope.(
         listState: LazyListState,
         disableStickyHeader: Boolean,
@@ -324,10 +263,7 @@ enum class SettingsTab(
     ) -> Unit,
 ) {
     InterfaceCalendar(
-        outlinedIcon = paletteOutlinedIcon,
-        filledIcon = paletteIcon,
-        firstTitle = Res.string.pref_interface,
-        secondTitle = Res.string.calendar,
+        SettingsCategory.InterfaceCalendar,
         content = { listState, disableStickyHeader, destination, destinationItem, _, deviceEventsCache ->
             settingsSection(
                 canScrollBackward = listState.canScrollBackward,
@@ -342,10 +278,7 @@ enum class SettingsTab(
         },
     ),
     WidgetNotification(
-        outlinedIcon = widgetsOutlinedIcon,
-        filledIcon = widgetsIcon,
-        firstTitle = Res.string.pref_notification,
-        secondTitle = Res.string.pref_widget,
+        SettingsCategory.WidgetNotification,
         content = { listState, disableStickyHeader, _, _, _, _ ->
             settingsSection(
                 canScrollBackward = listState.canScrollBackward,
@@ -360,10 +293,7 @@ enum class SettingsTab(
         },
     ),
     LocationAthan(
-        outlinedIcon = locationOnOutlinedIcon,
-        filledIcon = locationOnIcon,
-        firstTitle = Res.string.location,
-        secondTitle = Res.string.athan,
+        SettingsCategory.LocationAthan,
         content = { listState, disableStickyHeader, destination, _, navigateToMap, _ ->
             settingsSection(
                 canScrollBackward = listState.canScrollBackward,
@@ -384,22 +314,8 @@ enum class SettingsTab(
         },
     );
 
-    @Composable
-    fun Title(modifier: Modifier = Modifier) {
-        Text(
-            stringResource(firstTitle) + stringResource(Res.string.spaced_and) + stringResource(
-                secondTitle,
-            ),
-            modifier = modifier,
-        )
-    }
-
-    @Composable
-    fun Icon(isSelected: Boolean, modifier: Modifier = Modifier) {
-        Crossfade(
-            targetState = isSelected,
-            modifier = modifier,
-        ) { Icon(if (it) filledIcon else outlinedIcon, contentDescription = null) }
+    companion object {
+        internal val categories = entries.map { it.category }
     }
 }
 

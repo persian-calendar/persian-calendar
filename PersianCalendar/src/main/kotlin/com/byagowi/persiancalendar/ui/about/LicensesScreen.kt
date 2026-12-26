@@ -1,70 +1,41 @@
 package com.byagowi.persiancalendar.ui.about
 
 import android.os.Build
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.byagowi.persiancalendar.generated.credits
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.about_license_title
-import com.byagowi.persiancalendar.ui.common.ExpandArrow
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.ScrollShadow
-import com.byagowi.persiancalendar.ui.icons.material.filled.infoIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.motorcycleIcon
 import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
-import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -85,7 +56,9 @@ fun SharedTransitionScope.LicensesScreen(
     ) { paddingValues ->
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             ScreenSurface(Modifier.padding(top = paddingValues.calculateTopPadding())) {
-                Licenses()
+                val listState = rememberLazyListState()
+                LicenseList(listState)
+                ScrollShadow(listState)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -117,127 +90,7 @@ private fun Sidebar(modifier: Modifier = Modifier) {
     var showPeriodicTableDialog by rememberSaveable { mutableStateOf(false) }
     if (showPeriodicTableDialog) PeriodicTableDialog { showPeriodicTableDialog = false }
 
-    var selectedItem by rememberSaveable { mutableIntStateOf(0) }
-    NavigationRail(
-        modifier,
-        windowInsets = WindowInsets(),
-        containerColor = Color.Transparent,
-    ) {
-        listOf<Triple<String, @Composable () -> Unit, () -> Unit>>(
-            Triple(
-                first = "GPLv3",
-                second = { Icon(imageVector = infoIcon, contentDescription = "License") },
-            ) { showPeriodicTableDialog = true },
-            Triple(
-                first = KotlinVersion.CURRENT.toString(),
-                second = { Text("Kotlin", style = MaterialTheme.typography.bodySmall) },
-            ) { showPeriodicTableDialog = true },
-            Triple(
-                first = "API ${Build.VERSION.SDK_INT}",
-                second = {
-                    Icon(
-                        imageVector = motorcycleIcon,
-                        contentDescription = "API",
-                    )
-                },
-            ) { showPeriodicTableDialog = true },
-        ).forEachIndexed { i, [title, icon, action] ->
-            val clickHandler = createEasterEggClickHandler(action)
-            NavigationRailItem(
-                selected = selectedItem == i,
-                onClick = {
-                    selectedItem = i
-                    clickHandler()
-                },
-                icon = icon,
-                label = { Text(title) },
-            )
-        }
+    LicenseSidebar("API ${Build.VERSION.SDK_INT}", modifier) {
+        createEasterEggClickHandler { showPeriodicTableDialog = true }
     }
-}
-
-@Composable
-private fun BoxScope.Licenses() {
-    val sections = remember {
-        credits.split(Regex("^-{4}$", RegexOption.MULTILINE)).map {
-            val lines = it.trim().lines()
-            val parts = lines.first().split(" - ")
-            Triple(parts[0], parts.getOrNull(1), lines.drop(1).joinToString("\n").trim())
-        }
-    }
-    var expandedItem by rememberSaveable { mutableIntStateOf(-1) }
-    val listState = rememberLazyListState()
-    val expandArrowSizeModifier = Modifier.size(with(LocalDensity.current) { 24.sp.toDp() })
-    LazyColumn(
-        state = listState,
-        contentPadding = WindowInsets.safeDrawing.only(
-            sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-        ).asPaddingValues(),
-    ) {
-        itemsIndexed(sections) { i, [title, license, text] ->
-            if (i > 0) HorizontalDivider(
-                modifier = Modifier.padding(start = 16.dp, end = 88.dp),
-                color = MaterialTheme.colorScheme.outline.copy(alpha = .5f),
-            )
-            val verticalPadding by animateDpAsState(
-                if (expandedItem == i) 6.dp else 4.dp,
-                animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
-            )
-            Column(
-                modifier = Modifier
-                    .toggleable(i == expandedItem) {
-                        expandedItem = if (it) i else -1
-                    }
-                    .padding(
-                        start = 16.dp,
-                        end = 88.dp,
-                        top = verticalPadding + if (i == 0) 12.dp else 0.dp,
-                        bottom = verticalPadding,
-                    )
-                    .fillMaxWidth()
-                    .animateContentSize(appContentSizeAnimationSpec),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    ExpandArrow(
-                        isExpanded = expandedItem == i,
-                        tint = MaterialTheme.colorScheme.primary,
-                        contentDescription = null,
-                        isLineStart = true,
-                        modifier = expandArrowSizeModifier,
-                    )
-                    Text(
-                        title,
-                        modifier = Modifier.align(alignment = Alignment.CenterVertically),
-                        maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(
-                            minFontSize = 11.sp,
-                            maxFontSize = LocalTextStyle.current.fontSize,
-                        ),
-                    )
-                    if (license != null) Text(
-                        // Maybe linkify them just like https://stackoverflow.com/q/66130513
-                        //  Linkify.addLinks(it, Linkify.WEB_URLS or Linkify.EMAIL_ADDRESSES)
-                        license,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .background(
-                                MaterialTheme.colorScheme.secondaryContainer,
-                                MaterialTheme.shapes.extraSmall,
-                            )
-                            .align(alignment = Alignment.CenterVertically)
-                            .padding(horizontal = 4.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                }
-                AnimatedVisibility(visible = expandedItem == i) {
-                    SelectionContainer { Text(text) }
-                }
-            }
-        }
-    }
-    ScrollShadow(listState)
 }

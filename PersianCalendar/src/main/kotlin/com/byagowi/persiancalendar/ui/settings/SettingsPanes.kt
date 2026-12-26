@@ -1,22 +1,15 @@
 package com.byagowi.persiancalendar.ui.settings
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -45,28 +38,7 @@ internal fun SettingsPanes(
         entryProvider = { pane ->
             NavEntry(pane) {
                 when (pane) {
-                    Pane.Categories -> Column(
-                        Modifier
-                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 12.dp),
-                    ) {
-                        val colors = NavigationDrawerItemDefaults.colors(
-                            unselectedTextColor = LocalContentColor.current,
-                            unselectedIconColor = LocalContentColor.current,
-                        )
-                        SettingsTab.entries.forEachIndexed { index, tab ->
-                            val selected = pagerState.currentPage == index
-                            NavigationDrawerItem(
-                                label = { tab.Title() },
-                                icon = { tab.Icon(selected) },
-                                selected = selected,
-                                colors = colors,
-                                onClick = { selectTab(index) },
-                            )
-                        }
-                    }
-
+                    Pane.Categories -> SettingsCategories(SettingsTab.categories, pagerState.currentPage, selectTab)
                     Pane.Options -> content()
                 }
             }

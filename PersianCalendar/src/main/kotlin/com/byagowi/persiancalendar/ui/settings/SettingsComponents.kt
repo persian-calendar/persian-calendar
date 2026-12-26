@@ -19,7 +19,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,7 +48,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.core.graphics.toColorInt
@@ -70,7 +68,6 @@ import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.appSliderColor
 import com.byagowi.persiancalendar.ui.theme.appSwitchColors
-import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.ui.utils.SettingsHorizontalPaddingItem
 import com.byagowi.persiancalendar.ui.utils.SettingsItemHeight
 import com.byagowi.persiancalendar.ui.utils.highlightItem
@@ -90,7 +87,7 @@ fun LazyListScope.settingsSection(
     content: @Composable () -> Unit,
 ) {
     if (disableStickyHeader) item {
-        SettingsSectionLayout(title = title, subtitle = subtitle)
+        SettingsSectionLayout(title = title, subtitle = subtitle())
     } else stickyHeader {
         Box(
             if (canScrollBackward) Modifier.background(
@@ -101,53 +98,12 @@ fun LazyListScope.settingsSection(
                     1f to Color.Transparent,
                 ),
             ) else Modifier,
-        ) { SettingsSectionLayout(title = title, subtitle = subtitle) }
+        ) { SettingsSectionLayout(title = title, subtitle = subtitle()) }
     }
     item { content() }
 }
 
 @Suppress("ComposableLambdaParameterNaming")
-@Composable
-fun SettingsSectionLayout(
-    title: StringResource,
-    modifier: Modifier = Modifier,
-    subtitle: @Composable () -> String? = { null },
-) {
-    Column(
-        modifier
-            .fillMaxWidth()
-            .padding(start = 24.dp, end = 24.dp, top = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val dividerColor by animateColor(MaterialTheme.colorScheme.outlineVariant)
-            HorizontalDivider(color = dividerColor, modifier = Modifier.weight(1f))
-            AnimatedContent(
-                targetState = stringResource(title),
-                contentAlignment = Alignment.Center,
-                transitionSpec = appCrossfadeSpec,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            ) { state ->
-                Text(
-                    state,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = animateColor(MaterialTheme.colorScheme.primary).value,
-                )
-            }
-            HorizontalDivider(color = dividerColor, modifier = Modifier.weight(1f))
-        }
-        val subtitle = subtitle()
-        AnimatedVisibility(visible = subtitle != null) {
-            Text(
-                subtitle.orEmpty(),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.alpha(AppBlendAlpha),
-            )
-        }
-    }
-}
-
 @Composable
 fun SettingsClickable(
     title: String,
@@ -168,8 +124,6 @@ fun SettingsClickable(
 }
 
 // 52dp is switch's width, widget is what was called in androidx.preference
-private const val widgetSize = 52f
-
 @Composable
 fun SettingsColor(
     key: String,
@@ -367,56 +321,6 @@ fun SettingsHelp(
             )
         },
     )
-}
-
-@Composable
-fun SettingsLayout(
-    title: String,
-    summary: String?,
-    modifier: Modifier = Modifier,
-    extraWidget: (@Composable () -> Unit)? = null,
-    widget: (@Composable () -> Unit)? = null,
-) {
-    Box(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp),
-    ) {
-        val endPadding =
-            16 + (if (widget != null) widgetSize + 16f else 0f) + (if (extraWidget != null) widgetSize + 8f else 0f)
-        Column(
-            Modifier
-                .align(alignment = Alignment.CenterStart)
-                .padding(top = 16.dp, bottom = 16.dp, start = 16.dp, end = endPadding.dp),
-        ) {
-            AnimatedContent(title, transitionSpec = appCrossfadeSpec) { state ->
-                Text(state, style = MaterialTheme.typography.bodyLarge)
-            }
-            if (summary != null) {
-                AnimatedContent(summary, transitionSpec = appCrossfadeSpec) { state ->
-                    Text(
-                        state,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.alpha(AppBlendAlpha),
-                    )
-                }
-            }
-        }
-        Box(
-            modifier = Modifier
-                .align(alignment = Alignment.CenterEnd)
-                .padding(end = 16.dp)
-                .size(widgetSize.dp),
-            contentAlignment = Alignment.Center,
-        ) { if (widget != null) widget() }
-        if (extraWidget != null) Box(
-            Modifier
-                .align(alignment = Alignment.CenterEnd)
-                .padding(end = (widgetSize + 16 + 8f).dp)
-                .size(widgetSize.dp),
-            contentAlignment = Alignment.Center,
-        ) { extraWidget() }
-    }
 }
 
 @Composable

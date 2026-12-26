@@ -1,0 +1,169 @@
+package com.byagowi.persiancalendar.ui.settings
+
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.athan
+import com.byagowi.persiancalendar.shared.generated.resources.calendar
+import com.byagowi.persiancalendar.shared.generated.resources.location
+import com.byagowi.persiancalendar.shared.generated.resources.pref_interface
+import com.byagowi.persiancalendar.shared.generated.resources.pref_notification
+import com.byagowi.persiancalendar.shared.generated.resources.pref_widget
+import com.byagowi.persiancalendar.shared.generated.resources.spaced_and
+import com.byagowi.persiancalendar.ui.icons.material.filled.locationOnIcon
+import com.byagowi.persiancalendar.ui.icons.material.filled.paletteIcon
+import com.byagowi.persiancalendar.ui.icons.material.filled.widgetsIcon
+import com.byagowi.persiancalendar.ui.icons.material.outlined.locationOnOutlinedIcon
+import com.byagowi.persiancalendar.ui.icons.material.outlined.paletteOutlinedIcon
+import com.byagowi.persiancalendar.ui.icons.material.outlined.widgetsOutlinedIcon
+import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+enum class SettingsCategory(
+    private val outlinedIcon: ImageVector,
+    private val filledIcon: ImageVector,
+    private val firstTitle: StringResource,
+    private val secondTitle: StringResource,
+) {
+    InterfaceCalendar(
+        outlinedIcon = paletteOutlinedIcon,
+        filledIcon = paletteIcon,
+        firstTitle = Res.string.pref_interface,
+        secondTitle = Res.string.calendar,
+    ),
+    WidgetNotification(
+        outlinedIcon = widgetsOutlinedIcon,
+        filledIcon = widgetsIcon,
+        firstTitle = Res.string.pref_notification,
+        secondTitle = Res.string.pref_widget,
+    ),
+    LocationAthan(
+        outlinedIcon = locationOnOutlinedIcon,
+        filledIcon = locationOnIcon,
+        firstTitle = Res.string.location,
+        secondTitle = Res.string.athan,
+    );
+
+    @Composable
+    fun Title(modifier: Modifier = Modifier) {
+        Text(
+            stringResource(firstTitle) + stringResource(Res.string.spaced_and) + stringResource(
+                secondTitle,
+            ),
+            modifier = modifier,
+        )
+    }
+
+    @Composable
+    fun Icon(isSelected: Boolean, modifier: Modifier = Modifier) {
+        Crossfade(
+            targetState = isSelected,
+            modifier = modifier,
+        ) { Icon(if (it) filledIcon else outlinedIcon, contentDescription = null) }
+    }
+}
+
+@Composable
+fun SettingsCategories(
+    categories: List<SettingsCategory>,
+    selectedIndex: Int,
+    selectTab: (Int) -> Unit,
+) {
+    Column(
+        Modifier
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp),
+    ) {
+        val colors = NavigationDrawerItemDefaults.colors(
+            unselectedTextColor = LocalContentColor.current,
+            unselectedIconColor = LocalContentColor.current,
+        )
+        categories.forEachIndexed { index, tab ->
+            val selected = selectedIndex == index
+            NavigationDrawerItem(
+                label = { tab.Title() },
+                icon = { tab.Icon(selected) },
+                selected = selected,
+                colors = colors,
+                onClick = { selectTab(index) },
+            )
+        }
+    }
+}
+
+@Composable
+fun SettingsTabs(
+    categories: List<SettingsCategory>,
+    selectedIndex: Int,
+    landscape: Boolean,
+    selectTab: (Int) -> Unit,
+) {
+    PrimaryTabRow(
+        selectedTabIndex = selectedIndex,
+        contentColor = LocalContentColor.current,
+        containerColor = Color.Transparent,
+        divider = {},
+        indicator = {
+            TabRowDefaults.PrimaryIndicator(
+                Modifier.tabIndicatorOffset(selectedIndex),
+                width = if (landscape) 92.dp else 64.dp,
+                color = LocalContentColor.current.copy(alpha = AppBlendAlpha),
+            )
+        },
+    ) {
+        categories.forEachIndexed { index, tab ->
+            val tabModifier = Modifier.clip(MaterialTheme.shapes.large)
+            val isSelected = selectedIndex == index
+            fun onClick() {
+                selectTab(index)
+            }
+            if (landscape) Tab(
+                text = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        tab.Icon(isSelected)
+                        Spacer(Modifier.width(8.dp))
+                        tab.Title()
+                    }
+                },
+                modifier = tabModifier,
+                selected = isSelected,
+                onClick = ::onClick,
+            ) else Tab(
+                icon = { tab.Icon(isSelected) },
+                text = { tab.Title() },
+                modifier = tabModifier,
+                selected = isSelected,
+                onClick = ::onClick,
+            )
+        }
+    }
+}
