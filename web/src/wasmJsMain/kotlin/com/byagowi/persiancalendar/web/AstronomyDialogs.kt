@@ -1,0 +1,168 @@
+package com.byagowi.persiancalendar.web
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.shared.generated.resources.*
+import com.byagowi.persiancalendar.ui.astronomy.*
+import com.byagowi.persiancalendar.ui.common.AppIconButton
+import com.byagowi.persiancalendar.ui.common.OverflowMenu
+import com.byagowi.persiancalendar.ui.icons.material.filled.*
+import io.github.cosinekitty.astronomy.*
+import io.github.persiancalendar.calendar.PersianDate
+import io.github.persiancalendar.praytimes.Coordinates
+import org.jetbrains.compose.resources.stringResource
+import kotlin.math.*
+
+@Composable
+fun AstronomyActions(state: CalendarState) {
+    if (state.astronomyMode == AstronomyMode.EARTH) {
+        Text(stringResource(Res.string.tropical), Modifier.padding(horizontal = 8.dp))
+        Switch(state.tropical, { state.tropical = it })
+    }
+    OverflowMenu { close ->
+        AstronomyMenuItems(state.savedLocation != null, "، ") { action ->
+            close()
+            when (action) {
+                SkyAction.DatePicker -> state.picking = true
+                SkyAction.Map -> state.openPage("map")
+                else -> state.astronomyAction = action
+            }
+        }
+    }
+}
+
+@Composable
+fun CalendarZodiac(state: CalendarState) {
+    val date = state.selected.toPersianDate()
+    val sign = Zodiac.fromPersianCalendar(date)
+    val inScorpio = remember(state.selected, state.location, state.scorpio) {
+        val noon = (state.selected.value - epoch) * dayMillis + ((12 - state.location[2]) * 3600000).toLong()
+        state.scorpio && eclipticGeoMoon(Time.fromMillisecondsSince1970(noon)).lon in Zodiac.scorpioRange
+    }
+    Text(sign.symbol + " " + sign.shortTitle + "، " + ChineseZodiac.fromPersianCalendar(date).format(false, true, true))
+    if (inScorpio) Text(stringResource(Res.string.moon_in_scorpio))
+}
+
+@Composable
+fun SkyDialog(action: SkyAction, state: CalendarState, millis: Long, offset: Long, dismiss: () -> Unit) {
+    val day = state.selected
+    val time = Time.fromMillisecondsSince1970(millis)
+    val local = millis + offset
+    val (lat, lon) = state.location
+    Dialog(dismiss, DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.padding(12.dp).widthIn(max = 600.dp),
+            shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                val yearly = action == SkyAction.YearHoroscope || action == SkyAction.MoonInScorpio
+                val initial = if (action == SkyAction.MoonInScorpio) (day on state.mainCalendar).year else day.toPersianDate().year
+                var year by remember { mutableIntStateOf(initial) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(action.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    if (yearly) {
+                        AppIconButton(keyboardArrowRightIcon, "سال قبل") { year-- }
+                        TextButton({ year = initial }) { Text(year.num()) }
+                        AppIconButton(keyboardArrowLeftIcon, "سال بعد") { year++ }
+                    }
+                    TextButton(dismiss) { Text(stringResource(Res.string.close)) }
+                }
+                Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (!yearly) Text(local.labelWithTime(), Modifier.padding(bottom = 8.dp))
+                    when (action) {
+                        SkyAction.Horoscope -> {
+                            PlanetDistances(time, numeral, true)
+                            if (state.savedLocation != null && abs(lat) <= 66) {
+                                HorizontalDivider()
+                                Chart(time, Coordinates(lat, lon, 0.0), false)
+                            }
+                        }
+                        SkyAction.YearHoroscope -> YearChart(year)
+                        SkyAction.MoonInScorpio -> Scorpio(state, year, offset)
+                        SkyAction.PlanetaryHours -> {
+                            val rows = planetaryHours(day, local.mod(dayMillis) / 3600000.0,
+                                day == state.current, state::timesAt)
+                            if (rows.isEmpty()) Text("طلوع یا غروب در این تاریخ رخ نمی‌دهد")
+                            PlanetaryHoursTable(rows, ::hourLabel)
+                        }
+                        SkyAction.DatePicker, SkyAction.Map -> Unit
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Chart(time: Time, coordinates: Coordinates, abjad: Boolean) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val width = maxWidth.coerceAtLeast(420.dp)
+        val font = (width.value / 44).coerceIn(10f, 14f)
+        ProvideTextStyle(LocalTextStyle.current.copy(fontSize = font.sp, lineHeight = (font * 1.3f).sp)) {
+            Box(Modifier.horizontalScroll(rememberScrollState())) {
+                AscendantZodiac(numeral, time, coordinates, abjad, Modifier.width(width))
+            }
+        }
+    }
+}
+
+@Composable
+private fun YearChart(year: Int) {
+    val date = PersianDate(year, 1, 1)
+    val equinox = remember(year) { seasons(Jdn(date).toCivilDate().year).marchEquinox }
+    var abjad by remember { mutableStateOf(false) }
+    Text(ChineseZodiac.fromPersianCalendar(date).formatForHoroscope(true))
+    Text("تهران، " + (equinox.toMillisecondsSince1970() + 12600000L).labelWithTime(true))
+    FilterChip(abjad, { abjad = !abjad }, label = { Text("ابجد") })
+    Chart(equinox, Coordinates(35.6892, 51.389, 0.0), abjad)
+}
+
+@Composable
+private fun Scorpio(state: CalendarState, year: Int, offset: Long) {
+    var sign by remember { mutableStateOf(true) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(sign, { sign = true }, label = { Text(stringResource(Res.string.zodiac_sign)) })
+        FilterChip(!sign, { sign = false }, label = { Text(stringResource(Res.string.constellation)) })
+    }
+    val intervals = remember(year, sign, offset, state.mainCalendar) {
+        val (start, end) = if (sign) Zodiac.SCORPIO.tropicalRange else Zodiac.SCORPIO.iauRange
+        fun newYear(y: Int) = Time.fromMillisecondsSince1970((Jdn(state.mainCalendar, y, 1, 1).value - epoch) * dayMillis - offset)
+        val first = newYear(year)
+        val last = newYear(year + 1)
+        fun crossing(t: Time, degrees: Double, days: Double) = search(t, t.addDays(days), 1.0) {
+            (eclipticGeoMoon(it).lon - degrees + 180).mod(360.0) - 180
+        }
+        buildList {
+            var t = first.addDays(-4.0)
+            while (t.ut < last.ut) {
+                val entry = crossing(t, start, 1.0)
+                if (entry != null && entry.ut < last.ut) {
+                    val exit = crossing(entry, end, 4.0)
+                    if (exit != null && exit.ut >= first.ut) add(entry to exit)
+                }
+                t = t.addDays(1.0)
+            }
+        }
+    }
+    Row(Modifier.fillMaxWidth()) {
+        Text("ورود", Modifier.weight(1f))
+        Text("خروج", Modifier.weight(1f))
+    }
+    intervals.forEach { (entry, exit) ->
+        HorizontalDivider()
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            listOf(entry, exit).forEach {
+                Text((it.toMillisecondsSince1970() + offset).labelWithTime(calendar = state.mainCalendar), Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
