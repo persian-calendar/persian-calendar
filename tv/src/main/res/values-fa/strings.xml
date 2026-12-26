@@ -3,6 +3,8 @@
     <string name="tv_main_calendar">تقویم اصلی</string>
     <string name="tv_holidays">تعطیلات ایران</string>
     <string name="tv_other_events">دیگر رویدادهای ایران</string>
+    <string name="tv_no_access">دسترسی داده نشد. می‌توانید بدون آن ادامه دهید.</string>
+    <string name="tv_calendar_access">خواندن رویدادهای دستگاه</string>
     <string name="tv_language_fa">فارسی</string>
     <string name="tv_language_en">English</string>
     <string name="tv_on">روشن</string>

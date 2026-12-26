@@ -3,6 +3,8 @@
     <string name="tv_main_calendar">Main calendar</string>
     <string name="tv_holidays">Iranian holidays</string>
     <string name="tv_other_events">Other Iranian events</string>
+    <string name="tv_no_access">Access was declined. You can continue without it.</string>
+    <string name="tv_calendar_access">Read events on this device</string>
     <string name="tv_language_fa">فارسی</string>
     <string name="tv_language_en">English</string>
     <string name="tv_on">On</string>

@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.TimeZone
 
 class CalendarTest {
     private val nowruz = Jdn(Calendar.SHAMSI, 1405, 1, 1)
@@ -78,6 +79,15 @@ class CalendarTest {
         val next = moveDate(eclipse, Calendar.SHAMSI, 12)
         assertTrue(iranEvents(eclipse, eclipse, true, true, true).matching("خورشیدگرفتگی").isNotEmpty())
         assertTrue(iranEvents(next, next, true, true, true).matching("خورشیدگرفتگی").isEmpty())
+    }
+
+    @Test
+    fun allDayEventsUseUtcAndTimedEventsUseTheSelectedTimeZone() {
+        val zone = TimeZone.getTimeZone("America/Los_Angeles")
+        val epoch = Jdn(Calendar.GREGORIAN, 1970, 1, 1)
+        assertEquals(epoch, eventDay(0L, true, zone))
+        assertEquals(epoch - 1, eventDay(0L, false, zone))
+        assertEquals(epoch - 1, eventDay(-1L, true, zone))
     }
 
     @Test
