@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_main_calendar">تقویم اصلی</string>
+    <string name="tv_holidays">تعطیلات ایران</string>
+    <string name="tv_other_events">دیگر رویدادهای ایران</string>
+    <string name="tv_language_fa">فارسی</string>
+    <string name="tv_language_en">English</string>
+    <string name="tv_on">روشن</string>
+    <string name="tv_off">خاموش</string>
+    <string name="tv_date_jump">سال</string>
+</resources>
