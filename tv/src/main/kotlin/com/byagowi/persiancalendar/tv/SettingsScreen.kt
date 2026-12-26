@@ -25,12 +25,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.entities.WeekDay
-import com.byagowi.persiancalendar.ui.utils.appStringResource
 import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import io.github.persiancalendar.praytimes.MidnightMethod
 import com.byagowi.persiancalendar.shared.R as SharedR
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {
@@ -60,7 +60,7 @@ internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {
                 TvTitle(stringResource(SharedR.string.calendar))
                 Choice(
                     stringResource(R.string.tv_main_calendar), state.calendars, state.calendar,
-                    label = { appStringResource(it.title) },
+                    label = { stringResource(it.title) },
                 ) { state.setCalendars(main = it) }
                 Choice(
                     stringResource(SharedR.string.week_start), WeekDay.entries, state.weekStart,
@@ -81,7 +81,7 @@ internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {
                 TvTitle(stringResource(R.string.tv_prayers))
                 Choice(
                     stringResource(SharedR.string.pray_methods), CalculationMethod.entries, state.method,
-                    label = { appStringResource(it.titleStringRes) },
+                    label = { stringResource(it.titleStringRes) },
                 ) { state.setPrayers(calculation = it) }
                 if (!state.method.isJafari) {
                     Toggle(stringResource(SharedR.string.asr_hanafi_juristic), state.hanafi) {
@@ -90,7 +90,7 @@ internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {
                 }
                 Choice(
                     stringResource(SharedR.string.high_latitudes_method), HighLatitudesMethod.entries, state.highLatitudes,
-                    label = { appStringResource(it.titleStringRes) },
+                    label = { stringResource(it.titleStringRes) },
                 ) { state.setPrayers(high = it) }
                 Choice(
                     stringResource(SharedR.string.midnight), MidnightMethod.entries.filter { state.method.isJafari || !it.isJafariOnly }, state.midnight,

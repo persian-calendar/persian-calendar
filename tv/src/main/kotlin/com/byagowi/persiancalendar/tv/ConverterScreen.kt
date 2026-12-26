@@ -22,9 +22,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
-import com.byagowi.persiancalendar.ui.utils.appStringResource
 import com.byagowi.persiancalendar.shared.R as SharedR
 import kotlin.math.abs
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ConverterScreen(state: TvState, focusRequester: FocusRequester) {
@@ -34,7 +34,7 @@ internal fun ConverterScreen(state: TvState, focusRequester: FocusRequester) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ConverterScreenMode.entries.forEach { item ->
                 TvAction(
-                    appStringResource(item.titleRes),
+                    stringResource(item.titleRes),
                     if (mode == item) Modifier.weight(1f).focusRequester(focusRequester)
                     else Modifier.weight(1f),
                     selected = item == mode,
@@ -64,7 +64,7 @@ private fun ConvertDate(state: TvState) {
         TvTitle(state.weekday(state.selected))
         state.calendars.forEach { calendar ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TvText(appStringResource(calendar.title), Modifier.weight(1f))
+                TvText(stringResource(calendar.title), Modifier.weight(1f))
                 TvDateAction(state, state.selected, Modifier.weight(1.3f), calendar) {
                     state.selected = it
                 }
@@ -83,7 +83,7 @@ private fun DaysDistance(state: TvState) {
         TvTitle(pluralStringResource(SharedR.plurals.days, days, state.format(days)))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             state.calendars.forEach {
-                TvAction(appStringResource(it.shortTitle), Modifier.weight(1f), selected = calendar == it) {
+                TvAction(stringResource(it.shortTitle), Modifier.weight(1f), selected = calendar == it) {
                     calendar = it
                 }
             }

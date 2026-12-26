@@ -45,13 +45,13 @@ import com.byagowi.persiancalendar.ui.map.MapType
 import com.byagowi.persiancalendar.ui.map.drawWorldMap
 import com.byagowi.persiancalendar.ui.map.mapPoint
 import com.byagowi.persiancalendar.ui.map.worldMapWidth
-import com.byagowi.persiancalendar.ui.utils.appStringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import com.byagowi.persiancalendar.shared.R as Shared
 import kotlin.math.round
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.stringResource
 
 internal val kaaba = EarthPosition(21.422522, 39.826181)
 
@@ -135,7 +135,7 @@ internal fun MapScreen(state: TvState, focusRequester: FocusRequester) {
                 map == null -> stringResource(R.string.sky_loading)
                 map?.type != type -> stringResource(R.string.sky_layer_error)
                 type == MapType.NONE -> stringResource(R.string.sky_north_up)
-                else -> appStringResource(type.title) + if (live) "  ·  " + state.time(millis) else ""
+                else -> stringResource(type.title) + if (live) "  ·  " + state.time(millis) else ""
             }
             TvText(status, Modifier.weight(1f), muted = true)
             if (location == null) {
@@ -149,7 +149,7 @@ internal fun MapScreen(state: TvState, focusRequester: FocusRequester) {
             LaunchedEffect(Unit) { current.requestFocus() }
             MapType.entries.forEach { option ->
                 val modifier = if (option == type) Modifier.focusRequester(current) else Modifier
-                TvAction(appStringResource(option.title), modifier.fillMaxWidth(), option == type) {
+                TvAction(stringResource(option.title), modifier.fillMaxWidth(), option == type) {
                     type = option
                     layerOpen = false
                 }
