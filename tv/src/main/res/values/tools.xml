@@ -6,4 +6,14 @@
     <string name="tools_alert_blocked">To receive prayer alerts, allow notifications for Persian Calendar in your TV settings.</string>
     <string name="tools_alert_failed">This TV couldn’t schedule the alert.</string>
     <string name="tools_next_prayer">Next prayer</string>
+    <string name="tools_ending_date">Ending date</string>
+    <string name="tools_expression">Expression</string>
+    <string name="tools_invalid_expression">Check the expression</string>
+    <string name="tools_erase">Delete</string>
+    <string name="tools_clear">Clear</string>
+    <string name="tools_space">Space</string>
+    <string name="tools_now">Now</string>
+    <string name="tools_zone_search">Search time zones</string>
+    <string name="tools_zone_empty">No matching time zones</string>
+    <string name="tools_qr_text">Text or URL</string>
 </resources>

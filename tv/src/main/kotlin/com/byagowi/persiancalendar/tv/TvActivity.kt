@@ -174,6 +174,7 @@ private fun TvHome(state: TvState) {
                                 when (current) {
                                     Destination.Calendar -> CalendarScreen(state, entry)
                                     Destination.Prayers -> PrayerScreen(state, entry)
+                                    Destination.Converter -> ConverterScreen(state, entry)
                                     Destination.Settings -> SettingsScreen(state, entry)
                                 }
                             }

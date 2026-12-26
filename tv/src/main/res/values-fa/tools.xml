@@ -6,4 +6,14 @@
     <string name="tools_alert_blocked">برای دریافت یادآور نماز، در تنظیمات تلویزیون به تقویم فارسی اجازهٔ نمایش اعلان بدهید.</string>
     <string name="tools_alert_failed">تنظیم یادآور روی این تلویزیون ممکن نشد.</string>
     <string name="tools_next_prayer">نماز بعدی</string>
+    <string name="tools_ending_date">تاریخ پایان</string>
+    <string name="tools_expression">عبارت ریاضی</string>
+    <string name="tools_invalid_expression">عبارت را بررسی کنید</string>
+    <string name="tools_erase">حذف</string>
+    <string name="tools_clear">پاک کردن</string>
+    <string name="tools_space">فاصله</string>
+    <string name="tools_now">اکنون</string>
+    <string name="tools_zone_search">جستجوی منطقهٔ زمانی</string>
+    <string name="tools_zone_empty">منطقهٔ زمانی پیدا نشد</string>
+    <string name="tools_qr_text">نوشته یا نشانی</string>
 </resources>
