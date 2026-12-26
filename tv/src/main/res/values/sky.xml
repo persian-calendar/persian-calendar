@@ -14,4 +14,7 @@
     <string name="sky_north_up">Qibla from the red point · North is up</string>
     <string name="sky_layer_error">Could not load this map layer.</string>
     <string name="sky_loading">Loading…</string>
+    <string name="sky_magnetic_north">Magnetic north</string>
+    <string name="sky_no_sensor">Sensor unavailable</string>
+    <string name="sky_tilt">Horizontal %1$s° · Vertical %2$s°</string>
 </resources>

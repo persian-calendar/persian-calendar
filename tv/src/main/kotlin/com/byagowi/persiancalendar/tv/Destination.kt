@@ -8,5 +8,6 @@ internal enum class Destination(val title: Int) {
     Converter(SharedR.string.converter),
     Astronomy(SharedR.string.astronomy),
     Map(SharedR.string.map),
+    Compass(SharedR.string.compass),
     Settings(SharedR.string.settings),
 }
