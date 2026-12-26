@@ -21,7 +21,9 @@ Serve the whole directory including `composeResources` and map `.wasm` to `appli
 With Playwright and Chromium available to Node, run `node web/smoke.cjs` while the server
 is running. Set `$env:BROWSER_CHANNEL = "msedge"` to use installed Edge.
 
-The interface uses the Android Persian string catalog regardless of browser language.
+The interface defaults to Persian. Choose a language in Settings under Interface and
+Calendar. The choice is saved in this browser. The web app overrides
+`navigator.languages` for the page so Compose uses the shared translations.
 Use the arrow keys to select days and Page Up or Page Down to change months.
 W, M, Y and A open the week, month, year and schedule views. The calendar menu
 also includes date selection, work shifts, week numbers and a secondary calendar.

@@ -13,10 +13,14 @@ import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.generated.gregorianEvents
 import com.byagowi.persiancalendar.generated.islamicEvents
 import com.byagowi.persiancalendar.generated.persianEvents
+import com.byagowi.persiancalendar.shared.generated.resources.*
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.IslamicDate
+import kotlinx.browser.document
 import kotlinx.browser.localStorage
+import org.jetbrains.compose.resources.ResourceEnvironment
+import org.jetbrains.compose.resources.getString
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
 private fun localDate(): String = js("new Date().toLocaleDateString('sv-SE')")
@@ -26,21 +30,51 @@ fun today(): Jdn {
     return Jdn(CivilDate(y, m, d))
 }
 
-val weekdays = "شنبه یکشنبه دوشنبه سه‌شنبه چهارشنبه پنجشنبه جمعه".split(" ")
+lateinit var weekdays: List<String>
+    private set
+internal lateinit var shortWeekdays: List<String>
+    private set
 val calendars = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC)
 var englishMonths by mutableStateOf(localStorage.getItem("englishMonths") == "true")
 private val englishNames = "جنوری فبروری مارچ اپریل می جون جولای آگوست سپتامبر اکتبر نوامبر دسامبر".split(" ")
-private val months = mapOf(
-    Calendar.SHAMSI to "فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند",
-    Calendar.GREGORIAN to "ژانویه فوریه مارس آوریل مه ژوئن ژوئیه اوت سپتامبر اکتبر نوامبر دسامبر",
-    Calendar.ISLAMIC to "محرم صفر ربیع‌الاول ربیع‌الثانی جمادی‌الاول جمادی‌الثانی رجب شعبان رمضان شوال ذی‌القعده ذی‌الحجه",
-).mapValues { it.value.split(" ") }
+private lateinit var months: Map<Calendar, List<String>>
+private var usePersianMonthVariants = false
+
+internal suspend fun loadDateNames(environment: ResourceEnvironment, language: String) {
+    document.title = getString(environment, Res.string.app_name)
+    usePersianMonthVariants = language == "fa"
+    weekdays = listOf(
+        Res.string.saturday, Res.string.sunday, Res.string.monday, Res.string.tuesday,
+        Res.string.wednesday, Res.string.thursday, Res.string.friday,
+    ).map { getString(environment, it) }
+    shortWeekdays = listOf(
+        Res.string.saturday_short, Res.string.sunday_short, Res.string.monday_short, Res.string.tuesday_short,
+        Res.string.wednesday_short, Res.string.thursday_short, Res.string.friday_short,
+    ).map { getString(environment, it) }
+    months = mapOf(
+        Calendar.SHAMSI to listOf(
+            Res.string.farvardin, Res.string.ordibehesht, Res.string.khordad, Res.string.tir,
+            Res.string.mordad, Res.string.shahrivar, Res.string.mehr, Res.string.aban,
+            Res.string.azar, Res.string.dey, Res.string.bahman, Res.string.esfand,
+        ),
+        Calendar.ISLAMIC to listOf(
+            Res.string.muharram, Res.string.safar, Res.string.rabi_alawwal, Res.string.rabi_althani,
+            Res.string.jumada_al_awwal, Res.string.jumada_al_thani, Res.string.rajab, Res.string.shabaan,
+            Res.string.ramadan, Res.string.shawwal, Res.string.dhu_al_qidah, Res.string.dhu_al_hijjah,
+        ),
+        Calendar.GREGORIAN to listOf(
+            Res.string.january, Res.string.february, Res.string.march, Res.string.april,
+            Res.string.may, Res.string.june, Res.string.july, Res.string.august,
+            Res.string.september, Res.string.october, Res.string.november, Res.string.december,
+        ),
+    ).mapValues { (_, names) -> names.map { getString(environment, it) } }
+}
 
 var numeral by mutableStateOf(if (localStorage.getItem("digits") == "false") Numeral.ARABIC else Numeral.PERSIAN)
 fun Any.num() = numeral.format(toString())
 fun AbstractDate.numeric() = "$year/$month/$dayOfMonth".num()
 fun monthNames(calendar: Calendar) =
-    if (calendar == Calendar.GREGORIAN && englishMonths) englishNames else months.getValue(calendar)
+    if (calendar == Calendar.GREGORIAN && usePersianMonthVariants && englishMonths) englishNames else months.getValue(calendar)
 
 fun AbstractDate.monthName(): String {
     val calendar = when (this) {

@@ -168,8 +168,8 @@ internal fun CalendarViews(state: CalendarState) {
             Row(Modifier.fillMaxWidth().height(31.dp).alpha(.7f), verticalAlignment = Alignment.CenterVertically) {
                 if (state.weekNumbers) Spacer(Modifier.weight(.625f))
                 repeat(7) { column ->
-                    val weekday = weekdays[(state.weekStart + column).ordinal]
-                    Text(weekday.take(1), Modifier.weight(1f), textAlign = TextAlign.Center)
+                    val weekday = shortWeekdays[(state.weekStart + column).ordinal]
+                    Text(weekday, Modifier.weight(1f), textAlign = TextAlign.Center)
                 }
             }
             Box(Modifier.fillMaxSize()) {
@@ -421,7 +421,7 @@ private fun MiniMonth(state: CalendarState, calendar: Calendar, start: Jdn, cell
                         val index = (row - 1) * 7 + column - offset
                         val day = start + index
                         val text = when {
-                            row == 0 -> weekdays[(state.weekStart + column).ordinal].take(1)
+                            row == 0 -> shortWeekdays[(state.weekStart + column).ordinal]
                             index in 0 until length -> (index + 1).num()
                             else -> ""
                         }

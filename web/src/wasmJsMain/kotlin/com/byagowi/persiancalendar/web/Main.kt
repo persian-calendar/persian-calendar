@@ -58,15 +58,16 @@ import kotlinx.browser.window
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.preloadFont
+import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalTextApi::class)
 fun main() {
-    applyLanguage("fa", true)
+    val state = CalendarState()
+    applyLanguage(state.language, state.rtl)
     ComposeViewport {
-        val state = remember { CalendarState() }
         val colors = if (state.dark) darkColors else lightColors
         val regular by preloadFont(WebRes.font.noto_naskh_arabic_ui)
         val bold by preloadFont(WebRes.font.noto_naskh_arabic_ui_bold, FontWeight.Bold)
@@ -105,10 +106,18 @@ fun main() {
             }
         }
         CompositionLocalProvider(
-            LocalLayoutDirection provides LayoutDirection.Rtl,
+            LocalLayoutDirection provides if (state.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
         ) {
             MaterialExpressiveTheme(colorScheme = colors, typography = typography) {
-                Surface(Modifier.fillMaxSize(), contentColor = colors.onBackground) { App(state) }
+                key(state.language) {
+                    var ready by remember { mutableStateOf(false) }
+                    val environment = rememberResourceEnvironment()
+                    LaunchedEffect(Unit) {
+                        loadDateNames(environment, state.language)
+                        ready = true
+                    }
+                    if (ready) Surface(Modifier.fillMaxSize(), contentColor = colors.onBackground) { App(state) }
+                }
             }
         }
     }
@@ -120,6 +129,16 @@ private fun <T : Enum<T>> List<T>.saved(key: String, default: T): T {
     val name = localStorage.getItem(key)
     return find { it.name == name } ?: default
 }
+
+internal val languages = mapOf(
+    "fa" to "فارسی", "en" to "English", "ps" to "پښتو", "ar" to "العربية",
+    "azb" to "تۆرکجه", "ckb" to "کوردی", "de" to "Deutsch", "es" to "Español",
+    "fr" to "Français", "glk" to "گيلکي", "id" to "Bahasa Indonesia", "it" to "Italiano",
+    "ja" to "日本語", "ku" to "Kurdî", "ne" to "नेपाली", "ota" to "عثمانى",
+    "pa-PK" to "پنجابی", "pt" to "Português", "ru" to "Русский", "ta" to "தமிழ்",
+    "tg" to "Тоҷикӣ", "tr" to "Türkçe", "uk" to "Українська", "ur" to "اردو",
+    "zh-CN" to "中文", "zh-TW" to "繁體中文",
+)
 
 // Compose reads navigator.languages and refreshes Locale.current on languagechange.
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
@@ -133,6 +152,16 @@ private fun applyLanguage(code: String, rtl: Boolean): Unit = js("""
 """)
 
 class CalendarState {
+    var language by mutableStateOf(localStorage.getItem("language")?.takeIf { it in languages } ?: "fa")
+        private set
+    val rtl get() = language in setOf("fa", "ps", "ar", "azb", "ckb", "glk", "ota", "pa-PK", "ur")
+
+    fun selectLanguage(code: String) {
+        language = code
+        localStorage.setItem("language", code)
+        applyLanguage(code, rtl)
+    }
+
     private var path by mutableStateOf(window.location.hash.drop(1))
     val screen get() = webDestinations.find { it.name.lowercase() == path.substringBefore("/") } ?: RailDestination.Calendar
     val licenses get() = path == "about/licenses"
@@ -298,8 +327,8 @@ private fun App(state: CalendarState) {
                     "m" -> state.openCalendarView(CalendarView.MonthView)
                     "y" -> state.openCalendarView(CalendarView.YearView)
                     "a" -> state.openCalendarView(CalendarView.Schedule)
-                    "ArrowLeft" -> state.selected += 1
-                    "ArrowRight" -> state.selected -= 1
+                    "ArrowLeft" -> state.selected += if (state.rtl) 1 else -1
+                    "ArrowRight" -> state.selected -= if (state.rtl) 1 else -1
                     "PageUp" -> state.shiftMonth(-1)
                     "PageDown" -> state.shiftMonth(1)
                 }

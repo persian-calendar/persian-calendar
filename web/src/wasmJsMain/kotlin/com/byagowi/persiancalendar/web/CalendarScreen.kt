@@ -128,7 +128,7 @@ internal fun CalendarGrid(state: CalendarState, modifier: Modifier, wide: Boolea
             weekStart = state.weekStart,
             weekEnds = state.weekends,
             weekDayTitle = { weekdays[it.ordinal] },
-            shortTitle = { weekdays[it.ordinal].take(1) },
+            shortTitle = { shortWeekdays[it.ordinal] },
             monthColors = MonthColors(
                 contentColor = LocalContentColor.current,
                 appointments = primary,
@@ -139,7 +139,7 @@ internal fun CalendarGrid(state: CalendarState, modifier: Modifier, wide: Boolea
             ),
             todayCircleWidth = 2.dp,
             useLargeDigits = true,
-            isArabicScript = true,
+            isArabicScript = state.rtl,
             isShowWeekOfYearEnabled = state.weekNumbers,
             eventsKey = state.eventGroups,
             dayDecoration = { day, _ ->
