@@ -5,4 +5,13 @@
     <string name="sky_next">بعدی</string>
     <string name="sky_night">شب</string>
     <string name="sky_no_sunrise">برای محاسبهٔ ساعات کواکب، زمان طلوع و غروب خورشید در این مکان لازم است.</string>
+    <string name="sky_move">جابه‌جایی نقشه</string>
+    <string name="sky_move_hint">با کلیدهای جهت‌دار حرکت کنید. برای ثبت موقعیت، تأیید و برای لغو، بازگشت را بزنید.</string>
+    <string name="sky_zoom_in">بزرگ‌نمایی</string>
+    <string name="sky_zoom_out">کوچک‌نمایی</string>
+    <string name="sky_reset">موقعیت اولیه</string>
+    <string name="sky_layers">لایه‌ها</string>
+    <string name="sky_north_up">قبله از نقطهٔ قرمز · شمال بالای نقشه است</string>
+    <string name="sky_layer_error">بارگذاری این لایهٔ نقشه امکان‌پذیر نیست.</string>
+    <string name="sky_loading">در حال بارگذاری…</string>
 </resources>

@@ -176,6 +176,7 @@ private fun TvHome(state: TvState) {
                                     Destination.Prayers -> PrayerScreen(state, entry)
                                     Destination.Converter -> ConverterScreen(state, entry)
                                     Destination.Astronomy -> AstronomyScreen(state, entry)
+                                    Destination.Map -> MapScreen(state, entry)
                                     Destination.Settings -> SettingsScreen(state, entry)
                                 }
                             }

@@ -5,4 +5,13 @@
     <string name="sky_next">Next</string>
     <string name="sky_night">Night</string>
     <string name="sky_no_sunrise">Planetary hours need sunrise and sunset at this location.</string>
+    <string name="sky_move">Move map</string>
+    <string name="sky_move_hint">Use the arrows to move, OK to keep the position, or Back to cancel.</string>
+    <string name="sky_zoom_in">Zoom in</string>
+    <string name="sky_zoom_out">Zoom out</string>
+    <string name="sky_reset">Recenter</string>
+    <string name="sky_layers">Layers</string>
+    <string name="sky_north_up">Qibla from the red point · North is up</string>
+    <string name="sky_layer_error">Could not load this map layer.</string>
+    <string name="sky_loading">Loading…</string>
 </resources>

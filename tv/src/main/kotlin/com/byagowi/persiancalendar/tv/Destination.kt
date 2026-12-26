@@ -7,5 +7,6 @@ internal enum class Destination(val title: Int) {
     Prayers(R.string.tv_prayers),
     Converter(SharedR.string.converter),
     Astronomy(SharedR.string.astronomy),
+    Map(SharedR.string.map),
     Settings(SharedR.string.settings),
 }
