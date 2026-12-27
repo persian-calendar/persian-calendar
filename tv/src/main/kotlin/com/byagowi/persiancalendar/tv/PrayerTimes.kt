@@ -11,10 +11,10 @@ import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
-internal fun TvState.prayTimes(day: Jdn, coordinates: Coordinates): PrayTimes {
+internal fun PrayerSettings.prayTimes(day: Jdn, coordinates: Coordinates, noon: Long = millis(day)): PrayTimes {
     val (year, month, date) = day.toCivilDate()
     return PrayTimes(
-        method, year, month, date, zone.getOffset(millis(day)) / 3_600_000.0, coordinates,
+        method, year, month, date, zone.getOffset(noon) / 3_600_000.0, coordinates,
         if (hanafi && !method.isJafari) AsrMethod.Hanafi else AsrMethod.Standard,
         highLatitudes, midnight,
     )
@@ -66,7 +66,7 @@ internal fun nextPrayer(
     }
 }.groupBy({ it.first }, { it.second }).minByOrNull { it.key }?.let { PrayerMoment(it.value, it.key) }
 
-internal fun TvState.nextPrayer(
+internal fun PrayerSettings.nextPrayer(
     coordinates: Coordinates,
     after: Long,
     enabled: Set<String>,
@@ -74,6 +74,7 @@ internal fun TvState.nextPrayer(
     val date = dayInZone(after, zone)
     return nextPrayer(after, enabled, (-1..1).asSequence().map {
         val day = date + it
-        millis(day) to prayTimes(day, coordinates)
+        val noon = millis(day)
+        noon to prayTimes(day, coordinates, noon)
     })
 }

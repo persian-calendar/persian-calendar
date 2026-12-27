@@ -27,7 +27,10 @@ import java.util.GregorianCalendar
 import java.util.Locale
 import java.util.TimeZone
 
-private val Context.tvPrefs get() = getSharedPreferences("tv", Context.MODE_PRIVATE)
+internal val Context.tvPrefs get() = getSharedPreferences("tv", Context.MODE_PRIVATE)
+
+internal val Context.tvNumeral
+    get() = if (resources.configuration.locales[0].language == "fa") Numeral.PERSIAN else Numeral.ARABIC
 
 internal fun localizedContext(context: Context): Context {
     val language = context.tvPrefs.getString("language", null) ?: context.resources.configuration.locales[0].language
@@ -48,11 +51,24 @@ internal fun dayInZone(now: Long, zone: TimeZone): Jdn =
 
 internal val supportedDates = CivilDate(1, 1, 1).toJdn()..CivilDate(3999, 12, 31).toJdn()
 
+internal fun SharedPreferences.location(cityKey: String? = getString("city", null)) =
+    cityKey?.let { citiesStore[it]?.coordinates } ?: validCoordinates(
+        getString("lat", null)?.toDoubleOrNull(), getString("lon", null)?.toDoubleOrNull(),
+    )
+
+internal class PrayerSettings(prefs: SharedPreferences) {
+    val zone: TimeZone = prefs.getString("zone", null)?.let(TimeZone::getTimeZone) ?: TimeZone.getDefault()
+    val method = prefs.choice("method", CalculationMethod.Tehran)
+    val hanafi = prefs.getBoolean("hanafi", false)
+    val highLatitudes = prefs.choice("highLatitudes", HighLatitudesMethod.NightMiddle)
+    val midnight = prefs.choice("midnight", method.defaultMidnight)
+}
+
 internal class TvState(context: Context, savedPath: Array<String>? = null) {
     private val app = context.applicationContext
     val prefs: SharedPreferences = context.tvPrefs
-    val persian = context.resources.configuration.locales[0].language == "fa"
-    val numeral = if (persian) Numeral.PERSIAN else Numeral.ARABIC
+    val numeral = context.tvNumeral
+    val persian = numeral == Numeral.PERSIAN
     val calendars = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC)
     var path by mutableStateOf(
         savedPath.orEmpty().mapNotNull { name -> Destination.entries.find { it.name == name } }
@@ -90,24 +106,13 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
     var deviceEvents by mutableStateOf(canReadCalendar())
         private set
     private var cityKey by mutableStateOf(prefs.getString("city", null))
-    var coordinates by mutableStateOf(
-        citiesStore[cityKey]?.coordinates ?: validCoordinates(
-            prefs.getString("lat", null)?.toDoubleOrNull(), prefs.getString("lon", null)?.toDoubleOrNull(),
-        ),
-    )
+    var coordinates by mutableStateOf(prefs.location(cityKey))
         private set
     val city: String get() = citiesStore[cityKey]?.let { if (persian) it.fa else it.en }
         ?: coordinates?.let { format("${it.latitude}, ${it.longitude}") }.orEmpty()
-    var zone: TimeZone by mutableStateOf(prefs.getString("zone", null)?.let(TimeZone::getTimeZone) ?: TimeZone.getDefault())
+    var prayers by mutableStateOf(PrayerSettings(prefs))
         private set
-    var method by mutableStateOf(prefs.choice("method", CalculationMethod.Tehran))
-        private set
-    var hanafi by mutableStateOf(prefs.getBoolean("hanafi", false))
-        private set
-    var highLatitudes by mutableStateOf(prefs.choice("highLatitudes", HighLatitudesMethod.NightMiddle))
-        private set
-    var midnight by mutableStateOf(prefs.choice("midnight", method.defaultMidnight))
-        private set
+    val zone get() = prayers.zone
 
     var now by mutableLongStateOf(System.currentTimeMillis())
         private set
@@ -120,7 +125,7 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
     fun refresh() {
         val followingToday = selected == today
         now = System.currentTimeMillis()
-        if (!prefs.contains("zone")) zone = TimeZone.getDefault()
+        if (!prefs.contains("zone") && zone != TimeZone.getDefault()) prayers = PrayerSettings(prefs)
         if (followingToday) selected = today
         deviceEvents = canReadCalendar()
     }
@@ -163,33 +168,30 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
         val followingToday = selected == today
         coordinates = point
         cityKey = key
-        zone = timeZone ?: TimeZone.getDefault()
-        if (followingToday) selected = today
         prefs.edit {
             putString("lat", point?.latitude?.toString())
             putString("lon", point?.longitude?.toString())
             putString("zone", timeZone?.id)
             putString("city", key)
         }
+        prayers = PrayerSettings(prefs)
+        if (followingToday) selected = today
         schedulePrayerAlerts(app)
     }
 
     fun setPrayers(
-        calculation: CalculationMethod = method,
-        schoolHanafi: Boolean = hanafi,
-        high: HighLatitudesMethod = highLatitudes,
-        night: MidnightMethod = if (method == calculation) midnight else calculation.defaultMidnight,
+        calculation: CalculationMethod = prayers.method,
+        schoolHanafi: Boolean = prayers.hanafi,
+        high: HighLatitudesMethod = prayers.highLatitudes,
+        night: MidnightMethod = if (prayers.method == calculation) prayers.midnight else calculation.defaultMidnight,
     ) {
-        method = calculation
-        hanafi = schoolHanafi
-        highLatitudes = high
-        midnight = night
         prefs.edit {
-            putString("method", method.name)
-            putBoolean("hanafi", hanafi)
-            putString("highLatitudes", highLatitudes.name)
-            putString("midnight", midnight.name)
+            putString("method", calculation.name)
+            putBoolean("hanafi", schoolHanafi)
+            putString("highLatitudes", high.name)
+            putString("midnight", night.name)
         }
+        prayers = PrayerSettings(prefs)
         schedulePrayerAlerts(app)
     }
 
@@ -213,16 +215,19 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
         return names[(day.weekDay.ordinal + 6) % 7 + 1]
     }
 
-    fun time(millis: Long): String {
-        val minutes = Math.floorMod(millis + zone.getOffset(millis), 86_400_000L) / 60_000
-        return format("${minutes / 60}:" + (minutes % 60).toString().padStart(2, '0'))
-    }
+    fun time(millis: Long) = prayers.time(millis, numeral)
+    fun millis(day: Jdn) = prayers.millis(day)
+}
 
-    fun millis(day: Jdn, hour: Int = 12): Long {
-        val civil = day.toCivilDate()
-        return GregorianCalendar(zone, Locale.US).apply {
-            clear()
-            set(civil.year, civil.month - 1, civil.dayOfMonth, hour, 0)
-        }.timeInMillis
-    }
+internal fun PrayerSettings.time(millis: Long, numeral: Numeral): String {
+    val minutes = Math.floorMod(millis + zone.getOffset(millis), 86_400_000L) / 60_000
+    return numeral.format("${minutes / 60}:" + (minutes % 60).toString().padStart(2, '0'))
+}
+
+internal fun PrayerSettings.millis(day: Jdn): Long {
+    val civil = day.toCivilDate()
+    return GregorianCalendar(zone, Locale.US).apply {
+        clear()
+        set(civil.year, civil.month - 1, civil.dayOfMonth, 12, 0)
+    }.timeInMillis
 }
