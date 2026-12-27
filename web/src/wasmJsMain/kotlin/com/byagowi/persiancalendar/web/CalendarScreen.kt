@@ -308,14 +308,15 @@ internal fun HoursGrid(state: CalendarState, first: Jdn, count: Int, modifier: M
 
 @Composable
 fun NoteDialog(state: CalendarState, initialHour: Int) {
+    val day = remember { state.selected }
     var hour by remember { mutableIntStateOf(initialHour) }
-    val noteKey = "note:${state.selected.value}:$hour"
+    val noteKey = "note:${day.value}:$hour"
     val field = key(noteKey) { rememberTextFieldState(localStorage.getItem(noteKey).orEmpty()) }
     val focus = remember { FocusRequester() }
     val close = { state.noteHour = null }
     AlertDialog(
         onDismissRequest = close,
-        title = { Text(state.selected.label()) },
+        title = { Text(day.label()) },
         text = {
             Column {
                 NumberPicker(numeral, hour, 0..23, remember { mutableStateListOf() },
