@@ -1,7 +1,38 @@
 package com.byagowi.persiancalendar.entities
 
+import com.byagowi.persiancalendar.generated.CalendarRecord
+import com.byagowi.persiancalendar.generated.EventSource
+import com.byagowi.persiancalendar.generated.irregularRecurringEvents
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import io.github.persiancalendar.calendar.AbstractDate
+
+fun EventSource?.occursInPersianYear(year: Int, metadata: Map<String, Any>): Boolean {
+    val begin = metadata["beginningPersianYear"] as? Int ?: if (this == EventSource.Iran) 1358 else null
+    val end = metadata["endingPersianYear"] as? Int
+    return (begin == null || year >= begin) && (end == null || year <= end)
+}
+
+fun CalendarRecord.dateIn(calendar: Calendar, year: Int): Jdn? {
+    val date = Jdn(calendar, year, month, day)
+    // Invalid leap days can roll over into the following month.
+    return date.takeIf { (it on calendar).dayOfMonth == day && source.occursInPersianYear(it.toPersianDate().year, metadata) }
+}
+
+fun Calendar.forEachRecurringEvent(
+    year: Int,
+    enabled: (EventSource, Boolean) -> Boolean = { _, _ -> true },
+    emit: (CalendarRecord, AbstractDate) -> Unit,
+) {
+    for (rule in irregularRecurringEvents) {
+        if (eventCalendar(rule) != this) continue
+        val source = EventSource.entries.firstOrNull { it.name == rule["type"] } ?: continue
+        val holiday = (rule["holiday"] as? Boolean).debugAssertNotNull == true
+        if (!enabled(source, holiday)) continue
+        val date = getDateInstance(rule, year, this) ?: continue
+        val title = (rule["title"] as? String).debugAssertNotNull ?: continue
+        emit(CalendarRecord(title, source, holiday, date.month, date.dayOfMonth, rule), date)
+    }
+}
 
 fun eventCalendar(event: Map<String, Any>): Calendar? = when (event["calendar"]) {
     "Gregorian" -> Calendar.GREGORIAN
