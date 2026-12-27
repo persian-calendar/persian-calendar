@@ -6,12 +6,11 @@ import androidx.compose.runtime.setValue
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
-import com.byagowi.persiancalendar.entities.eventCalendar
-import com.byagowi.persiancalendar.entities.getDateInstance
+import com.byagowi.persiancalendar.entities.forEachRecurringEvent
+import com.byagowi.persiancalendar.entities.occursInPersianYear
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.generated.gregorianEvents
-import com.byagowi.persiancalendar.generated.irregularRecurringEvents
 import com.byagowi.persiancalendar.generated.islamicEvents
 import com.byagowi.persiancalendar.generated.persianEvents
 import io.github.persiancalendar.calendar.AbstractDate
@@ -77,8 +76,9 @@ internal val records by lazy {
 }
 
 internal fun CalendarRecord.forGroups(
-    calendar: Calendar, groups: Set<EventGroup>, recurring: Boolean = false,
+    calendar: Calendar, groups: Set<EventGroup>, recurringYear: Int? = null,
 ): CalendarRecord? {
+    val recurring = recurringYear != null
     val always = metadata["alwaysDisplayed"] == true
     val includeWithHolidays = isHoliday || (!recurring && always)
     val enabled = when (source) {
@@ -100,8 +100,8 @@ internal fun CalendarRecord.forGroups(
     }
     if (!always && !holiday && calendar == Calendar.ISLAMIC && source == EventSource.Iran && !inIran) return null
     // The title describes the official holiday even when its highlighting is disabled.
-    if (!isHoliday) return this
-    val displayTitle = if (recurring) title else "تعطیلی رسمی به مناسبت $title"
+    if (!isHoliday && !recurring) return this
+    val displayTitle = if (recurringYear != null) "$title (${recurringYear.num()})" else "تعطیلی رسمی به مناسبت $title"
     return CalendarRecord(displayTitle, source, holiday, month, day, metadata)
 }
 
@@ -121,13 +121,10 @@ internal fun Calendar.recurringEvents(year: Int, groups: Set<EventGroup>): Map<I
     recurringYears[key]?.let { return it }
     // Keep nearby years for all three calendars without retaining the entire browsing history.
     if (recurringYears.size >= 12) recurringYears.remove(recurringYears.keys.first())
-    return irregularRecurringEvents.mapNotNull { rule ->
-        if (eventCalendar(rule) != this) return@mapNotNull null
-        val source = EventSource.entries.firstOrNull { it.name == rule["type"] } ?: return@mapNotNull null
-        val date = getDateInstance(rule, year, this) ?: return@mapNotNull null
-        CalendarRecord(
-            "${rule["title"]} (${year.num()})", source, rule["holiday"] == true, date.month, date.dayOfMonth, rule,
-        ).forGroups(this, groups, recurring = true)
+    return buildList<CalendarRecord> {
+        forEachRecurringEvent(year) { record, _ ->
+            record.forGroups(this@recurringEvents, groups, year)?.let(::add)
+        }
     }.groupBy { it.month * 100 + it.day }.also { recurringYears[key] = it }
 }
 
@@ -139,9 +136,6 @@ fun Jdn.events(groups: Set<EventGroup>): List<CalendarRecord> {
         val key = date.month * 100 + date.dayOfMonth
         days[key].orEmpty().mapNotNull { it.forGroups(calendar, groups) } +
             calendar.recurringEvents(date.year, groups)[key].orEmpty()
-    }.filter {
-        val begin = it.metadata["beginningPersianYear"] as? Int ?: if (it.source == EventSource.Iran) 1358 else null
-        val end = it.metadata["endingPersianYear"] as? Int
-        (begin == null || year >= begin) && (end == null || year <= end)
-    }.sortedWith(compareBy({ !it.isHoliday }, { it.source == EventSource.Afghanistan }))
+    }.filter { it.source.occursInPersianYear(year, it.metadata) }
+        .sortedWith(compareBy({ !it.isHoliday }, { it.source == EventSource.Afghanistan }))
 }

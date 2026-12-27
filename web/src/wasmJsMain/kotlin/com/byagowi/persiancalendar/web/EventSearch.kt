@@ -21,6 +21,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.dateIn
+import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.ui.calendar.CalendarSearchBar
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
@@ -29,24 +31,19 @@ private class SearchResult(val title: String, val date: Jdn, val alias: String? 
 
 private fun CalendarState.searchableEvents(): List<SearchResult> = buildList {
     val groups = eventGroups
-    val offset = mainCalendar.getMonthsDistance(current, selected)
     records.forEach { (calendar, days) ->
-        val start = calendar.getMonthStartFromMonthsDistance(current, offset)
-        for (day in days.values) for (record in day) {
-            val event = record.forGroups(calendar, groups) ?: continue
-            val year = start.year + if (event.month < start.month) 1 else 0
-            val date = Jdn(calendar, year, event.month, event.day)
+        val start = selected on calendar
+        fun include(event: CalendarRecord, year: Int) {
+            val date = event.dateIn(calendar, year) ?: return
             add(SearchResult(event.title, date, event.metadata["alias"] as? String))
         }
-    }
-    for (calendar in calendars) {
-        val today = current on calendar
-        for (year in today.year..today.year + 1) {
+        for (day in days.values) for (record in day) {
+            val event = record.forGroups(calendar, groups) ?: continue
+            include(event, if (event.month < start.month) start.year + 1 else start.year)
+        }
+        for (year in start.year..start.year + 1) {
             for (day in calendar.recurringEvents(year, groups).values) for (event in day) {
-                if ((event.month >= today.month) == (year == today.year)) {
-                    val date = Jdn(calendar, year, event.month, event.day)
-                    add(SearchResult(event.title, date, event.metadata["alias"] as? String))
-                }
+                if ((event.month >= start.month) == (year == start.year)) include(event, year)
             }
         }
     }
@@ -65,7 +62,7 @@ internal fun EventSearch(state: CalendarState, requestFocus: Boolean) {
     val field = rememberTextFieldState()
     val bar = rememberSearchBarState()
     val query = field.text.toString()
-    val events = remember(state.current, state.selected, state.mainCalendar, state.eventGroups, state.hijriOffset, numeral) {
+    val events = remember(state.selected, state.eventGroups, state.hijriOffset, numeral) {
         state.searchableEvents()
     }
     val notes = remember(state.current, state.notes) { state.searchableNotes() }
