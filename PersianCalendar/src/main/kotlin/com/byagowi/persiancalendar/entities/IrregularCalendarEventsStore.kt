@@ -2,7 +2,6 @@ package com.byagowi.persiancalendar.entities
 
 import androidx.core.util.lruCache
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.generated.irregularRecurringEvents
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.utils.calendar
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
@@ -34,30 +33,21 @@ class IrregularCalendarEventsStore(private val eventsRepository: EventsRepositor
     fun <T : CalendarEvent<out AbstractDate>> getEvents(date: AbstractDate): List<T> =
         getEventsList<T>(date.year, date.calendar).filter { it.date == date }
 
-    // Create actually usable irregular event of a year based on defined rules and enabled holidays
-    private fun generateEntry(year: Int, type: Calendar): List<CalendarEvent<*>> {
-        return irregularRecurringEvents.filter { event ->
-            if (type != eventCalendar(event)) return@filter false
-            val isHoliday = (event["holiday"] as? Boolean).debugAssertNotNull == true
-            when {
-                event["type"] == "International" && eventsRepository.international -> true
-                event["type"] == "Iran" && eventsRepository.iranHolidays && isHoliday -> true
-                event["type"] == "Iran" && eventsRepository.iranOthers -> true
-                event["type"] == "Afghanistan" && eventsRepository.afghanistanHolidays && isHoliday -> true
-                event["type"] == "Afghanistan" && eventsRepository.afghanistanOthers -> true
-                event["type"] == "Nepal" && eventsRepository.nepalHolidays && isHoliday -> true
-                event["type"] == "Nepal" && eventsRepository.nepalOthers -> true
-                event["type"] == "AncientIran" && eventsRepository.iranAncient -> true
-                else -> false
-            }
-        }.mapNotNull { event ->
-            val date = getDateInstance(event, year, type) ?: return@mapNotNull null
-            val originalTitle =
-                (event["title"] as? String).debugAssertNotNull ?: return@mapNotNull null
-            val title = "$originalTitle (${numeral.format(year)})"
-            val source = EventSource.entries.firstOrNull { it.name == event["type"] }
-            val isHoliday = eventsRepository.determineIsHoliday(source, event["holiday"] == true)
-            val metadata = event + (EventsRepository.ORIGINAL_TITLE to originalTitle)
+    private fun enabled(source: EventSource, holiday: Boolean) = when (source) {
+        EventSource.International -> eventsRepository.international
+        EventSource.Iran -> eventsRepository.iranOthers || (holiday && eventsRepository.iranHolidays)
+        EventSource.Afghanistan -> eventsRepository.afghanistanOthers || (holiday && eventsRepository.afghanistanHolidays)
+        EventSource.Nepal -> eventsRepository.nepalOthers || (holiday && eventsRepository.nepalHolidays)
+        EventSource.AncientIran -> eventsRepository.iranAncient
+        EventSource.IranFormer -> false
+    }
+
+    private fun generateEntry(year: Int, type: Calendar): List<CalendarEvent<*>> = buildList {
+        type.forEachRecurringEvent(year, ::enabled) { record, date ->
+            val title = "${record.title} (${numeral.format(year)})"
+            val source = record.source
+            val isHoliday = eventsRepository.determineIsHoliday(source, record.isHoliday)
+            val metadata = record.metadata + (EventsRepository.ORIGINAL_TITLE to record.title)
             when (date) {
                 is PersianDate -> {
                     CalendarEvent.PersianCalendarEvent(title, isHoliday, date, source, metadata)
@@ -76,7 +66,7 @@ class IrregularCalendarEventsStore(private val eventsRepository: EventsRepositor
                 }
 
                 else -> null
-            }.debugAssertNotNull
+            }.debugAssertNotNull?.let(::add)
         }
     }
 }

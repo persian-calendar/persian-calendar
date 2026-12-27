@@ -106,16 +106,7 @@ class EventsRepository(
                 deviceEvents,
             ),
         ).flatten().filterEvents().filter {
-            val begin = (it.metadata[BEGINNING_PERSIAN_YEAR] as? Int).let { begin ->
-                if (begin == null && it.source == EventSource.Iran) 1358 else begin
-            }
-            val end = it.metadata[ENDING_PERSIAN_YEAR] as? Int
-            when {
-                begin != null && end != null -> persianDate.year in begin..end
-                begin != null -> persianDate.year >= begin
-                end != null -> persianDate.year <= end
-                else -> true
-            }
+            it.source.occursInPersianYear(persianDate.year, it.metadata)
         }.let {
             val isAfghanistan = language.isAfghanistanExclusive
             val noPriority = !isAfghanistan && !language.isIranExclusive
@@ -230,8 +221,6 @@ class EventsRepository(
         const val ORIGINAL_TITLE = "originalTitle"
         const val ALWAYS_DISPLAYED = "alwaysDisplayed"
         const val EVENT_ALIAS = "alias"
-        const val BEGINNING_PERSIAN_YEAR = "beginningPersianYear"
-        const val ENDING_PERSIAN_YEAR = "endingPersianYear"
 
         fun getEnabledTypes(preferences: SharedPreferences, language: Language): Set<String> {
             return preferences.getStringSet(PREF_HOLIDAY_TYPES, null) ?: when {

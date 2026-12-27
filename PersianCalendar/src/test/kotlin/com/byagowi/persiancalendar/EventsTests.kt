@@ -4,7 +4,10 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.EventsStore
 import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.forEachRecurringEvent
 import com.byagowi.persiancalendar.entities.getDateInstance
+import com.byagowi.persiancalendar.entities.occursInPersianYear
+import com.byagowi.persiancalendar.generated.EventSource
 import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.IslamicDate
 import io.github.persiancalendar.calendar.PersianDate
@@ -12,6 +15,28 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class EventsTests {
+    @Test
+    fun `Iranian events default to 1358 unless explicit bounds override it`() {
+        assertEquals(false, EventSource.Iran.occursInPersianYear(1357, emptyMap()))
+        assertEquals(true, EventSource.Iran.occursInPersianYear(1358, emptyMap()))
+        assertEquals(true, EventSource.IranFormer.occursInPersianYear(1357, emptyMap()))
+        val bounds = mapOf("beginningPersianYear" to 1350, "endingPersianYear" to 1352)
+        for (year in 1349..1353) assertEquals(year in 1350..1352, EventSource.Iran.occursInPersianYear(year, bounds))
+    }
+
+    @Test
+    fun `recurring holidays retain their source and resolved date`() {
+        val calendar = Calendar.ISLAMIC
+        val days = mutableListOf<Int>()
+        calendar.forEachRecurringEvent(1448, { source, holiday -> source == EventSource.Iran && holiday }) { record, date ->
+            assertEquals(EventSource.Iran, record.source)
+            assertEquals(true, record.isHoliday)
+            assertEquals(date.dayOfMonth, record.day)
+            if (record.month == 2) days.add(record.day)
+        }
+        assertEquals(true, calendar.getMonthLength(1448, 2) in days)
+    }
+
     @Test
     fun `Test whether events repository sets IslamicDate global variable correctly`() {
         run {
