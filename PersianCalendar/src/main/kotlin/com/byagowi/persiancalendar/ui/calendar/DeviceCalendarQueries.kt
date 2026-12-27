@@ -371,8 +371,7 @@ class DeviceCalendarEventsCache internal constructor(
     private var environment by mutableStateOf<DeviceEventsEnvironment?>(null)
     private val memoryPolicy = DeviceEventsCacheMemoryPolicy<DeviceEventsRequest>()
     private var isResumed = false
-    private var preloadStart: Jdn? = null
-    private var preloadDays = 0
+    private var preloadRange: DeviceEventsRequest? = null
     private var activePreloadRequest: DeviceEventsRequest? = null
     private var trimGeneration by mutableIntStateOf(0)
     private var revisionState by mutableIntStateOf(0)
@@ -391,6 +390,10 @@ class DeviceCalendarEventsCache internal constructor(
         stopProviderObservation()
         context.unregisterComponentCallbacks(this)
         cancelRequests()
+        clearEntries()
+    }
+
+    private fun clearEntries() {
         entries.clear()
         accessOrder.clear()
     }
@@ -411,7 +414,7 @@ class DeviceCalendarEventsCache internal constructor(
         // Stop a range query before it can repopulate all the days we just evicted. Visible
         // consumers may re-request their own data, but speculative requests stay suspended.
         cancelRequests()
-        trim(maxEntries = if (clear) 0 else memoryPolicy.capacity, protectPreload = false)
+        if (clear) clearEntries() else trim()
         trimGeneration++
     }
 
@@ -426,17 +429,10 @@ class DeviceCalendarEventsCache internal constructor(
     @Composable
     fun preloadDeviceEvents(startJdnRange: Jdn, days: Int) {
         if (days <= 0) return
-        LaunchedEffect(startJdnRange, days) {
-            preloadStart = startJdnRange
-            preloadDays = days
+        DisposableEffect(this, startJdnRange, days) {
+            preloadRange = detailedDeviceEventsRequest(startJdnRange, days, DEVICE_EVENTS_CACHE_DAY_LIMIT * days)
             requestPreloadedDeviceEvents()
-        }
-        // The range is only protected from eviction while its screen is present.
-        DisposableEffect(Unit) {
-            onDispose {
-                preloadStart = null
-                preloadDays = 0
-            }
+            onDispose { preloadRange = null }
         }
     }
 
@@ -508,10 +504,7 @@ class DeviceCalendarEventsCache internal constructor(
 
     /** Invalidates cached device events and all other consumers of the provider revision. */
     fun refresh() {
-        revisionState++
-        val current = environment ?: return
-        environment = current.copy(revision = revisionState, generation = current.generation + 1)
-        cancelRequests()
+        invalidate()
         requestPreloadedDeviceEvents()
     }
 
@@ -533,7 +526,7 @@ class DeviceCalendarEventsCache internal constructor(
         // Provider change notifications do not run while paused either, so cached results may
         // be stale as well.
         invalidate()
-        if (!memoryPolicy.preloadingAllowed) trim(protectPreload = false)
+        if (!memoryPolicy.preloadingAllowed) trim()
         continuation.invokeOnCancellation {
             isResumed = false
             stopProviderObservation()
@@ -640,19 +633,17 @@ class DeviceCalendarEventsCache internal constructor(
 
     private fun requestPreloadedDeviceEvents() {
         if (!memoryPolicy.preloadingAllowed) return
-        val start = preloadStart ?: return
-        val days = preloadDays
-        if (days <= 0) return
+        val range = preloadRange ?: return
         val environment = environment ?: return
         if (!environment.canQuery || !isResumed) return
-        val missing = (0..<days).map { start + it }.filter { day ->
-            !entries[deviceEventsOfDayRequest(day)].isReusable(environment.generation)
-        }
-        if (missing.isEmpty()) return
+        fun missing(offset: Int) =
+            !entries[deviceEventsOfDayRequest(range.startJdn + offset)].isReusable(environment.generation)
+
         // Query the whole missing span at once instead of one provider query per day.
-        val first = missing.minBy { it.value }
-        val last = missing.maxBy { it.value }
-        val count = last - first + 1
+        val offsets = 0..<range.days
+        val from = offsets.firstOrNull(::missing) ?: return
+        val first = range.startJdn + from
+        val count = offsets.reversed().first(::missing) - from + 1
         val request = detailedDeviceEventsRequest(
             first, count, DEVICE_EVENTS_CACHE_DAY_LIMIT * count,
         )
@@ -661,25 +652,16 @@ class DeviceCalendarEventsCache internal constructor(
         val job = scope.launch {
             val state = loadDeviceEvents(request, environment) ?: return@launch
             currentCoroutineContext().ensureActive()
-            if (state.status == CalendarProviderStatus.Ready) {
-                val store = state.data.store
-                repeat(count) { offset ->
-                    val jdn = first + offset
-                    publish(
-                        deviceEventsOfDayRequest(jdn),
-                        CalendarProviderState(
-                            DeviceEventsResult.ofEvents(
-                                DeviceCalendarEventsStore(store.getEvents(jdn.toCivilDate())),
-                            ),
-                            CalendarProviderStatus.Ready,
-                        ),
-                        environment.generation,
+            repeat(count) { offset ->
+                val day = first + offset
+                val result = if (state.status == CalendarProviderStatus.Ready) {
+                    val events = state.data.store.getEvents(day.toCivilDate())
+                    CalendarProviderState(
+                        DeviceEventsResult.ofEvents(DeviceCalendarEventsStore(events)),
+                        CalendarProviderStatus.Ready,
                     )
-                }
-            } else {
-                repeat(count) { offset ->
-                    publish(deviceEventsOfDayRequest(first + offset), state, environment.generation)
-                }
+                } else state
+                publish(deviceEventsOfDayRequest(day), result, environment.generation)
             }
         }
         requests[request] = job
@@ -772,19 +754,16 @@ class DeviceCalendarEventsCache internal constructor(
         trim()
     }
 
-    private fun trim(
-        maxEntries: Int = memoryPolicy.capacity,
-        protectPreload: Boolean = memoryPolicy.preloadingAllowed,
-    ) {
+    private fun trim() {
+        val maxEntries = memoryPolicy.capacity
         if (entries.size <= maxEntries) return
-        val start = preloadStart
+        val protectedRange = preloadRange.takeIf { memoryPolicy.preloadingAllowed }
         val iterator = accessOrder.entries.iterator()
         while (entries.size > maxEntries && iterator.hasNext()) {
             val request = iterator.next().key
-            // A full clear increments trimGeneration and restarts every active query.
-            if (maxEntries > 0 && !memoryPolicy.canEvict(request)) continue
-            if (memoryPolicy.preloadingAllowed && requests.containsKey(request)) continue
-            if (protectPreload && request.isDay && start != null && preloadDays > 0 && (request.startJdn - start) in 0..<preloadDays) continue
+            if (!memoryPolicy.canEvict(request)) continue
+            if (memoryPolicy.preloadingAllowed && request in requests) continue
+            if (request.isDay && protectedRange?.covers(request.startJdn) == true) continue
             iterator.remove()
             entries.remove(request)
         }
