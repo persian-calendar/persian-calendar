@@ -116,7 +116,7 @@ internal fun AstronomyScreen(state: TvState, focusRequester: FocusRequester) {
                         }
                         val today = day == state.today
                         val rows = remember(day, hour, location, state.zone, today) {
-                            planetaryHours(day, hour, today) { state.prayTimes(it, location) }
+                            planetaryHours(day, hour, today) { state.prayers.prayTimes(it, location) }
                                 .withOvernightSunset(hour, today)
                         }
                         PlanetaryHoursDialog(state, rows, hour) { hoursOpen = false }

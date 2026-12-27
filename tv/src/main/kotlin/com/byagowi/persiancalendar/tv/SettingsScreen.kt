@@ -80,20 +80,20 @@ internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {
                 LocationSettings(state, if (openLocation) wide.focusRequester(focusRequester) else wide)
                 TvTitle(stringResource(R.string.tv_prayers))
                 Choice(
-                    stringResource(SharedR.string.pray_methods), CalculationMethod.entries, state.method,
+                    stringResource(SharedR.string.pray_methods), CalculationMethod.entries, state.prayers.method,
                     label = { stringResource(it.titleStringRes) },
                 ) { state.setPrayers(calculation = it) }
-                if (!state.method.isJafari) {
-                    Toggle(stringResource(SharedR.string.asr_hanafi_juristic), state.hanafi) {
+                if (!state.prayers.method.isJafari) {
+                    Toggle(stringResource(SharedR.string.asr_hanafi_juristic), state.prayers.hanafi) {
                         state.setPrayers(schoolHanafi = it)
                     }
                 }
                 Choice(
-                    stringResource(SharedR.string.high_latitudes_method), HighLatitudesMethod.entries, state.highLatitudes,
+                    stringResource(SharedR.string.high_latitudes_method), HighLatitudesMethod.entries, state.prayers.highLatitudes,
                     label = { stringResource(it.titleStringRes) },
                 ) { state.setPrayers(high = it) }
                 Choice(
-                    stringResource(SharedR.string.midnight), MidnightMethod.entries.filter { state.method.isJafari || !it.isJafariOnly }, state.midnight,
+                    stringResource(SharedR.string.midnight), MidnightMethod.entries.filter { state.prayers.method.isJafari || !it.isJafariOnly }, state.prayers.midnight,
                     label = {
                         val sunset = it == MidnightMethod.MidSunsetToFajr || it == MidnightMethod.MidSunsetToSunrise
                         val fajr = it == MidnightMethod.MidSunsetToFajr || it == MidnightMethod.MidMaghribToFajr

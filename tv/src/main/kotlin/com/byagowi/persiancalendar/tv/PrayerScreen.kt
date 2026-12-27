@@ -50,8 +50,8 @@ internal fun PrayerScreen(state: TvState, focusRequester: FocusRequester) {
 
     val day = state.selected
     val noon = state.millis(day)
-    val times = state.prayTimes(day, coordinates)
-    val next = state.nextPrayer(coordinates, state.now, Prayer.entries.map { it.name }.toSet())
+    val times = state.prayers.prayTimes(day, coordinates, noon)
+    val next = state.prayers.nextPrayer(coordinates, state.now, Prayer.entries.map { it.name }.toSet())
     Column(
         Modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -64,7 +64,7 @@ internal fun PrayerScreen(state: TvState, focusRequester: FocusRequester) {
             TvAction(stringResource(SharedR.string.settings)) { state.goTo(Destination.Settings) }
         }
         TvPanel(Modifier.fillMaxWidth()) {
-            TvText("${state.city} · ${stringResource(state.method.titleStringRes)}")
+            TvText("${state.city} · ${stringResource(state.prayers.method.titleStringRes)}")
             Prayer.entries.chunked(3).forEach { row ->
                 Row {
                     row.forEach { prayer ->

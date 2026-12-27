@@ -74,8 +74,8 @@ class TvPreferencesTest {
             assertEquals(city.fa, this.city)
             assertEquals(city.coordinates, coordinates)
             assertEquals("Asia/Tehran", zone.id)
-            assertEquals(CalculationMethod.MWL, method)
-            assertTrue(hanafi)
+            assertEquals(CalculationMethod.MWL, prayers.method)
+            assertTrue(prayers.hanafi)
             assertEquals("۱۲۳", format(123))
         }
     }
@@ -103,6 +103,15 @@ class TvPreferencesTest {
         shadowOf(app).denyPermissions(Manifest.permission.READ_CALENDAR)
         state.refresh()
         assertFalse(state.deviceEvents)
+    }
+
+    @Test
+    fun disabledAlertsSkipLocationAndPrayerSettings() {
+        app.tvPrefs.edit {
+            putInt("city", 1)
+            putInt("method", 1)
+        }
+        assertTrue(schedulePrayerAlerts(app))
     }
 
     @Test
