@@ -65,6 +65,7 @@ kotlin {
     }
 
     sourceSets {
+        wasmJsTest.dependencies { implementation(kotlin("test")) }
         wasmJsMain.dependencies {
             implementation(project(":shared"))
             implementation(libs.compose.multiplatform.ui)

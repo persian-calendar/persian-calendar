@@ -42,7 +42,7 @@ private fun CalendarState.searchableEvents(): List<SearchResult> = buildList {
     for (calendar in calendars) {
         val today = current on calendar
         for (year in today.year..today.year + 1) {
-            for (event in calendar.recurringEvents(year, groups)) {
+            for (day in calendar.recurringEvents(year, groups).values) for (event in day) {
                 if ((event.month >= today.month) == (year == today.year)) {
                     val date = Jdn(calendar, year, event.month, event.day)
                     add(SearchResult(event.title, date, event.metadata["alias"] as? String))
@@ -65,7 +65,7 @@ internal fun EventSearch(state: CalendarState, requestFocus: Boolean) {
     val field = rememberTextFieldState()
     val bar = rememberSearchBarState()
     val query = field.text.toString()
-    val events = remember(state.current, state.selected, state.mainCalendar, state.eventGroups, state.hijriOffset) {
+    val events = remember(state.current, state.selected, state.mainCalendar, state.eventGroups, state.hijriOffset, numeral) {
         state.searchableEvents()
     }
     val notes = remember(state.current, state.notes) { state.searchableNotes() }

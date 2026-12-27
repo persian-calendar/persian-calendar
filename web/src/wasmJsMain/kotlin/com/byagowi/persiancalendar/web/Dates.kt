@@ -105,25 +105,40 @@ internal fun CalendarRecord.forGroups(
     return CalendarRecord(displayTitle, source, holiday, month, day, metadata)
 }
 
-internal fun Calendar.recurringEvents(year: Int, groups: Set<EventGroup>) =
-    irregularRecurringEvents.mapNotNull { rule ->
+private data class EventYear(
+    val calendar: Calendar,
+    val year: Int,
+    val groups: Set<EventGroup>,
+    val digits: Numeral,
+    val hijriOffset: Int,
+    val ummAlQura: Boolean,
+)
+
+private val recurringYears = linkedMapOf<EventYear, Map<Int, List<CalendarRecord>>>()
+
+internal fun Calendar.recurringEvents(year: Int, groups: Set<EventGroup>): Map<Int, List<CalendarRecord>> {
+    val key = EventYear(this, year, groups, numeral, IslamicDate.islamicOffset, IslamicDate.useUmmAlQura)
+    recurringYears[key]?.let { return it }
+    // Keep nearby years for all three calendars without retaining the entire browsing history.
+    if (recurringYears.size >= 12) recurringYears.remove(recurringYears.keys.first())
+    return irregularRecurringEvents.mapNotNull { rule ->
         if (eventCalendar(rule) != this) return@mapNotNull null
         val source = EventSource.entries.firstOrNull { it.name == rule["type"] } ?: return@mapNotNull null
         val date = getDateInstance(rule, year, this) ?: return@mapNotNull null
         CalendarRecord(
             "${rule["title"]} (${year.num()})", source, rule["holiday"] == true, date.month, date.dayOfMonth, rule,
         ).forGroups(this, groups, recurring = true)
-    }
+    }.groupBy { it.month * 100 + it.day }.also { recurringYears[key] = it }
+}
 
 fun Jdn.events(groups: Set<EventGroup>): List<CalendarRecord> {
     if (groups.isEmpty()) return emptyList()
     val year = toPersianDate().year
     return records.flatMap { (calendar, days) ->
         val date = this on calendar
-        val fixed = days[date.month * 100 + date.dayOfMonth].orEmpty()
-        fixed.mapNotNull { it.forGroups(calendar, groups) } + calendar.recurringEvents(date.year, groups).filter {
-            it.month == date.month && it.day == date.dayOfMonth
-        }
+        val key = date.month * 100 + date.dayOfMonth
+        days[key].orEmpty().mapNotNull { it.forGroups(calendar, groups) } +
+            calendar.recurringEvents(date.year, groups)[key].orEmpty()
     }.filter {
         val begin = it.metadata["beginningPersianYear"] as? Int ?: if (it.source == EventSource.Iran) 1358 else null
         val end = it.metadata["endingPersianYear"] as? Int
