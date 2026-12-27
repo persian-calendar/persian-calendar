@@ -220,7 +220,7 @@ internal data class Entry(
 @Composable
 internal fun CalendarState.entries(day: Jdn, includeNotes: Boolean): List<Entry> {
     val notes = if (includeNotes) notes[day].orEmpty() else emptyList()
-    return remember(day, eventGroups, hijriOffset, calendarOptions.shifts, notes) {
+    return remember(day, eventGroups, hijriOffset, numeral, calendarOptions.shifts, notes) {
         buildList {
             calendarOptions.shifts?.title(day)?.let { add(Entry(it)) }
             day.events(eventGroups).forEach { add(Entry(it.title, it.isHoliday, it.source)) }
@@ -426,7 +426,9 @@ private fun MiniMonth(state: CalendarState, calendar: Calendar, start: Jdn, cell
                             else -> ""
                         }
                         val holiday = index in 0 until length && (day.weekDay in state.weekends ||
-                            remember(day, state.eventGroups) { day.events(state.eventGroups).any { it.isHoliday } })
+                            remember(day, state.eventGroups, state.hijriOffset) {
+                                day.events(state.eventGroups).any { it.isHoliday }
+                            })
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                             val indicator = when {
                                 text.isEmpty() || row == 0 -> Modifier
