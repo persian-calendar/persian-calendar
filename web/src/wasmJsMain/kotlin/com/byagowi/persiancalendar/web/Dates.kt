@@ -26,6 +26,8 @@ import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.IslamicDate
 import kotlinx.browser.document
 import kotlinx.browser.localStorage
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.jetbrains.compose.resources.ResourceEnvironment
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -39,38 +41,37 @@ fun today(): Jdn {
     return Jdn(CivilDate(y, m, d))
 }
 
-lateinit var weekdays: List<String>
-    private set
-internal lateinit var shortWeekdays: List<String>
-    private set
 val calendars = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC)
 var englishMonths by mutableStateOf(localStorage.getItem("englishMonths") == "true")
-private lateinit var englishNames: List<String>
-internal lateinit var spacedComma: String
-    private set
-internal lateinit var shiftOff: String
-    private set
-internal lateinit var holidayTitle: String
-    private set
-private lateinit var months: Map<Calendar, List<String>>
-private var usePersianMonthVariants = false
+
+private class DateNames(
+    val weekdays: List<String>,
+    val shortWeekdays: List<String>,
+    val months: Map<Calendar, List<String>>,
+    val variants: List<String>?,
+    val spacedComma: String,
+    val shiftOff: String,
+    val holidayTitle: String,
+)
+
+private lateinit var names: DateNames
+val weekdays get() = names.weekdays
+internal val shortWeekdays get() = names.shortWeekdays
+internal val spacedComma get() = names.spacedComma
+internal val shiftOff get() = names.shiftOff
+internal val holidayTitle get() = names.holidayTitle
 
 internal suspend fun loadDateNames(environment: ResourceEnvironment, language: String) {
-    document.title = getString(environment, Res.string.app_name)
-    usePersianMonthVariants = language == "fa"
-    englishNames = getString(environment, WebRes.string.month_variants).split(" ")
-    spacedComma = getString(environment, Res.string.spaced_comma)
-    shiftOff = getString(environment, Res.string.shift_work_off)
-    holidayTitle = getString(environment, Res.string.holiday_title)
-    weekdays = listOf(
+    val title = getString(environment, Res.string.app_name)
+    val weekdays = listOf(
         Res.string.saturday, Res.string.sunday, Res.string.monday, Res.string.tuesday,
         Res.string.wednesday, Res.string.thursday, Res.string.friday,
     ).map { getString(environment, it) }
-    shortWeekdays = listOf(
+    val shortWeekdays = listOf(
         Res.string.saturday_short, Res.string.sunday_short, Res.string.monday_short, Res.string.tuesday_short,
         Res.string.wednesday_short, Res.string.thursday_short, Res.string.friday_short,
     ).map { getString(environment, it) }
-    months = mapOf(
+    val months = mapOf(
         Calendar.SHAMSI to listOf(
             Res.string.farvardin, Res.string.ordibehesht, Res.string.khordad, Res.string.tir,
             Res.string.mordad, Res.string.shahrivar, Res.string.mehr, Res.string.aban,
@@ -87,13 +88,25 @@ internal suspend fun loadDateNames(environment: ResourceEnvironment, language: S
             Res.string.september, Res.string.october, Res.string.november, Res.string.december,
         ),
     ).mapValues { (_, names) -> names.map { getString(environment, it) } }
+    val loaded = DateNames(
+        weekdays, shortWeekdays, months,
+        if (language == "fa") getString(environment, WebRes.string.month_variants).split(" ") else null,
+        getString(environment, Res.string.spaced_comma),
+        getString(environment, Res.string.shift_work_off),
+        getString(environment, Res.string.holiday_title),
+    )
+    currentCoroutineContext().ensureActive()
+    names = loaded
+    document.title = title
 }
 
 var numeral by mutableStateOf(if (localStorage.getItem("digits") == "false") Numeral.ARABIC else Numeral.PERSIAN)
 fun Any.num() = numeral.format(toString())
 fun AbstractDate.numeric() = "$year/$month/$dayOfMonth".num()
-fun monthNames(calendar: Calendar) =
-    if (calendar == Calendar.GREGORIAN && usePersianMonthVariants && englishMonths) englishNames else months.getValue(calendar)
+fun monthNames(calendar: Calendar): List<String> {
+    if (calendar == Calendar.GREGORIAN && englishMonths) names.variants?.let { return it }
+    return names.months.getValue(calendar)
+}
 
 fun AbstractDate.monthName(): String {
     val calendar = when (this) {
