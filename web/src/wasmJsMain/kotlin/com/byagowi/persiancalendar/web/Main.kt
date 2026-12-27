@@ -21,6 +21,7 @@ import androidx.compose.ui.text.PlatformParagraphStyle
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -56,6 +57,7 @@ import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import io.github.persiancalendar.praytimes.MidnightMethod
 import kotlinx.browser.localStorage
+import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -69,6 +71,9 @@ import com.byagowi.persiancalendar.web.resources.Res as WebRes
 fun main() {
     val state = CalendarState()
     applyLanguage(state.language, state.rtl)
+    window.addEventListener("languagechange", { event ->
+        if (event.isTrusted) applyLanguage(state.language, state.rtl)
+    })
     ComposeViewport {
         val colors = if (state.dark) darkColors else lightColors
         val regular by preloadFont(WebRes.font.noto_naskh_arabic_ui)
@@ -142,14 +147,25 @@ internal val languages = mapOf(
     "zh-CN" to "中文", "zh-TW" to "繁體中文",
 )
 
-// Compose reads navigator.languages and refreshes Locale.current on languagechange.
+private fun applyLanguage(code: String, rtl: Boolean) {
+    document.documentElement?.setAttribute("lang", code)
+    document.documentElement?.setAttribute("dir", if (rtl) "rtl" else "ltr")
+    // Reading Locale.current first installs Compose's synchronous languagechange listener.
+    if (Locale.current.toLanguageTag() != code) refreshLocale(code)
+}
+
+// shortcut: scope the override to dispatch until Compose exposes a web resource locale setter.
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun applyLanguage(code: String, rtl: Boolean): Unit = js("""
+private fun refreshLocale(code: String): Unit = js("""
     {
+        const previous = Object.getOwnPropertyDescriptor(navigator, 'languages');
         Object.defineProperty(navigator, 'languages', { configurable: true, value: [code] });
-        document.documentElement.lang = code;
-        document.documentElement.dir = rtl ? 'rtl' : 'ltr';
-        window.dispatchEvent(new Event('languagechange'));
+        try {
+            window.dispatchEvent(new Event('languagechange'));
+        } finally {
+            if (previous) Object.defineProperty(navigator, 'languages', previous);
+            else delete navigator.languages;
+        }
     }
 """)
 
