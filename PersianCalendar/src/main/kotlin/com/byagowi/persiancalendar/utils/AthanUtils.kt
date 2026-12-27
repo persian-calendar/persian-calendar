@@ -165,33 +165,30 @@ fun scheduleAlarms(context: Context, force: Boolean = false) {
     val previousSlots = scheduleState.getStringSet("slots", null)
         ?: PrayTime.entries.indices.map(Int::toString).toSet()
     val nextTriggers = mutableMapOf<String, Long>()
-    val pending = enabledAlarms.toMutableSet()
+    val nowMillis = now.timeInMillis
     // Offsets can move a prayer across midnight in either direction.
     val date = GregorianCalendar(now.timeZone).apply {
-        timeInMillis = now.timeInMillis
+        timeInMillis = nowMillis
         add(GregorianCalendar.DATE, -1)
     }
     for (dayOffset in 0..<4) {
-        if (pending.isEmpty() || location == null) break
+        if (nextTriggers.size == enabledAlarms.size || location == null) break
         val times = location.calculatePrayTimes(
             date, schedule.method, schedule.asr, schedule.highLatitudes, schedule.midnight,
         )
         val offset = date.prayTimeOffsetMillis()
-        enabledAlarms.forEach { prayer ->
-            if (prayer !in pending || !times[prayer].value.isFinite()) return@forEach
-            val trigger = prayTimeInMillis(date, times[prayer], offset) - athanGap
+        val day = Jdn(date.toCivilDate())
+        for (prayer in enabledAlarms) {
             val slot = prayer.ordinal.toString()
-            if (trigger <= now.timeInMillis) {
-                // Recover only an occurrence we actually scheduled. Both delivery paths
-                // may still race this refresh, so use the same atomic claim as they do.
-                val scheduled = scheduleState.getLong(slot, 0L).takeIf { it != 0L }
-                if (shouldRecoverPrayer(trigger, scheduled, now.timeInMillis)) {
-                    startAthan(context, prayer, trigger, Jdn(date.toCivilDate()))
-                }
-            } else {
-                scheduleAlarm(context, prayer, trigger, prayer.ordinal, Jdn(date.toCivilDate()))
+            if (slot in nextTriggers || !times[prayer].value.isFinite()) continue
+            val trigger = prayTimeInMillis(date, times[prayer], offset) - athanGap
+            if (trigger > nowMillis) {
+                scheduleAlarm(context, prayer, trigger, day)
                 nextTriggers[slot] = trigger
-                pending.remove(prayer)
+            } else {
+                // Both delivery paths can race recovery, so use the same atomic claim.
+                val scheduled = scheduleState.getLong(slot, 0L).takeIf { it != 0L }
+                if (shouldRecoverPrayer(trigger, scheduled, nowMillis)) startAthan(context, prayer, trigger, day)
             }
         }
         date.add(GregorianCalendar.DATE, 1)
@@ -218,7 +215,6 @@ private fun scheduleAlarm(
     context: Context,
     prayTime: PrayTime,
     timeInMillis: Long,
-    i: Int,
     prayerDay: Jdn,
 ) {
     // The trigger can pass between selecting the occurrence and enqueueing it.
@@ -237,13 +233,13 @@ private fun scheduleAlarm(
             .setInputData(workerInputData)
             .build()
         WorkManager.getInstance(context)
-            .beginUniqueWork(ALARM_TAG + i, ExistingWorkPolicy.REPLACE, alarmWorker)
+            .beginUniqueWork(ALARM_TAG + prayTime.ordinal, ExistingWorkPolicy.REPLACE, alarmWorker)
             .enqueue()
     }
 
     val am = context.getSystemService<AlarmManager>() ?: return
     val pendingIntent = PendingIntent.getBroadcast(
-        context, ALARMS_BASE_ID + i,
+        context, ALARMS_BASE_ID + prayTime.ordinal,
         Intent(context, BroadcastReceivers::class.java)
             .putExtra(KEY_EXTRA_PRAYER, prayTime.name)
             .putExtra(KEY_EXTRA_PRAYER_TIME, timeInMillis)
