@@ -198,8 +198,17 @@ class CalendarState {
     var picking by mutableStateOf(false)
     var keyboardSearch by mutableStateOf(false)
     var noteHour by mutableStateOf<Int?>(null)
-    var savedNotes by mutableStateOf(readNotes())
-    val notes get() = if (showNotes) savedNotes else emptyMap()
+    private val savedNotes = mutableStateMapOf<Jdn, List<String>>().apply { putAll(readNotes()) }
+    val notes get() = if (showNotes) savedNotes.toMap() else emptyMap()
+
+    fun saveNote(day: Jdn, hour: Int, text: String) {
+        val hours = savedNotes[day]?.toMutableList() ?: MutableList(24) { "" }
+        hours[hour] = text
+        val key = noteKey(day, hour)
+        if (text.isEmpty()) localStorage.removeItem(key) else localStorage.setItem(key, text)
+        if (hours.all { it.isEmpty() }) savedNotes.remove(day) else savedNotes[day] = hours
+    }
+
     var zonesText by mutableStateOf("")
     var astronomyMode by mutableStateOf(AstronomyMode.EARTH)
     var astronomyAction by mutableStateOf<SkyAction?>(null)

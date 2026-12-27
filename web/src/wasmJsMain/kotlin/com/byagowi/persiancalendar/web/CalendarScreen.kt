@@ -260,6 +260,8 @@ private fun Agenda(state: CalendarState, modifier: Modifier, wide: Boolean) {
     }
 }
 
+internal fun noteKey(day: Jdn, hour: Int) = "note:${day.value}:$hour"
+
 internal fun readNotes(): Map<Jdn, List<String>> = buildMap<Jdn, MutableList<String>> {
     repeat(localStorage.length) { index ->
         val key = localStorage.key(index) ?: return@repeat
@@ -310,7 +312,7 @@ internal fun HoursGrid(state: CalendarState, first: Jdn, count: Int, modifier: M
 fun NoteDialog(state: CalendarState, initialHour: Int) {
     val day = remember { state.selected }
     var hour by remember { mutableIntStateOf(initialHour) }
-    val noteKey = "note:${day.value}:$hour"
+    val noteKey = noteKey(day, hour)
     val field = key(noteKey) { rememberTextFieldState(localStorage.getItem(noteKey).orEmpty()) }
     val focus = remember { FocusRequester() }
     val close = { state.noteHour = null }
@@ -333,9 +335,7 @@ fun NoteDialog(state: CalendarState, initialHour: Int) {
         },
         confirmButton = {
             TextButton({
-                val text = field.text.trim().toString()
-                if (text.isEmpty()) localStorage.removeItem(noteKey) else localStorage.setItem(noteKey, text)
-                state.savedNotes = readNotes()
+                state.saveNote(day, hour, field.text.trim().toString())
                 close()
             }) { Text("ذخیره") }
         },
