@@ -20,9 +20,17 @@ class PrayerScheduleTest {
 
     @Test
     fun `same day wake reuses alarms but cold start and clock changes replace them`() {
-        assertTrue(schedule.needsRefresh(null))
-        assertFalse(schedule.copy().needsRefresh(schedule))
-        assertTrue(schedule.needsRefresh(schedule, force = true))
+        assertTrue(schedule.needsRefresh(null, 100L))
+        assertFalse(schedule.copy().needsRefresh(schedule, 100L))
+        assertTrue(schedule.needsRefresh(schedule, 100L, force = true))
+    }
+
+    @Test
+    fun `same day refresh replaces a consumed alarm even when inputs match`() {
+        val installed = schedule.copy().apply { nextTriggerMillis = 100L }
+        assertFalse(schedule.needsRefresh(installed, 99L))
+        assertTrue(schedule.needsRefresh(installed, 100L))
+        assertTrue(schedule.needsRefresh(installed, 101L))
     }
 
     @Test
@@ -36,6 +44,6 @@ class PrayerScheduleTest {
             schedule.copy(gapMillis = 60000L),
             schedule.copy(method = CalculationMethod.ISNA),
             schedule.copy(exactAccess = false),
-        ).forEach { assertTrue(it.needsRefresh(schedule)) }
+        ).forEach { assertTrue(it.needsRefresh(schedule, 100L)) }
     }
 }

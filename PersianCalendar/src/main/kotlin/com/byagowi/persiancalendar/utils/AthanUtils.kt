@@ -139,7 +139,11 @@ internal data class PrayerSchedule(
     val midnight: MidnightMethod,
     val exactAccess: Boolean,
 ) {
-    fun needsRefresh(previous: PrayerSchedule?, force: Boolean = false) = force || this != previous
+    // The deadline belongs to the installed alarms, not the inputs used for equality.
+    var nextTriggerMillis = Long.MAX_VALUE
+
+    fun needsRefresh(previous: PrayerSchedule?, nowMillis: Long, force: Boolean = false) =
+        force || previous == null || this != previous || nowMillis >= previous.nextTriggerMillis
 }
 
 // Keep this process-local so a cold start always restores the platform alarms.
@@ -158,14 +162,14 @@ fun scheduleAlarms(context: Context, force: Boolean = false) {
         location, enabledAlarms, athanGap, calculationMethod, asrMethod,
         highLatitudesMethod, midnightMethod, enabledAlarms.isNotEmpty() && canScheduleExactAlarms(context),
     )
-    if (!schedule.needsRefresh(lastSchedule, force)) return
+    val nowMillis = now.timeInMillis
+    if (!schedule.needsRefresh(lastSchedule, nowMillis, force)) return
     lastSchedule = null
     val scheduleState = context.getSharedPreferences("scheduled-prayers", Context.MODE_PRIVATE)
     // Older versions assigned these same numeric slots by selection order.
     val previousSlots = scheduleState.getStringSet("slots", null)
         ?: PrayTime.entries.indices.map(Int::toString).toSet()
     val nextTriggers = mutableMapOf<String, Long>()
-    val nowMillis = now.timeInMillis
     // Offsets can move a prayer across midnight in either direction.
     val date = GregorianCalendar(now.timeZone).apply {
         timeInMillis = nowMillis
@@ -208,6 +212,7 @@ fun scheduleAlarms(context: Context, force: Boolean = false) {
         removedSlots.forEach { remove(it) }
         nextTriggers.forEach { (slot, trigger) -> putLong(slot, trigger) }
     }
+    schedule.nextTriggerMillis = nextTriggers.values.minOrNull() ?: Long.MAX_VALUE
     lastSchedule = schedule
 }
 
