@@ -14,8 +14,8 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
-import com.byagowi.persiancalendar.shared.R as SharedR
 import kotlin.time.Duration.Companion.minutes
+import com.byagowi.persiancalendar.shared.R as SharedR
 
 internal const val PRAYER_ALERTS = "prayers.enabled"
 private const val CHANNEL = "prayers.alerts"

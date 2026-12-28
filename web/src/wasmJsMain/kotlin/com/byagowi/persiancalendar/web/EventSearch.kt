@@ -23,7 +23,8 @@ import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.dateIn
 import com.byagowi.persiancalendar.generated.CalendarRecord
-import com.byagowi.persiancalendar.shared.generated.resources.*
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.search_in_events
 import com.byagowi.persiancalendar.ui.calendar.CalendarSearchBar
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
@@ -39,13 +40,17 @@ private fun CalendarState.searchableEvents(): List<SearchResult> = buildList {
             val date = event.dateIn(calendar, year) ?: return
             add(SearchResult(event.title, date, event.metadata["alias"] as? String))
         }
-        for (day in days.values) for (record in day) {
-            val event = record.forGroups(calendar, groups) ?: continue
-            include(event, if (event.month < start.month) start.year + 1 else start.year)
+        for (day in days.values) {
+            for (record in day) {
+                val event = record.forGroups(calendar, groups) ?: continue
+                include(event, if (event.month < start.month) start.year + 1 else start.year)
+            }
         }
         for (year in start.year..start.year + 1) {
-            for (day in calendar.recurringEvents(year, groups).values) for (event in day) {
-                if ((event.month >= start.month) == (year == start.year)) include(event, year)
+            for (day in calendar.recurringEvents(year, groups).values) {
+                for (event in day) {
+                    if ((event.month >= start.month) == (year == start.year)) include(event, year)
+                }
             }
         }
     }

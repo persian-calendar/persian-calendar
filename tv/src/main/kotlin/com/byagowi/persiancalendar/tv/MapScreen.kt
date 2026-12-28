@@ -48,10 +48,10 @@ import com.byagowi.persiancalendar.ui.map.worldMapWidth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
-import com.byagowi.persiancalendar.shared.R as Shared
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.round
 import kotlin.math.roundToInt
-import org.jetbrains.compose.resources.stringResource
+import com.byagowi.persiancalendar.shared.R as Shared
 
 internal val kaaba = EarthPosition(21.422522, 39.826181)
 

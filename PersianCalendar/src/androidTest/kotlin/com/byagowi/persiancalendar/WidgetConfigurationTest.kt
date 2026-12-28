@@ -4,8 +4,8 @@ import android.content.Context
 import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.core.content.edit
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.annotation.UiThreadTest
+import androidx.test.core.app.ApplicationProvider
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetPreview
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

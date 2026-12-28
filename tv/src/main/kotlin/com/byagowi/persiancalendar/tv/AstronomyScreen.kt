@@ -32,11 +32,11 @@ import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.cosinekitty.astronomy.Body
 import io.github.cosinekitty.astronomy.KM_PER_AU
 import io.github.cosinekitty.astronomy.Observer
-import com.byagowi.persiancalendar.shared.R as Shared
+import org.jetbrains.compose.resources.stringResource
 import java.util.Calendar
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
-import org.jetbrains.compose.resources.stringResource
+import com.byagowi.persiancalendar.shared.R as Shared
 
 @Composable
 internal fun AstronomyScreen(state: TvState, focusRequester: FocusRequester) {

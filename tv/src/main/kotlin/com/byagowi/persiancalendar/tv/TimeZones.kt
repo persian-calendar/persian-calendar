@@ -17,12 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.shared.R as SharedR
 import java.util.Calendar
 import java.util.GregorianCalendar
 import java.util.TimeZone
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.minutes
+import com.byagowi.persiancalendar.shared.R as SharedR
 
 internal fun changeZoneDate(millis: Long, zone: TimeZone, day: Jdn): Long {
     val (year, month, date) = day.toCivilDate()

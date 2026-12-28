@@ -1,9 +1,31 @@
 package com.byagowi.persiancalendar.web
 
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.visible
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -14,9 +36,21 @@ import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.shared.ShareFacilitator
-import com.byagowi.persiancalendar.shared.generated.resources.*
-import com.byagowi.persiancalendar.ui.common.*
-import com.byagowi.persiancalendar.ui.converter.*
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.accept
+import com.byagowi.persiancalendar.shared.generated.resources.cancel
+import com.byagowi.persiancalendar.shared.generated.resources.days
+import com.byagowi.persiancalendar.shared.generated.resources.n_hours_minutes
+import com.byagowi.persiancalendar.ui.common.DatePickerContent
+import com.byagowi.persiancalendar.ui.common.SegmentedButtonItemsPicker
+import com.byagowi.persiancalendar.ui.common.calendarPickerHeight
+import com.byagowi.persiancalendar.ui.converter.Calculator
+import com.byagowi.persiancalendar.ui.converter.ConverterPanes
+import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
+import com.byagowi.persiancalendar.ui.converter.QrCode
+import com.byagowi.persiancalendar.ui.converter.TextWithSlideAnimation
+import com.byagowi.persiancalendar.ui.converter.TimeZonePanes
+import com.byagowi.persiancalendar.ui.converter.TimeZoneWheels
 import kotlinx.browser.localStorage
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -173,6 +207,7 @@ private fun TimeZones(state: CalendarState, landscape: Boolean) {
     val offsets = remember(millis) { mutableMapOf<Int, Int>() }
     fun offset(index: Int) = offsets.getOrPut(index) { offsetMinutes(zones[index], millis.toDouble()) }
     fun Int.pad() = toString().padStart(2, '0')
+
     @Composable
     fun Wheels(which: Int, modifier: Modifier) {
         val index = selected[which]

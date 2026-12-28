@@ -13,7 +13,61 @@ import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.generated.gregorianEvents
 import com.byagowi.persiancalendar.generated.islamicEvents
 import com.byagowi.persiancalendar.generated.persianEvents
-import com.byagowi.persiancalendar.shared.generated.resources.*
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.aban
+import com.byagowi.persiancalendar.shared.generated.resources.app_name
+import com.byagowi.persiancalendar.shared.generated.resources.april
+import com.byagowi.persiancalendar.shared.generated.resources.august
+import com.byagowi.persiancalendar.shared.generated.resources.azar
+import com.byagowi.persiancalendar.shared.generated.resources.bahman
+import com.byagowi.persiancalendar.shared.generated.resources.december
+import com.byagowi.persiancalendar.shared.generated.resources.dey
+import com.byagowi.persiancalendar.shared.generated.resources.dhu_al_hijjah
+import com.byagowi.persiancalendar.shared.generated.resources.dhu_al_qidah
+import com.byagowi.persiancalendar.shared.generated.resources.esfand
+import com.byagowi.persiancalendar.shared.generated.resources.farvardin
+import com.byagowi.persiancalendar.shared.generated.resources.february
+import com.byagowi.persiancalendar.shared.generated.resources.friday
+import com.byagowi.persiancalendar.shared.generated.resources.friday_short
+import com.byagowi.persiancalendar.shared.generated.resources.holiday_title
+import com.byagowi.persiancalendar.shared.generated.resources.january
+import com.byagowi.persiancalendar.shared.generated.resources.july
+import com.byagowi.persiancalendar.shared.generated.resources.jumada_al_awwal
+import com.byagowi.persiancalendar.shared.generated.resources.jumada_al_thani
+import com.byagowi.persiancalendar.shared.generated.resources.june
+import com.byagowi.persiancalendar.shared.generated.resources.khordad
+import com.byagowi.persiancalendar.shared.generated.resources.march
+import com.byagowi.persiancalendar.shared.generated.resources.may
+import com.byagowi.persiancalendar.shared.generated.resources.mehr
+import com.byagowi.persiancalendar.shared.generated.resources.monday
+import com.byagowi.persiancalendar.shared.generated.resources.monday_short
+import com.byagowi.persiancalendar.shared.generated.resources.mordad
+import com.byagowi.persiancalendar.shared.generated.resources.muharram
+import com.byagowi.persiancalendar.shared.generated.resources.november
+import com.byagowi.persiancalendar.shared.generated.resources.october
+import com.byagowi.persiancalendar.shared.generated.resources.ordibehesht
+import com.byagowi.persiancalendar.shared.generated.resources.rabi_alawwal
+import com.byagowi.persiancalendar.shared.generated.resources.rabi_althani
+import com.byagowi.persiancalendar.shared.generated.resources.rajab
+import com.byagowi.persiancalendar.shared.generated.resources.ramadan
+import com.byagowi.persiancalendar.shared.generated.resources.safar
+import com.byagowi.persiancalendar.shared.generated.resources.saturday
+import com.byagowi.persiancalendar.shared.generated.resources.saturday_short
+import com.byagowi.persiancalendar.shared.generated.resources.september
+import com.byagowi.persiancalendar.shared.generated.resources.shabaan
+import com.byagowi.persiancalendar.shared.generated.resources.shahrivar
+import com.byagowi.persiancalendar.shared.generated.resources.shawwal
+import com.byagowi.persiancalendar.shared.generated.resources.shift_work_off
+import com.byagowi.persiancalendar.shared.generated.resources.spaced_comma
+import com.byagowi.persiancalendar.shared.generated.resources.sunday
+import com.byagowi.persiancalendar.shared.generated.resources.sunday_short
+import com.byagowi.persiancalendar.shared.generated.resources.thursday
+import com.byagowi.persiancalendar.shared.generated.resources.thursday_short
+import com.byagowi.persiancalendar.shared.generated.resources.tir
+import com.byagowi.persiancalendar.shared.generated.resources.tuesday
+import com.byagowi.persiancalendar.shared.generated.resources.tuesday_short
+import com.byagowi.persiancalendar.shared.generated.resources.wednesday
+import com.byagowi.persiancalendar.shared.generated.resources.wednesday_short
 import com.byagowi.persiancalendar.web.resources.afghan_holidays
 import com.byagowi.persiancalendar.web.resources.afghan_other
 import com.byagowi.persiancalendar.web.resources.ancient
@@ -128,6 +182,7 @@ enum class EventGroup(val title: StringResource) {
 }
 
 val iranEvents = setOf(EventGroup.Holidays, EventGroup.Other)
+
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
 internal fun localZone(): String = js("Intl.DateTimeFormat().resolvedOptions().timeZone")
 

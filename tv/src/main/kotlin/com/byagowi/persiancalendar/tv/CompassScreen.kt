@@ -32,8 +32,8 @@ import com.byagowi.persiancalendar.ui.compass.compassDirections
 import com.byagowi.persiancalendar.ui.compass.compassRadius
 import com.byagowi.persiancalendar.ui.compass.drawCompassDial
 import com.byagowi.persiancalendar.ui.compass.rememberCompassNeedle
-import com.byagowi.persiancalendar.shared.R as Shared
 import kotlin.math.roundToInt
+import com.byagowi.persiancalendar.shared.R as Shared
 
 @Composable
 internal fun CompassScreen(state: TvState, focusRequester: FocusRequester) {

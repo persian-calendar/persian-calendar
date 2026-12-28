@@ -64,7 +64,7 @@ class EventsTest {
     @Test
     fun testIranDefaultEventsRepository() {
         val repository = EventsRepository(EventsRepository.iranDefault, Language.FA)
-        assertEquals(IslamicDate.useUmmAlQura, false)
+        assertEquals(false, IslamicDate.useUmmAlQura)
 
         (1..30).map { IslamicDate(1400, 2, it) }.flatMap {
             repository.irregularCalendarEventsStore
@@ -91,7 +91,7 @@ class EventsTest {
     @Test
     fun testAncientIranEventsRepository() {
         val repository = EventsRepository(setOf(EventsRepository.IRAN_ANCIENT_KEY), Language.FA)
-        assertEquals(IslamicDate.useUmmAlQura, false)
+        assertEquals(false, IslamicDate.useUmmAlQura)
 
         assertEquals(
             0,
@@ -141,7 +141,7 @@ class EventsTest {
     @Test
     fun testInternationEventsRepository() {
         val repository = EventsRepository(setOf(EventsRepository.INTERNATIONAL_KEY), Language.UR)
-        assertEquals(IslamicDate.useUmmAlQura, true)
+        assertEquals(true, IslamicDate.useUmmAlQura)
         repository.irregularCalendarEventsStore
             .getEventsList<CalendarEvent.GregorianCalendarEvent>(2021, Calendar.GREGORIAN)
             .let {
@@ -154,7 +154,7 @@ class EventsTest {
     @Test
     fun testAfghanistanDefaultRepository() {
         val repository = EventsRepository(EventsRepository.afghanistanDefault, Language.FA)
-        assertEquals(IslamicDate.useUmmAlQura, true)
+        assertEquals(true, IslamicDate.useUmmAlQura)
 
         (1..31).map { IslamicDate(1400, 2, it) }.flatMap {
             repository.irregularCalendarEventsStore.getEvents<CalendarEvent.IslamicCalendarEvent>(it)

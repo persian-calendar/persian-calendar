@@ -516,8 +516,8 @@ private fun createItemsList(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
                         it + ("Free Memory" to memoryInfo.freeMem)
                     } else it
-                }.joinToString("\n") { [title, value] ->
-                    title + ": " + humanReadableByteCountBin(value)
+                }.joinToString("\n") { [title, bytes] ->
+                    title + ": " + humanReadableByteCountBin(bytes)
                 },
             )
             appendLine("Is Low Memory: ${memoryInfo.lowMemory}")
@@ -530,8 +530,8 @@ private fun createItemsList(
             "Free Memory" to runtime.freeMemory(),
             "Max Memory" to runtime.maxMemory(),
             "Total Memory" to runtime.totalMemory(),
-        ).joinToString("\n") { [title, value] ->
-            title + ": " + humanReadableByteCountBin(value)
+        ).joinToString("\n") { [title, bytes] ->
+            title + ": " + humanReadableByteCountBin(bytes)
         },
     ),
     Item(
@@ -559,7 +559,7 @@ private fun createItemsList(
                 "Safe Inset Bottom" to cutout.safeInsetBottom,
                 "Safe Inset Left" to cutout.safeInsetLeft,
                 "Rects" to cutout.boundingRects.joinToString(","),
-            ).joinToString("\n") { [key, value] -> "$key: $value" }
+            ).joinToString("\n") { [key, detail] -> "$key: $detail" }
         } else "None",
     ),
     Item("Insets", insets),
@@ -587,7 +587,7 @@ private fun createItemsList(
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "Is Screen HDR" to configuration.isScreenHdr else null,
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "Is Screen Wide Color Gamut" to configuration.isScreenWideColorGamut else null,
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) "Is Night Mode Active" to configuration.isNightModeActive else null,
-            ).joinToString("\n") { [title, value] -> "$title: $value" }
+            ).joinToString("\n") { [title, enabled] -> "$title: $enabled" }
         },
     ),
     Item("Resources Configuration", activity.resources.configuration.toString()),

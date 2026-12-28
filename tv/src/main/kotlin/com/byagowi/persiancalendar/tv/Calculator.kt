@@ -22,16 +22,18 @@ import kotlinx.coroutines.withContext
 
 internal fun calculate(expression: String): String? = runCatching {
     val normalized = buildString {
-        for (c in expression) append(
-            when (c) {
-                '×' -> '*'
-                '÷' -> '/'
-                '−' -> '-'
-                '٫' -> '.'
-                '٪' -> '%'
-                else -> c.digitToIntOrNull()?.digitToChar() ?: c
-            },
-        )
+        for (c in expression) {
+            append(
+                when (c) {
+                    '×' -> '*'
+                    '÷' -> '/'
+                    '−' -> '-'
+                    '٫' -> '.'
+                    '٪' -> '%'
+                    else -> c.digitToIntOrNull()?.digitToChar() ?: c
+                },
+            )
+        }
     }
     eval(normalized)
 }.getOrNull()

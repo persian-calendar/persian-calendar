@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import com.byagowi.persiancalendar.utils.titleStringRes
-import com.byagowi.persiancalendar.shared.R as SharedR
 import org.jetbrains.compose.resources.stringResource
+import com.byagowi.persiancalendar.shared.R as SharedR
 
 @Composable
 internal fun PrayerScreen(state: TvState, focusRequester: FocusRequester) {

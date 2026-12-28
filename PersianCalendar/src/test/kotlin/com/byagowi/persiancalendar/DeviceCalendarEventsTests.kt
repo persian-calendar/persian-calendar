@@ -93,7 +93,7 @@ class DeviceCalendarEventsTests {
     @Test
     fun `notification distinguishes a meeting moved within the same day`() {
         fun meeting(hour: Int) = event(
-            interval("2026-12-20T${hour}:00:00Z", "2026-12-20T${hour}:30:00Z", false, "UTC"),
+            interval("2026-12-20T$hour:00:00Z", "2026-12-20T$hour:30:00Z", false, "UTC"),
         )
         val morning = DeviceCalendarEventsStore(listOf(meeting(10)))
         val afternoon = DeviceCalendarEventsStore(listOf(meeting(15)))

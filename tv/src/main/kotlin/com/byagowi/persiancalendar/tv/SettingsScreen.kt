@@ -29,8 +29,8 @@ import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import io.github.persiancalendar.praytimes.MidnightMethod
-import com.byagowi.persiancalendar.shared.R as SharedR
 import org.jetbrains.compose.resources.stringResource
+import com.byagowi.persiancalendar.shared.R as SharedR
 
 @Composable
 internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {

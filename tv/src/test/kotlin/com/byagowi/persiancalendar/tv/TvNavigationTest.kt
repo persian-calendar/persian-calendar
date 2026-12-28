@@ -36,10 +36,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.SensorBuilder
 import org.robolectric.shadows.SensorEventBuilder
 import org.robolectric.shadows.ShadowContentResolver
-import com.byagowi.persiancalendar.shared.R as SharedR
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import com.byagowi.persiancalendar.shared.R as SharedR
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "en-rUS-w960dp-h540dp-land-television-xhdpi")

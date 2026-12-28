@@ -22,9 +22,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
-import com.byagowi.persiancalendar.shared.R as SharedR
-import kotlin.math.abs
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import com.byagowi.persiancalendar.shared.R as SharedR
 
 @Composable
 internal fun ConverterScreen(state: TvState, focusRequester: FocusRequester) {

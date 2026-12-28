@@ -1,12 +1,39 @@
 package com.byagowi.persiancalendar.web
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -16,8 +43,23 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
-import com.byagowi.persiancalendar.shared.generated.resources.*
-import com.byagowi.persiancalendar.ui.common.*
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.accept
+import com.byagowi.persiancalendar.shared.generated.resources.add
+import com.byagowi.persiancalendar.shared.generated.resources.cancel
+import com.byagowi.persiancalendar.shared.generated.resources.recurs
+import com.byagowi.persiancalendar.shared.generated.resources.remove
+import com.byagowi.persiancalendar.shared.generated.resources.shift_work_days_head
+import com.byagowi.persiancalendar.shared.generated.resources.shift_work_evening
+import com.byagowi.persiancalendar.shared.generated.resources.shift_work_morning
+import com.byagowi.persiancalendar.shared.generated.resources.shift_work_night
+import com.byagowi.persiancalendar.shared.generated.resources.shift_work_record_title
+import com.byagowi.persiancalendar.shared.generated.resources.shift_work_reset_button
+import com.byagowi.persiancalendar.shared.generated.resources.shift_work_starting_date
+import com.byagowi.persiancalendar.shared.generated.resources.shift_work_starting_date_edit
+import com.byagowi.persiancalendar.ui.common.AppDropdownMenu
+import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
+import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.expandMoreIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.removeCircleOutlineIcon
 import com.byagowi.persiancalendar.web.resources.leave
@@ -33,7 +75,7 @@ internal data class Shifts(val start: Jdn, val recurs: Boolean, val records: Lis
 
     fun title(day: Jdn, abbreviated: Boolean = false): String? {
         var index = day - start
-        if (period == 0 || index < 0 || !recurs && index >= period) return null
+        if (period == 0 || index < 0 || (!recurs && index >= period)) return null
         index %= period
         val type = records.first {
             index -= it.length

@@ -57,8 +57,8 @@ import androidx.tv.material3.lightColorScheme
 import com.byagowi.persiancalendar.entities.Jdn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import com.byagowi.persiancalendar.shared.R as SharedR
 import java.util.Locale
+import com.byagowi.persiancalendar.shared.R as SharedR
 
 class TvActivity : ComponentActivity() {
     private lateinit var state: TvState

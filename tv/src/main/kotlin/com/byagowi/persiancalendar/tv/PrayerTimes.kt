@@ -6,10 +6,10 @@ import com.byagowi.persiancalendar.entities.Jdn
 import io.github.persiancalendar.praytimes.AsrMethod
 import io.github.persiancalendar.praytimes.Coordinates
 import io.github.persiancalendar.praytimes.PrayTimes
-import com.byagowi.persiancalendar.shared.R as SharedR
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import com.byagowi.persiancalendar.shared.R as SharedR
 
 internal fun PrayerSettings.prayTimes(day: Jdn, coordinates: Coordinates, noon: Long = millis(day)): PrayTimes {
     val (year, month, date) = day.toCivilDate()

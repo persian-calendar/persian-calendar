@@ -2,7 +2,13 @@ package com.byagowi.persiancalendar.web
 
 import com.byagowi.persiancalendar.ui.map.MapType
 import com.byagowi.persiancalendar.ui.map.magneticMapColor
-import kotlin.math.*
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 // NOAA WMM-2020 Gauss coefficients and annual change in nT, in degree/order sequence.
 // Match Android GeomagneticField, including its extrapolation beyond 2025.

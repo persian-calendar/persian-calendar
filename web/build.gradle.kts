@@ -21,9 +21,11 @@ val webResources = tasks.register<Sync>("prepareWebResources") {
         into("values")
         rename { "version.xml" }
         val version = Regex("""versionName\s*=\s*"([^"]+)"""")
-        filter { line -> version.matchEntire(line.trim())?.let {
-            """<resources><string name="app_version">${it.groupValues[1]}</string></resources>"""
-        } }
+        filter { line ->
+            version.matchEntire(line.trim())?.let {
+                """<resources><string name="app_version">${it.groupValues[1]}</string></resources>"""
+            }
+        }
     }
     from("../shared/src/androidMain/res/font") {
         include("notosanssymbolsregularzodiacsubset.ttf", "dseg7classicminibolditalicsubset.ttf")

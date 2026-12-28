@@ -35,7 +35,7 @@ internal data class ShiftPlan(
 
     fun shift(day: Jdn): String? {
         val elapsed = day - start
-        if (elapsed < 0 || period <= 0 || !recurs && elapsed >= period) return null
+        if (elapsed < 0 || period <= 0 || (!recurs && elapsed >= period)) return null
         var offset = elapsed % period
         return records.firstOrNull {
             offset -= it.length

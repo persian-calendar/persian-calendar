@@ -34,10 +34,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.location.LocationManagerCompat
 import com.byagowi.persiancalendar.generated.citiesStore
-import com.byagowi.persiancalendar.shared.R as SharedR
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.abs
+import com.byagowi.persiancalendar.shared.R as SharedR
 
 private enum class LocationDialog { City, Coordinates, Zone }
 

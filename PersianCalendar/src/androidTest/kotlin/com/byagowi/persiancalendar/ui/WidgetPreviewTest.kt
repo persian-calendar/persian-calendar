@@ -33,6 +33,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 class WidgetPreviewTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
@@ -52,7 +53,7 @@ class WidgetPreviewTest {
             return scheduleAdapterIntent(context, 3, widgetId)
         }
         val outcome = runCatching {
-            for ((language, key) in labels) {
+            for ([language, key] in labels) {
                 context.preferences.edit {
                     putString(PREF_APP_LANGUAGE, language.code)
                     putBoolean(key, false)
@@ -91,11 +92,11 @@ class WidgetPreviewTest {
     private fun ActivityScenario<BaseWidgetConfigurationActivity>.awaitPreview(
         ready: (BaseWidgetConfigurationActivity) -> Boolean,
     ) = runBlocking {
-        withTimeout(15_000) {
+        withTimeout(15_000.milliseconds) {
             var displayed = false
             while (!displayed) {
                 onActivity { displayed = ready(it) }
-                if (!displayed) delay(50)
+                if (!displayed) delay(50.milliseconds)
             }
         }
     }

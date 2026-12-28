@@ -210,7 +210,7 @@ fun scheduleAlarms(context: Context, force: Boolean = false) {
     scheduleState.edit {
         putStringSet("slots", nextTriggers.keys)
         removedSlots.forEach { remove(it) }
-        nextTriggers.forEach { (slot, trigger) -> putLong(slot, trigger) }
+        nextTriggers.forEach { [slot, trigger] -> putLong(slot, trigger) }
     }
     schedule.nextTriggerMillis = nextTriggers.values.minOrNull() ?: Long.MAX_VALUE
     lastSchedule = schedule

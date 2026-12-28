@@ -1,12 +1,37 @@
 package com.byagowi.persiancalendar.web
 
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -16,8 +41,53 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.generated.citiesStore
-import com.byagowi.persiancalendar.shared.generated.resources.*
-import com.byagowi.persiancalendar.ui.settings.*
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.accept
+import com.byagowi.persiancalendar.shared.generated.resources.asr
+import com.byagowi.persiancalendar.shared.generated.resources.asr_hanafi_juristic
+import com.byagowi.persiancalendar.shared.generated.resources.astronomical_info_summary
+import com.byagowi.persiancalendar.shared.generated.resources.astronomy
+import com.byagowi.persiancalendar.shared.generated.resources.athan
+import com.byagowi.persiancalendar.shared.generated.resources.calendar
+import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
+import com.byagowi.persiancalendar.shared.generated.resources.cancel
+import com.byagowi.persiancalendar.shared.generated.resources.dhuhr
+import com.byagowi.persiancalendar.shared.generated.resources.enable_native_digits
+import com.byagowi.persiancalendar.shared.generated.resources.events
+import com.byagowi.persiancalendar.shared.generated.resources.events_summary
+import com.byagowi.persiancalendar.shared.generated.resources.fajr
+import com.byagowi.persiancalendar.shared.generated.resources.high_latitudes_method
+import com.byagowi.persiancalendar.shared.generated.resources.hijri_offset
+import com.byagowi.persiancalendar.shared.generated.resources.isha
+import com.byagowi.persiancalendar.shared.generated.resources.language
+import com.byagowi.persiancalendar.shared.generated.resources.latitude
+import com.byagowi.persiancalendar.shared.generated.resources.location
+import com.byagowi.persiancalendar.shared.generated.resources.longitude
+import com.byagowi.persiancalendar.shared.generated.resources.maghrib
+import com.byagowi.persiancalendar.shared.generated.resources.midnight
+import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio
+import com.byagowi.persiancalendar.shared.generated.resources.native_digits
+import com.byagowi.persiancalendar.shared.generated.resources.pray_methods
+import com.byagowi.persiancalendar.shared.generated.resources.prayer_athan
+import com.byagowi.persiancalendar.shared.generated.resources.pref_ui
+import com.byagowi.persiancalendar.shared.generated.resources.select_skin
+import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
+import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events_summary
+import com.byagowi.persiancalendar.shared.generated.resources.show_moon_in_scorpio_summary
+import com.byagowi.persiancalendar.shared.generated.resources.sunrise
+import com.byagowi.persiancalendar.shared.generated.resources.sunset
+import com.byagowi.persiancalendar.shared.generated.resources.theme_dark
+import com.byagowi.persiancalendar.shared.generated.resources.theme_default
+import com.byagowi.persiancalendar.shared.generated.resources.theme_light
+import com.byagowi.persiancalendar.shared.generated.resources.week_ends
+import com.byagowi.persiancalendar.shared.generated.resources.week_number
+import com.byagowi.persiancalendar.shared.generated.resources.week_number_summary
+import com.byagowi.persiancalendar.shared.generated.resources.week_start
+import com.byagowi.persiancalendar.ui.settings.SettingsCategories
+import com.byagowi.persiancalendar.ui.settings.SettingsCategory
+import com.byagowi.persiancalendar.ui.settings.SettingsLayout
+import com.byagowi.persiancalendar.ui.settings.SettingsSectionLayout
+import com.byagowi.persiancalendar.ui.settings.SettingsTabs
 import com.byagowi.persiancalendar.utils.titleStringRes
 import com.byagowi.persiancalendar.web.resources.choose_city
 import com.byagowi.persiancalendar.web.resources.english_month_examples
@@ -27,7 +97,12 @@ import com.byagowi.persiancalendar.web.resources.save_location
 import com.byagowi.persiancalendar.web.resources.search_city
 import com.byagowi.persiancalendar.web.resources.utc_offset
 import io.github.persiancalendar.calendar.IslamicDate
-import io.github.persiancalendar.praytimes.*
+import io.github.persiancalendar.praytimes.AsrMethod
+import io.github.persiancalendar.praytimes.CalculationMethod
+import io.github.persiancalendar.praytimes.Coordinates
+import io.github.persiancalendar.praytimes.HighLatitudesMethod
+import io.github.persiancalendar.praytimes.MidnightMethod
+import io.github.persiancalendar.praytimes.PrayTimes
 import kotlinx.browser.localStorage
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -227,8 +302,10 @@ private fun LocationSettings(state: CalendarState) {
         if (picking) {
             var query by remember { mutableStateOf("") }
             val cities = remember(query) {
-                citiesStore.values.filter { it.key != "CUSTOM" && (query in it.fa || it.en.contains(query, true) ||
-                    query in it.localizedName(state.language)) }
+                citiesStore.values.filter {
+                    it.key != "CUSTOM" && (query in it.fa || it.en.contains(query, true) ||
+                        query in it.localizedName(state.language))
+                }
             }
             AlertDialog(
                 onDismissRequest = { picking = false },
