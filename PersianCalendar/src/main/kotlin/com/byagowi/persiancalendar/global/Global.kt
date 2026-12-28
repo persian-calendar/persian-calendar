@@ -400,6 +400,7 @@ val calendarsTitlesAbbr by calendarsTitlesAbbr_
 
 private data class EventSettings(
     val language: Language,
+    val numeral: Numeral,
     val enabledTypes: Set<String>,
     val islamicOffset: Int,
     val locales: String,
@@ -435,6 +436,7 @@ fun configureCalendarsAndLoadEvents(context: Context) {
     val preferences = context.preferences
     val settings = EventSettings(
         language,
+        numeral,
         EventsRepository.getEnabledTypes(preferences, language),
         getIslamicCalendarOffset(preferences),
         context.resources.configuration.locales.toLanguageTags(),
