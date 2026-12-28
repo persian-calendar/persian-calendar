@@ -88,11 +88,16 @@ import com.byagowi.persiancalendar.entities.PrayTime.Companion.get
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
+import com.byagowi.persiancalendar.global.alternativePersianMonthsInAzeri
 import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.clockIn24
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.customFontName
+import com.byagowi.persiancalendar.global.easternGregorianArabicMonths
+import com.byagowi.persiancalendar.global.enabledCalendars
+import com.byagowi.persiancalendar.global.englishGregorianPersianMonths
+import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
 import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isBoldFont
 import com.byagowi.persiancalendar.global.isCenterAlignWidgets
@@ -850,6 +855,32 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
     return remoteViews
 }
 
+internal fun scheduleAdapterIntent(context: Context, widthCells: Int, widgetId: Int) =
+    Intent(context, ScheduleWidgetService::class.java).also {
+        it.putExtra(widgetWidthCellKey, widthCells)
+        // Update conditions
+        it.putExtra(
+            "updateToken",
+            (System.currentTimeMillis().milliseconds / 1.hours).roundToInt(),
+        )
+        it.putExtra("appOpenCount", resumeToken)
+        it.putExtra("day", Jdn.today().value)
+        it.putExtra("deviceEvents", deviceCalendarEvents.occurrenceKeys().hashCode())
+        it.putExtra("calendarRevision", scheduleCalendarRevision)
+        it.putExtra("calendarSettings", deviceCalendarQuerySettings().hashCode())
+        it.putExtra("shiftWork", shiftWorkSettings.hashCode())
+        it.putExtra("enabledCalendars", enabledCalendars.joinToString(",") { calendar -> calendar.name })
+        it.putExtra("secondaryCalendar", secondaryCalendar?.name)
+        it.putExtra("englishWeekDays", englishWeekDaysInIranEnglish)
+        it.putExtra("englishGregorianMonths", englishGregorianPersianMonths)
+        it.putExtra("easternGregorianMonths", easternGregorianArabicMonths)
+        it.putExtra("alternativePersianMonths", alternativePersianMonthsInAzeri)
+        it.putExtra("nextPrayer", getNextEnabledTime(getEnabledAlarms(context)).hashCode())
+        it.putExtra("events", eventsRepository.hashCode())
+        it.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+        it.data = it.toUri(Intent.URI_INTENT_SCHEME)?.toUri()
+    }
+
 private fun createScheduleRemoteViews(context: Context, size: DpSize?, widgetId: Int): RemoteViews {
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_schedule)
     remoteViews.setDirection(R.id.widget_schedule, context.resources)
@@ -863,30 +894,9 @@ private fun createScheduleRemoteViews(context: Context, size: DpSize?, widgetId:
         }
     } ?: 3
 
-    // Initiate the list view
-    val adapterIntent = Intent(context, ScheduleWidgetService::class.java).also {
-        it.putExtra(widgetWidthCellKey, widthCells)
-        // Update conditions
-        it.putExtra(
-            "updateToken",
-            (System.currentTimeMillis().milliseconds / 1.hours).roundToInt(),
-        )
-        it.putExtra("appOpenCount", resumeToken)
-        it.putExtra("day", Jdn.today().value)
-        it.putExtra("deviceEvents", deviceCalendarEvents.occurrenceKeys().hashCode())
-        it.putExtra("calendarRevision", scheduleCalendarRevision)
-        it.putExtra("calendarSettings", deviceCalendarQuerySettings().hashCode())
-        it.putExtra("shiftWork", shiftWorkSettings.hashCode())
-        it.putExtra("mainCalendar", mainCalendar.name)
-        it.putExtra("secondaryCalendar", secondaryCalendar?.name)
-        it.putExtra("nextPrayer", getNextEnabledTime(getEnabledAlarms(context)).hashCode())
-        it.putExtra("events", eventsRepository.hashCode())
-        it.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-        it.data = it.toUri(Intent.URI_INTENT_SCHEME)?.toUri()
-    }
     @Suppress("DEPRECATION") remoteViews.setRemoteAdapter(
         R.id.widget_schedule_content,
-        adapterIntent,
+        scheduleAdapterIntent(context, widthCells, widgetId),
     )
     remoteViews.setPendingIntentTemplate(
         R.id.widget_schedule_content,

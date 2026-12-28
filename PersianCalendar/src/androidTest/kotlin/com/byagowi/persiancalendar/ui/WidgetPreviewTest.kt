@@ -8,23 +8,80 @@ import android.widget.TextView
 import androidx.core.content.edit
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
+import com.byagowi.persiancalendar.PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS
+import com.byagowi.persiancalendar.PREF_EASTERN_GREGORIAN_ARABIC_MONTHS
+import com.byagowi.persiancalendar.PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS
+import com.byagowi.persiancalendar.PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH
+import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
+import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.PREF_WIDGET_TEXT_SCALE
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.global.eventsRepository
+import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.BaseWidgetConfigurationActivity
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetMapConfigurationActivity
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetMonthViewConfigurationActivity
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetWeekViewConfigurationActivity
 import com.byagowi.persiancalendar.utils.preferences
+import com.byagowi.persiancalendar.utils.scheduleAdapterIntent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WidgetPreviewTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    @Test
+    fun scheduleAdapterTracksLabelsAndAdditionalCalendars() {
+        val labels = mapOf(
+            Language.FA to PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS,
+            Language.AR to PREF_EASTERN_GREGORIAN_ARABIC_MONTHS,
+            Language.AZB to PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS,
+            Language.EN_IR to PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH,
+        )
+        val saved = context.preferences.all
+        fun adapter(): Intent {
+            updateStoredPreference(context)
+            return scheduleAdapterIntent(context, 3, widgetId)
+        }
+        val outcome = runCatching {
+            for ((language, key) in labels) {
+                context.preferences.edit {
+                    putString(PREF_APP_LANGUAGE, language.code)
+                    putBoolean(key, false)
+                }
+                val original = adapter()
+                assertTrue(original.filterEquals(adapter()))
+                context.preferences.edit { putBoolean(key, true) }
+                assertFalse(key, original.filterEquals(adapter()))
+            }
+            context.preferences.edit {
+                putString(PREF_MAIN_CALENDAR_KEY, "SHAMSI")
+                putString(PREF_OTHER_CALENDARS_KEY, "GREGORIAN")
+            }
+            val original = adapter()
+            context.preferences.edit { putString(PREF_OTHER_CALENDARS_KEY, "GREGORIAN,ISLAMIC") }
+            assertFalse(original.filterEquals(adapter()))
+        }
+        context.preferences.edit {
+            for (key in labels.values) {
+                val value = saved[key] as? Boolean
+                if (value == null) remove(key) else putBoolean(key, value)
+            }
+            for (key in listOf(PREF_APP_LANGUAGE, PREF_MAIN_CALENDAR_KEY, PREF_OTHER_CALENDARS_KEY)) {
+                putString(key, saved[key] as? String)
+            }
+        }
+        updateStoredPreference(context)
+        outcome.getOrThrow()
+    }
 
     private fun launch(type: Class<out BaseWidgetConfigurationActivity>) =
         ActivityScenario.launch<BaseWidgetConfigurationActivity>(
