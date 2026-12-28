@@ -1,3 +1,4 @@
+import com.diffplug.spotless.LineEnding
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsPlugin
 import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnPlugin
@@ -31,6 +32,9 @@ plugins.withType<WasmYarnPlugin> {
 }
 
 spotless {
+    lineEndings = LineEnding.PRESERVE
+
+    val modules = childProjects.keys + "gradlePlugins"
     val editorConfigOverride = mapOf(
         "ktlint_standard_trailing-comma-on-call-site" to "disabled",
         "ktlint_standard_trailing-comma-on-declaration-site" to "disabled",
@@ -55,9 +59,8 @@ spotless {
     )
 
     kotlin {
-        target("**/*.kt")
+        target(*modules.map { "$it/src/**/*.kt" }.toTypedArray())
         targetExclude(
-            "libs/**",
             "shared/src/commonMain/kotlin/com/byagowi/persiancalendar/ui/icons/material/**",
             "shared/src/commonMain/kotlin/io/github/cosinekitty/astronomy/Astronomy.kt",
         )
@@ -65,14 +68,15 @@ spotless {
     }
 
     kotlinGradle {
-        target("**/*.gradle.kts")
-        targetExclude("libs/**")
+        target("*.gradle.kts", *modules.map { "$it/*.gradle.kts" }.toTypedArray())
         ktlint().editorConfigOverride(editorConfigOverride)
     }
 
     format("misc") {
-        target("**/*.md", "**/.gitignore")
-        targetExclude("libs/**")
+        val directories = modules + "ios" + "."
+        val markdown = directories.map { fileTree(it) { include("*.md") } }
+        val ignores = directories.map { file("$it/.gitignore") }.filter { it.isFile }
+        target(files(markdown, ignores))
         trimTrailingWhitespace()
         endWithNewline()
     }
