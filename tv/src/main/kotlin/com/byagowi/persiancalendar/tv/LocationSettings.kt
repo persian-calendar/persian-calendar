@@ -47,13 +47,13 @@ internal fun LocationSettings(state: TvState, modifier: Modifier) {
     val close = { dialog = null }
     val wide = Modifier.fillMaxWidth()
     TvText(state.city.ifBlank { stringResource(R.string.tv_no_location) })
-    TvAction(stringResource(R.string.tv_city), modifier) { dialog = LocationDialog.City }
-    TvAction(stringResource(SharedR.string.coordinates), wide) { dialog = LocationDialog.Coordinates }
+    TvListItem(stringResource(R.string.tv_city), modifier) { dialog = LocationDialog.City }
+    TvListItem(stringResource(SharedR.string.coordinates), wide) { dialog = LocationDialog.Coordinates }
     AutomaticLocation(state)
     val zone = gmtOffset(state.zone.getOffset(state.now) / 60_000)
-    TvAction(stringResource(R.string.tv_zones) + " · " + state.format(zone), wide) { dialog = LocationDialog.Zone }
+    TvListItem(stringResource(R.string.tv_zones) + " · " + state.format(zone), wide) { dialog = LocationDialog.Zone }
     if (state.coordinates != null) {
-        TvAction(stringResource(R.string.tv_remove_location), wide) { state.setLocation(null, null, null) }
+        TvListItem(stringResource(R.string.tv_remove_location), wide) { state.setLocation(null, null, null) }
     }
     when (dialog) {
         LocationDialog.City -> CityPicker(state, close)
@@ -195,7 +195,7 @@ private fun AutomaticLocation(state: TvState) {
             state.locating = false
         }
     }
-    TvAction(
+    TvListItem(
         stringResource(if (state.locating) R.string.tv_now else R.string.tv_find_location),
         Modifier.fillMaxWidth(), enabled = !state.locating,
     ) {

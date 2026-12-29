@@ -2,6 +2,7 @@ package com.byagowi.persiancalendar.tv
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.MaterialTheme
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
 import com.byagowi.persiancalendar.ui.map.MapLayer
@@ -45,12 +49,12 @@ import com.byagowi.persiancalendar.ui.map.MapType
 import com.byagowi.persiancalendar.ui.map.drawWorldMap
 import com.byagowi.persiancalendar.ui.map.mapPoint
 import com.byagowi.persiancalendar.ui.map.worldMapWidth
+import kotlin.math.round
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.round
-import kotlin.math.roundToInt
 import com.byagowi.persiancalendar.shared.R as Shared
 
 internal val kaaba = EarthPosition(21.422522, 39.826181)
@@ -93,7 +97,10 @@ internal fun MapScreen(state: TvState, focusRequester: FocusRequester) {
     }
     val gap = Arrangement.spacedBy(8.dp)
     Column(Modifier.fillMaxSize(), verticalArrangement = gap) {
-        Row(horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.background(MaterialTheme.colorScheme.surface, CircleShape).padding(6.dp),
+            horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically,
+        ) {
             TvAction(
                 stringResource(if (moving) Shared.string.accept else R.string.sky_move),
                 Modifier.weight(1f).focusRequester(focusRequester).onPreviewKeyEvent { event ->
@@ -117,29 +124,31 @@ internal fun MapScreen(state: TvState, focusRequester: FocusRequester) {
                 zoom = 1
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            WorldMap(map ?: MapLayer(MapType.NONE), center, zoom, grid)
-        }
-        val heading = center.toEarthHeading(kaaba)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            fun degrees(value: Double) = state.format((value * 1000).roundToInt() / 1000.0) + "°"
-            TvText(stringResource(Shared.string.latitude) + " " + degrees(center.latitude))
-            TvText(stringResource(Shared.string.longitude) + " " + degrees(center.longitude))
-            TvText(stringResource(Shared.string.qibla) + "  " + state.format(heading.heading.roundToInt() % 360) +
-                "°  ·  " + state.numeral.formatLongNumber(heading.km) + " " + stringResource(Shared.string.kilometer))
-        }
-        Row(horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically) {
-            TvDateAction(state, day) { state.selected = it }
-            val status = when {
-                moving -> stringResource(R.string.sky_move_hint)
-                map == null -> stringResource(R.string.sky_loading)
-                map?.type != type -> stringResource(R.string.sky_layer_error)
-                type == MapType.NONE -> stringResource(R.string.sky_north_up)
-                else -> stringResource(type.title) + if (live) "  ·  " + state.time(millis) else ""
+        TvPanel(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                WorldMap(map ?: MapLayer(MapType.NONE), center, zoom, grid)
             }
-            TvText(status, Modifier.weight(1f), muted = true)
-            if (location == null) {
-                TvAction(stringResource(Shared.string.set_location)) { state.goTo(Destination.Settings) }
+            val heading = center.toEarthHeading(kaaba)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                fun degrees(value: Double) = state.format((value * 1000).roundToInt() / 1000.0) + "°"
+                TvText(stringResource(Shared.string.latitude) + " " + degrees(center.latitude))
+                TvText(stringResource(Shared.string.longitude) + " " + degrees(center.longitude))
+                TvText(stringResource(Shared.string.qibla) + "  " + state.format(heading.heading.roundToInt() % 360) +
+                    "°  ·  " + state.numeral.formatLongNumber(heading.km) + " " + stringResource(Shared.string.kilometer))
+            }
+            Row(horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically) {
+                TvDateAction(state, day) { state.selected = it }
+                val status = when {
+                    moving -> stringResource(R.string.sky_move_hint)
+                    map == null -> stringResource(R.string.sky_loading)
+                    map?.type != type -> stringResource(R.string.sky_layer_error)
+                    type == MapType.NONE -> stringResource(R.string.sky_north_up)
+                    else -> stringResource(type.title) + if (live) "  ·  " + state.time(millis) else ""
+                }
+                TvText(status, Modifier.weight(1f), muted = true)
+                if (location == null) {
+                    TvAction(stringResource(Shared.string.set_location)) { state.goTo(Destination.Settings) }
+                }
             }
         }
     }

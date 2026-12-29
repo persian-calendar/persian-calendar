@@ -33,14 +33,14 @@ import com.byagowi.persiancalendar.shared.R as SharedR
 @Composable
 internal fun QrCode() {
     var text by rememberSaveable { mutableStateOf("https://example.com") }
-    TvPanel(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            Box(Modifier.weight(1f).height(300.dp), contentAlignment = Alignment.Center) {
+                if (text.isNotEmpty()) key(text) { QrPreview(text) }
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 TvInput(stringResource(R.string.tools_qr_text), text, { text = it }, Modifier.fillMaxWidth())
                 TvAction(stringResource(R.string.tools_clear)) { text = "" }
-            }
-            Box(Modifier.weight(1f).height(300.dp), contentAlignment = Alignment.Center) {
-                if (text.isNotEmpty()) key(text) { QrPreview(text) }
             }
         }
     }

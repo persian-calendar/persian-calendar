@@ -23,8 +23,6 @@
     <string name="tv_help">با کلیدهای جهت حرکت کنید و با تأیید انتخاب کنید. با بازگشت به منو برگردید.</string>
     <string name="tv_language_fa">فارسی</string>
     <string name="tv_language_en">English</string>
-    <string name="tv_on">روشن</string>
-    <string name="tv_off">خاموش</string>
     <string name="tv_read_license">با بالا و پایین متن مجوز را بخوانید.</string>
     <string name="tv_now">در حال یافتن مکان…</string>
     <string name="tv_date_jump">سال</string>

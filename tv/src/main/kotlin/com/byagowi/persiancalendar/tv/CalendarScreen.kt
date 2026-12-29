@@ -4,10 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -41,7 +43,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -49,7 +50,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
+import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
 import com.byagowi.persiancalendar.shared.R as SharedR
 
 private enum class View(val label: Int) {
@@ -75,14 +79,13 @@ internal fun CalendarScreen(state: TvState, focusRequester: FocusRequester) {
     val entries = calendarEntries(state, first, last)
     val events = remember(entries) { entries.groupBy { it.day } }
     val today = stringResource(SharedR.string.today)
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     fun page(offset: Int) {
         state.selected = if (week) selected + 7 * offset else moveDate(selected, state.calendar, offset)
     }
     fun details() {
         popup = Popup.Events
     }
-    Column(
+    Row(
         Modifier.fillMaxSize().onPreviewKeyEvent {
             if (it.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             when (it.key) {
@@ -92,82 +95,90 @@ internal fun CalendarScreen(state: TvState, focusRequester: FocusRequester) {
             }
             true
         },
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            View.entries.forEach { option ->
-                val focus = if (option == view) Modifier.focusRequester(focusRequester)
-                else Modifier
-                TvAction(stringResource(option.label), focus.weight(1f), selected = view == option) {
-                    view = option
-                }
-            }
-            TvDateAction(state, selected, Modifier.weight(1.7f)) { state.selected = it }
-            TvAction(today, Modifier.weight(1f)) { state.selected = state.today }
-        }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TvPanel(Modifier.weight(1.5f).fillMaxHeight()) {
-                val period = stringResource(if (week) SharedR.string.week else SharedR.string.month)
-                val previous = stringResource(SharedR.string.previous_x, period)
-                val next = stringResource(SharedR.string.next_x, period)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TvAction(
-                        if (rtl) "→" else "←", Modifier.semantics { contentDescription = previous },
-                    ) { page(-1) }
-                    Text(
-                        "${state.monthName(state.calendar, date.month)} ${state.format(date.year)}",
-                        Modifier.weight(1f), textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    TvAction(
-                        if (rtl) "←" else "→", Modifier.semantics { contentDescription = next },
-                    ) { page(1) }
-                }
-                if (view != View.Schedule) {
-                    CalendarGrid(
-                        state, first, last, events, shifts,
-                        if (week) Modifier.height(80.dp) else Modifier.weight(1f),
-                        ::details,
-                    )
-                }
-                if (view != View.Month) {
-                    key(first) {
-                        val days = (first..last).filter {
-                            week || it in events || shifts?.shift(it) != null
-                        }.toList()
-                        Agenda(state, days, events, shifts, Modifier.weight(1f)) {
-                            state.selected = it
-                            details()
-                        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                View.entries.forEach { option ->
+                    val focus = if (option == view) Modifier.focusRequester(focusRequester) else Modifier
+                    TvAction(stringResource(option.label), focus.weight(1f), selected = view == option) {
+                        view = option
                     }
                 }
             }
-            val items = events[selected].orEmpty()
-            TvPanel(Modifier.weight(1f).fillMaxHeight()) {
+            val period = stringResource(if (week) SharedR.string.week else SharedR.string.month)
+            val previous = stringResource(SharedR.string.previous_x, period)
+            val next = stringResource(SharedR.string.next_x, period)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TvAction(previous, icon = keyboardArrowLeftIcon) { page(-1) }
+                Text(
+                    "${state.monthName(state.calendar, date.month)} ${state.format(date.year)}",
+                    Modifier.weight(1f), textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                TvAction(next, icon = keyboardArrowRightIcon) { page(1) }
+            }
+            if (view != View.Schedule) {
+                CalendarGrid(
+                    state, first, last, events, shifts,
+                    if (week) Modifier.height(80.dp) else Modifier.weight(1f),
+                    ::details,
+                )
+            }
+            if (view != View.Month) {
+                key(first) {
+                    val days = (first..last).filter {
+                        week || it in events || shifts?.shift(it) != null
+                    }.toList()
+                    Agenda(state, days, events, shifts, Modifier.weight(1f)) {
+                        state.selected = it
+                        details()
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TvAction(stringResource(SharedR.string.search_in_events), Modifier.weight(1f)) {
+                    popup = Popup.Search
+                }
+                TvAction(stringResource(SharedR.string.shift_work_settings), Modifier.weight(1f)) {
+                    popup = Popup.Shifts
+                }
+            }
+        }
+        Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TvDateAction(state, selected, Modifier.weight(1.7f)) { state.selected = it }
+                TvAction(today, Modifier.weight(1f)) { state.selected = state.today }
+            }
+            TvPanel(Modifier.fillMaxSize()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TvAction(stringResource(SharedR.string.calendar), Modifier.weight(1f), selected = true) {
+                        focusRequester.requestFocus()
+                    }
+                    TvAction(stringResource(SharedR.string.events), Modifier.weight(1f)) { details() }
+                    TvAction(stringResource(R.string.tv_prayers), Modifier.weight(1.2f)) {
+                        state.goTo(Destination.Prayers)
+                    }
+                }
                 val heading = if (selected == state.today) "$today  ·  " else ""
-                TvTitle(heading + state.weekday(selected))
-                state.calendars.forEach {
-                    TvText(state.date(selected, it), muted = it != state.calendar)
+                Text(heading + state.weekday(selected), color = MaterialTheme.colorScheme.primary)
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    state.calendars.sortedBy { it != state.calendar }.forEach { calendar ->
+                        CalendarDate(state, calendar, Modifier.weight(1f))
+                    }
                 }
                 shifts?.shift(selected)?.let {
                     Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                TvAction(stringResource(SharedR.string.events), Modifier.fillMaxWidth()) { details() }
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = .16f))
+                val items = events[selected].orEmpty()
                 if (items.isEmpty()) TvText(stringResource(SharedR.string.no_event), muted = true)
                 else Text(
                     items.take(5).joinToString("\n") { it.label(state) },
                     Modifier.weight(1f), overflow = TextOverflow.Ellipsis, fontSize = 16.sp,
                 )
+                AddEventAction(selected, Modifier.fillMaxWidth())
             }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TvAction(stringResource(SharedR.string.search_in_events), Modifier.weight(1f)) {
-                popup = Popup.Search
-            }
-            TvAction(stringResource(SharedR.string.shift_work_settings), Modifier.weight(1f)) {
-                popup = Popup.Shifts
-            }
-            AddEventAction(selected, Modifier.weight(1f))
         }
     }
 
@@ -227,7 +238,6 @@ private fun CalendarGrid(
     val offset = first.weekDay - state.weekStart
     val rows = (last - first + offset) / 7 + 1
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(10.dp)
     val description = listOfNotNull(
         state.weekday(selected), state.date(selected), shifts?.shift(selected),
         events[selected]?.firstOrNull()?.label(state),
@@ -240,7 +250,10 @@ private fun CalendarGrid(
                     ?: return@onPreviewKeyEvent false
                 true
             }
-            .clickable(onClickLabel = stringResource(SharedR.string.events), onClick = open)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() }, indication = null,
+                onClickLabel = stringResource(SharedR.string.events), onClick = open,
+            )
             .clearAndSetSemantics { contentDescription = description },
     ) {
         Row {
@@ -261,26 +274,28 @@ private fun CalendarGrid(
                     val items = events[day].orEmpty()
                     val color = when {
                         highlight -> colors.onPrimary
-                        items.any { it.holiday } -> colors.error
+                        items.any { it.holiday } -> colors.primary
                         else -> colors.onSurface
                     }
                     val background = when {
                         highlight -> colors.primary
-                        active -> colors.primary.copy(alpha = .24f)
+                        active || items.any { it.holiday } -> colors.primary.copy(alpha = .15f)
                         else -> Color.Transparent
                     }
                     val outline = if (day == state.today && day >= first && day <= last) {
-                        Modifier.border(2.dp, colors.primary, shape)
+                        Modifier.border(2.dp, colors.primary, CircleShape)
                     } else Modifier
                     Box(
-                        Modifier.weight(1f).fillMaxHeight().padding(2.dp)
-                            .background(background, shape).then(outline),
+                        Modifier.weight(1f).fillMaxHeight(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (day >= first && day <= last) {
+                        if (day >= first && day <= last) Box(
+                            Modifier.padding(2.dp).aspectRatio(1f).background(background, CircleShape).then(outline),
+                            contentAlignment = Alignment.Center,
+                        ) {
                             Text(
                                 state.format((day on state.calendar).dayOfMonth),
-                                color = color, fontSize = 19.sp,
+                                color = color, fontSize = 22.sp,
                             )
                             if (items.isNotEmpty()) Box(
                                 Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp)
@@ -356,5 +371,15 @@ private fun EventSearch(state: TvState, close: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun CalendarDate(state: TvState, calendar: Calendar, modifier: Modifier) {
+    val value = state.selected on calendar
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(state.format(value.dayOfMonth), fontSize = 28.sp)
+        TvText(state.monthName(calendar, value.month))
+        TvText(state.format("${value.year}/${value.month}/${value.dayOfMonth}"), muted = true)
     }
 }

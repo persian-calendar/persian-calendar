@@ -23,8 +23,6 @@
     <string name="tv_help">Use the arrow keys to move and OK to select. Back returns to the menu.</string>
     <string name="tv_language_fa">فارسی</string>
     <string name="tv_language_en">English</string>
-    <string name="tv_on">On</string>
-    <string name="tv_off">Off</string>
     <string name="tv_read_license">Press Up or Down to read the license.</string>
     <string name="tv_now">Locating…</string>
     <string name="tv_date_jump">Years</string>

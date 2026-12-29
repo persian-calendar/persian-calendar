@@ -115,9 +115,27 @@ class TvNavigationTest {
     }
 
     @Test
+    fun prayerShortcutReturnsToCalendarDetails() {
+        repeat(4) { press(Key.DirectionRight) }
+        focused(SharedR.string.today)
+        press(Key.DirectionDown)
+        focused(R.string.tv_prayers)
+        press(Key.DirectionCenter)
+        focused(SharedR.string.set_location)
+        back()
+        focused(R.string.tv_prayers)
+        press(Key.DirectionLeft)
+        focused(SharedR.string.events)
+    }
+
+    @Test
     fun locationShortcutSurvivesRecreationAndReturnsToPrayers() {
         back()
-        press(Key.DirectionDown)
+        repeat(5) { press(Key.DirectionDown) }
+        press(Key.DirectionCenter)
+        focused(SharedR.string.language)
+        back()
+        repeat(4) { press(Key.DirectionUp) }
         press(Key.DirectionCenter)
         focused(SharedR.string.set_location)
         press(Key.DirectionCenter)
@@ -222,7 +240,11 @@ class TvNavigationTest {
         back()
         press(Key.DirectionDown)
         press(Key.DirectionCenter)
-        press(Key.DirectionRight)
+        press(Key.DirectionLeft)
+        focused(SharedR.string.calendar)
+        press(Key.DirectionDown)
+        focused(SharedR.string.location)
+        press(Key.DirectionCenter)
         focused(R.string.tv_city)
         press(Key.DirectionCenter)
         dialog(Key.DirectionDown)

@@ -3,6 +3,7 @@ package com.byagowi.persiancalendar.tv
 import android.hardware.GeomagneticField
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,9 +44,8 @@ internal fun CompassScreen(state: TvState, focusRequester: FocusRequester) {
     var level by rememberSaveable { mutableStateOf(!hasCompass) }
     var paused by remember { mutableStateOf(false) }
     val reading = sensorReading(level, paused)
-    TvPanel(Modifier.fillMaxSize()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            TvTitle(stringResource(if (level) Shared.string.level else Shared.string.compass), Modifier.weight(1f))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        TvHeader(stringResource(if (level) Shared.string.level else Shared.string.compass)) {
             TvAction(stringResource(Shared.string.map), Modifier.focusRequester(focusRequester)) {
                 state.goTo(Destination.Map)
             }
@@ -59,41 +59,43 @@ internal fun CompassScreen(state: TvState, focusRequester: FocusRequester) {
                 TvAction(stringResource(if (paused) Shared.string.resume else Shared.string.stop)) { paused = !paused }
             }
         }
-        val canvas = Modifier.weight(1f).fillMaxWidth()
-        when {
-            reading.unavailable -> TvText(stringResource(R.string.sky_no_sensor))
-            reading.tilt != null -> {
-                BubbleLevel(reading.tilt, canvas)
-                val x = state.format((reading.tilt.x * 10).roundToInt() / 10.0)
-                val y = state.format((reading.tilt.y * 10).roundToInt() / 10.0)
-                TvTitle(stringResource(R.string.sky_tilt, x, y), Modifier.align(Alignment.CenterHorizontally))
-            }
-            reading.heading != null -> {
-                val location = state.coordinates
-                val qibla = remember(location) {
-                    location?.let { EarthPosition(it.latitude, it.longitude).toEarthHeading(kaaba) }
+        TvPanel(Modifier.fillMaxSize()) {
+            val canvas = Modifier.weight(1f).fillMaxWidth()
+            when {
+                reading.unavailable -> TvText(stringResource(R.string.sky_no_sensor))
+                reading.tilt != null -> {
+                    BubbleLevel(reading.tilt, canvas)
+                    val x = state.format((reading.tilt.x * 10).roundToInt() / 10.0)
+                    val y = state.format((reading.tilt.y * 10).roundToInt() / 10.0)
+                    TvTitle(stringResource(R.string.sky_tilt, x, y), Modifier.align(Alignment.CenterHorizontally))
                 }
-                val correction = remember(location, state.today) {
-                    if (location == null) 0f else GeomagneticField(
-                        location.latitude.toFloat(), location.longitude.toFloat(), location.elevation.toFloat(), state.now,
-                    ).declination
-                }
-                val heading = (reading.heading + correction).mod(360f)
-                CompassFace(state, heading, qibla?.heading, canvas)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    val reference = stringResource(if (location == null) R.string.sky_magnetic_north else Shared.string.true_north)
-                    TvTitle("$reference  " + state.format(heading.roundToInt() % 360) + "°")
-                    if (qibla == null) {
-                        TvAction(stringResource(Shared.string.set_location)) { state.goTo(Destination.Settings) }
-                    } else {
-                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
-                            val bearing = state.format(qibla.heading.roundToInt() % 360)
-                            TvTitle("●  " + stringResource(Shared.string.qibla) + "  $bearing°")
+                reading.heading != null -> {
+                    val location = state.coordinates
+                    val qibla = remember(location) {
+                        location?.let { EarthPosition(it.latitude, it.longitude).toEarthHeading(kaaba) }
+                    }
+                    val correction = remember(location, state.today) {
+                        if (location == null) 0f else GeomagneticField(
+                            location.latitude.toFloat(), location.longitude.toFloat(), location.elevation.toFloat(), state.now,
+                        ).declination
+                    }
+                    val heading = (reading.heading + correction).mod(360f)
+                    CompassFace(state, heading, qibla?.heading, canvas)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        val reference = stringResource(if (location == null) R.string.sky_magnetic_north else Shared.string.true_north)
+                        TvTitle("$reference  " + state.format(heading.roundToInt() % 360) + "°")
+                        if (qibla == null) {
+                            TvAction(stringResource(Shared.string.set_location)) { state.goTo(Destination.Settings) }
+                        } else {
+                            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
+                                val bearing = state.format(qibla.heading.roundToInt() % 360)
+                                TvTitle("●  " + stringResource(Shared.string.qibla) + "  $bearing°")
+                            }
                         }
                     }
                 }
+                else -> TvText(stringResource(R.string.sky_loading))
             }
-            else -> TvText(stringResource(R.string.sky_loading))
         }
     }
 }

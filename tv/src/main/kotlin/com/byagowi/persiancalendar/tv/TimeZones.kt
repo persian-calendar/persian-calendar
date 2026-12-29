@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar.tv
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -43,7 +45,11 @@ internal fun TimeZones(state: TvState) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         listOf(from, to).forEachIndexed { index, zone ->
             val clock = remember(millis, zone) { GregorianCalendar(zone).apply { timeInMillis = millis } }
-            TvPanel(Modifier.weight(1f)) {
+            Column(
+                Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 ZonePicker(zone) { if (index == 0) first = it else second = it }
                 val minutes = clock[Calendar.MINUTE].toString().padStart(2, '0')
                 TvTitle(state.format("${clock[Calendar.HOUR_OF_DAY]}:$minutes"))
