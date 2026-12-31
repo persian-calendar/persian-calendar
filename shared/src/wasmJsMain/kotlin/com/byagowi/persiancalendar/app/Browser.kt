@@ -6,6 +6,7 @@ import androidx.compose.ui.text.intl.Locale
 import kotlinx.browser.document
 import kotlinx.browser.localStorage
 import kotlinx.browser.window
+import org.w3c.dom.events.KeyboardEvent
 
 internal actual val isBrowser = true
 internal actual fun getItem(key: String) = localStorage.getItem(key)
@@ -57,11 +58,19 @@ fun browserCalendarState(): CalendarState {
     state.systemDark = scheme.matches
     scheme.addEventListener("change", { state.systemDark = scheme.matches })
     window.onhashchange = { state.updateRoute(currentPath()) }
-    window.onkeydown = { event ->
+    fun handleShortcut(event: KeyboardEvent) {
         if (!event.defaultPrevented && state.shortcut(event.key, event.ctrlKey || event.metaKey, event.shiftKey || event.altKey)) {
             event.preventDefault()
+            event.stopPropagation()
         }
     }
+    // Compose scroll containers consume page keys before they reach the window.
+    window.addEventListener("keydown", { event ->
+        if (event is KeyboardEvent && (event.key == "PageUp" || event.key == "PageDown")) {
+            handleShortcut(event)
+        }
+    }, true)
+    window.onkeydown = ::handleShortcut
     return state
 }
 
