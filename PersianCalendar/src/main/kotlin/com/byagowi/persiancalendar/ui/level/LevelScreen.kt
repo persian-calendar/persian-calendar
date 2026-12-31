@@ -6,7 +6,6 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -14,10 +13,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.Icon
@@ -36,11 +33,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -49,27 +46,20 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_COMPASS
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_LEVEL
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_STOP
+import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.centimeter
-import com.byagowi.persiancalendar.shared.generated.resources.compass
 import com.byagowi.persiancalendar.shared.generated.resources.exit_full_screen
-import com.byagowi.persiancalendar.shared.generated.resources.full_screen
-import com.byagowi.persiancalendar.shared.generated.resources.inch
 import com.byagowi.persiancalendar.shared.generated.resources.level
 import com.byagowi.persiancalendar.ui.common.AngleDisplay
-import com.byagowi.persiancalendar.ui.common.AppBottomAppBar
 import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
-import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.StopButton
-import com.byagowi.persiancalendar.ui.icons.material.filled.exploreIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.fullscreenExitIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.fullscreenIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.syncAltIcon
 import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
 import com.byagowi.persiancalendar.ui.utils.ExtraLargeShapeCornerSize
 import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
+import com.byagowi.persiancalendar.ui.utils.isLandscape
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -106,23 +96,7 @@ fun SharedTransitionScope.LevelScreen(
                 colors = appTopAppBarColors(),
                 navigationIcon = { NavigationNavigateUpIcon(navigateUp) },
                 actions = {
-                    run {
-                        val rotation by animateFloatAsState(
-                            targetValue = if (cmInchFlip) 180f else 0f,
-                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                        )
-                        AppIconButton(
-                            icon = syncAltIcon,
-                            title = stringResource(Res.string.centimeter) + " / " + run {
-                                stringResource(Res.string.inch)
-                            },
-                            modifier = Modifier.rotate(rotation),
-                        ) { cmInchFlip = !cmInchFlip }
-                    }
-                    AppIconButton(
-                        icon = fullscreenIcon,
-                        title = stringResource(Res.string.full_screen),
-                    ) { isFullscreen = true }
+                    LevelActions(cmInchFlip, { cmInchFlip = !cmInchFlip }, { isFullscreen = true })
                 },
             )
         }
@@ -145,38 +119,24 @@ fun SharedTransitionScope.LevelScreen(
             ),
             disableSharedContent = everWentFullscreen,
         ) {
-            Crossfade(targetState = cmInchFlip) { cmInchFlip ->
-                RulerView(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(
-                            if (isFullscreen) Modifier.safeDrawingPadding()
-                            else Modifier.padding(top = topCornersRoundness),
-                        ),
-                    cmInchFlip = cmInchFlip,
-                    isFullscreen = isFullscreen,
-                )
-            }
-            AppBottomAppBar(
-                modifier = Modifier.align(Alignment.BottomCenter),
-                hideContainer = isFullscreen,
-                overlay = { Angles(showTwoAngles, angleToShow1, angleToShow2) },
+            // Display metrics keep the physical axes when the device rotates.
+            val metrics = LocalResources.current.displayMetrics
+            LevelContent(
+                flipped = cmInchFlip,
+                fullscreen = isFullscreen,
+                dpi = if (isLandscape()) metrics.xdpi else metrics.ydpi,
+                numeral = numeral,
+                topPadding = topCornersRoundness,
+                openCompass = navigateToCompass,
+                angles = { Angles(showTwoAngles, angleToShow1, angleToShow2) },
+                compassModifier = Modifier.sharedBounds(
+                    sharedContentState = rememberSharedContentState(
+                        key = SHARED_CONTENT_KEY_COMPASS,
+                    ),
+                    animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                    boundsTransform = appBoundsTransform,
+                ),
             ) {
-                Crossfade(isFullscreen) {
-                    if (!it) AppIconButton(
-                        icon = exploreIcon,
-                        title = stringResource(Res.string.compass),
-                        modifier = Modifier.sharedBounds(
-                            sharedContentState = rememberSharedContentState(
-                                key = SHARED_CONTENT_KEY_COMPASS,
-                            ),
-                            animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                            boundsTransform = appBoundsTransform,
-                        ),
-                        onClick = navigateToCompass,
-                    )
-                }
-                Spacer(Modifier.weight(1f))
                 Box(
                     Modifier.sharedElement(
                         sharedContentState = rememberSharedContentState(

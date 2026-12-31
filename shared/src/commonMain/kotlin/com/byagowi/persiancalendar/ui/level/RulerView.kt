@@ -6,30 +6,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastRoundToInt
-import com.byagowi.persiancalendar.global.numeral
+import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.centimeter
 import com.byagowi.persiancalendar.shared.generated.resources.inch
-import com.byagowi.persiancalendar.ui.utils.isLandscape
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun RulerView(
+internal fun RulerView(
+    dpi: Float,
+    numeral: Numeral,
     cmInchFlip: Boolean,
     isFullscreen: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    // xdpi/ydpi doesn't swap on screen rotation so a logic like this is needed though it isn't
-    // obvious to me yet whether this is a correct one.
-    val dpi = if (isLandscape()) {
-        LocalResources.current.displayMetrics.xdpi
-    } else LocalResources.current.displayMetrics.ydpi
     val textMeasurer = rememberTextMeasurer()
     val textStyle = LocalTextStyle.current.copy(
         fontSize = 12.sp * if (numeral.isArabicIndicVariants) 1.4f else 1f,
