@@ -44,7 +44,7 @@ fun launchEmailIntent(
 
 
 
-===Device Information===
+$deviceInformationHeader
 Manufacturer: ${Build.MANUFACTURER}
 Model: ${Build.MODEL}
 Android Version: ${Build.VERSION.RELEASE}

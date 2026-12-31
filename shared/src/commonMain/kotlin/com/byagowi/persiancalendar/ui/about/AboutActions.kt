@@ -53,6 +53,21 @@ import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
+const val deviceInformationHeader = "===Device Information==="
+
+private val deviceFields = listOf(
+    "Manufacturer:", "Model:", "Android Version:", "App Version Code:", "Standby Bucket:",
+)
+
+fun hasFeedbackMessage(message: String): Boolean {
+    val text = message.trimStart()
+    if (!text.startsWith(deviceInformationHeader)) return text.isNotEmpty()
+    return text.lineSequence().any { line ->
+        val content = line.trim()
+        content.isNotEmpty() && content != deviceInformationHeader && deviceFields.none(content::startsWith)
+    }
+}
+
 @Composable
 fun AboutActions(
     navigateToLicenses: () -> Unit,

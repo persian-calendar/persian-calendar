@@ -48,6 +48,7 @@ fun EmailDialog(
             val chooserTitle by rememberUpdatedState(stringResource(Res.string.about_send_mail))
             val noClientTitle by rememberUpdatedState(stringResource(Res.string.about_no_client))
             TextButton(
+                enabled = hasFeedbackMessage(message),
                 onClick = {
                     onDismissRequest()
                     launchEmailIntent(context, subject, message, chooserTitle, noClientTitle)

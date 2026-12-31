@@ -66,6 +66,7 @@ import com.byagowi.persiancalendar.ui.about.LicenseSidebar
 import com.byagowi.persiancalendar.ui.about.drawPeriodicTable
 import com.byagowi.persiancalendar.ui.about.electronConfiguration
 import com.byagowi.persiancalendar.ui.about.elementInfo
+import com.byagowi.persiancalendar.ui.about.hasFeedbackMessage
 import com.byagowi.persiancalendar.ui.about.headerSize
 import com.byagowi.persiancalendar.ui.about.periodicCell
 import com.byagowi.persiancalendar.ui.about.periodicTableData
@@ -151,7 +152,7 @@ private fun EmailDialog(dismiss: () -> Unit) {
             TextButton({
                 uri.openUri("mailto:persian-calendar-admin@googlegroups.com?subject=" + encode(subject) + "&body=" + encode(message))
                 dismiss()
-            }) { Text(stringResource(Res.string.continue_button)) }
+            }, enabled = hasFeedbackMessage(message)) { Text(stringResource(Res.string.continue_button)) }
         },
         dismissButton = { TextButton(dismiss) { Text(stringResource(Res.string.cancel)) } },
     )
