@@ -116,6 +116,7 @@ import com.byagowi.persiancalendar.global.isHighTextContrastEnabled
 import com.byagowi.persiancalendar.global.isLargeDayNumberOnNotification
 import com.byagowi.persiancalendar.global.isNotifyDate
 import com.byagowi.persiancalendar.global.isNotifyDateOnLockScreen
+import com.byagowi.persiancalendar.global.isShowDeviceCalendarEvents
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.isWidgetClock
@@ -133,6 +134,7 @@ import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.global.whatToShowOnWidgets
 import com.byagowi.persiancalendar.global.widgetTransparency
 import com.byagowi.persiancalendar.service.BroadcastReceivers
+import com.byagowi.persiancalendar.service.ScheduleRows
 import com.byagowi.persiancalendar.service.ScheduleWidgetService
 import com.byagowi.persiancalendar.service.getNextEnabledTime
 import com.byagowi.persiancalendar.service.scheduleCalendarRevision
@@ -343,9 +345,15 @@ private fun performUpdate(
         updateFromRemoteViews<WidgetMoon>(context, now) { size, _ ->
             createMoonRemoteViews(context, size, now)
         }
+        // Keep provider observation and large lists in the service. Both widths travel together.
+        val scheduleRows by lazy(LazyThreadSafetyMode.NONE) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !isShowDeviceCalendarEvents) {
+                ScheduleRows(context, jdn, DeviceCalendarEventsStore.empty()).takeIf { it.canInline }
+            } else null
+        }
         forEachWidgetId<WidgetSchedule>(context, now) { widgetId ->
             updateAppWidget(widgetId, scheduleSizes) {
-                createScheduleRemoteViews(context, it.scheduleWidthCells, widgetId)
+                createScheduleRemoteViews(context, it.scheduleWidthCells, widgetId, scheduleRows)
             }
         }
         updateFromRemoteViews<WidgetWeekView>(context, now) { size, widgetId ->
@@ -901,14 +909,21 @@ internal fun scheduleAdapterIntent(context: Context, widthCells: Int, widgetId: 
 internal val scheduleSizes = listOf(SizeFCompat(110f, 1f), SizeFCompat(182f, 1f))
 internal val SizeFCompat.scheduleWidthCells get() = if (width < 182f) 2 else 3
 
-private fun createScheduleRemoteViews(context: Context, widthCells: Int, widgetId: Int): RemoteViews {
+private fun createScheduleRemoteViews(
+    context: Context, widthCells: Int, widgetId: Int, rows: ScheduleRows?,
+): RemoteViews {
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_schedule)
     remoteViews.setDirection(R.id.widget_schedule, context.resources)
 
-    @Suppress("DEPRECATION") remoteViews.setRemoteAdapter(
-        R.id.widget_schedule_content,
-        scheduleAdapterIntent(context, widthCells, widgetId),
-    )
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && rows != null) {
+        remoteViews.setRemoteAdapter(R.id.widget_schedule_content, rows.collection(widthCells))
+    } else {
+        @Suppress("DEPRECATION")
+        remoteViews.setRemoteAdapter(
+            R.id.widget_schedule_content,
+            scheduleAdapterIntent(context, widthCells, widgetId),
+        )
+    }
     remoteViews.setPendingIntentTemplate(
         R.id.widget_schedule_content,
         context.launchAppPendingIntent("CALENDAR", true),

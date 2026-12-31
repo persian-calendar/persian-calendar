@@ -9,11 +9,13 @@ import android.provider.CalendarContract
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
+import androidx.annotation.RequiresApi
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilter
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.CalendarEvent
+import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.PrayTime.Companion.get
@@ -63,6 +65,47 @@ private class EventsViewFactory(
     val context: Context,
     val widthCells: Int,
 ) : RemoteViewsService.RemoteViewsFactory {
+    // Today's event list cannot detect edits to the other thirteen days.
+    private val observer = object : ContentObserver(null) {
+        override fun onChange(selfChange: Boolean) {
+            calendarRevision.incrementAndGet()
+        }
+    }
+
+    override fun onCreate() {
+        if (isShowDeviceCalendarEvents) runCatching {
+            context.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, observer)
+        }.onFailure(logException)
+    }
+
+    override fun onDestroy() {
+        runCatching { context.contentResolver.unregisterContentObserver(observer) }.onFailure(logException)
+    }
+    override fun getLoadingView(): RemoteViews? = null
+    override fun getViewTypeCount(): Int = 1
+    override fun getItemId(position: Int): Long = position.toLong()
+    override fun hasStableIds(): Boolean = true
+
+    @Volatile
+    private var rows: ScheduleRows? = null
+
+    override fun onDataSetChanged() {
+        val today = Jdn.today()
+        rows = ScheduleRows(context, today, context.readTwoWeekDeviceEvents(today))
+    }
+
+    override fun getCount(): Int = rows?.count ?: 0
+    override fun getViewAt(position: Int) = rows?.viewAt(position, widthCells)
+        ?: RemoteViews(context.packageName, R.layout.widget_schedule_item)
+}
+
+internal const val maxInlineScheduleRows = 48
+
+internal class ScheduleRows(
+    private val context: Context,
+    today: Jdn,
+    deviceEvents: DeviceCalendarEventsStore,
+) {
     private object Spacer
     private data class Header(
         val day: Jdn,
@@ -80,13 +123,8 @@ private class EventsViewFactory(
         val first: Boolean,
     )
 
-    @Volatile
-    private var items: List<Any> = emptyList()
-
-    private fun loadItems(): List<Any> = run {
-        val today = Jdn.today()
+    private val items: List<Any> = run {
         val nextPrayer = getNextEnabledTime(getEnabledAlarms(context))
-        val deviceEvents = context.readTwoWeekDeviceEvents(today)
         val days = (today..<today + 14).toList()
         val dates = days.map { it on mainCalendar }
         val secondaryDates = secondaryCalendar?.let { calendar -> days.map { it on calendar } }
@@ -125,32 +163,23 @@ private class EventsViewFactory(
         }
     } + listOf(Spacer)
 
-    // Today's event list cannot detect edits to the other thirteen days.
-    private val observer = object : ContentObserver(null) {
-        override fun onChange(selfChange: Boolean) {
-            calendarRevision.incrementAndGet()
-        }
+    val count get() = items.size
+
+    // Both widths share a Binder transaction. Shift names are user-defined and can repeat daily.
+    val canInline get() = count <= maxInlineScheduleRows && items.none {
+        it is Item && it.value is String && it.value.length > 512
     }
 
-    override fun onCreate() {
-        if (isShowDeviceCalendarEvents) runCatching {
-            context.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, observer)
-        }.onFailure(logException)
+    @RequiresApi(Build.VERSION_CODES.S)
+    fun collection(widthCells: Int): RemoteViews.RemoteCollectionItems {
+        val builder = RemoteViews.RemoteCollectionItems.Builder()
+            .setHasStableIds(true)
+            .setViewTypeCount(1)
+        items.indices.forEach { builder.addItem(it.toLong(), viewAt(it, widthCells)) }
+        return builder.build()
     }
 
-    override fun onDestroy() {
-        runCatching { context.contentResolver.unregisterContentObserver(observer) }.onFailure(logException)
-    }
-    override fun getLoadingView(): RemoteViews? = null
-    override fun getViewTypeCount(): Int = 1
-    override fun getItemId(position: Int): Long = position.toLong()
-    override fun hasStableIds(): Boolean = true
-    override fun onDataSetChanged() {
-        items = loadItems()
-    }
-
-    override fun getCount(): Int = items.size
-    override fun getViewAt(position: Int): RemoteViews {
+    fun viewAt(position: Int, widthCells: Int): RemoteViews {
         val row = RemoteViews(context.packageName, R.layout.widget_schedule_item)
         val entry = items.getOrNull(position) ?: return row
         row.setInt(R.id.event, "setTextColor", Color.WHITE)

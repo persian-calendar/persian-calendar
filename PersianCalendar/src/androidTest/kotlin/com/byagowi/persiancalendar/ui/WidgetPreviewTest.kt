@@ -3,11 +3,18 @@ package com.byagowi.persiancalendar.ui
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.Parcel
+import android.util.SizeF
+import android.view.View
+import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.core.content.edit
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.filters.SdkSuppress
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.PREF_EASTERN_GREGORIAN_ARABIC_MONTHS
@@ -17,9 +24,14 @@ import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.PREF_WIDGET_TEXT_SCALE
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
+import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.updateStoredPreference
+import com.byagowi.persiancalendar.service.ScheduleRows
+import com.byagowi.persiancalendar.service.maxInlineScheduleRows
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.BaseWidgetConfigurationActivity
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetMapConfigurationActivity
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetMonthViewConfigurationActivity
@@ -31,6 +43,7 @@ import com.byagowi.persiancalendar.utils.scheduleWidthCells
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -40,6 +53,49 @@ import kotlin.time.Duration.Companion.milliseconds
 class WidgetPreviewTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S)
+    fun scheduleCollectionsKeepRowsAndAdaptDayLabels() {
+        updateStoredPreference(context)
+        val rows = ScheduleRows(context, Jdn.today(), DeviceCalendarEventsStore.empty())
+        assertTrue(rows.count >= 3) // Today's header, first item and trailing spacer.
+        for (size in scheduleSizes) {
+            val collection = rows.collection(size.scheduleWidthCells)
+            assertEquals(rows.count, collection.itemCount)
+            assertTrue(collection.hasStableIds())
+            repeat(rows.count) { assertEquals(it.toLong(), collection.getItemId(it)) }
+            val first = collection.getItemView(1).apply(context, FrameLayout(context))
+            assertEquals(
+                if (size.scheduleWidthCells < 3) View.GONE else View.VISIBLE,
+                first.findViewById<View>(R.id.day_wrapper).visibility,
+            )
+        }
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S)
+    fun bothScheduleWidthsFitInOneUpdate() {
+        updateStoredPreference(context)
+        val rows = ScheduleRows(context, Jdn.today(), DeviceCalendarEventsStore.empty())
+        val views = RemoteViews(scheduleSizes.associate { size ->
+            val builder = RemoteViews.RemoteCollectionItems.Builder()
+            repeat(maxInlineScheduleRows) {
+                val row = rows.viewAt(1, size.scheduleWidthCells)
+                row.setTextViewText(R.id.event, "x".repeat(512))
+                builder.addItem(it.toLong(), row)
+            }
+            SizeF(size.width, size.height) to RemoteViews(context.packageName, R.layout.widget_schedule)
+                .apply { setRemoteAdapter(R.id.widget_schedule_content, builder.build()) }
+        })
+        val parcel = Parcel.obtain()
+        try {
+            views.writeToParcel(parcel, 0)
+            assertTrue("Schedule size ${parcel.dataSize()} bytes", parcel.dataSize() < 512 * 1024)
+        } finally {
+            parcel.recycle()
+        }
+    }
 
     @Test
     fun scheduleWidthsUseDistinctAdapters() {
