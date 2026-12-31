@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.select_type_date
@@ -179,6 +180,7 @@ fun <T> SegmentedButtonItemsPicker(
                             text = title,
                             maxLines = 1,
                             softWrap = false,
+                            lineHeight = 1.4.em,
                             autoSize = TextAutoSize.StepBased(
                                 minFontSize = 6.sp,
                                 maxFontSize = LocalTextStyle.current.fontSize,
