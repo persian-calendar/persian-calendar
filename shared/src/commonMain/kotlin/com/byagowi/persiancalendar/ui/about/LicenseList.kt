@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -26,9 +27,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.WideNavigationRail
+import androidx.compose.material3.WideNavigationRailDefaults
+import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -140,15 +142,16 @@ fun LicenseSidebar(
     clickHandler: @Composable () -> (() -> Unit),
 ) {
     var selectedItem by rememberSaveable { mutableIntStateOf(0) }
-    NavigationRail(
+    WideNavigationRail(
         modifier,
         windowInsets = WindowInsets(),
-        containerColor = Color.Transparent,
+        colors = WideNavigationRailDefaults.colors(containerColor = Color.Transparent),
+        contentPadding = PaddingValues.Zero,
     ) {
         listOf("GPLv3", KotlinVersion.CURRENT.toString(), platform).forEachIndexed { i, title ->
             val click = clickHandler()
-            NavigationRailItem(
-                selected = selectedItem == i,
+            WideNavigationRailItem(
+                railExpanded = false,                selected = selectedItem == i,
                 onClick = {
                     selectedItem = i
                     click()
