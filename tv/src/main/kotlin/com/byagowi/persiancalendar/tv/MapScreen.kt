@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import com.byagowi.persiancalendar.entities.EarthPosition
+import com.byagowi.persiancalendar.entities.kaabaLocation
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
 import com.byagowi.persiancalendar.ui.map.MapLayer
 import com.byagowi.persiancalendar.ui.map.MapType
@@ -56,8 +57,6 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.byagowi.persiancalendar.shared.R as Shared
-
-internal val kaaba = EarthPosition(21.422522, 39.826181)
 
 internal fun EarthPosition.move(key: Key, zoom: Int): EarthPosition? {
     val step = 8.0 / zoom
@@ -128,7 +127,7 @@ internal fun MapScreen(state: TvState, focusRequester: FocusRequester) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 WorldMap(map ?: MapLayer(MapType.NONE), center, zoom, grid)
             }
-            val heading = center.toEarthHeading(kaaba)
+            val heading = center.toEarthHeading(kaabaLocation)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 fun degrees(value: Double) = state.format((value * 1000).roundToInt() / 1000.0) + "°"
                 TvText(stringResource(Shared.string.latitude) + " " + degrees(center.latitude))
@@ -184,11 +183,11 @@ private fun WorldMap(layer: MapLayer, point: EarthPosition, zoom: Int, grid: Boo
             translate(left, top) {
                 scale(scale, pivot = Offset.Zero) {
                     drawWorldMap(
-                        layer, scale, grid, displayLocation = false, origin = point, target = kaaba,
+                        layer, scale, grid, displayLocation = false, origin = point, target = kaabaLocation,
                         markersScale = .55f * density,
                         decorations = {
-                            drawCircle(Color.White, 6.dp.toPx() / scale, kaaba.mapPoint)
-                            drawCircle(Color.Black, 4.dp.toPx() / scale, kaaba.mapPoint)
+                            drawCircle(Color.White, 6.dp.toPx() / scale, kaabaLocation.mapPoint)
+                            drawCircle(Color.Black, 4.dp.toPx() / scale, kaabaLocation.mapPoint)
                         },
                         drawBody = { isSun, position, radius ->
                             translate(position.x - radius, position.y - radius) {

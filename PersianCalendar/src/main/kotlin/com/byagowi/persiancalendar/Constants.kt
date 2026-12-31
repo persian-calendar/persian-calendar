@@ -181,9 +181,6 @@ val DEFAULT_WIDGET_CUSTOMIZATIONS = setOf(
 val kabulCoordinates = Coordinates(34.53, 69.16, 0.0)
 val tehranCoordinates = Coordinates(35.68, 51.42, 0.0)
 
-const val QIBLA_LATITUDE = 21.422522
-const val QIBLA_LONGITUDE = 39.826181
-
 const val AU_IN_KM = 149597871L // astronomical unit, ~earth/sun distance
 
 const val IRAN_TIMEZONE_ID = "Asia/Tehran"

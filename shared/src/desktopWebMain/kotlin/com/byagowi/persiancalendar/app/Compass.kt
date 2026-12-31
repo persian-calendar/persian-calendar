@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import com.byagowi.persiancalendar.entities.EarthPosition
+import com.byagowi.persiancalendar.entities.kaabaLocation
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calibrate_compass_summary
 import com.byagowi.persiancalendar.shared.generated.resources.compass
@@ -54,8 +55,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-internal val kaabaLocation = EarthPosition(21.422522, 39.826181)
 
 private fun EarthPosition.label(): String {
     fun dms(value: Double): String {

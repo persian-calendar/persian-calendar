@@ -13,6 +13,8 @@ import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+val kaabaLocation = EarthPosition(21.422522, 39.826181)
+
 @CommonParcelize
 data class EarthPosition(val latitude: Double, val longitude: Double) : CommonParcelable {
     class EarthHeading(val metres: Float, val heading: Float) {

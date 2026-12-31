@@ -15,11 +15,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.set
-import com.byagowi.persiancalendar.QIBLA_LATITUDE
-import com.byagowi.persiancalendar.QIBLA_LONGITUDE
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.kaabaLocation
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -171,11 +170,10 @@ class MapDraw(
             mapForegroundColor?.let { ComposeColor(it) },
             decorations = {
                 if (drawKaaba) {
-                    val userX = (QIBLA_LONGITUDE.toFloat() + 180) * mapScaleFactor
-                    val userY = (90 - QIBLA_LATITUDE.toFloat()) * mapScaleFactor
+                    val point = kaabaLocation.mapPoint
                     kaabaIcon.setBounds(
-                        (userX - 8).roundToInt(), (userY - 8).roundToInt(),
-                        (userX + 8).roundToInt(), (userY + 8).roundToInt(),
+                        (point.x - 8).roundToInt(), (point.y - 8).roundToInt(),
+                        (point.x + 8).roundToInt(), (point.y + 8).roundToInt(),
                     )
                     kaabaIcon.draw(canvas)
                 }
