@@ -38,7 +38,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -124,9 +123,9 @@ import com.byagowi.persiancalendar.ui.settings.wallpaper.WallpaperConfigurationA
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.AddWidgetDialog
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.NotificationSettings
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetSettings
+import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.appDialogProperties
-import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
 import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.ui.utils.rememberSeparatingFold
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
@@ -154,7 +153,7 @@ fun SharedTransitionScope.SettingsScreen(
         containerColor = Color.Transparent,
         topBar = {
             Column(Modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
-                TopAppBar(
+                AppTopBar(
                     windowInsets = WindowInsets(),
                     title = {
                         AnimatedContent(
@@ -162,7 +161,6 @@ fun SharedTransitionScope.SettingsScreen(
                             transitionSpec = appCrossfadeSpec,
                         ) { state -> Text(state) }
                     },
-                    colors = appTopAppBarColors(),
                     navigationIcon = {
                         NavigationOpenNavigationRailIcon(openNavigationRail)
                     },

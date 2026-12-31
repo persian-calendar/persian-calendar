@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,6 +54,7 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.fullscreenExitIcon
 import com.byagowi.persiancalendar.ui.level.LevelActions
 import com.byagowi.persiancalendar.ui.level.LevelContent
+import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.web.resources.enable_sensor
 import com.byagowi.persiancalendar.web.resources.no_sensor
 import com.byagowi.persiancalendar.web.resources.ruler
@@ -80,17 +80,18 @@ internal fun Level(onBack: () -> Unit) {
     val tilt = sensor?.levelTilt() ?: Tilt(0.0, 0.0)
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            if (!fullscreen) Row(
-                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AppIconButton(arrowBackIcon, stringResource(Res.string.navigate_up), onClick = onBack)
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.level), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(WebRes.string.ruler), style = MaterialTheme.typography.bodySmall)
-                }
-                LevelActions(flipped, { flipped = !flipped }, { fullscreen = true })
-            }
+            if (!fullscreen) AppTopBar(
+                navigationIcon = {
+                    AppIconButton(arrowBackIcon, stringResource(Res.string.navigate_up), onClick = onBack)
+                },
+                title = {
+                    Column {
+                        Text(stringResource(Res.string.level), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(WebRes.string.ruler), style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                actions = { LevelActions(flipped, { flipped = !flipped }, { fullscreen = true }) },
+            )
             Surface(
                 Modifier.fillMaxSize(),
                 shape = RoundedCornerShape(

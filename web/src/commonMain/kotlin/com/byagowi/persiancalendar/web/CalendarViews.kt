@@ -103,6 +103,7 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowDownIco
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowUpIcon
+import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -146,71 +147,75 @@ internal fun CalendarViews(state: CalendarState) {
         scope.launch { list.scrollToItem(middle) }
     }
     if (picking) DateDialog(state, focus, { picking = false }, ::reset)
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        AppIconButton(arrowBackIcon, stringResource(Res.string.close), onClick = close)
-        val title = stringResource(view.title)
-        if (isYear) Box(Modifier.weight(1f)) {
-            AppModesDropDown(
-                value = calendar,
-                onValueChange = { calendar = it },
-                items = state.calendarOrder.associateWith { stringResource(it.title) },
-            )
-        } else Column(Modifier.weight(1f).semantics { contentDescription = title }.clickable {
-            if (isWeek && singleDay) singleDay = false else if (isWeek) close() else picking = true
-        }) {
-            Text(date.monthName(), style = MaterialTheme.typography.titleLarge)
-            Text(date.year.num(), style = MaterialTheme.typography.titleMedium)
-        }
-        val showToday = when {
-            isYear -> date.year != (state.current on calendar).year
-            isMonth -> index != middle
-            else -> focus != state.current
-        }
-        TodayActionButton(showToday) {
+    AppTopBar(
+        navigationIcon = { AppIconButton(arrowBackIcon, stringResource(Res.string.close), onClick = close) },
+        title = {
+            val title = stringResource(view.title)
+            if (isYear) Box {
+                AppModesDropDown(
+                    value = calendar,
+                    onValueChange = { calendar = it },
+                    items = state.calendarOrder.associateWith { stringResource(it.title) },
+                )
+            } else Column(Modifier.fillMaxWidth().semantics { contentDescription = title }.clickable {
+                if (isWeek && singleDay) singleDay = false else if (isWeek) close() else picking = true
+            }) {
+                Text(date.monthName(), style = MaterialTheme.typography.titleLarge)
+                Text(date.year.num(), style = MaterialTheme.typography.titleMedium)
+            }
+        },
+        actions = {
+            val showToday = when {
+                isYear -> date.year != (state.current on calendar).year
+                isMonth -> index != middle
+                else -> focus != state.current
+            }
+            TodayActionButton(showToday) {
+                when {
+                    isWeek -> state.selected = state.current
+                    isMonth -> jump(middle)
+                    else -> reset(state.current)
+                }
+            }
+            val unit = stringResource(when {
+                isYear -> Res.string.year
+                isMonth -> Res.string.month
+                singleDay -> Res.string.day
+                else -> Res.string.week
+            })
             when {
-                isWeek -> state.selected = state.current
-                isMonth -> jump(middle)
-                else -> reset(state.current)
-            }
-        }
-        val unit = stringResource(when {
-            isYear -> Res.string.year
-            isMonth -> Res.string.month
-            singleDay -> Res.string.day
-            else -> Res.string.week
-        })
-        when {
-            isWeek -> {
-                if (!tall) {
-                    AppIconButton(keyboardArrowLeftIcon, stringResource(Res.string.previous_x, unit)) { state.selected -= if (singleDay) 1 else 7 }
-                    AppIconButton(keyboardArrowRightIcon, stringResource(Res.string.next_x, unit)) { state.selected += if (singleDay) 1 else 7 }
+                isWeek -> {
+                    if (!tall) {
+                        AppIconButton(keyboardArrowLeftIcon, stringResource(Res.string.previous_x, unit)) { state.selected -= if (singleDay) 1 else 7 }
+                        AppIconButton(keyboardArrowRightIcon, stringResource(Res.string.next_x, unit)) { state.selected += if (singleDay) 1 else 7 }
+                    }
+                    AppIconButton(
+                        if (singleDay) calendarViewWeekIcon else calendarViewDayIcon,
+                        stringResource(if (singleDay) Res.string.week_view else Res.string.day_view),
+                    ) { singleDay = !singleDay }
                 }
-                AppIconButton(
-                    if (singleDay) calendarViewWeekIcon else calendarViewDayIcon,
-                    stringResource(if (singleDay) Res.string.week_view else Res.string.day_view),
-                ) { singleDay = !singleDay }
-            }
-            isMonth || isYear -> {
-                AppIconButton(keyboardArrowDownIcon, stringResource(Res.string.next_x, unit)) { jump(index + 1) }
-                AppIconButton(keyboardArrowUpIcon, stringResource(Res.string.previous_x, unit)) { jump(index - 1) }
-            }
-            else -> OverflowMenu { dismiss ->
-                AppDropdownMenuItem({ Text(stringResource(Res.string.select_date)) }) {
-                    dismiss()
-                    picking = true
+                isMonth || isYear -> {
+                    AppIconButton(keyboardArrowDownIcon, stringResource(Res.string.next_x, unit)) { jump(index + 1) }
+                    AppIconButton(keyboardArrowUpIcon, stringResource(Res.string.previous_x, unit)) { jump(index - 1) }
                 }
-                val print = printCalendar
-                if (print != null) AppDropdownMenuItem({ Text(stringResource(Res.string.print)) }) {
-                    dismiss()
-                    scope.launch {
-                        // Let the menu close before the browser snapshots the Compose canvas.
-                        delay(250)
-                        print()
+                else -> OverflowMenu { dismiss ->
+                    AppDropdownMenuItem({ Text(stringResource(Res.string.select_date)) }) {
+                        dismiss()
+                        picking = true
+                    }
+                    val print = printCalendar
+                    if (print != null) AppDropdownMenuItem({ Text(stringResource(Res.string.print)) }) {
+                        dismiss()
+                        scope.launch {
+                            // Let the menu close before the browser snapshots the Compose canvas.
+                            delay(250)
+                            print()
+                        }
                     }
                 }
             }
-        }
-    }
+        },
+    )
     when {
         isWeek -> {
             if (tall) CalendarGrid(state, Modifier.fillMaxWidth(), wide = false, weekMode = true)

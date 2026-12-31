@@ -4,12 +4,8 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -22,12 +18,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calibrate_compass_summary
@@ -47,6 +41,7 @@ import com.byagowi.persiancalendar.ui.compass.CompassContent
 import com.byagowi.persiancalendar.ui.compass.CompassOptions
 import com.byagowi.persiancalendar.ui.compass.CompassTitle
 import com.byagowi.persiancalendar.ui.icons.in24HoursIcon
+import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.web.resources.denied
 import com.byagowi.persiancalendar.web.resources.enable_sensor
 import com.byagowi.persiancalendar.web.resources.kaaba
@@ -100,41 +95,44 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
     val hours = slider.value
     val instant = now + (hours * 60).roundToInt() * 60000L
     val local = instant + offset
-    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        navigationIcon()
-        CompassTitle(
-            title = if (hours == 0f) stringResource(Res.string.compass) else local.timeLabel(),
-            subtitle = position?.let { state.cityName ?: remember(it) { it.label() } },
-            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-        )
-        if (position != null) {
-            AppIconButton(
-                in24HoursIcon, stringResource(Res.string.show_sun_and_moon_path_in_24_hours),
-                Modifier.rotate(hours * 15),
-            ) {
-                animation?.cancel()
-                if (hours != 0f) slider.value = 0f else animation = scope.launch {
-                    animate(0f, 24f, animationSpec = tween(10000)) { value, _ -> slider.value = value }
-                    slider.value = 0f
+    AppTopBar(
+        navigationIcon = navigationIcon,
+        title = {
+            CompassTitle(
+                title = if (hours == 0f) stringResource(Res.string.compass) else local.timeLabel(),
+                subtitle = position?.let { state.cityName ?: remember(it) { it.label() } },
+            )
+        },
+        actions = {
+            if (position != null) {
+                AppIconButton(
+                    in24HoursIcon, stringResource(Res.string.show_sun_and_moon_path_in_24_hours),
+                    Modifier.rotate(hours * 15),
+                ) {
+                    animation?.cancel()
+                    if (hours != 0f) slider.value = 0f else animation = scope.launch {
+                        animate(0f, 24f, animationSpec = tween(10000)) { value, _ -> slider.value = value }
+                        slider.value = 0f
+                    }
+                }
+                OverflowMenu { close ->
+                    CompassOptions(
+                        trueNorth, qibla,
+                        onTrueNorthChange = {
+                            trueNorth = it
+                            setItem("trueNorth", it.toString())
+                        },
+                        onQiblaChange = {
+                            qibla = it
+                            setItem("qibla", it.toString())
+                        },
+                        traditionalDay = if (state.zodiac) state.current.toIslamicDate().dayOfMonth else null,
+                        close = close,
+                    )
                 }
             }
-            OverflowMenu { close ->
-                CompassOptions(
-                    trueNorth, qibla,
-                    onTrueNorthChange = {
-                        trueNorth = it
-                        setItem("trueNorth", it.toString())
-                    },
-                    onQiblaChange = {
-                        qibla = it
-                        setItem("qibla", it.toString())
-                    },
-                    traditionalDay = if (state.zodiac) state.current.toIslamicDate().dayOfMonth else null,
-                    close = close,
-                )
-            }
-        }
-    }
+        },
+    )
     val snackbar = remember { SnackbarHostState() }
     val missingSensor = orientation?.heading == null
     val help = stringResource(if (missingSensor) Res.string.compass_not_found else Res.string.calibrate_compass_summary)

@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -56,7 +55,7 @@ import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.StopButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.fullscreenExitIcon
-import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
+import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.ui.utils.ExtraLargeShapeCornerSize
 import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.ui.utils.isLandscape
@@ -91,9 +90,8 @@ fun SharedTransitionScope.LevelScreen(
 
     Column(modifier.then(if (isFullscreen) Modifier.keepScreenOn() else Modifier)) {
         AnimatedVisibility(visible = !isFullscreen) {
-            TopAppBar(
+            AppTopBar(
                 title = { Text(stringResource(Res.string.level)) },
-                colors = appTopAppBarColors(),
                 navigationIcon = { NavigationNavigateUpIcon(navigateUp) },
                 actions = {
                     LevelActions(cmInchFlip, { cmInchFlip = !cmInchFlip }, { isFullscreen = true })

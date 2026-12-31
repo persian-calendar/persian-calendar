@@ -7,10 +7,8 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.WideNavigationRailState
-import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -86,39 +84,37 @@ fun App(
     }
     val stacks = roots.associateWith { rememberNavBackStack(it) }
     val backStack = stacks.getValue(sections.last())
-    val railState = rememberWideNavigationRailState()
     // Display time and provider invalidation have different lifetimes and causes.
     val now by rememberAppClock()
     LockOrientationForCompassAndLevel(backStack)
-    Row(modifier) {
-        AppNavigationRail(
-            railState = railState,
-            selected = { Screen.navEntries.getValue(it).javaClass == backStack.lastOrNull()?.javaClass },
-            onSelect = {
-                val destination = Screen.navEntries.getValue(it)
-                if (destination == Screen.Exit) finish()
-                else if (sections.last() == destination) backStack.popToRoot()
-                else sections.selectSection(destination)
-            },
-            railModifier = { expanded, height ->
-                if (expanded) FixStatusBarIconsColor()
-                Modifier.navigationRailTopGradient(height)
-            },
-            shadow = { ScrollShadow(it) },
-            header = {
-                val context = LocalContext.current
-                NavigationRailHeader(now, userSetTheme.isDark) { isDark ->
-                    val systemTheme = if (isDark) systemLightTheme else systemDarkTheme
-                    context.preferences.edit {
-                        putString(PREF_THEME, systemTheme.key)
-                        putString(
-                            if (isDark) PREF_SYSTEM_DARK_THEME else PREF_SYSTEM_LIGHT_THEME,
-                            userSetTheme.key,
-                        )
-                    }
+    AppScaffold(
+        modifier = modifier,
+        selected = { Screen.navEntries.getValue(it).javaClass == backStack.lastOrNull()?.javaClass },
+        onSelect = {
+            val destination = Screen.navEntries.getValue(it)
+            if (destination == Screen.Exit) finish()
+            else if (sections.last() == destination) backStack.popToRoot()
+            else sections.selectSection(destination)
+        },
+        railModifier = { expanded, height ->
+            if (expanded) FixStatusBarIconsColor()
+            Modifier.navigationRailTopGradient(height)
+        },
+        shadow = { ScrollShadow(it) },
+        header = {
+            val context = LocalContext.current
+            NavigationRailHeader(now, userSetTheme.isDark) { isDark ->
+                val systemTheme = if (isDark) systemLightTheme else systemDarkTheme
+                context.preferences.edit {
+                    putString(PREF_THEME, systemTheme.key)
+                    putString(
+                        if (isDark) PREF_SYSTEM_DARK_THEME else PREF_SYSTEM_LIGHT_THEME,
+                        userSetTheme.key,
+                    )
                 }
-            },
-        )
+            }
+        },
+    ) { railState ->
         AppDestinations(now, railState, sections, stacks, initialJdn, newIntentCount, finish)
     }
 }

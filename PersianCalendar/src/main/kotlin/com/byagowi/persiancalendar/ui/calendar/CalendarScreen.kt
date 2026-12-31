@@ -77,7 +77,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
@@ -226,9 +225,9 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.editIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowDownIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowUpIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.searchIcon
+import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
-import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
 import com.byagowi.persiancalendar.ui.utils.FoldPanes
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
 import com.byagowi.persiancalendar.ui.utils.expandedSearchTopGradient
@@ -1370,7 +1369,7 @@ private fun SharedTransitionScope.Toolbar(
         }
     }
 
-    TopAppBar(
+    AppTopBar(
         title = {
             val title: String
             val subtitle: String
@@ -1530,7 +1529,6 @@ private fun SharedTransitionScope.Toolbar(
                 }
             }
         },
-        colors = appTopAppBarColors(),
         navigationIcon = {
             if (isYearView || isAddEventBoxEnabled || !isCalendarPagerVisible) PredictiveBackHandler { flow ->
                 runCatching {
