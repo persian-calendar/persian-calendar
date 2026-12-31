@@ -91,10 +91,11 @@ fun App(
         modifier = modifier,
         selected = { Screen.navEntries.getValue(it).javaClass == backStack.lastOrNull()?.javaClass },
         onSelect = {
-            val destination = Screen.navEntries.getValue(it)
-            if (destination == Screen.Exit) finish()
-            else if (sections.last() == destination) backStack.popToRoot()
-            else sections.selectSection(destination)
+            when (val destination = Screen.navEntries.getValue(it)) {
+                Screen.Exit -> finish()
+                sections.last() -> backStack.popToRoot()
+                else -> sections.selectSection(destination)
+            }
         },
         railModifier = { expanded, height ->
             if (expanded) FixStatusBarIconsColor()
