@@ -1,8 +1,11 @@
 package com.byagowi.persiancalendar.app
 
+import androidx.compose.ui.geometry.Offset
 import com.byagowi.persiancalendar.ui.astronomy.zodiacAngleDelta
+import com.byagowi.persiancalendar.ui.map.drawWrappedBody
 import com.byagowi.persiancalendar.ui.map.forEachNightPixel
 import com.byagowi.persiancalendar.ui.map.globePitch
+import com.byagowi.persiancalendar.ui.map.worldMapWidth
 import kotlin.math.PI
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,6 +13,17 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun globeIconsWrapOnlyWhenTheyCrossTheMapSeam() {
+        fun centers(x: Float) = buildList {
+            drawWrappedBody(Offset(x, 100f), 36f) { add(it) }
+        }
+        val width = worldMapWidth.toFloat()
+        assertEquals(listOf(Offset(10f, 100f), Offset(width + 10f, 100f)), centers(10f))
+        assertEquals(listOf(Offset(width - 10f, 100f), Offset(-10f, 100f)), centers(width - 10f))
+        assertEquals(listOf(Offset(36f, 100f)), centers(36f))
+    }
+
     @Test
     fun globeFollowsVerticalDragAndLimitsPitch() {
         val limit = PI.toFloat() / 3
