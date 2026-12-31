@@ -9,14 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -29,9 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
@@ -44,10 +39,9 @@ import com.byagowi.persiancalendar.shared.generated.resources.n_hours_minutes
 import com.byagowi.persiancalendar.ui.common.DatePickerContent
 import com.byagowi.persiancalendar.ui.common.SegmentedButtonItemsPicker
 import com.byagowi.persiancalendar.ui.common.calendarPickerHeight
-import com.byagowi.persiancalendar.ui.converter.Calculator
+import com.byagowi.persiancalendar.ui.converter.ConverterContent
 import com.byagowi.persiancalendar.ui.converter.ConverterPanes
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
-import com.byagowi.persiancalendar.ui.converter.QrCode
 import com.byagowi.persiancalendar.ui.converter.TextWithSlideAnimation
 import com.byagowi.persiancalendar.ui.converter.TimeZonePanes
 import com.byagowi.persiancalendar.ui.converter.TimeZoneWheels
@@ -104,79 +98,70 @@ fun DateDialog(
 fun Converter(state: CalendarState) {
     val size = LocalWindowInfo.current.containerDpSize
     var expanded by remember { mutableStateOf(true) }
+    val mode = state.mode
+    val landscape = size.width > size.height
+    var visible by remember(mode) { mutableStateOf(false) }
+    var fits by remember(mode) { mutableStateOf(true) }
+    var reset by remember(mode) { mutableStateOf<(() -> Unit)?>(null) }
+    var share by remember(mode) { mutableStateOf<((ShareFacilitator) -> Unit)?>(null) }
+    val resetAction = if (visible) reset else null
+    val shareAction = if (fits) share else null
+    SideEffect {
+        state.resetConverter = resetAction
+        state.shareConverter = shareAction
+    }
+    DisposableEffect(state) {
+        onDispose {
+            state.resetConverter = null
+            state.shareConverter = null
+        }
+    }
     Panel(Modifier.fillMaxSize()) {
-        val mode = state.mode
-        if (mode == ConverterScreenMode.CONVERTER || mode == ConverterScreenMode.DISTANCE) {
-            val controls: @Composable () -> Unit = {
-                SegmentedButtonItemsPicker(
-                    value = state.calendar,
-                    items = state.calendarOrder.associateWith { stringResource(it.title) },
-                    onValueChange = { state.calendar = it },
-                    backgroundColor = MaterialTheme.colorScheme.surface,
-                    height = calendarPickerHeight(),
-                    isGradient = true,
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                )
-                DateWheels(state, state.calendar, state.selected) { state.selected = it }
-            }
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                ConverterPanes(
-                    landscape = size.width > size.height,
-                    distance = mode == ConverterScreenMode.DISTANCE,
-                    isGradient = true,
-                    toggleExpanded = { expanded = !expanded },
-                    controls = controls,
-                    overview = { modifier ->
-                        Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                            DateDetails(state, state.calendar, expanded)
-                        }
-                    },
-                    distancePicker = {
-                        TextWithSlideAnimation(state.distanceLabel())
-                        DateWheels(state, state.calendar, state.otherDay) { state.otherDay = it }
-                    },
-                )
-            }
-        } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp)) {
-            val landscape = size.width > size.height
-            if (mode == ConverterScreenMode.TIME_ZONES) TimeZones(state, landscape)
-            else key(mode) {
-                val direction = LocalLayoutDirection.current
-                var visible by remember { mutableStateOf(false) }
-                var fits by remember { mutableStateOf(true) }
-                var reset by remember { mutableStateOf<(() -> Unit)?>(null) }
-                var share by remember { mutableStateOf<((ShareFacilitator) -> Unit)?>(null) }
-                val resetAction = if (visible) reset else null
-                val shareAction = if (fits) share else null
-                SideEffect {
-                    state.resetConverter = resetAction
-                    state.shareConverter = shareAction
-                }
-                DisposableEffect(Unit) {
-                    onDispose {
-                        state.resetConverter = null
-                        state.shareConverter = null
+        // Dispose input handlers immediately when switching tools, including rapid switches back.
+        key(mode.takeIf { it.backspaceReset }) {
+            ConverterContent(
+                mode = mode,
+                landscape = landscape,
+                loadInput = { getItem("calculator").orEmpty() },
+                saveInput = { setItem("calculator", it) },
+                onShareActionChange = { share = it },
+                onResetActionChange = { reset = it },
+                onResetButtonVisibilityChange = { visible = it },
+                onCapacityChange = { fits = it },
+                timeZones = { TimeZones(state, landscape) },
+                dates = {
+                    val controls: @Composable () -> Unit = {
+                        SegmentedButtonItemsPicker(
+                            value = state.calendar,
+                            items = state.calendarOrder.associateWith { stringResource(it.title) },
+                            onValueChange = { state.calendar = it },
+                            backgroundColor = MaterialTheme.colorScheme.surface,
+                            height = calendarPickerHeight(),
+                            isGradient = true,
+                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        )
+                        DateWheels(state, state.calendar, state.selected) { state.selected = it }
                     }
-                }
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    if (mode == ConverterScreenMode.CALCULATOR) Calculator(
-                        landscape = landscape,
-                        initialInput = remember { getItem("calculator").orEmpty() },
-                        saveInput = { setItem("calculator", it) },
-                        onShareActionChange = { share = it },
-                        onResetActionChange = { reset = it },
-                        onResetButtonVisibilityChange = { visible = it },
-                    ) else QrCode(
-                        landscape = landscape,
-                        originalLayoutDirection = direction,
-                        maxHorizontalHeight = (size.height - 112.dp).coerceAtLeast(96.dp),
-                        onCapacityChange = { fits = it },
-                        onShareActionChange = { share = it },
-                        onResetActionChange = { reset = it },
-                        onResetButtonVisibilityChange = { visible = it },
-                    )
-                }
-            }
+                    Column(Modifier.padding(horizontal = 24.dp)) {
+                        ConverterPanes(
+                            landscape = landscape,
+                            distance = mode == ConverterScreenMode.DISTANCE,
+                            isGradient = true,
+                            toggleExpanded = { expanded = !expanded },
+                            controls = controls,
+                            overview = { modifier ->
+                                Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    DateDetails(state, state.calendar, expanded)
+                                }
+                            },
+                            distancePicker = {
+                                TextWithSlideAnimation(state.distanceLabel())
+                                DateWheels(state, state.calendar, state.otherDay) { state.otherDay = it }
+                            },
+                        )
+                    }
+                },
+            )
         }
     }
 }

@@ -1,20 +1,117 @@
 package com.byagowi.persiancalendar.ui.converter
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.shared.ShareFacilitator
+import com.byagowi.persiancalendar.ui.common.AppModesDropDown
 import com.byagowi.persiancalendar.ui.theme.animateColor
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun ConverterModePicker(
+    mode: ConverterScreenMode,
+    onModeChange: (ConverterScreenMode) -> Unit,
+    onHapticFeedback: () -> Unit = {},
+) {
+    AppModesDropDown(
+        value = mode,
+        onValueChange = onModeChange,
+        onHapticFeedback = onHapticFeedback,
+        items = ConverterScreenMode.entries.associateWith { stringResource(it.titleRes) },
+    )
+}
+
+@Composable
+fun ConverterContent(
+    mode: ConverterScreenMode,
+    landscape: Boolean,
+    loadInput: () -> String,
+    saveInput: (String) -> Unit,
+    onShareActionChange: ((ShareFacilitator) -> Unit) -> Unit,
+    onResetActionChange: (() -> Unit) -> Unit,
+    onResetButtonVisibilityChange: (Boolean) -> Unit,
+    onCapacityChange: (Boolean) -> Unit,
+    timeZones: @Composable (active: Boolean) -> Unit,
+    dates: @Composable (active: Boolean) -> Unit,
+    bottomInset: Dp = 0.dp,
+    scrollShadow: @Composable (ScrollState) -> Unit = {},
+) {
+    val scroll = rememberScrollState()
+    BoxWithConstraints {
+        val top = 24.dp
+        val bottom = bottomInset.coerceAtLeast(24.dp)
+        val availableHeight = maxHeight - top - bottom
+        Column(
+            Modifier.fillMaxSize().imePadding().verticalScroll(scroll)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+        ) {
+            Spacer(Modifier.height(top))
+            val zones = mode == ConverterScreenMode.TIME_ZONES
+            AnimatedVisibility(zones) { timeZones(zones) }
+            val calendar = mode == ConverterScreenMode.CONVERTER || mode == ConverterScreenMode.DISTANCE
+            AnimatedVisibility(calendar) { dates(calendar) }
+            val calculator = mode == ConverterScreenMode.CALCULATOR
+            AnimatedVisibility(calculator) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Calculator(
+                        landscape = landscape,
+                        initialInput = remember { loadInput() },
+                        saveInput = saveInput,
+                        onShareActionChange = { if (calculator) onShareActionChange(it) },
+                        onResetActionChange = { if (calculator) onResetActionChange(it) },
+                        onResetButtonVisibilityChange = { if (calculator) onResetButtonVisibilityChange(it) },
+                    )
+                }
+            }
+            val qr = mode == ConverterScreenMode.QR_CODE
+            AnimatedVisibility(qr) {
+                val direction = LocalLayoutDirection.current
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    QrCode(
+                        landscape = landscape,
+                        originalLayoutDirection = direction,
+                        maxHorizontalHeight = availableHeight.coerceAtLeast(96.dp),
+                        onCapacityChange = { if (qr) onCapacityChange(it) },
+                        onShareActionChange = { if (qr) onShareActionChange(it) },
+                        onResetActionChange = { if (qr) onResetActionChange(it) },
+                        onResetButtonVisibilityChange = { if (qr) onResetButtonVisibilityChange(it) },
+                    )
+                }
+            }
+            Spacer(Modifier.height(bottom))
+        }
+        scrollShadow(scroll)
+    }
+}
 
 @Composable
 fun ConverterPanes(

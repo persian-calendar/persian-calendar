@@ -3,20 +3,8 @@ package com.byagowi.persiancalendar.ui.converter
 import android.icu.util.ChineseCalendar
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
@@ -62,7 +50,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.equivalent_to
 import com.byagowi.persiancalendar.shared.generated.resources.return_to_today
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.common.AppIconButton
-import com.byagowi.persiancalendar.ui.common.AppModesDropDown
 import com.byagowi.persiancalendar.ui.common.CalendarPicker
 import com.byagowi.persiancalendar.ui.common.CalendarsOverview
 import com.byagowi.persiancalendar.ui.common.DatePicker
@@ -115,11 +102,10 @@ fun SharedTransitionScope.ConverterScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    AppModesDropDown(
-                        value = screenMode,
-                        onValueChange = { screenMode = it },
+                    ConverterModePicker(
+                        mode = screenMode,
+                        onModeChange = { screenMode = it },
                         onHapticFeedback = LocalHapticFeedback.current::performLongPress,
-                        items = ConverterScreenMode.entries.associateWith { stringResource(it.titleRes) },
                     )
                 },
                 colors = appTopAppBarColors(),
@@ -157,102 +143,39 @@ fun SharedTransitionScope.ConverterScreen(
         },
     ) { paddingValues ->
         ScreenSurface(Modifier.padding(top = paddingValues.calculateTopPadding())) {
-            val scrollState = rememberScrollState()
-            BoxWithConstraints {
-                val maxHeight = this.maxHeight
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                        .imePadding()
-                        .verticalScroll(scrollState)
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-                ) {
-                    val topPadding = 24.dp
-                    Spacer(Modifier.height(topPadding))
-
-                    run {
-                        val isTimeZones = screenMode == ConverterScreenMode.TIME_ZONES
-                        AnimatedVisibility(visible = isTimeZones) {
-                            TimeZones(
-                                pendingConfirms = pendingConfirms,
-                                onShareActionChange = { if (isTimeZones) shareAction = it },
-                                onResetActionChange = { if (isTimeZones) resetAction = it },
-                                onResetButtonVisibilityChange = {
-                                    if (isTimeZones) resetButtonVisibility = it
-                                },
-                            )
-                        }
-                    }
-
-                    run {
-                        val isConverterOrDistance = when (screenMode) {
-                            ConverterScreenMode.CONVERTER, ConverterScreenMode.DISTANCE -> true
-                            else -> false
-                        }
-                        AnimatedVisibility(visible = isConverterOrDistance) {
-                            ConverterAndDistance(
-                                navigateToAstronomy = navigateToAstronomy,
-                                navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
-                                pendingConfirms = pendingConfirms,
-                                screenMode = screenMode,
-                                onShareActionChange = {
-                                    if (isConverterOrDistance) shareAction = it
-                                },
-                                onResetActionChange = {
-                                    if (isConverterOrDistance) resetAction = it
-                                },
-                                onResetButtonVisibilityChange = {
-                                    if (isConverterOrDistance) resetButtonVisibility = it
-                                },
-                                today = today,
-                            )
-                        }
-                    }
-
-                    run {
-                        val isCalculator = screenMode == ConverterScreenMode.CALCULATOR
-                        AnimatedVisibility(visible = isCalculator) {
-                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                                val preferences = LocalContext.current.preferences
-                                Calculator(
-                                    landscape = isLandscape(),
-                                    initialInput = remember { preferences.getString(PREF_CALCULATOR_INPUT, "").orEmpty() },
-                                    saveInput = { preferences.edit { putString(PREF_CALCULATOR_INPUT, it) } },
-                                    onShareActionChange = { if (isCalculator) shareAction = it },
-                                    onResetActionChange = { if (isCalculator) resetAction = it },
-                                    onResetButtonVisibilityChange = {
-                                        if (isCalculator) resetButtonVisibility = it
-                                    },
-                                )
-                            }
-                        }
-                    }
-
-                    val bottomPadding = paddingValues.calculateBottomPadding().coerceAtLeast(24.dp)
-                    run {
-                        val isQrCode = screenMode == ConverterScreenMode.QR_CODE
-                        AnimatedVisibility(visible = isQrCode) {
-                            val originalLayoutDirection = LocalLayoutDirection.current
-                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                                QrCode(
-                                    landscape = isLandscape(),
-                                    originalLayoutDirection = originalLayoutDirection,
-                                    onCapacityChange = { qrInputFits = it },
-                                    onShareActionChange = { if (isQrCode) shareAction = it },
-                                    onResetActionChange = { if (isQrCode) resetAction = it },
-                                    onResetButtonVisibilityChange = {
-                                        if (isQrCode) resetButtonVisibility = it
-                                    },
-                                    maxHorizontalHeight = maxHeight - bottomPadding - topPadding,
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(Modifier.height(bottomPadding))
-                }
-                ScrollShadow(scrollState)
-            }
+            val context = LocalContext.current
+            ConverterContent(
+                mode = screenMode,
+                landscape = isLandscape(),
+                loadInput = { context.preferences.getString(PREF_CALCULATOR_INPUT, "").orEmpty() },
+                saveInput = { context.preferences.edit { putString(PREF_CALCULATOR_INPUT, it) } },
+                onShareActionChange = { shareAction = it },
+                onResetActionChange = { resetAction = it },
+                onResetButtonVisibilityChange = { resetButtonVisibility = it },
+                onCapacityChange = { qrInputFits = it },
+                bottomInset = paddingValues.calculateBottomPadding(),
+                scrollShadow = { ScrollShadow(it) },
+                timeZones = { active ->
+                    TimeZones(
+                        pendingConfirms = pendingConfirms,
+                        onShareActionChange = { if (active) shareAction = it },
+                        onResetActionChange = { if (active) resetAction = it },
+                        onResetButtonVisibilityChange = { if (active) resetButtonVisibility = it },
+                    )
+                },
+                dates = { active ->
+                    ConverterAndDistance(
+                        navigateToAstronomy = navigateToAstronomy,
+                        navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
+                        pendingConfirms = pendingConfirms,
+                        screenMode = screenMode,
+                        onShareActionChange = { if (active) shareAction = it },
+                        onResetActionChange = { if (active) resetAction = it },
+                        onResetButtonVisibilityChange = { if (active) resetButtonVisibility = it },
+                        today = today,
+                    )
+                },
+            )
         }
     }
 }

@@ -74,9 +74,9 @@ import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
 import com.byagowi.persiancalendar.ui.astronomy.SkyAction
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.common.AppIconButton
-import com.byagowi.persiancalendar.ui.common.AppModesDropDown
 import com.byagowi.persiancalendar.ui.common.DrawerArrowDrawable
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
+import com.byagowi.persiancalendar.ui.converter.ConverterModePicker
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
 import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.backspaceIcon
@@ -408,11 +408,7 @@ private fun App(state: CalendarState) {
 private fun RowScope.Header(state: CalendarState) {
     when (state.screen) {
         RailDestination.Calendar -> CalendarTitle(state)
-        RailDestination.Converter -> AppModesDropDown(
-            value = state.mode,
-            onValueChange = { state.mode = it },
-            items = ConverterScreenMode.entries.associateWith { stringResource(it.titleRes) },
-        )
+        RailDestination.Converter -> ConverterModePicker(state.mode, { state.mode = it })
         else -> Text(stringResource(state.screen.title), Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleLarge)
     }
     Spacer(Modifier.weight(1f))
