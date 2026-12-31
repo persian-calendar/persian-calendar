@@ -89,12 +89,13 @@ class WidgetPreviewTest {
                 .apply { setRemoteAdapter(R.id.widget_schedule_content, builder.build()) }
         })
         val parcel = Parcel.obtain()
-        try {
+        val size = runCatching {
             views.writeToParcel(parcel, 0)
-            assertTrue("Schedule size ${parcel.dataSize()} bytes", parcel.dataSize() < 512 * 1024)
-        } finally {
-            parcel.recycle()
+            parcel.dataSize()
         }
+        parcel.recycle()
+        val bytes = size.getOrThrow()
+        assertTrue("Schedule size $bytes bytes", bytes < 512 * 1024)
     }
 
     @Test
