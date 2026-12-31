@@ -7,30 +7,16 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.widget.Toast
 import androidx.annotation.VisibleForTesting
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -46,14 +32,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
@@ -80,32 +64,16 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.showQibla
 import com.byagowi.persiancalendar.global.showTrueNorth
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.above_ground
-import com.byagowi.persiancalendar.shared.generated.resources.below_ground
 import com.byagowi.persiancalendar.shared.generated.resources.calibrate_compass_summary
 import com.byagowi.persiancalendar.shared.generated.resources.compass
 import com.byagowi.persiancalendar.shared.generated.resources.compass_not_found
-import com.byagowi.persiancalendar.shared.generated.resources.compass_traditional_directions
-import com.byagowi.persiancalendar.shared.generated.resources.compass_traditional_directions_result
 import com.byagowi.persiancalendar.shared.generated.resources.east
-import com.byagowi.persiancalendar.shared.generated.resources.empty
-import com.byagowi.persiancalendar.shared.generated.resources.help
-import com.byagowi.persiancalendar.shared.generated.resources.ic_level
-import com.byagowi.persiancalendar.shared.generated.resources.level
-import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.north
-import com.byagowi.persiancalendar.shared.generated.resources.north_east
-import com.byagowi.persiancalendar.shared.generated.resources.north_west
 import com.byagowi.persiancalendar.shared.generated.resources.qibla
 import com.byagowi.persiancalendar.shared.generated.resources.show_sun_and_moon_path_in_24_hours
 import com.byagowi.persiancalendar.shared.generated.resources.south
-import com.byagowi.persiancalendar.shared.generated.resources.south_east
-import com.byagowi.persiancalendar.shared.generated.resources.south_west
-import com.byagowi.persiancalendar.shared.generated.resources.true_north
 import com.byagowi.persiancalendar.shared.generated.resources.west
 import com.byagowi.persiancalendar.ui.common.AngleDisplay
-import com.byagowi.persiancalendar.ui.common.AppBottomAppBar
-import com.byagowi.persiancalendar.ui.common.AppDropdownMenuCheckableItem
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
@@ -114,14 +82,11 @@ import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.StopButton
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
 import com.byagowi.persiancalendar.ui.icons.in24HoursIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.infoIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.mapIcon
 import com.byagowi.persiancalendar.ui.theme.appSliderColor
 import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
 import com.byagowi.persiancalendar.ui.utils.ChangesHapticFeedback
 import com.byagowi.persiancalendar.ui.utils.SensorEventAnnouncer
 import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
-import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.formatCoordinateISO6709
 import com.byagowi.persiancalendar.utils.handleAngleWrappingDegrees
@@ -129,7 +94,6 @@ import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.toEarthPosition
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
 import java.util.GregorianCalendar
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -201,26 +165,12 @@ fun SharedTransitionScope.CompassScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(
-                            if (isSliderShown) Clock(time).toBasicFormatString() else stringResource(
-                                Res.string.compass,
-                            ),
-                        )
-                        val subtitle = cityName ?: coordinates?.run {
-                            formatCoordinateISO6709(
-                                latitude,
-                                longitude,
-                                elevation.takeIf { it != 0.0 },
-                            )
-                        }
-                        if (subtitle != null) SelectionContainer {
-                            Text(
-                                subtitle,
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                        }
-                    }
+                    CompassTitle(
+                        title = if (isSliderShown) Clock(time).toBasicFormatString() else stringResource(Res.string.compass),
+                        subtitle = cityName ?: coordinates?.run {
+                            formatCoordinateISO6709(latitude, longitude, elevation.takeIf { it != 0.0 })
+                        },
+                    )
                 },
                 colors = appTopAppBarColors(),
                 navigationIcon = {
@@ -246,64 +196,16 @@ fun SharedTransitionScope.CompassScreen(
                         }
                     }
                     if (coordinates != null) ThreeDotsDropdownMenu { closeMenu ->
-                        AppDropdownMenuCheckableItem(
-                            text = { Text(stringResource(Res.string.true_north)) },
-                            isChecked = showTrueNorth,
-                        ) {
-                            context.preferences.edit { putBoolean(PREF_TRUE_NORTH_IN_COMPASS, it) }
-                            closeMenu()
-                        }
-                        AppDropdownMenuCheckableItem(
-                            text = { Text(stringResource(Res.string.qibla)) },
-                            isChecked = showQibla,
-                        ) {
-                            closeMenu()
-                            context.preferences.edit { putBoolean(PREF_SHOW_QIBLA_IN_COMPASS, it) }
-                        }
-                        if (isAstronomicalExtraFeaturesEnabled && language.isPersianOrDari) {
-                            var showResult by remember { mutableStateOf(false) }
-                            AppDropdownMenuItem(
-                                text = {
-                                    Crossfade(
-                                        targetState = if (showResult) {
-                                            val dayOfMonth = today.toIslamicDate().dayOfMonth
-                                            stringResource(
-                                                Res.string.compass_traditional_directions_result,
-                                                stringResource(
-                                                    when (dayOfMonth) {
-                                                        1, 9, 17, 25 -> Res.string.east
-                                                        2, 10, 18, 26 -> Res.string.north_east
-                                                        3, 11, 19, 27 -> Res.string.north
-                                                        4, 12, 20, 28 -> Res.string.north_west
-                                                        5, 13, 21, 29 -> Res.string.west
-                                                        6, 14, 22, 30 -> Res.string.south_west
-                                                        7, 15, 23 -> Res.string.south
-                                                        8, 16, 24 -> Res.string.south_east
-                                                        else -> Res.string.empty
-                                                    },
-                                                ),
-                                                stringResource(
-                                                    when (dayOfMonth) {
-                                                        1, 11, 21 -> Res.string.east
-                                                        2, 12, 22 -> Res.string.south_east
-                                                        3, 13, 23 -> Res.string.south
-                                                        4, 14, 24 -> Res.string.south_west
-                                                        5, 15, 25 -> Res.string.west
-                                                        6, 16, 26 -> Res.string.north_west
-                                                        7, 17, 27 -> Res.string.north
-                                                        8, 18, 28 -> Res.string.north_east
-                                                        9, 19, 29 -> Res.string.below_ground
-                                                        10, 20, 30 -> Res.string.above_ground
-                                                        else -> Res.string.empty
-                                                    },
-                                                ),
-                                            )
-                                        } else stringResource(Res.string.compass_traditional_directions),
-                                        Modifier.animateContentSize(appContentSizeAnimationSpec),
-                                    ) { Text(it) }
-                                },
-                            ) { showResult = !showResult }
-                        }
+                        CompassOptions(
+                            trueNorth = showTrueNorth,
+                            qibla = showQibla,
+                            onTrueNorthChange = { context.preferences.edit { putBoolean(PREF_TRUE_NORTH_IN_COMPASS, it) } },
+                            onQiblaChange = { context.preferences.edit { putBoolean(PREF_SHOW_QIBLA_IN_COMPASS, it) } },
+                            traditionalDay = if (isAstronomicalExtraFeaturesEnabled && language.isPersianOrDari) {
+                                today.toIslamicDate().dayOfMonth
+                            } else null,
+                            close = closeMenu,
+                        )
                         if (BuildConfig.DEVELOPMENT) AppDropdownMenuItem({ Text("Do a rotation") }) {
                             closeMenu()
                             coroutineScope.launch {
@@ -322,76 +224,38 @@ fun SharedTransitionScope.CompassScreen(
         modifier = modifier,
     ) { paddingValues ->
         ScreenSurface(Modifier.padding(top = paddingValues.calculateTopPadding())) {
-            Column {
-                Box(Modifier.weight(1f, fill = false)) {
-                    Box(
-                        Modifier.sharedBounds(
-                            sharedContentState = rememberSharedContentState(
-                                key = SHARED_CONTENT_KEY_COMPASS,
-                            ),
-                            animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                            boundsTransform = appBoundsTransform,
-                        ),
-                    ) {
-                        Compass(
-                            declination = declination.value,
-                            qiblaHeading = qiblaHeading,
-                            time = time,
-                            angle = angle,
-                        )
-                    }
-                    Column {
-                        AnimatedVisibility(
-                            visible = isSliderShown,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
-                        ) {
-                            Slider(
-                                state = sliderState,
-                                onValueChange = {
-                                    stopSlideAnimation = true
-                                    sliderState.value = it
-                                },
-                                colors = appSliderColor(),
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                            )
-                        }
-                    }
-                    SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
-                }
-                AppBottomAppBar(overlay = { Angle(angle, declination.value) }) {
-                    AppIconButton(
-                        icon = vectorResource(Res.drawable.ic_level),
-                        title = stringResource(Res.string.level),
-                        modifier = Modifier.sharedBounds(
-                            sharedContentState = rememberSharedContentState(
-                                key = SHARED_CONTENT_KEY_LEVEL,
-                            ),
-                            animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                            boundsTransform = appBoundsTransform,
-                        ),
-                        onClick = navigateToLevel,
+            CompassContent(
+                slider = sliderState,
+                onSlide = {
+                    stopSlideAnimation = true
+                    sliderState.value = it
+                },
+                sliderColors = appSliderColor(),
+                snackbar = snackbarHostState,
+                openLevel = navigateToLevel,
+                openMap = navigateToMap,
+                showHelp = {
+                    showSnackbarMessage(
+                        if (sensorNotFound) compassNotFoundString else calibrateCompassSummaryString,
+                        duration = SnackbarDuration.Long,
                     )
-                    AppIconButton(
-                        icon = mapIcon,
-                        title = stringResource(Res.string.map),
-                        modifier = Modifier.sharedBounds(
-                            sharedContentState = rememberSharedContentState(
-                                key = SHARED_CONTENT_KEY_MAP,
-                            ),
-                            animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                            boundsTransform = appBoundsTransform,
-                        ),
-                        onClick = navigateToMap,
-                    )
-                    Spacer(Modifier.weight(1f))
-                    AppIconButton(icon = infoIcon, title = stringResource(Res.string.help)) {
-                        showSnackbarMessage(
-                            if (sensorNotFound) compassNotFoundString else calibrateCompassSummaryString,
-                            duration = SnackbarDuration.Long,
-                        )
-                    }
-                    Spacer(Modifier.width(4.dp))
+                },
+                levelModifier = Modifier.sharedBounds(
+                    sharedContentState = rememberSharedContentState(
+                        key = SHARED_CONTENT_KEY_LEVEL,
+                    ),
+                    animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                    boundsTransform = appBoundsTransform,
+                ),
+                mapModifier = Modifier.sharedBounds(
+                    sharedContentState = rememberSharedContentState(
+                        key = SHARED_CONTENT_KEY_MAP,
+                    ),
+                    animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                    boundsTransform = appBoundsTransform,
+                ),
+                angle = { Angle(angle, declination.value) },
+                stop = {
                     Box(
                         Modifier.sharedElement(
                             sharedContentState = rememberSharedContentState(
@@ -401,6 +265,23 @@ fun SharedTransitionScope.CompassScreen(
                             boundsTransform = appBoundsTransform,
                         ),
                     ) { StopButton(isStopped) { isStopped = it } }
+                },
+            ) {
+                Box(
+                    Modifier.sharedBounds(
+                        sharedContentState = rememberSharedContentState(
+                            key = SHARED_CONTENT_KEY_COMPASS,
+                        ),
+                        animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                        boundsTransform = appBoundsTransform,
+                    ),
+                ) {
+                    Compass(
+                        declination = declination.value,
+                        qiblaHeading = qiblaHeading,
+                        time = time,
+                        angle = angle,
+                    )
                 }
             }
         }
