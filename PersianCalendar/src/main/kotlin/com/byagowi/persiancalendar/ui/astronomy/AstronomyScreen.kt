@@ -9,21 +9,15 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -43,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidPath
@@ -52,20 +45,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.util.fastForEach
 import androidx.core.util.lruCache
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MAP
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MOON
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_TIME_BAR
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.entities.Season
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.language
@@ -76,11 +65,9 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.astronomy
 import com.byagowi.persiancalendar.shared.generated.resources.day
 import com.byagowi.persiancalendar.shared.generated.resources.map
-import com.byagowi.persiancalendar.shared.generated.resources.moon
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.select_date
-import com.byagowi.persiancalendar.shared.generated.resources.sun
 import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.shared.generated.resources.tropical
 import com.byagowi.persiancalendar.shared.generated.resources.year
@@ -100,7 +87,6 @@ import com.byagowi.persiancalendar.ui.utils.ChangesHapticFeedback
 import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
-import com.byagowi.persiancalendar.utils.eclipseTypeTitleRes
 import com.byagowi.persiancalendar.utils.formatDateAndTime
 import com.byagowi.persiancalendar.utils.generateYearName
 import com.byagowi.persiancalendar.utils.isSouthernHemisphere
@@ -376,38 +362,27 @@ private fun SharedTransitionScope.SliderBar(
         }
     }
 
-    Column(Modifier.fillMaxWidth()) {
-        Text(
-            text = Date(timeInMillis.longValue).toGregorianCalendar().formatDateAndTime(),
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .combinedClickable(
-                    onClick = showDatePickerDialog,
-                    onClickLabel = stringResource(Res.string.select_date),
-                    onLongClick = resetButtonAction,
-                    onLongClickLabel = stringResource(Res.string.today),
-                )
-                .sharedElement(
-                    sharedContentState = rememberSharedContentState(
-                        key = SHARED_CONTENT_KEY_TIME_BAR,
-                    ),
-                    animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                    boundsTransform = appBoundsTransform,
+    ChangesHapticFeedback(sampleMillis = 250) { timeInMillis.longValue / oneDay }
+    AstronomyTimeBar(
+        time = timeInMillis,
+        label = Date(timeInMillis.longValue).toGregorianCalendar().formatDateAndTime(),
+        labelModifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = showDatePickerDialog,
+                onClickLabel = stringResource(Res.string.select_date),
+                onLongClick = resetButtonAction,
+                onLongClickLabel = stringResource(Res.string.today),
+            )
+            .sharedElement(
+                sharedContentState = rememberSharedContentState(
+                    key = SHARED_CONTENT_KEY_TIME_BAR,
                 ),
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(Modifier.height(8.dp))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        ) {
-            TimeArrow(::buttonScrollSlider, isPrevious = true)
-            AstronomyTimeSlider(timeInMillis)
-            ChangesHapticFeedback(sampleMillis = 250) { timeInMillis.longValue / oneDay }
-            TimeArrow(::buttonScrollSlider, isPrevious = false)
-        }
-    }
+                animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                boundsTransform = appBoundsTransform,
+            ),
+        arrow = { TimeArrow(::buttonScrollSlider, isPrevious = it) },
+    )
 }
 
 @Composable
@@ -550,11 +525,6 @@ private fun Header(
     timeInMillis: MutableLongState,
     modifier: Modifier = Modifier,
 ) {
-    val sunZodiac = if (isTropical) Zodiac.fromTropical(astronomyState.sun.elon)
-    else Zodiac.fromIau(astronomyState.sun.elon)
-    val moonZodiac = if (isTropical) Zodiac.fromTropical(astronomyState.moon.lon)
-    else Zodiac.fromIau(astronomyState.moon.lon)
-
     val resources = LocalResources.current
     val headerCache = remember(resources, language, coordinates) {
         val observer = coordinates?.toObserver()
@@ -567,56 +537,6 @@ private fun Header(
         )
     }
 
-    Column(modifier) {
-        val header = headerCache[jdn] ?: null.debugAssertNotNull ?: emptyList()
-        header.fastForEach { [isSolar, kind, peak] ->
-            val formattedDate = Date(peak.toMillisecondsSince1970()).toGregorianCalendar()
-                .formatDateAndTime()
-            val type = stringResource(eclipseTypeTitleRes(isSolar, kind))
-            AstronomyLine(
-                stringResource(Res.string.next_x, type) + spacedColon + formattedDate,
-            )
-        }
-        AstronomyLine(
-            generateYearName(
-                jdn = jdn,
-                withOldEraName = language.isPersianOrDari,
-                withEmoji = true,
-                timeInMillis = timeInMillis.longValue,
-            ),
-        )
-        Seasons(jdn, timeInMillis)
-        AnimatedVisibility(visible = mode == AstronomyMode.EARTH) {
-            Row(Modifier.padding(top = 8.dp)) {
-                listOf(
-                    // ☉☀️
-                    Triple(sunZodiac, Res.string.sun, Color(0xcceaaa00)),
-                    // ☽it.moonPhaseEmoji
-                    Triple(moonZodiac, Res.string.moon, Color(0xcc606060)),
-                ).forEach { [zodiac, titleRes, color] ->
-                    Box(Modifier.weight(1f)) {
-                        val title = stringResource(titleRes)
-                        val value = stringResource(zodiac.titleRes)
-                        AstronomyCell(
-                            modifier = Modifier
-                                .semantics(mergeDescendants = true) {
-                                    this.contentDescription = title + spacedColon + value
-                                }
-                                .clearAndSetSemantics {}
-                                .align(Alignment.Center),
-                            color = if (isDynamicGrayscale()) Color(0xCC808080) else color,
-                            title = title,
-                            value = zodiac.symbol + " " + value,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Seasons(jdn: Jdn, timeInMillis: MutableLongState) {
     val seasonsCache = remember {
         lruCache(
             maxSize = 1024,
@@ -628,11 +548,6 @@ private fun Seasons(jdn: Jdn, timeInMillis: MutableLongState) {
             },
         )
     }
-    val seasonsOrder = remember {
-        if (coordinates?.isSouthernHemisphere == true) {
-            listOf(Season.WINTER, Season.SPRING, Season.SUMMER, Season.AUTUMN)
-        } else listOf(Season.SUMMER, Season.AUTUMN, Season.WINTER, Season.SPRING)
-    }
     val coroutineScope = rememberCoroutineScope()
     val equinoxes = run {
         val persianYear = jdn.toPersianDate().year
@@ -642,28 +557,24 @@ private fun Seasons(jdn: Jdn, timeInMillis: MutableLongState) {
             ]?.getOrNull(i % 4) ?: null.debugAssertNotNull
         }
     }
-    repeat(2) { row ->
-        Row(Modifier.padding(top = 8.dp)) {
-            repeat(2) { cell ->
-                Box(Modifier.weight(1f)) {
-                    val title = stringResource(seasonsOrder[cell + row * 2].nameStringRes)
-                    val [time, formattedTime] = equinoxes[cell + row * 2] ?: return@Box
-                    AstronomyCell(
-                        modifier = Modifier
-                            .clip(MaterialTheme.shapes.small)
-                            .semantics(true) {
-                                this.contentDescription = title + spacedComma + formattedTime
-                            }
-                            .clickable(onClickLabel = stringResource(Res.string.select_date)) {
-                                coroutineScope.launch { animateToTime(timeInMillis, time) }
-                            }
-                            .clearAndSetSemantics {},
-                        color = if (isDynamicGrayscale()) Color(0xCC808080) else seasonsOrder[cell + row * 2].color,
-                        title = title,
-                        value = formattedTime,
-                    )
-                }
-            }
-        }
-    }
+    AstronomyDetails(
+        astronomyState = astronomyState,
+        mode = mode,
+        isTropical = isTropical,
+        eclipses = headerCache[jdn] ?: null.debugAssertNotNull ?: emptyList(),
+        formatEclipse = { Date(it).toGregorianCalendar().formatDateAndTime() },
+        yearName = generateYearName(
+            jdn = jdn,
+            withOldEraName = language.isPersianOrDari,
+            withEmoji = true,
+            timeInMillis = timeInMillis.longValue,
+        ),
+        equinoxes = equinoxes,
+        southernHemisphere = coordinates?.isSouthernHemisphere == true,
+        spacedColon = spacedColon,
+        spacedComma = spacedComma,
+        onSeason = { coroutineScope.launch { animateToTime(timeInMillis, it) } },
+        modifier = modifier,
+        grayscale = isDynamicGrayscale(),
+    )
 }

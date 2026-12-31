@@ -3,9 +3,6 @@ package com.byagowi.persiancalendar.web
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -42,7 +38,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.entities.Season
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.day
 import com.byagowi.persiancalendar.shared.generated.resources.map
@@ -52,13 +47,12 @@ import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.spaced_colon
 import com.byagowi.persiancalendar.shared.generated.resources.sun
 import com.byagowi.persiancalendar.shared.generated.resources.year_name
-import com.byagowi.persiancalendar.ui.astronomy.AstronomyCell
+import com.byagowi.persiancalendar.ui.astronomy.AstronomyDetails
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyLayout
-import com.byagowi.persiancalendar.ui.astronomy.AstronomyLine
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyModes
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyState
-import com.byagowi.persiancalendar.ui.astronomy.AstronomyTimeSlider
+import com.byagowi.persiancalendar.ui.astronomy.AstronomyTimeBar
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.astronomy.MoonDisplay
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
@@ -70,7 +64,6 @@ import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.mapIcon
-import com.byagowi.persiancalendar.utils.eclipseTypeTitleRes
 import com.byagowi.persiancalendar.utils.symbol
 import com.byagowi.persiancalendar.utils.titleStringRes
 import com.byagowi.persiancalendar.utils.upcomingEclipses
@@ -128,61 +121,53 @@ fun Astronomy(state: CalendarState) {
         onDispose { state.astronomyAction = null }
     }
     val size = LocalWindowInfo.current.containerDpSize
-    val details: @Composable () -> Unit = {
+    val details: @Composable (Modifier) -> Unit = { modifier ->
         val eclipses = remember(day, observer) {
             upcomingEclipses(Time.fromMillisecondsSince1970((day.value - epoch) * dayMillis - offset), observer)
-        }
-        eclipses.forEach { [solar, kind, peak] ->
-            val title = stringResource(eclipseTypeTitleRes(solar, kind))
-            AstronomyLine(stringResource(Res.string.next_x, title) + ": " + (peak.toMillisecondsSince1970() + offset).labelWithTime())
         }
         val persian = day.toPersianDate()
         val isPersian = state.language == "fa"
         val animal = ChineseZodiac.fromPersianCalendar(persian).format(false, isPersian, isPersian)
-        AstronomyLine(stringResource(Res.string.year_name) + stringResource(Res.string.spaced_colon) + animal)
         val instants = remember(persian.year) {
             val year = Jdn(PersianDate(persian.year, 1, 1)).toCivilDate().year
             val current = seasons(year)
             listOf(current.juneSolstice, current.septemberEquinox, current.decemberSolstice, seasons(year + 1).marchEquinox)
         }
-        repeat(2) { row ->
-            Row(Modifier.padding(top = 8.dp)) {
-                repeat(2) { col ->
-                    val index = row * 2 + col
-                    val season = Season.entries[(index + if (state.location[0] < 0) 3 else 1) % 4]
-                    val instant = instants[index].toMillisecondsSince1970()
-                    AstronomyCell(season.color, stringResource(season.nameStringRes), (instant + offset).labelWithTime(withSeconds = true),
-                        Modifier.weight(1f).clickable { time.longValue = instant })
-                }
-            }
-        }
-        if (mode == AstronomyMode.EARTH) Row(Modifier.padding(top = 8.dp)) {
-            listOf(sky.sun.elon, sky.moon.lon).forEachIndexed { index, longitude ->
-                val zodiac = if (state.tropical) Zodiac.fromTropical(longitude) else Zodiac.fromIau(longitude)
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    AstronomyCell(
-                        if (index == 0) Color(0xcceaaa00) else Color(0xcc606060),
-                        stringResource(if (index == 0) Res.string.sun else Res.string.moon),
-                        zodiac.symbol + " " + stringResource(zodiac.titleRes),
-                    )
-                }
-            }
-        }
+        AstronomyDetails(
+            astronomyState = sky,
+            mode = mode,
+            isTropical = state.tropical,
+            eclipses = eclipses,
+            formatEclipse = { (it + offset).labelWithTime() },
+            yearName = stringResource(Res.string.year_name) + stringResource(Res.string.spaced_colon) + animal,
+            equinoxes = instants.map {
+                val instant = it.toMillisecondsSince1970()
+                instant to (instant + offset).labelWithTime(withSeconds = true)
+            },
+            southernHemisphere = state.location[0] < 0,
+            spacedColon = stringResource(Res.string.spaced_colon),
+            spacedComma = spacedComma,
+            onSeason = { time.longValue = it },
+            modifier = modifier,
+        )
     }
     val slider: @Composable () -> Unit = {
-        Text(local.labelWithTime(), Modifier.fillMaxWidth().clickable { state.picking = true }, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            AppIconButton(keyboardArrowLeftIcon, stringResource(Res.string.previous_x, stringResource(Res.string.day))) { time.longValue -= dayMillis }
-            AstronomyTimeSlider(time)
-            AppIconButton(keyboardArrowRightIcon, stringResource(Res.string.next_x, stringResource(Res.string.day))) { time.longValue += dayMillis }
+        AstronomyTimeBar(
+            time = time,
+            label = local.labelWithTime(),
+            labelModifier = Modifier.fillMaxWidth().clickable { state.picking = true },
+        ) { previous ->
+            AppIconButton(
+                if (previous) keyboardArrowLeftIcon else keyboardArrowRightIcon,
+                stringResource(if (previous) Res.string.previous_x else Res.string.next_x, stringResource(Res.string.day)),
+            ) { time.longValue += if (previous) -dayMillis else dayMillis }
         }
     }
     Panel(Modifier.fillMaxSize()) {
         AstronomyLayout(
             landscape = size.width > size.height,
             bottomPadding = 0.dp,
-            details = { Column(it) { details() } },
+            details = details,
             chart = { modifier ->
                 Orbit(sky, mode, state.tropical, modifier, openMap = { state.openPage("map") }) { state.astronomyMode = it }
             },
