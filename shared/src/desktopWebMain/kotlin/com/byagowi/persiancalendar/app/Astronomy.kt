@@ -17,7 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -60,6 +60,7 @@ import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.astronomy.drawZodiac
 import com.byagowi.persiancalendar.ui.astronomy.geocentricPlanetsList
 import com.byagowi.persiancalendar.ui.astronomy.rememberMoonRenderer
+import com.byagowi.persiancalendar.ui.astronomy.zodiacDrag
 import com.byagowi.persiancalendar.ui.astronomy.zodiacRanges
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
@@ -91,20 +92,29 @@ internal fun Long.timeLabel(withSeconds: Boolean = false): String {
 internal fun Long.labelWithTime(withSeconds: Boolean = false, calendar: Calendar = Calendar.SHAMSI) =
     "${timeLabel(withSeconds)}${spacedComma}${date().label(calendar)}"
 
+// Keep the calendar as the only source of the day, even during a fast fling.
+internal class AstronomyTime(private val state: CalendarState, private val offset: Long) : MutableLongState {
+    private val timeOfDay = mutableLongStateOf((Clock.System.now().toEpochMilliseconds() + offset).mod(dayMillis))
+
+    override var longValue: Long
+        get() = (state.selected.value - epoch) * dayMillis + timeOfDay.longValue - offset
+        set(value) {
+            val local = value + offset
+            state.selected = local.date()
+            timeOfDay.longValue = local.mod(dayMillis)
+        }
+
+    override fun component1() = longValue
+    override fun component2(): (Long) -> Unit = { longValue = it }
+}
+
 @Composable
 fun Astronomy(state: CalendarState) {
     val mode = state.astronomyMode
     val offset = (state.location[2] * 3600000).toLong()
-    val time = remember {
-        val now = Clock.System.now().toEpochMilliseconds() + offset
-        mutableLongStateOf((state.selected.value - epoch) * dayMillis + now.mod(dayMillis) - offset)
-    }
-    LaunchedEffect(state.selected) {
-        time.longValue += (state.selected - (time.longValue + offset).date()) * dayMillis
-    }
+    val time = remember(state, offset) { AstronomyTime(state, offset) }
     val local = time.longValue + offset
-    val day = local.date()
-    LaunchedEffect(day) { state.selected = day }
+    val day = state.selected
     if (state.mapOpen) {
         WorldMap(state, time.longValue, offset)
         return
@@ -168,7 +178,7 @@ fun Astronomy(state: CalendarState) {
             bottomPadding = 0.dp,
             details = details,
             chart = { modifier ->
-                Orbit(sky, mode, state.tropical, modifier, openMap = { state.openPage("map") }) { state.astronomyMode = it }
+                Orbit(sky, time, mode, state.tropical, modifier, openMap = { state.openPage("map") }) { state.astronomyMode = it }
             },
             slider = slider,
         )
@@ -183,7 +193,7 @@ private fun DrawScope.body(painter: Painter, y: Float, radius: Float) {
 
 @Composable
 private fun Orbit(
-    sky: AstronomyState, mode: AstronomyMode, tropical: Boolean, modifier: Modifier,
+    sky: AstronomyState, time: MutableLongState, mode: AstronomyMode, tropical: Boolean, modifier: Modifier,
     openMap: () -> Unit, select: (AstronomyMode) -> Unit,
 ) {
     val [ranges, fraction] = zodiacRanges(tropical)
@@ -208,7 +218,9 @@ private fun Orbit(
         )
         Box(Modifier.padding(horizontal = 56.dp)) {
             if (mode == AstronomyMode.MOON) MoonDisplay(sky, numeral)
-            else Canvas(Modifier.aspectRatio(1f)) {
+            else Canvas(
+                Modifier.aspectRatio(1f).then(if (mode == AstronomyMode.EARTH) Modifier.zodiacDrag(time) else Modifier),
+            ) {
                 val r = center.x
                 fun DrawScope.label(text: String, y: Float, scale: Float, color: Color, font: FontFamily? = style.fontFamily) {
                     val line = measure.measure(text, style.copy(fontFamily = font, fontSize = (r * scale).toSp(), color = color))

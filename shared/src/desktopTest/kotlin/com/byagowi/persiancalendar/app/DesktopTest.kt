@@ -1,11 +1,36 @@
 package com.byagowi.persiancalendar.app
 
+import com.byagowi.persiancalendar.ui.astronomy.zodiacAngleDelta
+import kotlin.math.PI
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun zodiacDragAndDatePickerShareOneDay() {
+        val state = CalendarState()
+        val offset = 12_600_000L
+        val time = AstronomyTime(state, offset)
+        val midnight = (state.selected.value - epoch) * dayMillis - offset
+        for (delta in listOf(-1L, 0L, 20 * dayMillis, -35 * dayMillis + 1234)) {
+            time.longValue = midnight + delta
+            assertEquals((midnight + delta + offset).date(), state.selected)
+            assertEquals(midnight + delta, time.longValue)
+        }
+        state.selected += 2
+        assertEquals(midnight - 33 * dayMillis + 1234, time.longValue)
+    }
+
+    @Test
+    fun zodiacDragKeepsDirectionAcrossTheLeftEdge() {
+        val turn = 2 * PI.toFloat()
+        assertEquals(.1f, zodiacAngleDelta(.1f - turn), .00001f)
+        assertEquals(-.1f, zodiacAngleDelta(turn - .1f), .00001f)
+        assertEquals(-.1f, zodiacAngleDelta(-.1f))
+    }
+
     @Test
     fun desktopFollowsSystemUnlessOverridden() {
         val state = CalendarState()

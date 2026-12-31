@@ -1,18 +1,13 @@
 package com.byagowi.persiancalendar.ui.astronomy
 
 import android.graphics.Paint
-import androidx.compose.animation.SplineBasedFloatDecayAnimationSpec
-import androidx.compose.animation.core.animateDecay
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -23,12 +18,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.input.pointer.PointerId
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.util.VelocityTracker
-import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.core.content.res.ResourcesCompat
 import com.byagowi.persiancalendar.global.isBoldFont
@@ -36,16 +26,9 @@ import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.common.SolarDraw
 import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.resolveAndroidCustomTypeface
-import com.byagowi.persiancalendar.utils.handleAngleWrapping
 import com.byagowi.persiancalendar.utils.symbol
 import com.byagowi.persiancalendar.utils.titleStringRes
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.PI
-import kotlin.math.atan2
-import kotlin.math.hypot
-import kotlin.math.sign
-import kotlin.time.Duration.Companion.minutes
 
 @Composable
 fun EarthView(
@@ -95,65 +78,7 @@ fun EarthView(
     val solarDraw = remember(resources) { SolarDraw(resources) }
     val labels = Zodiac.entries.map { it.shortTitle }
     val symbols = remember { Zodiac.entries.map { it.symbol } }
-    val coroutineScope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    val pointerModifier = Modifier.pointerInput(isScaled) {
-        var lastPointerId: PointerId? = null
-        val velocityTracker = VelocityTracker()
-        if (!isScaled) awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false)
-            lastPointerId = down.id
-            val centerX = size.width / 2f
-            val centerY = size.height / 2f
-            var previousAngle = atan2(down.position.y - centerY, down.position.x - centerX)
-
-            // Determine rotation speed based on touch position (outer = sun orbit, inner = moon orbit)
-            val touchDistance = hypot(down.position.x - centerX, down.position.y - centerY)
-            val isSunRotation = touchDistance > size.width / 4f
-            val rotationSpeed = if (isSunRotation) {
-                525949 // minutes in solar year
-            } else {
-                39341 // 27.32 days in minutes, https://en.wikipedia.org/wiki/Orbit_of_the_Moon
-            }
-
-            var rotationDirection = 0
-
-            do {
-                val event = awaitPointerEvent()
-                val change = event.changes.firstOrNull() ?: break
-
-                if (change.pressed) {
-                    val currentAngle =
-                        atan2(change.position.y - centerY, change.position.x - centerX)
-                    val angleChange = handleAngleWrapping(currentAngle - previousAngle)
-                    val minutesChange = -angleChange * rotationSpeed / PI.toFloat() / 2
-                    rotationDirection = minutesChange.sign.toInt()
-
-                    timeInMillis.longValue += (minutesChange * oneMinute).toLong()
-                    velocityTracker.addPointerInputChange(change)
-
-                    previousAngle = currentAngle
-                }
-            } while (event.changes.any { it.pressed })
-
-            val velocity = velocityTracker.calculateVelocity()
-            velocityTracker.resetTracking()
-            val velocityMagnitude = hypot(velocity.x, velocity.y) * rotationSpeed
-
-            if (velocityMagnitude > 0) coroutineScope.launch {
-                animateDecay(
-                    initialValue = 0f,
-                    initialVelocity = rotationDirection * velocityMagnitude / if (isSunRotation) 1_500_000 else 600_000,
-                    animationSpec = SplineBasedFloatDecayAnimationSpec(density),
-                ) { _, velocity ->
-                    if (velocity.isFinite() && down.id == lastPointerId) {
-                        timeInMillis.longValue += (velocity * 1.5f * oneMinute).toLong()
-                    }
-                }
-            }
-        }
-    }
-    Canvas(modifier = modifier.then(pointerModifier)) {
+    Canvas(modifier = modifier.zodiacDrag(timeInMillis, isScaled)) {
         val radius = this.center.x
         val unit = radius / 140
         run {
@@ -218,5 +143,3 @@ fun EarthView(
         }
     }
 }
-
-private val oneMinute = 1.minutes.inWholeMilliseconds
