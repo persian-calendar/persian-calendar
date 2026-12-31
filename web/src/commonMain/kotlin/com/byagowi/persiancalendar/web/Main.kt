@@ -92,7 +92,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalTextApi::class)
 @Composable
-internal fun CalendarApp(state: CalendarState, family: FontFamily, enableTransparency: Boolean = false) {
+fun CalendarApp(state: CalendarState, family: FontFamily, enableTransparency: Boolean = false) {
     val colors = if (state.dark) darkColors else lightColors
     val base = MaterialTheme.typography
     val typography = remember(base, family) {
@@ -192,7 +192,7 @@ class CalendarState {
     var current by mutableStateOf(today())
     var selected by mutableStateOf(current)
     var theme by mutableStateOf(getItem("theme") ?: if (isBrowser) "dark" else "system")
-    internal var systemDark by mutableStateOf(false)
+    var systemDark by mutableStateOf(false)
     val dark get() = if (theme == "system") systemDark else theme == "dark"
     var eventGroups by mutableStateOf(
         getItem("eventGroups")?.split(",")?.let { names ->
@@ -304,7 +304,7 @@ class CalendarState {
     fun navigate(destination: RailDestination) = navigateTo(destination.name.lowercase())
 
     internal var railCollapsed = true
-    internal fun shortcut(key: String, command: Boolean, modified: Boolean): Boolean {
+    fun shortcut(key: String, command: Boolean, modified: Boolean): Boolean {
         if (picking || noteHour != null || calendarOptions.dialog != null || !railCollapsed) return false
         if (key == "Escape" && '/' in path) {
             closePage()

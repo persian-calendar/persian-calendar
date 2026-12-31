@@ -7,10 +7,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.byagowi.persiancalendar.desktop.windows.DwmApi
 import com.byagowi.persiancalendar.web.CalendarState
-import com.byagowi.persiancalendar.web.DesktopApp
-import com.byagowi.persiancalendar.web.desktopIcon
 import com.byagowi.persiancalendar.web.desktopTitle
-import com.byagowi.persiancalendar.web.handleKey
 import java.util.Locale
 
 fun main() {
