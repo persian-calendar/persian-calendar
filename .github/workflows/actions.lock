@@ -21,6 +21,10 @@ workflows:
         - 'actions/setup-java@v6.3.0'
         - 'actions/upload-artifact@v7.0.2'
     '.github/workflows/update-report-on-change.yml': []
+    '.github/workflows/web.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-java@v6.3.0'
+        - 'gradle/actions@v6.5.0'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
