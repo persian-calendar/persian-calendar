@@ -85,6 +85,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.week_number_summar
 import com.byagowi.persiancalendar.shared.generated.resources.week_start
 import com.byagowi.persiancalendar.ui.settings.SettingsCategories
 import com.byagowi.persiancalendar.ui.settings.SettingsCategory
+import com.byagowi.persiancalendar.ui.settings.SettingsGroup
 import com.byagowi.persiancalendar.ui.settings.SettingsLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsSectionLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsTabs
@@ -225,69 +226,73 @@ fun Settings(state: CalendarState) {
 @Composable
 private fun InterfaceSettings(state: CalendarState) {
     SettingsSectionLayout(Res.string.pref_ui)
-    Choice(stringResource(Res.string.select_skin), state.theme, mapOf(
-        "system" to stringResource(Res.string.theme_default),
-        "dark" to stringResource(Res.string.theme_dark),
-        "light" to stringResource(Res.string.theme_light),
-    ), state::setAppearance)
-    Choice(stringResource(Res.string.language), state.language, languages, state::selectLanguage)
-    if (state.language == "fa") Option(
-        stringResource(WebRes.string.english_months), stringResource(WebRes.string.english_month_examples), englishMonths,
-    ) {
-        englishMonths = it
-        setItem("englishMonths", it.toString())
-    }
-    Option(stringResource(Res.string.native_digits), stringResource(Res.string.enable_native_digits), numeral == Numeral.PERSIAN) {
-        numeral = if (it) Numeral.PERSIAN else Numeral.ARABIC
-        setItem("digits", it.toString())
+    SettingsGroup {
+        Choice(stringResource(Res.string.select_skin), state.theme, mapOf(
+            "system" to stringResource(Res.string.theme_default),
+            "dark" to stringResource(Res.string.theme_dark),
+            "light" to stringResource(Res.string.theme_light),
+        ), state::setAppearance)
+        Choice(stringResource(Res.string.language), state.language, languages, state::selectLanguage)
+        if (state.language == "fa") Option(
+            stringResource(WebRes.string.english_months), stringResource(WebRes.string.english_month_examples), englishMonths,
+        ) {
+            englishMonths = it
+            setItem("englishMonths", it.toString())
+        }
+        Option(stringResource(Res.string.native_digits), stringResource(Res.string.enable_native_digits), numeral == Numeral.PERSIAN) {
+            numeral = if (it) Numeral.PERSIAN else Numeral.ARABIC
+            setItem("digits", it.toString())
+        }
     }
     SettingsSectionLayout(Res.string.calendar)
-    MultiChoice(stringResource(Res.string.events), stringResource(Res.string.events_summary),
-        state.eventGroups, EventGroup.entries.associateWith { stringResource(it.title) }) { groups ->
-        state.eventGroups = groups
-        state.updateIslamicCalendar()
-        setItem("eventGroups", groups.joinToString(",") { it.name })
-    }
-    Option(stringResource(Res.string.show_device_calendar_events), stringResource(Res.string.show_device_calendar_events_summary), state.showNotes) {
-        state.showNotes = it
-        setItem("showNotes", it.toString())
-    }
-    Choice(stringResource(Res.string.calendars_priority), state.calendarOrder,
-        calendars.flatMap { first ->
-            val rest = calendars - first
-            listOf(listOf(first) + rest, listOf(first) + rest.reversed())
-        }.associateWith { order -> order.map { stringResource(it.title) }.joinToString(spacedComma) },
-    ) { order ->
-        state.calendarOrder = order
-        state.calendar = order.first()
-        setItem("calendarOrder", order.joinToString(",") { it.name })
-    }
-    Option(stringResource(Res.string.astronomy), stringResource(Res.string.astronomical_info_summary), state.zodiac) {
-        state.zodiac = it
-        setItem("zodiac", it.toString())
-    }
-    if (state.zodiac) Option(stringResource(Res.string.moon_in_scorpio),
-        stringResource(Res.string.show_moon_in_scorpio_summary), state.scorpio) {
-        state.scorpio = it
-        setItem("scorpio", it.toString())
-    }
-    Choice(stringResource(Res.string.hijri_offset), state.hijriOffset, (-2..2).associateWith { it.num() }) {
-        state.hijriOffset = it
-        IslamicDate.islamicOffset = it
-        setItem("hijri", it.toString())
-    }
-    Choice(stringResource(Res.string.week_start), state.weekStart, WeekDay.entries.associateWith { weekdays[it.ordinal] }) {
-        state.weekStart = it
-        setItem("weekStart", it.name)
-    }
-    MultiChoice(stringResource(Res.string.week_ends), WeekDay.entries.filter { it in state.weekends }
-        .joinToString(spacedComma) { weekdays[it.ordinal] }, state.weekends, WeekDay.entries.associateWith { weekdays[it.ordinal] }) { days ->
-        state.weekends = days
-        setItem("weekends", days.joinToString(",") { it.name })
-    }
-    Option(stringResource(Res.string.week_number), stringResource(Res.string.week_number_summary), state.weekNumbers) {
-        state.weekNumbers = it
-        setItem("weeks", it.toString())
+    SettingsGroup {
+        MultiChoice(stringResource(Res.string.events), stringResource(Res.string.events_summary),
+            state.eventGroups, EventGroup.entries.associateWith { stringResource(it.title) }) { groups ->
+            state.eventGroups = groups
+            state.updateIslamicCalendar()
+            setItem("eventGroups", groups.joinToString(",") { it.name })
+        }
+        Option(stringResource(Res.string.show_device_calendar_events), stringResource(Res.string.show_device_calendar_events_summary), state.showNotes) {
+            state.showNotes = it
+            setItem("showNotes", it.toString())
+        }
+        Choice(stringResource(Res.string.calendars_priority), state.calendarOrder,
+            calendars.flatMap { first ->
+                val rest = calendars - first
+                listOf(listOf(first) + rest, listOf(first) + rest.reversed())
+            }.associateWith { order -> order.map { stringResource(it.title) }.joinToString(spacedComma) },
+        ) { order ->
+            state.calendarOrder = order
+            state.calendar = order.first()
+            setItem("calendarOrder", order.joinToString(",") { it.name })
+        }
+        Option(stringResource(Res.string.astronomy), stringResource(Res.string.astronomical_info_summary), state.zodiac) {
+            state.zodiac = it
+            setItem("zodiac", it.toString())
+        }
+        if (state.zodiac) Option(stringResource(Res.string.moon_in_scorpio),
+            stringResource(Res.string.show_moon_in_scorpio_summary), state.scorpio) {
+            state.scorpio = it
+            setItem("scorpio", it.toString())
+        }
+        Choice(stringResource(Res.string.hijri_offset), state.hijriOffset, (-2..2).associateWith { it.num() }) {
+            state.hijriOffset = it
+            IslamicDate.islamicOffset = it
+            setItem("hijri", it.toString())
+        }
+        Choice(stringResource(Res.string.week_start), state.weekStart, WeekDay.entries.associateWith { weekdays[it.ordinal] }) {
+            state.weekStart = it
+            setItem("weekStart", it.name)
+        }
+        MultiChoice(stringResource(Res.string.week_ends), WeekDay.entries.filter { it in state.weekends }
+            .joinToString(spacedComma) { weekdays[it.ordinal] }, state.weekends, WeekDay.entries.associateWith { weekdays[it.ordinal] }) { days ->
+            state.weekends = days
+            setItem("weekends", days.joinToString(",") { it.name })
+        }
+        Option(stringResource(Res.string.week_number), stringResource(Res.string.week_number_summary), state.weekNumbers) {
+            state.weekNumbers = it
+            setItem("weeks", it.toString())
+        }
     }
 }
 
@@ -333,36 +338,38 @@ private fun LocationSettings(state: CalendarState) {
         LocationFields(state, fields)
     }
     SettingsSectionLayout(Res.string.athan)
-    Choice(stringResource(Res.string.pray_methods), state.method, CalculationMethod.entries.associateWith {
-        stringResource(it.titleStringRes)
-    }) {
-        state.method = it
-        state.midnight = it.defaultMidnight
-        setItem("method", it.name)
-        removeItem("midnight")
-    }
-    Choice(stringResource(Res.string.high_latitudes_method), state.highLatitudes, HighLatitudesMethod.entries.associateWith {
-        stringResource(it.titleStringRes)
-    }) {
-        state.highLatitudes = it
-        setItem("high", it.name)
-    }
-    if (!state.method.isJafari) Option(stringResource(Res.string.asr_hanafi_juristic), null, state.hanafi) {
-        state.hanafi = it
-        setItem("hanafi", it.toString())
-    }
-    val sunset = stringResource(Res.string.sunset)
-    val sunrise = stringResource(Res.string.sunrise)
-    val maghrib = stringResource(Res.string.maghrib)
-    val fajr = stringResource(Res.string.prayer_athan, stringResource(Res.string.fajr))
-    Choice(stringResource(Res.string.midnight), state.midnight, mapOf(
-        MidnightMethod.MidSunsetToSunrise to "$sunset – $sunrise",
-        MidnightMethod.MidSunsetToFajr to "$sunset – $fajr",
-        MidnightMethod.MidMaghribToSunrise to "$maghrib – $sunrise",
-        MidnightMethod.MidMaghribToFajr to "$maghrib – $fajr",
-    ).filterKeys { state.method.isJafari || !it.isJafariOnly }) {
-        state.midnight = it
-        setItem("midnight", it.name)
+    SettingsGroup {
+        Choice(stringResource(Res.string.pray_methods), state.method, CalculationMethod.entries.associateWith {
+            stringResource(it.titleStringRes)
+        }) {
+            state.method = it
+            state.midnight = it.defaultMidnight
+            setItem("method", it.name)
+            removeItem("midnight")
+        }
+        Choice(stringResource(Res.string.high_latitudes_method), state.highLatitudes, HighLatitudesMethod.entries.associateWith {
+            stringResource(it.titleStringRes)
+        }) {
+            state.highLatitudes = it
+            setItem("high", it.name)
+        }
+        if (!state.method.isJafari) Option(stringResource(Res.string.asr_hanafi_juristic), null, state.hanafi) {
+            state.hanafi = it
+            setItem("hanafi", it.toString())
+        }
+        val sunset = stringResource(Res.string.sunset)
+        val sunrise = stringResource(Res.string.sunrise)
+        val maghrib = stringResource(Res.string.maghrib)
+        val fajr = stringResource(Res.string.prayer_athan, stringResource(Res.string.fajr))
+        Choice(stringResource(Res.string.midnight), state.midnight, mapOf(
+            MidnightMethod.MidSunsetToSunrise to "$sunset – $sunrise",
+            MidnightMethod.MidSunsetToFajr to "$sunset – $fajr",
+            MidnightMethod.MidMaghribToSunrise to "$maghrib – $sunrise",
+            MidnightMethod.MidMaghribToFajr to "$maghrib – $fajr",
+        ).filterKeys { state.method.isJafari || !it.isJafariOnly }) {
+            state.midnight = it
+            setItem("midnight", it.name)
+        }
     }
     Text(prayerTimes(state), Modifier.padding(24.dp))
 }

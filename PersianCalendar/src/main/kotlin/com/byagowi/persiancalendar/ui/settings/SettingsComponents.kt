@@ -100,7 +100,7 @@ fun LazyListScope.settingsSection(
             ) else Modifier,
         ) { SettingsSectionLayout(title = title, subtitle = subtitle()) }
     }
-    item { content() }
+    item { SettingsGroup(content) }
 }
 
 @Suppress("ComposableLambdaParameterNaming")
