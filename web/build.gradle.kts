@@ -14,45 +14,6 @@ plugins.withType<BinaryenPlugin> {
     extensions.getByType<BinaryenEnvSpec>().downloadBaseUrl.unset()
 }
 
-val webResources = tasks.register<Sync>("prepareWebResources") {
-    into(layout.buildDirectory.dir("generated/webResources"))
-    from("src/commonMain/composeResources")
-    // Read the same version as the Android release without depending on an APK build.
-    from("../PersianCalendar/build.gradle.kts") {
-        into("values")
-        rename { "version.xml" }
-        val version = Regex("""versionName\s*=\s*"([^"]+)"""")
-        filter { line ->
-            version.matchEntire(line.trim())?.let {
-                """<resources><string name="app_version">${it.groupValues[1]}</string></resources>"""
-            }
-        }
-    }
-    from("../shared/src/androidMain/res/font") {
-        include("notosanssymbolsregularzodiacsubset.ttf", "dseg7classicminibolditalicsubset.ttf")
-        into("font")
-    }
-    // Compose vector resources require literal colors.
-    val styles = layout.projectDirectory.file("../PersianCalendar/src/main/res/values/styles.xml")
-    inputs.file(styles)
-    val colors = Regex("""<color name="(splash_icon_color_\w+)">([^<]+)</color>""")
-        .findAll(styles.asFile.readText()).associate { it.groupValues[1] to it.groupValues[2] }
-    from("../PersianCalendar/src/main/res/drawable") {
-        include("splash_icon.xml", "kaaba.xml")
-        into("drawable")
-        filter { line -> colors.entries.fold(line) { text, (name, value) -> text.replace("@color/$name", value) } }
-    }
-}
-
-compose.resources {
-    customDirectory(
-        sourceSetName = "commonMain",
-        directoryProvider = webResources.map { layout.buildDirectory.dir("generated/webResources").get() },
-    )
-    generateResClass = always
-    packageOfResClass = "com.byagowi.persiancalendar.web.resources"
-}
-
 kotlin {
     compilerOptions {
         allWarningsAsErrors = true

@@ -46,19 +46,18 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.enable_sensor
 import com.byagowi.persiancalendar.shared.generated.resources.exit_full_screen
 import com.byagowi.persiancalendar.shared.generated.resources.level
 import com.byagowi.persiancalendar.shared.generated.resources.navigate_up
+import com.byagowi.persiancalendar.shared.generated.resources.no_sensor
+import com.byagowi.persiancalendar.shared.generated.resources.ruler
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.fullscreenExitIcon
 import com.byagowi.persiancalendar.ui.level.LevelActions
 import com.byagowi.persiancalendar.ui.level.LevelContent
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
-import com.byagowi.persiancalendar.web.resources.enable_sensor
-import com.byagowi.persiancalendar.web.resources.no_sensor
-import com.byagowi.persiancalendar.web.resources.ruler
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.asin
@@ -68,7 +67,7 @@ import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun Level(onBack: () -> Unit) {
@@ -87,7 +86,7 @@ internal fun Level(onBack: () -> Unit) {
                 title = {
                     Column {
                         Text(stringResource(Res.string.level), style = MaterialTheme.typography.titleLarge)
-                        Text(stringResource(WebRes.string.ruler), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(Res.string.ruler), style = MaterialTheme.typography.bodySmall)
                     }
                 },
                 actions = { LevelActions(flipped, { flipped = !flipped }, { fullscreen = true }) },
@@ -109,8 +108,8 @@ internal fun Level(onBack: () -> Unit) {
                     angles = {
                         if (sensor == null) {
                             if (canEnable && !stopped) {
-                                TextButton(onClick = { requestOrientation { canEnable = false } }) { Text(stringResource(WebRes.string.enable_sensor)) }
-                            } else Text(stringResource(WebRes.string.no_sensor), style = MaterialTheme.typography.bodySmall)
+                                TextButton(onClick = { requestOrientation { canEnable = false } }) { Text(stringResource(Res.string.enable_sensor)) }
+                            } else Text(stringResource(Res.string.no_sensor), style = MaterialTheme.typography.bodySmall)
                         } else CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 AngleDisplay(tilt.first.label(), "88.8")

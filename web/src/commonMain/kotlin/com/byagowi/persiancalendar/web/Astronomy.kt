@@ -43,6 +43,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.day
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.moon
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
+import com.byagowi.persiancalendar.shared.generated.resources.notosanssymbolsregularzodiacsubset
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.spaced_colon
 import com.byagowi.persiancalendar.shared.generated.resources.sun
@@ -67,16 +68,14 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.mapIcon
 import com.byagowi.persiancalendar.utils.symbol
 import com.byagowi.persiancalendar.utils.titleStringRes
 import com.byagowi.persiancalendar.utils.upcomingEclipses
-import com.byagowi.persiancalendar.web.resources.notosanssymbolsregularzodiacsubset
 import io.github.cosinekitty.astronomy.Observer
 import io.github.cosinekitty.astronomy.Time
 import io.github.cosinekitty.astronomy.seasons
 import io.github.persiancalendar.calendar.PersianDate
+import kotlin.time.Clock
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 internal const val dayMillis = 86_400_000L
 internal const val epoch = 2440588L
@@ -192,7 +191,7 @@ private fun Orbit(
     val labels = Zodiac.entries.map { it.shortTitle }
     val measure = rememberTextMeasurer(cacheSize = 32)
     val style = MaterialTheme.typography.bodyMedium.copy(color = LocalContentColor.current)
-    val symbolFont = FontFamily(Font(WebRes.font.notosanssymbolsregularzodiacsubset))
+    val symbolFont = FontFamily(Font(Res.font.notosanssymbolsregularzodiacsubset))
     val surface = MaterialTheme.colorScheme.surface
     val earth = painterResource(AstronomyMode.EARTH.icon)
     val sun = painterResource(AstronomyMode.SUN.icon)

@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.kaaba
 import com.byagowi.persiancalendar.shared.generated.resources.kilometer
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
@@ -51,7 +52,6 @@ import com.byagowi.persiancalendar.ui.map.mapPoint
 import com.byagowi.persiancalendar.ui.map.rememberGlobeZoom
 import com.byagowi.persiancalendar.ui.map.skyMap
 import com.byagowi.persiancalendar.ui.map.worldMapWidth
-import com.byagowi.persiancalendar.web.resources.kaaba
 import io.github.cosinekitty.astronomy.Time
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
@@ -59,7 +59,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.skia.Matrix33
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 internal fun raster(row: (Int) -> (Int) -> Int): ImageBitmap {
     val image = ImageBitmap(360, 180)
@@ -83,7 +82,7 @@ internal fun MapCanvas(
     val sunIcon = painterResource(AstronomyMode.SUN.icon)
     val moonIcon = painterResource(AstronomyMode.MOON.icon)
     val kaaba = if (marker && origin != null && getItem("qibla") != "false") {
-        painterResource(WebRes.drawable.kaaba)
+        painterResource(Res.drawable.kaaba)
     } else null
     val measure = rememberTextMeasurer()
     val kilometer = stringResource(Res.string.kilometer)

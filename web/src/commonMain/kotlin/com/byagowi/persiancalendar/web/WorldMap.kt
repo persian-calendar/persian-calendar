@@ -34,7 +34,10 @@ import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.day
 import com.byagowi.persiancalendar.shared.generated.resources.days
+import com.byagowi.persiancalendar.shared.generated.resources.destination
+import com.byagowi.persiancalendar.shared.generated.resources.gps_failed
 import com.byagowi.persiancalendar.shared.generated.resources.hours
+import com.byagowi.persiancalendar.shared.generated.resources.layers
 import com.byagowi.persiancalendar.shared.generated.resources.location
 import com.byagowi.persiancalendar.shared.generated.resources.navigate_up
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
@@ -48,14 +51,10 @@ import com.byagowi.persiancalendar.ui.map.MapTimeBar
 import com.byagowi.persiancalendar.ui.map.MapToolbar
 import com.byagowi.persiancalendar.ui.map.MapType
 import com.byagowi.persiancalendar.ui.map.mapMenuHeight
-import com.byagowi.persiancalendar.web.resources.destination
-import com.byagowi.persiancalendar.web.resources.gps_failed
-import com.byagowi.persiancalendar.web.resources.layers
+import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 @Composable
 internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
@@ -122,7 +121,7 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             horizontalAlignment = Alignment.CenterHorizontally) {
             if (direct && !globe && destination == null) {
                 Surface(Modifier.padding(8.dp, 16.dp), shape = CircleShape) {
-                    Text(stringResource(WebRes.string.destination), Modifier.padding(12.dp, 4.dp))
+                    Text(stringResource(Res.string.destination), Modifier.padding(12.dp, 4.dp))
                 }
             }
             MapTimeBar(
@@ -155,7 +154,7 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
     }
     if (layers) AlertDialog(
         onDismissRequest = { layers = false },
-        title = { Text(stringResource(WebRes.string.layers)) },
+        title = { Text(stringResource(Res.string.layers)) },
         text = {
             MapLayerOptions(layer) { type ->
                 layer = type
@@ -171,7 +170,7 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             title = { Text(stringResource(Res.string.location)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (gpsFailed) Text(stringResource(WebRes.string.gps_failed))
+                    if (gpsFailed) Text(stringResource(Res.string.gps_failed))
                     val fields = remember(point) {
                         listOf(point.latitude, point.longitude, state.location[2]).map { it.toString() }.toMutableStateList()
                     }

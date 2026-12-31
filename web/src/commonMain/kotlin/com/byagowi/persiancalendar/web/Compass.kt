@@ -27,7 +27,10 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calibrate_compass_summary
 import com.byagowi.persiancalendar.shared.generated.resources.compass
 import com.byagowi.persiancalendar.shared.generated.resources.compass_not_found
+import com.byagowi.persiancalendar.shared.generated.resources.denied
+import com.byagowi.persiancalendar.shared.generated.resources.enable_sensor
 import com.byagowi.persiancalendar.shared.generated.resources.help
+import com.byagowi.persiancalendar.shared.generated.resources.kaaba
 import com.byagowi.persiancalendar.shared.generated.resources.level
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.qibla
@@ -42,19 +45,15 @@ import com.byagowi.persiancalendar.ui.compass.CompassOptions
 import com.byagowi.persiancalendar.ui.compass.CompassTitle
 import com.byagowi.persiancalendar.ui.icons.in24HoursIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
-import com.byagowi.persiancalendar.web.resources.denied
-import com.byagowi.persiancalendar.web.resources.enable_sensor
-import com.byagowi.persiancalendar.web.resources.kaaba
 import io.github.cosinekitty.astronomy.Observer
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.abs
-import kotlin.math.roundToInt
-import kotlin.time.Clock
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 internal val kaabaLocation = EarthPosition(21.422522, 39.826181)
 
@@ -143,9 +142,9 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
         }
     }
     Panel(Modifier.fillMaxSize()) {
-        val enableSensor = stringResource(WebRes.string.enable_sensor)
+        val enableSensor = stringResource(Res.string.enable_sensor)
         val setLocation = stringResource(Res.string.set_location)
-        val denied = stringResource(WebRes.string.denied)
+        val denied = stringResource(Res.string.denied)
         CompassContent(
             slider = slider,
             onSlide = {
@@ -183,7 +182,7 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
                 angle = { angle }, declination = declination, trueNorth = trueNorth,
                 qibla = bearing.takeIf { qibla }, observer = observer, timeInMillis = instant,
                 sunProgress = local.mod(dayMillis).toFloat() / dayMillis, numeral = numeral,
-                kaaba = painterResource(WebRes.drawable.kaaba), zoom = zoom,
+                kaaba = painterResource(Res.drawable.kaaba), zoom = zoom,
                 modifier = Modifier.fillMaxSize().transformable(scale).pointerInput(Unit) {
                     awaitPointerEventScope {
                         while (true) {

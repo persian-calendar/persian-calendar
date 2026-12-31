@@ -64,8 +64,11 @@ import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.astronomy
+import com.byagowi.persiancalendar.shared.generated.resources.browser_only
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
+import com.byagowi.persiancalendar.shared.generated.resources.date_details
+import com.byagowi.persiancalendar.shared.generated.resources.hour_note
 import com.byagowi.persiancalendar.shared.generated.resources.no_event
 import com.byagowi.persiancalendar.shared.generated.resources.save
 import com.byagowi.persiancalendar.ui.RailDestination
@@ -83,15 +86,11 @@ import com.byagowi.persiancalendar.ui.common.CalendarsFlow
 import com.byagowi.persiancalendar.ui.common.ExpandArrow
 import com.byagowi.persiancalendar.ui.common.NumberPicker
 import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
-import com.byagowi.persiancalendar.web.resources.browser_only
-import com.byagowi.persiancalendar.web.resources.date_details
-import com.byagowi.persiancalendar.web.resources.hour_note
 import io.github.cosinekitty.astronomy.Time
 import io.github.persiancalendar.calendar.AbstractDate
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.time.Clock
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CalendarScreen(state: CalendarState) {
@@ -245,7 +244,7 @@ fun DateDetails(state: CalendarState, skip: Calendar? = null, expanded: Boolean 
     if (skip == null) {
         if (state.zodiac) CalendarZodiac(state)
         IconButton(onClick = { state.expanded = !state.expanded }) {
-            ExpandArrow(expanded, Modifier.size(20.dp), MaterialTheme.colorScheme.primary, stringResource(WebRes.string.date_details))
+            ExpandArrow(expanded, Modifier.size(20.dp), MaterialTheme.colorScheme.primary, stringResource(Res.string.date_details))
         }
     }
 }
@@ -356,11 +355,11 @@ fun NoteDialog(state: CalendarState, initialHour: Int) {
                 OutlinedTextField(
                     state = field,
                     modifier = Modifier.focusRequester(focus),
-                    label = { Text(stringResource(WebRes.string.hour_note)) },
+                    label = { Text(stringResource(Res.string.hour_note)) },
                     inputTransformation = InputTransformation.maxLengthTrim(160),
                 )
                 LaunchedEffect(Unit) { focus.requestFocus() }
-                if (isBrowser) Text(stringResource(WebRes.string.browser_only))
+                if (isBrowser) Text(stringResource(Res.string.browser_only))
             }
         },
         confirmButton = {

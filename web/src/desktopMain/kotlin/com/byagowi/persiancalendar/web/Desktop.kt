@@ -17,11 +17,11 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_ui
+import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_ui_bold
+import com.byagowi.persiancalendar.shared.generated.resources.splash_icon
 import com.byagowi.persiancalendar.utils.logException
-import com.byagowi.persiancalendar.web.resources.Res
-import com.byagowi.persiancalendar.web.resources.noto_naskh_arabic_ui
-import com.byagowi.persiancalendar.web.resources.noto_naskh_arabic_ui_bold
-import com.byagowi.persiancalendar.web.resources.splash_icon
 import java.net.URLEncoder
 import java.time.Instant
 import java.time.LocalDate

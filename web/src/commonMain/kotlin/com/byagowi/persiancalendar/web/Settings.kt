@@ -44,8 +44,11 @@ import com.byagowi.persiancalendar.shared.generated.resources.athan
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
+import com.byagowi.persiancalendar.shared.generated.resources.choose_city
 import com.byagowi.persiancalendar.shared.generated.resources.dhuhr
 import com.byagowi.persiancalendar.shared.generated.resources.enable_native_digits
+import com.byagowi.persiancalendar.shared.generated.resources.english_month_examples
+import com.byagowi.persiancalendar.shared.generated.resources.english_months
 import com.byagowi.persiancalendar.shared.generated.resources.events
 import com.byagowi.persiancalendar.shared.generated.resources.events_summary
 import com.byagowi.persiancalendar.shared.generated.resources.fajr
@@ -57,12 +60,15 @@ import com.byagowi.persiancalendar.shared.generated.resources.latitude
 import com.byagowi.persiancalendar.shared.generated.resources.location
 import com.byagowi.persiancalendar.shared.generated.resources.longitude
 import com.byagowi.persiancalendar.shared.generated.resources.maghrib
+import com.byagowi.persiancalendar.shared.generated.resources.map_only
 import com.byagowi.persiancalendar.shared.generated.resources.midnight
 import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio
 import com.byagowi.persiancalendar.shared.generated.resources.native_digits
 import com.byagowi.persiancalendar.shared.generated.resources.pray_methods
 import com.byagowi.persiancalendar.shared.generated.resources.prayer_athan
 import com.byagowi.persiancalendar.shared.generated.resources.pref_ui
+import com.byagowi.persiancalendar.shared.generated.resources.save_location
+import com.byagowi.persiancalendar.shared.generated.resources.search_city
 import com.byagowi.persiancalendar.shared.generated.resources.select_skin
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events_summary
@@ -72,6 +78,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.sunset
 import com.byagowi.persiancalendar.shared.generated.resources.theme_dark
 import com.byagowi.persiancalendar.shared.generated.resources.theme_default
 import com.byagowi.persiancalendar.shared.generated.resources.theme_light
+import com.byagowi.persiancalendar.shared.generated.resources.utc_offset
 import com.byagowi.persiancalendar.shared.generated.resources.week_ends
 import com.byagowi.persiancalendar.shared.generated.resources.week_number
 import com.byagowi.persiancalendar.shared.generated.resources.week_number_summary
@@ -87,14 +94,6 @@ import com.byagowi.persiancalendar.ui.settings.SettingsSwitchRow
 import com.byagowi.persiancalendar.ui.settings.SettingsTabs
 import com.byagowi.persiancalendar.ui.settings.useSettingsPanes
 import com.byagowi.persiancalendar.utils.titleStringRes
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
-import com.byagowi.persiancalendar.web.resources.choose_city
-import com.byagowi.persiancalendar.web.resources.english_month_examples
-import com.byagowi.persiancalendar.web.resources.english_months
-import com.byagowi.persiancalendar.web.resources.map_only
-import com.byagowi.persiancalendar.web.resources.save_location
-import com.byagowi.persiancalendar.web.resources.search_city
-import com.byagowi.persiancalendar.web.resources.utc_offset
 import io.github.persiancalendar.calendar.IslamicDate
 import io.github.persiancalendar.praytimes.AsrMethod
 import io.github.persiancalendar.praytimes.CalculationMethod
@@ -102,8 +101,8 @@ import io.github.persiancalendar.praytimes.Coordinates
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import io.github.persiancalendar.praytimes.MidnightMethod
 import io.github.persiancalendar.praytimes.PrayTimes
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.stringResource
 
 private val keys = listOf("lat", "lon", "zone")
 private val limits = listOf(89.0, 180.0, 14.0)
@@ -227,7 +226,7 @@ private fun InterfaceSettings(state: CalendarState) {
         ), state::setAppearance)
         Choice(stringResource(Res.string.language), state.language, languages, state::selectLanguage)
         if (state.language == "fa") Option(
-            stringResource(WebRes.string.english_months), stringResource(WebRes.string.english_month_examples), englishMonths,
+            stringResource(Res.string.english_months), stringResource(Res.string.english_month_examples), englishMonths,
         ) {
             englishMonths = it
             setItem("englishMonths", it.toString())
@@ -295,7 +294,7 @@ private fun LocationSettings(state: CalendarState) {
     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val fields = remember { state.location.map { it.toString() }.toMutableStateList() }
         var picking by remember { mutableStateOf(false) }
-        TextButton({ picking = true }) { Text(stringResource(WebRes.string.choose_city)) }
+        TextButton({ picking = true }) { Text(stringResource(Res.string.choose_city)) }
         if (picking) {
             var query by remember { mutableStateOf("") }
             val cities = remember(query) {
@@ -306,7 +305,7 @@ private fun LocationSettings(state: CalendarState) {
             }
             AlertDialog(
                 onDismissRequest = { picking = false },
-                title = { TextField(query, { query = it }, singleLine = true, label = { Text(stringResource(WebRes.string.search_city)) }) },
+                title = { TextField(query, { query = it }, singleLine = true, label = { Text(stringResource(Res.string.search_city)) }) },
                 text = {
                     LazyColumn {
                         items(cities) { city ->
@@ -377,7 +376,7 @@ internal fun LocationFields(
         numeral.parseDouble(text)?.takeIf { it in -limits[i]..limits[i] }
     }
     listOf(
-        stringResource(Res.string.latitude), stringResource(Res.string.longitude), stringResource(WebRes.string.utc_offset),
+        stringResource(Res.string.latitude), stringResource(Res.string.longitude), stringResource(Res.string.utc_offset),
     ).forEachIndexed { index, label ->
         OutlinedTextField(fields[index], { fields[index] = it }, Modifier.fillMaxWidth(),
             label = { Text(label) }, isError = values[index] == null, singleLine = true)
@@ -386,12 +385,12 @@ internal fun LocationFields(
         state.savedLocation = values.filterNotNull()
         state.location.forEachIndexed { i, v -> setItem(keys[i], v.toString()) }
         mark?.invoke(state.location[0], state.location[1])
-    }, enabled = null !in values) { Text(stringResource(WebRes.string.save_location)) }
+    }, enabled = null !in values) { Text(stringResource(Res.string.save_location)) }
     if (mark != null) {
         val lat = values[0]
         val lon = values[1]
         TextButton({ if (lat != null && lon != null) mark(lat, lon) }, enabled = lat != null && lon != null) {
-            Text(stringResource(WebRes.string.map_only))
+            Text(stringResource(Res.string.map_only))
         }
     }
 }

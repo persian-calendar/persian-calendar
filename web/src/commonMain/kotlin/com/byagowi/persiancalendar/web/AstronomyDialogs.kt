@@ -40,10 +40,14 @@ import androidx.compose.ui.window.DialogProperties
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.abjad
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.constellation
+import com.byagowi.persiancalendar.shared.generated.resources.entry
+import com.byagowi.persiancalendar.shared.generated.resources.exit_time
 import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
+import com.byagowi.persiancalendar.shared.generated.resources.no_sun
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.tropical
 import com.byagowi.persiancalendar.shared.generated.resources.year
@@ -61,10 +65,6 @@ import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
-import com.byagowi.persiancalendar.web.resources.abjad
-import com.byagowi.persiancalendar.web.resources.entry
-import com.byagowi.persiancalendar.web.resources.exit_time
-import com.byagowi.persiancalendar.web.resources.no_sun
 import io.github.cosinekitty.astronomy.Time
 import io.github.cosinekitty.astronomy.constellation
 import io.github.cosinekitty.astronomy.eclipticGeoMoon
@@ -72,11 +72,10 @@ import io.github.cosinekitty.astronomy.search
 import io.github.cosinekitty.astronomy.seasons
 import io.github.persiancalendar.calendar.PersianDate
 import io.github.persiancalendar.praytimes.Coordinates
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.sign
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AstronomyActions(state: CalendarState) {
@@ -148,7 +147,7 @@ fun SkyDialog(action: SkyAction, state: CalendarState, millis: Long, offset: Lon
                         SkyAction.PlanetaryHours -> {
                             val rows = planetaryHours(day, local.mod(dayMillis) / 3600000.0,
                                 day == state.current, state::timesAt)
-                            if (rows.isEmpty()) Text(stringResource(WebRes.string.no_sun))
+                            if (rows.isEmpty()) Text(stringResource(Res.string.no_sun))
                             PlanetaryHoursTable(rows, ::hourLabel)
                         }
                         SkyAction.DatePicker, SkyAction.Map -> Unit
@@ -179,7 +178,7 @@ private fun YearChart(year: Int, language: String) {
     var abjad by remember { mutableStateOf(false) }
     Text(ChineseZodiac.fromPersianCalendar(date).formatForHoroscope(language == "fa"))
     Text(citiesStore.getValue("TEHRAN").localizedName(language) + spacedComma + (equinox.toMillisecondsSince1970() + 12600000L).labelWithTime(true))
-    FilterChip(abjad, { abjad = !abjad }, label = { Text(stringResource(WebRes.string.abjad)) })
+    FilterChip(abjad, { abjad = !abjad }, label = { Text(stringResource(Res.string.abjad)) })
     Chart(equinox, Coordinates(35.6892, 51.389, 0.0), abjad)
 }
 
@@ -211,8 +210,8 @@ private fun Scorpio(state: CalendarState, year: Int, offset: Long) {
         }
     }
     Row(Modifier.fillMaxWidth()) {
-        Text(stringResource(WebRes.string.entry), Modifier.weight(1f))
-        Text(stringResource(WebRes.string.exit_time), Modifier.weight(1f))
+        Text(stringResource(Res.string.entry), Modifier.weight(1f))
+        Text(stringResource(Res.string.exit_time), Modifier.weight(1f))
     }
     intervals.forEach { (entry, exit) ->
         HorizontalDivider()

@@ -57,6 +57,15 @@ kotlin {
         }
     }
 
+    applyDefaultHierarchyTemplate {
+        common {
+            group("desktopWeb") {
+                withJvm()
+                withWasmJs()
+            }
+        }
+    }
+
     sourceSets {
         commonMain {
             kotlin.srcDir(generatedAppSrcDir)
@@ -121,7 +130,37 @@ val composeResources = tasks.register<Sync>("prepareSharedComposeResources") {
     from("src/androidMain/res/values-kmr") { into("values-ku") }
 }
 
+val desktopWebResources = tasks.register<Sync>("prepareDesktopWebResources") {
+    into(layout.buildDirectory.dir("generated/desktopWebResources"))
+    from("src/desktopWebMain/composeResources")
+    // Read the same version as the Android release without depending on an APK build.
+    from("../PersianCalendar/build.gradle.kts") {
+        into("values")
+        rename { "version.xml" }
+        val version = Regex("""versionName\s*=\s*"([^"]+)"""")
+        filter { line ->
+            version.matchEntire(line.trim())?.let {
+                """<resources><string name="app_version">${it.groupValues[1]}</string></resources>"""
+            }
+        }
+    }
+    // Compose vector resources require literal colors.
+    val styles = layout.projectDirectory.file("../PersianCalendar/src/main/res/values/styles.xml")
+    inputs.file(styles)
+    val colors = Regex("""<color name="(splash_icon_color_\w+)">([^<]+)</color>""")
+        .findAll(styles.asFile.readText()).associate { it.groupValues[1] to it.groupValues[2] }
+    from("../PersianCalendar/src/main/res/drawable") {
+        include("splash_icon.xml", "kaaba.xml")
+        into("drawable")
+        filter { line -> colors.entries.fold(line) { text, (name, value) -> text.replace("@color/$name", value) } }
+    }
+}
+
 compose.resources {
+    customDirectory(
+        sourceSetName = "desktopWebMain",
+        directoryProvider = desktopWebResources.map { layout.buildDirectory.dir("generated/desktopWebResources").get() },
+    )
     publicResClass = true
     packageOfResClass = "com.byagowi.persiancalendar.shared.generated.resources"
     customDirectory(

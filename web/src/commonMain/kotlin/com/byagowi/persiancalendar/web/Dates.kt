@@ -15,6 +15,9 @@ import com.byagowi.persiancalendar.generated.islamicEvents
 import com.byagowi.persiancalendar.generated.persianEvents
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.aban
+import com.byagowi.persiancalendar.shared.generated.resources.afghan_holidays
+import com.byagowi.persiancalendar.shared.generated.resources.afghan_other
+import com.byagowi.persiancalendar.shared.generated.resources.ancient
 import com.byagowi.persiancalendar.shared.generated.resources.app_name
 import com.byagowi.persiancalendar.shared.generated.resources.april
 import com.byagowi.persiancalendar.shared.generated.resources.august
@@ -30,6 +33,9 @@ import com.byagowi.persiancalendar.shared.generated.resources.february
 import com.byagowi.persiancalendar.shared.generated.resources.friday
 import com.byagowi.persiancalendar.shared.generated.resources.friday_short
 import com.byagowi.persiancalendar.shared.generated.resources.holiday_title
+import com.byagowi.persiancalendar.shared.generated.resources.international
+import com.byagowi.persiancalendar.shared.generated.resources.iran_holidays
+import com.byagowi.persiancalendar.shared.generated.resources.iran_other
 import com.byagowi.persiancalendar.shared.generated.resources.january
 import com.byagowi.persiancalendar.shared.generated.resources.july
 import com.byagowi.persiancalendar.shared.generated.resources.jumada_al_awwal
@@ -41,6 +47,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.may
 import com.byagowi.persiancalendar.shared.generated.resources.mehr
 import com.byagowi.persiancalendar.shared.generated.resources.monday
 import com.byagowi.persiancalendar.shared.generated.resources.monday_short
+import com.byagowi.persiancalendar.shared.generated.resources.month_variants
 import com.byagowi.persiancalendar.shared.generated.resources.mordad
 import com.byagowi.persiancalendar.shared.generated.resources.muharram
 import com.byagowi.persiancalendar.shared.generated.resources.november
@@ -68,13 +75,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.tuesday
 import com.byagowi.persiancalendar.shared.generated.resources.tuesday_short
 import com.byagowi.persiancalendar.shared.generated.resources.wednesday
 import com.byagowi.persiancalendar.shared.generated.resources.wednesday_short
-import com.byagowi.persiancalendar.web.resources.afghan_holidays
-import com.byagowi.persiancalendar.web.resources.afghan_other
-import com.byagowi.persiancalendar.web.resources.ancient
-import com.byagowi.persiancalendar.web.resources.international
-import com.byagowi.persiancalendar.web.resources.iran_holidays
-import com.byagowi.persiancalendar.web.resources.iran_other
-import com.byagowi.persiancalendar.web.resources.month_variants
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.IslamicDate
@@ -83,7 +83,6 @@ import kotlinx.coroutines.ensureActive
 import org.jetbrains.compose.resources.ResourceEnvironment
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 fun today(): Jdn {
     val (y, m, d) = localDate().split("-").map(String::toInt)
@@ -139,7 +138,7 @@ internal suspend fun loadDateNames(environment: ResourceEnvironment, language: S
     ).mapValues { (_, names) -> names.map { getString(environment, it) } }
     val loaded = DateNames(
         weekdays, shortWeekdays, months,
-        if (language == "fa") getString(environment, WebRes.string.month_variants).split(" ") else null,
+        if (language == "fa") getString(environment, Res.string.month_variants).split(" ") else null,
         getString(environment, Res.string.spaced_comma),
         getString(environment, Res.string.shift_work_off),
         getString(environment, Res.string.holiday_title),
@@ -168,12 +167,12 @@ fun AbstractDate.monthName(): String {
 fun Jdn.label(calendar: Calendar = Calendar.SHAMSI) = (this on calendar).let { "${it.dayOfMonth.num()} ${it.monthName()} ${it.year.num()}" }
 
 enum class EventGroup(val title: StringResource) {
-    Holidays(WebRes.string.iran_holidays),
-    Other(WebRes.string.iran_other),
-    Ancient(WebRes.string.ancient),
-    International(WebRes.string.international),
-    AfghanHolidays(WebRes.string.afghan_holidays),
-    AfghanOther(WebRes.string.afghan_other),
+    Holidays(Res.string.iran_holidays),
+    Other(Res.string.iran_other),
+    Ancient(Res.string.ancient),
+    International(Res.string.international),
+    AfghanHolidays(Res.string.afghan_holidays),
+    AfghanOther(Res.string.afghan_other),
 }
 
 val iranEvents = setOf(EventGroup.Holidays, EventGroup.Other)

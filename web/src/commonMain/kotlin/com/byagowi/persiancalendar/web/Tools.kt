@@ -52,11 +52,14 @@ import androidx.compose.ui.window.DialogProperties
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.about_email_sum
 import com.byagowi.persiancalendar.shared.generated.resources.app_name
+import com.byagowi.persiancalendar.shared.generated.resources.app_version
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.continue_button
+import com.byagowi.persiancalendar.shared.generated.resources.splash_icon
 import com.byagowi.persiancalendar.shared.generated.resources.version
 import com.byagowi.persiancalendar.shared.generated.resources.view_source
+import com.byagowi.persiancalendar.shared.generated.resources.web_platform
 import com.byagowi.persiancalendar.shared.generated.resources.year_version
 import com.byagowi.persiancalendar.ui.about.AboutActions
 import com.byagowi.persiancalendar.ui.about.AboutHeader
@@ -71,12 +74,8 @@ import com.byagowi.persiancalendar.ui.about.headerSize
 import com.byagowi.persiancalendar.ui.about.periodicCell
 import com.byagowi.persiancalendar.ui.about.periodicTableData
 import com.byagowi.persiancalendar.utils.supportedYearOfIranCalendar
-import com.byagowi.persiancalendar.web.resources.app_version
-import com.byagowi.persiancalendar.web.resources.splash_icon
-import com.byagowi.persiancalendar.web.resources.web_platform
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 @Composable
 fun About(licenses: Boolean, showLicenses: () -> Unit) {
@@ -104,14 +103,14 @@ fun About(licenses: Boolean, showLicenses: () -> Unit) {
         val contentHeight = (maxHeight - headerSize).coerceAtLeast(0.dp)
         Column(Modifier.verticalScroll(scroll)) {
             AboutHeader(
-                stringResource(Res.string.version, numeral.format(stringResource(WebRes.string.app_version), skipSeparators = true)) +
-                    " • " + (if (isBrowser) stringResource(WebRes.string.web_platform) else "Desktop") + "\n" + stringResource(
+                stringResource(Res.string.version, numeral.format(stringResource(Res.string.app_version), skipSeparators = true)) +
+                    " • " + (if (isBrowser) stringResource(Res.string.web_platform) else "Desktop") + "\n" + stringResource(
                         Res.string.year_version, (supportedYearOfIranCalendar - 1).num(), supportedYearOfIranCalendar.num(),
                     ),
                 Modifier.offset { IntOffset(0, scroll.value * 3 / 4) },
             ) {
                 val rotation by animateFloatAsState(taps * 360f)
-                Image(painterResource(WebRes.drawable.splash_icon), stringResource(Res.string.app_name),
+                Image(painterResource(Res.drawable.splash_icon), stringResource(Res.string.app_name),
                     Modifier.fillMaxSize().clickable {
                         if (++taps % 10 == 0) periodicTable = true
                     }.padding(50.dp).rotate(rotation))

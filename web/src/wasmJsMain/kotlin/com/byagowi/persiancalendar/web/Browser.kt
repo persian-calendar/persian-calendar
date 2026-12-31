@@ -9,16 +9,16 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.window.ComposeViewport
-import com.byagowi.persiancalendar.web.resources.noto_naskh_arabic_ui
-import com.byagowi.persiancalendar.web.resources.noto_naskh_arabic_ui_bold
-import com.byagowi.persiancalendar.web.resources.notosanssymbolsregularzodiacsubset
-import com.byagowi.persiancalendar.web.resources.planet_symbols
-import com.byagowi.persiancalendar.web.resources.roboto_latin
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_ui
+import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_ui_bold
+import com.byagowi.persiancalendar.shared.generated.resources.notosanssymbolsregularzodiacsubset
+import com.byagowi.persiancalendar.shared.generated.resources.planet_symbols
+import com.byagowi.persiancalendar.shared.generated.resources.roboto_latin
 import kotlinx.browser.document
 import kotlinx.browser.localStorage
 import kotlinx.browser.window
 import org.jetbrains.compose.resources.preloadFont
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 internal actual val isBrowser = true
 internal actual fun getItem(key: String) = localStorage.getItem(key)
@@ -77,11 +77,11 @@ fun main() {
         }
     }
     ComposeViewport {
-        val regular by preloadFont(WebRes.font.noto_naskh_arabic_ui)
-        val bold by preloadFont(WebRes.font.noto_naskh_arabic_ui_bold, FontWeight.Bold)
-        val latin by preloadFont(WebRes.font.roboto_latin)
-        val planets by preloadFont(WebRes.font.planet_symbols)
-        val zodiac by preloadFont(WebRes.font.notosanssymbolsregularzodiacsubset)
+        val regular by preloadFont(Res.font.noto_naskh_arabic_ui)
+        val bold by preloadFont(Res.font.noto_naskh_arabic_ui_bold, FontWeight.Bold)
+        val latin by preloadFont(Res.font.roboto_latin)
+        val planets by preloadFont(Res.font.planet_symbols)
+        val zodiac by preloadFont(Res.font.notosanssymbolsregularzodiacsubset)
         // Register fallback glyphs with Skia before the first text layout.
         val resolver = LocalFontFamilyResolver.current
         for (font in listOf(latin, planets, zodiac)) {

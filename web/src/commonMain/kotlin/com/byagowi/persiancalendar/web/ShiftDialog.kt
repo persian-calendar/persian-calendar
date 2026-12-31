@@ -47,8 +47,10 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.add
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
+import com.byagowi.persiancalendar.shared.generated.resources.leave
 import com.byagowi.persiancalendar.shared.generated.resources.recurs
 import com.byagowi.persiancalendar.shared.generated.resources.remove
+import com.byagowi.persiancalendar.shared.generated.resources.shift_type
 import com.byagowi.persiancalendar.shared.generated.resources.shift_work_days_head
 import com.byagowi.persiancalendar.shared.generated.resources.shift_work_evening
 import com.byagowi.persiancalendar.shared.generated.resources.shift_work_morning
@@ -62,12 +64,9 @@ import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.expandMoreIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.removeCircleOutlineIcon
-import com.byagowi.persiancalendar.web.resources.leave
-import com.byagowi.persiancalendar.web.resources.shift_type
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 internal data class Shifts(val start: Jdn, val recurs: Boolean, val records: List<ShiftWorkRecord>) {
     private val period = records.sumOf { it.length }
@@ -113,7 +112,7 @@ internal fun ShiftDialog(state: CalendarState, close: () -> Unit) {
     val evening = stringResource(Res.string.shift_work_evening)
     val night = stringResource(Res.string.shift_work_night)
     val types = listOf(
-        morning, shiftOff, evening, night, stringResource(WebRes.string.leave),
+        morning, shiftOff, evening, night, stringResource(Res.string.leave),
         "$morning/$night", "$morning/$evening", "$evening/$night",
     )
     // Wasm string resources may be empty until their first asynchronous load finishes.
@@ -213,7 +212,7 @@ private fun ShiftRow(
                 record.type, { update(record.copy(type = it.replace("\n", ""))) },
                 isError = record.length != 0 && record.type.isBlank(),
                 singleLine = true,
-                trailingIcon = { AppIconButton(expandMoreIcon, stringResource(WebRes.string.shift_type)) { expanded = true } },
+                trailingIcon = { AppIconButton(expandMoreIcon, stringResource(Res.string.shift_type)) { expanded = true } },
             )
             AppDropdownMenu(expanded, { expanded = false }, minWidth = 40.dp) {
                 types.forEach { type ->

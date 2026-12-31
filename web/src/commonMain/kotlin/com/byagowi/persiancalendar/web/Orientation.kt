@@ -29,14 +29,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.dseg7classicminibolditalicsubset
 import com.byagowi.persiancalendar.shared.generated.resources.resume
 import com.byagowi.persiancalendar.shared.generated.resources.stop
 import com.byagowi.persiancalendar.ui.icons.material.filled.playArrowIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.stopIcon
-import com.byagowi.persiancalendar.web.resources.dseg7classicminibolditalicsubset
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.stringResource
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 internal data class WebOrientation(val beta: Double, val gamma: Double, val heading: Double?, val rotation: Int)
 
@@ -65,7 +64,7 @@ internal fun StopButton(isStopped: Boolean, onIsStoppedChange: (Boolean) -> Unit
 
 @Composable
 internal fun AngleDisplay(value: String, background: String = "888", modifier: Modifier = Modifier) {
-    val font = FontFamily(Font(WebRes.font.dseg7classicminibolditalicsubset))
+    val font = FontFamily(Font(Res.font.dseg7classicminibolditalicsubset))
     val style = TextStyle(fontFamily = font, fontSize = with(LocalDensity.current) { 20.dp.toSp() })
     val shape = RoundedCornerShape(4.dp)
     val glass = Brush.verticalGradient(0f to Color(0xff666666), .34f to Color.Black, 1f to Color.Black)

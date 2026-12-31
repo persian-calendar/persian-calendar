@@ -57,6 +57,7 @@ import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.about_license_title
+import com.byagowi.persiancalendar.shared.generated.resources.clear
 import com.byagowi.persiancalendar.shared.generated.resources.navigate_up
 import com.byagowi.persiancalendar.shared.generated.resources.open_navigation_rail
 import com.byagowi.persiancalendar.shared.generated.resources.search_in_events
@@ -79,17 +80,15 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.shareIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.ui.theme.styledTypography
 import com.byagowi.persiancalendar.ui.utils.usePersistentRail
-import com.byagowi.persiancalendar.web.resources.clear
 import io.github.persiancalendar.calendar.IslamicDate
 import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import io.github.persiancalendar.praytimes.MidnightMethod
+import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 @OptIn(ExperimentalTextApi::class)
 @Composable
@@ -420,7 +419,7 @@ private fun RowScope.HeaderActions(state: CalendarState) {
         }
         CalendarMenu(state)
     } else if (state.screen == RailDestination.Converter && state.mode.backspaceReset) {
-        state.resetConverter?.let { AppIconButton(backspaceIcon, stringResource(WebRes.string.clear), onClick = it) }
+        state.resetConverter?.let { AppIconButton(backspaceIcon, stringResource(Res.string.clear), onClick = it) }
         val share = ShareFacilitator.create(stringResource(state.mode.titleRes))
         state.shareConverter?.let { action -> AppIconButton(shareIcon, stringResource(Res.string.share)) { action(share) } }
     } else if (state.screen == RailDestination.Converter) {
