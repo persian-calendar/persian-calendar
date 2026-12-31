@@ -1066,8 +1066,8 @@ private fun Details(
             val gestures = Modifier.verticalSwipeModifier(headerScrollState).then(horizontalSwipeModifier)
             CalendarDetails(
                 tabs.keys.toList(), selectedTab, onSelectedTabChange,
+                modifier = gestures,
                 tabsModifier = gestures.align(Alignment.CenterHorizontally),
-                contentModifier = gestures,
             ) {
                 if (it == DetailsTab.Events) {
                     AnimatedVisibility(visible = shiftWorkTitle != null) {

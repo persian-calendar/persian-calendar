@@ -134,10 +134,11 @@ private fun Seasons(
 fun AstronomyTimeBar(
     time: MutableLongState,
     label: String,
-    labelModifier: Modifier,
+    modifier: Modifier = Modifier,
+    labelModifier: Modifier = Modifier,
     arrow: @Composable (previous: Boolean) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
         Text(
             text = label,
             textAlign = TextAlign.Center,

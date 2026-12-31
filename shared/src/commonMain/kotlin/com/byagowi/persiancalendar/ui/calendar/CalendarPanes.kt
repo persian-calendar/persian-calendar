@@ -63,8 +63,8 @@ fun CalendarDetails(
     tabs: List<DetailsTab>,
     selectedTab: DetailsTab?,
     onSelectedTabChange: (DetailsTab?) -> Unit,
-    tabsModifier: Modifier,
-    contentModifier: Modifier = Modifier,
+    modifier: Modifier = Modifier,
+    tabsModifier: Modifier = Modifier,
     content: @Composable ColumnScope.(DetailsTab?) -> Unit,
 ) {
     if (tabs.isNotEmpty()) CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
@@ -75,7 +75,7 @@ fun CalendarDetails(
         transitionSpec = {
             (fadeIn() + expandVertically()).togetherWith(fadeOut() + shrinkVertically())
         },
-        modifier = contentModifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) { tab ->
         Column(Modifier.padding(top = (if (tab == DetailsTab.Events) 0 else 6).dp)) {
             content(tab)

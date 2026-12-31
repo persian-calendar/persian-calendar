@@ -117,12 +117,13 @@ fun CompassContent(
     showHelp: () -> Unit,
     angle: @Composable () -> Unit,
     stop: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
     levelModifier: Modifier = Modifier,
     mapModifier: Modifier = Modifier,
     sliderColors: SliderColors = SliderDefaults.colors(),
     dial: @Composable () -> Unit,
 ) {
-    Column {
+    Column(modifier) {
         Box(Modifier.weight(1f, fill = false)) {
             dial()
             androidx.compose.animation.AnimatedVisibility(

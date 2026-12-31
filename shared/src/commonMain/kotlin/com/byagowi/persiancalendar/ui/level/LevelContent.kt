@@ -52,10 +52,11 @@ fun LevelContent(
     topPadding: Dp,
     openCompass: () -> Unit,
     angles: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
     compassModifier: Modifier = Modifier,
     stop: @Composable () -> Unit,
 ) {
-    Box(Modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
         Crossfade(flipped) { swapped ->
             RulerView(
                 dpi, numeral, swapped, fullscreen,
