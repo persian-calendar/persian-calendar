@@ -99,7 +99,7 @@ async function check(browser) {
     await menu()
     await click(button("نمایش تقویم ثانویه"))
     await click(role("radio", "میلادی"))
-    assert.equal(await page.evaluate(() => localStorage.getItem("secondary")), "true")
+    await page.waitForFunction(() => localStorage.getItem("secondary") === "true")
     await menu()
     await click(button("نمایش تقویم ثانویه"))
     await click(role("radio", "هیچ‌کدام"))
@@ -162,7 +162,7 @@ async function check(browser) {
     await page.keyboard.press("Escape")
     await click(button("جستجو در رویدادها"))
     await page.waitForURL("**/#calendar/search")
-    await click(role("textbox", "جستجو در رویدادها"))
+    await click(page.getByRole("dialog").getByRole("textbox", { name: "جستجو در رویدادها", exact: true }))
     await page.waitForTimeout(350)
     await typePersian("نوروز")
     await button("تعطیلی رسمی به مناسبت آغاز نوروز").waitFor()
@@ -200,6 +200,7 @@ async function check(browser) {
             const reading = (alpha, beta = 0, absolute = true) => page.evaluate(([alpha, beta, absolute]) => {
                 window.dispatchEvent(new DeviceOrientationEvent("deviceorientation", { alpha, beta, gamma: 0, absolute }))
             }, [alpha, beta, absolute])
+            await button("راهنما").waitFor()
             assert.equal(await button("گزینه‌های بیشتر").count(), 0)
             await click(button("راهنما"))
             await page.getByText("گویا دستگاه شما دارای حسگر قطب‌نما نیست").waitFor()
@@ -219,9 +220,9 @@ async function check(browser) {
             await page.waitForURL("**/#compass/level")
             await button("تمام‌صفحه").waitFor()
             await reading(0)
-            await page.getByLabel("00.0°").nth(1).waitFor()
+            await page.getByLabel("00.0°, 00.0°", { exact: true }).waitFor()
             await reading(0, 90)
-            await page.getByLabel("00.0°").nth(1).waitFor({ state: "hidden" })
+            await page.getByLabel("00.0°", { exact: true }).waitFor()
             await click(button("پیمایش به بالا"))
             await click(button("نقشه"))
             await page.waitForURL("**/#compass/map")
@@ -336,6 +337,8 @@ async function check(browser) {
     await today()
     for (const [width, height] of [[585, 905], [360, 740], [840, 480], [680, 375]]) {
         await page.setViewportSize({ width, height })
+        // The canvas resizes before Compose finishes moving the rail and its touch targets.
+        await page.waitForTimeout(700)
         const persistent = width >= 840 && height >= 480
         await role("tab", "تقویم").waitFor({ state: persistent ? "visible" : "hidden" })
         await role("radio", "رویدادها").waitFor()
