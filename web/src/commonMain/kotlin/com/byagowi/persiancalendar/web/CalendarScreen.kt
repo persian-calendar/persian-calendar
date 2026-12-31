@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.rows
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -51,7 +50,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -72,11 +70,13 @@ import com.byagowi.persiancalendar.shared.generated.resources.no_event
 import com.byagowi.persiancalendar.shared.generated.resources.save
 import com.byagowi.persiancalendar.ui.RailDestination
 import com.byagowi.persiancalendar.ui.astronomy.CalendarMoon
-import com.byagowi.persiancalendar.ui.calendar.CalendarDetailTabs
+import com.byagowi.persiancalendar.ui.calendar.CalendarDetails
+import com.byagowi.persiancalendar.ui.calendar.CalendarPanes
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.DayDecoration
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.MonthColors
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarDaysTable
+import com.byagowi.persiancalendar.ui.calendar.calendarpager.homeCalendarPagerSize
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
 import com.byagowi.persiancalendar.ui.common.CalendarProgress
 import com.byagowi.persiancalendar.ui.common.CalendarsFlow
@@ -96,29 +96,16 @@ import com.byagowi.persiancalendar.web.resources.Res as WebRes
 @Composable
 fun CalendarScreen(state: CalendarState) {
     if (state.calendarPage != null) return CalendarViews(state)
-    val size = LocalWindowInfo.current.containerDpSize
-    if (size.useCalendarPanes) {
-        Row(Modifier.fillMaxSize()) {
-            CalendarGrid(state, Modifier.width(minOf(560.dp, size.width * .44f)).fillMaxHeight(), true)
-            Agenda(state, Modifier.weight(1f).fillMaxHeight(), true)
-        }
-    } else {
-        // The number of week rows changes with the month. Fill the space below the measured grid.
-        Layout(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-            content = {
-                CalendarGrid(state, Modifier.fillMaxWidth(), false)
-                Agenda(state, Modifier.fillMaxWidth(), false)
-            },
-        ) { [month, agenda], constraints ->
-            val grid = month.measure(constraints.copy(minHeight = 0))
-            val remaining = (constraints.minHeight - grid.height).coerceAtLeast(0)
-            val panel = agenda.measure(constraints.copy(minHeight = remaining))
-            layout(constraints.maxWidth, grid.height + panel.height) {
-                grid.placeRelative(0, 0)
-                panel.placeRelative(0, grid.height)
-            }
-        }
+    val wide = LocalWindowInfo.current.containerDpSize.useCalendarPanes
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        CalendarPanes(
+            wide = wide,
+            pagerSize = homeCalendarPagerSize(wide, maxWidth, maxHeight, 0.dp),
+            availableHeight = maxHeight,
+            modifier = if (wide) Modifier else Modifier.verticalScroll(rememberScrollState()),
+            grid = { CalendarGrid(state, if (wide) it else it.fillMaxWidth(), wide) },
+            details = { Agenda(state, it.fillMaxWidth(), wide) },
+        )
     }
 }
 
@@ -155,7 +142,7 @@ internal fun CalendarGrid(state: CalendarState, modifier: Modifier, wide: Boolea
         if (maxWidth <= 96.dp) return@BoxWithConstraints
         val primary = darkColors.primary
         val cell = if (weekMode) ((size.height - 64.dp) / 2).coerceIn(280.dp, 440.dp) / 7
-        else if (wide) minOf(80.dp, (maxHeight - 12.dp) / 7)
+        else if (wide) minOf(80.dp, (maxHeight - 12.dp).coerceAtLeast(0.dp) / 7)
         else minOf(60.dp, maxWidth * .12f, size.height * .075f)
         val options = state.calendarOptions
         val measurer = rememberTextMeasurer(cacheSize = 48)
@@ -273,21 +260,22 @@ private fun Agenda(state: CalendarState, modifier: Modifier, wide: Boolean) {
         val showTabs = wide || hasTimes
         val eventsTab = showTabs && state.detailTab == DetailsTab.Events
         val details: @Composable ColumnScope.() -> Unit = {
-            if (showTabs) {
-                CalendarDetailTabs(
-                    tabs, state.detailTab,
-                    { state.detailTab = it }, Modifier.padding(top = 8.dp),
-                )
-            }
-            if (!showTabs || state.detailTab == DetailsTab.Calendar) DateDetails(state)
-            if (hasTimes && state.detailTab == DetailsTab.Times) CalendarTimes(state)
-            if (!showTabs || eventsTab) {
-                val events = state.entries(day, includeNotes = true)
-                if (events.isNotEmpty()) state.EventCards(
-                    day, events, Modifier.padding(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 8.dp), compact = false,
-                ) else if (eventsTab) Text(stringResource(Res.string.no_event), Modifier.padding(8.dp))
-            } else if (!wide) state.notes[day]?.forEachIndexed { hour, note ->
-                if (note.isNotBlank()) TextButton({ state.noteHour = hour }) { Text("${hour.num()}　$note") }
+            CalendarDetails(
+                if (showTabs) tabs else emptyList(), state.detailTab, { state.detailTab = it },
+                tabsModifier = Modifier.padding(top = 8.dp),
+            ) { tab ->
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (!showTabs || tab == DetailsTab.Calendar) DateDetails(state)
+                    if (hasTimes && tab == DetailsTab.Times) CalendarTimes(state)
+                    if (!showTabs || tab == DetailsTab.Events) {
+                        val events = state.entries(day, includeNotes = true)
+                        if (events.isNotEmpty()) state.EventCards(
+                            day, events, Modifier.padding(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 8.dp), compact = false,
+                        ) else if (tab == DetailsTab.Events) Text(stringResource(Res.string.no_event), Modifier.padding(8.dp))
+                    } else if (!wide) state.notes[day]?.forEachIndexed { hour, note ->
+                        if (note.isNotBlank()) TextButton({ state.noteHour = hour }) { Text("${hour.num()}　$note") }
+                    }
+                }
             }
         }
         if (wide) {

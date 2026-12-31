@@ -16,17 +16,12 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -44,7 +39,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,7 +64,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.PrimaryTabRow
@@ -237,7 +230,6 @@ import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
 import com.byagowi.persiancalendar.ui.utils.FoldPanes
-import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
 import com.byagowi.persiancalendar.ui.utils.expandedSearchTopGradient
 import com.byagowi.persiancalendar.ui.utils.materialCornerExtraLargeNoBottomEnd
@@ -806,39 +798,28 @@ fun SharedTransitionScope.CalendarScreen(
                             }
                         },
                         second = { ScreenSurface { Details(Modifier.fillMaxSize()) } },
-                    ) else if (usePanes) Row {
-                        CalendarPager(pagerModifier = Modifier.size(pagerSize))
-                        ScreenSurface(
-                            shape = materialCornerExtraLargeNoBottomEnd(),
-                            drawBehindSurface = false,
-                        ) {
-                            Details(
-                                detailsModifier = Modifier
-                                    .fillMaxHeight()
-                                    .windowInsetsPadding(
-                                        WindowInsets.safeDrawing.only(
-                                            WindowInsetsSides.End,
-                                        ),
-                                    ),
-                            )
-                        }
-                    } else Column(Modifier.clip(materialCornerExtraLargeTop())) {
-                        var calendarHeight by remember { mutableStateOf(pagerSize.height / 7 * 6) }
-                        AnimatedVisibility(isCalendarPagerVisible) {
-                            CalendarPager(
-                                pagerModifier = Modifier
-                                    .onSizeChanged {
-                                        calendarHeight = with(density) { it.height.toDp() }
-                                    }
-                                    .animateContentSize(appContentSizeAnimationSpec),
-                            )
-                        }
-                        val detailsMinHeight = maxHeight - calendarHeight
-                        ScreenSurface(
-                            workaroundClipBug = true,
-                            mayNeedDragHandleToDivide = true,
-                        ) { Details(detailsModifier = Modifier.defaultMinSize(minHeight = detailsMinHeight)) }
-                    }
+                    ) else CalendarPanes(
+                        wide = usePanes,
+                        pagerSize = pagerSize,
+                        availableHeight = maxHeight,
+                        gridVisible = isCalendarPagerVisible,
+                        modifier = if (usePanes) Modifier else Modifier.clip(materialCornerExtraLargeTop()),
+                        grid = { CalendarPager(it) },
+                        details = { modifier ->
+                            if (usePanes) ScreenSurface(
+                                modifier = modifier,
+                                shape = materialCornerExtraLargeNoBottomEnd(),
+                                drawBehindSurface = false,
+                            ) {
+                                Details(Modifier.fillMaxHeight().windowInsetsPadding(
+                                    WindowInsets.safeDrawing.only(WindowInsetsSides.End),
+                                ))
+                            } else ScreenSurface(
+                                workaroundClipBug = true,
+                                mayNeedDragHandleToDivide = true,
+                            ) { Details(modifier) }
+                        },
+                    )
                 }
             }
         }
@@ -1083,40 +1064,23 @@ private fun Details(
             val shiftWorkTitle = shiftWorkSettings.workTitle(selectedDay)
             onHasContentChange(tabs.isNotEmpty() || !shiftWorkTitle.isNullOrEmpty())
 
-            if (tabs.isNotEmpty()) CompositionLocalProvider(
-                LocalMinimumInteractiveComponentSize provides 0.dp,
+            val gestures = Modifier.verticalSwipeModifier(headerScrollState).then(horizontalSwipeModifier)
+            CalendarDetails(
+                tabs.keys.toList(), selectedTab, onSelectedTabChange,
+                tabsModifier = gestures.align(Alignment.CenterHorizontally),
+                contentModifier = gestures,
             ) {
-                CalendarDetailTabs(
-                    tabs.keys.toList(), selectedTab, onSelectedTabChange,
-                    modifier = Modifier
-                        .verticalSwipeModifier(headerScrollState)
-                        .then(horizontalSwipeModifier)
-                        .align(Alignment.CenterHorizontally),
-                )
-            }
-            AnimatedContent(
-                targetState = selectedTab,
-                transitionSpec = {
-                    (fadeIn() + expandVertically()).togetherWith(fadeOut() + shrinkVertically())
-                },
-                modifier = Modifier
-                    .verticalSwipeModifier(headerScrollState)
-                    .then(horizontalSwipeModifier)
-                    .fillMaxWidth(),
-            ) {
-                Column(Modifier.padding(top = (if (it == DetailsTab.Events) 0 else 6).dp)) {
-                    if (it == DetailsTab.Events) {
-                        AnimatedVisibility(visible = shiftWorkTitle != null) {
-                            Spacer(Modifier.height(4.dp))
-                        }
-                        ShiftWorkView(shiftWorkTitle, today, selectedDay)
-                        AnimatedVisibility(visible = shiftWorkTitle != null) {
-                            Spacer(Modifier.height(4.dp))
-                        }
+                if (it == DetailsTab.Events) {
+                    AnimatedVisibility(visible = shiftWorkTitle != null) {
+                        Spacer(Modifier.height(4.dp))
                     }
-                    val content = tabs[it]
-                    if (content != null) content(appointments, isDayEventsLoading)
+                    ShiftWorkView(shiftWorkTitle, today, selectedDay)
+                    AnimatedVisibility(visible = shiftWorkTitle != null) {
+                        Spacer(Modifier.height(4.dp))
+                    }
                 }
+                val content = tabs[it]
+                if (content != null) content(appointments, isDayEventsLoading)
             }
         }
     }
