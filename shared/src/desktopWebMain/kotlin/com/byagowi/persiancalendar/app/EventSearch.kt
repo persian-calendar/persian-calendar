@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.dateIn
+import com.byagowi.persiancalendar.entities.eventsByDay
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.search_in_events
@@ -34,7 +35,7 @@ private class SearchResult(val title: String, val date: Jdn, val alias: String? 
 
 private fun CalendarState.searchableEvents(): List<SearchResult> = buildList {
     val groups = eventGroups
-    records.forEach { (calendar, days) ->
+    eventsByDay.forEach { (calendar, days) ->
         val start = selected on calendar
         fun include(event: CalendarRecord, year: Int) {
             val date = event.dateIn(calendar, year) ?: return

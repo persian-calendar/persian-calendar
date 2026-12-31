@@ -1,15 +1,14 @@
 package com.byagowi.persiancalendar.entities
 
-import androidx.annotation.VisibleForTesting
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.calendar.CivilDate
 
 @JvmInline
 value class EventsStore<T : CalendarEvent<out AbstractDate>>
 private constructor(private val store: Map<Int, List<T>>) {
-    constructor(eventsList: List<T>) : this(eventsList.groupBy { hash(it.date) })
+    constructor(eventsList: List<T>) : this(eventsList.groupBy { it.date.eventDayKey })
 
-    private fun getEventsEntry(date: AbstractDate) = store[hash(date)]?.filter {
+    private fun getEventsEntry(date: AbstractDate) = store[date.eventDayKey]?.filter {
         // dayOfMonth and month are already checked by hashing so only check year equality here
         it.date.year == date.year || it.date.year == -1 // -1 means it is occurring every year
     } ?: emptyList()
@@ -31,8 +30,6 @@ private constructor(private val store: Map<Int, List<T>>) {
     fun getAllEvents(): List<T> = store.values.flatten()
 
     companion object {
-        @VisibleForTesting
-        fun hash(date: AbstractDate) = date.month * 100 + date.dayOfMonth
         fun <T : CalendarEvent<out AbstractDate>> empty() = EventsStore<T>(emptyMap())
     }
 }

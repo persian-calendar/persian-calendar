@@ -8,10 +8,6 @@ import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.PREF_HOLIDAY_TYPES
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.generated.gregorianEvents
-import com.byagowi.persiancalendar.generated.islamicEvents
-import com.byagowi.persiancalendar.generated.nepaliEvents
-import com.byagowi.persiancalendar.generated.persianEvents
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.weekEnds
 import com.byagowi.persiancalendar.shared.R
@@ -82,16 +78,16 @@ class EventsRepository(
     @VisibleForTesting
     val irregularCalendarEventsStore = IrregularCalendarEventsStore(this)
     private val persianCalendarEvents = PersianCalendarEventsStore(
-        createEventsList(persianEvents, Calendar.SHAMSI, resources),
+        createEventsList(Calendar.SHAMSI, resources),
     )
     private val islamicCalendarEvents = IslamicCalendarEventsStore(
-        createEventsList(islamicEvents, Calendar.ISLAMIC, resources),
+        createEventsList(Calendar.ISLAMIC, resources),
     )
     private val gregorianCalendarEvents = GregorianCalendarEventsStore(
-        createEventsList(gregorianEvents, Calendar.GREGORIAN, resources),
+        createEventsList(Calendar.GREGORIAN, resources),
     )
     private val nepaliCalendarEvents = NepaliCalendarEventsStore(
-        createEventsList(nepaliEvents, Calendar.NEPALI, resources),
+        createEventsList(Calendar.NEPALI, resources),
     )
 
     fun getEvents(jdn: Jdn, deviceEvents: DeviceCalendarEventsStore): List<CalendarEvent<*>> {
@@ -156,8 +152,8 @@ class EventsRepository(
     }
 
     private inline fun <reified T : CalendarEvent<out AbstractDate>> createEventsList(
-        events: List<CalendarRecord>, calendar: Calendar, resources: Resources?,
-    ): List<T> = events.mapNotNull { record ->
+        calendar: Calendar, resources: Resources?,
+    ): List<T> = calendar.eventRecords.mapNotNull { record ->
         if (skipEvent(record, calendar)) return@mapNotNull null
         val isHoliday = determineIsHoliday(record.source, record.isHoliday)
         val originalTitle = record.title

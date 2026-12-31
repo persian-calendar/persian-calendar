@@ -1,15 +1,12 @@
 package com.byagowi.persiancalendar
 
-import androidx.collection.IntIntPair
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.entities.eventCalendar
-import com.byagowi.persiancalendar.entities.getDateInstance
+import com.byagowi.persiancalendar.entities.eventDayKey
+import com.byagowi.persiancalendar.entities.eventsByDay
+import com.byagowi.persiancalendar.entities.forEachRecurringEvent
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.generated.gregorianEvents
-import com.byagowi.persiancalendar.generated.irregularRecurringEvents
-import com.byagowi.persiancalendar.generated.islamicEvents
-import com.byagowi.persiancalendar.generated.persianEvents
+import com.byagowi.persiancalendar.utils.calendar
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.IslamicDate
@@ -56,32 +53,6 @@ fun generateEntries(
     }
 }
 
-private val groupedPersianEvents by lazy(LazyThreadSafetyMode.NONE) {
-    persianEvents.groupBy { IntIntPair(it.month, it.day) }
-}
-private val groupedIslamicEvents by lazy(LazyThreadSafetyMode.NONE) {
-    islamicEvents.groupBy { IntIntPair(it.month, it.day) }
-}
-private val groupedGregorianEvents by lazy(LazyThreadSafetyMode.NONE) {
-    gregorianEvents.groupBy { IntIntPair(it.month, it.day) }
-}
-
-private fun MutableList<Entry>.eventsOfCalendar(
-    groupedEvents: Map<IntIntPair, List<CalendarRecord>>,
-    date: AbstractDate,
-    enabledEvents: Set<String>,
-) {
-    groupedEvents[IntIntPair(date.month, date.dayOfMonth)]?.forEach {
-        if (isEnabled(it.source, it.isHoliday, enabledEvents)) add(
-            Entry(
-                it.title,
-                if (it.isHoliday) EntryType.Holiday(it.source)
-                else EntryType.NonHoliday(it.source),
-            ),
-        )
-    }
-}
-
 private fun isEnabled(source: EventSource, holiday: Boolean, enabled: Set<String>): Boolean =
     when (source) {
         EventSource.Iran -> holiday || iranNonHolidaysKey in enabled
@@ -99,25 +70,19 @@ fun getEventsOfDay(enabledEvents: Set<String>, civilDate: CivilDate): List<Entry
     val persianDate = PersianDate(jdn)
     val islamicDate = IslamicDate(jdn)
     val events = buildList {
-        eventsOfCalendar(groupedPersianEvents, persianDate, enabledEvents)
-        eventsOfCalendar(groupedIslamicEvents, islamicDate, enabledEvents)
-        irregularRecurringEvents.forEach { event ->
-            val source =
-                EventSource.entries.firstOrNull { it.name == event["type"] } ?: return@forEach
-            val holiday = event["holiday"] == true
-            if (!isEnabled(source, holiday, enabledEvents)) return@forEach
-            val calendar = eventCalendar(event) ?: return@forEach
-            val date = Jdn(jdn) on calendar
-            if (getDateInstance(event, date.year, calendar) != date) return@forEach
-            val title = event["title"] as? String ?: return@forEach
-            add(
-                Entry(
-                    title,
-                    if (holiday) EntryType.Holiday(source) else EntryType.NonHoliday(source),
-                ),
-            )
+        fun addEvent(record: CalendarRecord) {
+            val type = if (record.isHoliday) EntryType.Holiday(record.source) else EntryType.NonHoliday(record.source)
+            add(Entry(record.title, type))
         }
-        eventsOfCalendar(groupedGregorianEvents, civilDate, enabledEvents)
+        fun addFixed(date: AbstractDate) {
+            eventsByDay.getValue(date.calendar)[date.eventDayKey]?.forEach {
+                if (isEnabled(it.source, it.isHoliday, enabledEvents)) addEvent(it)
+            }
+        }
+        addFixed(persianDate)
+        addFixed(islamicDate)
+        Jdn(jdn).forEachRecurringEvent({ source, holiday -> isEnabled(source, holiday, enabledEvents) }, ::addEvent)
+        addFixed(civilDate)
     }
     return events.filter { it.type is EntryType.Holiday } + events.filter { it.type is EntryType.NonHoliday }
 }

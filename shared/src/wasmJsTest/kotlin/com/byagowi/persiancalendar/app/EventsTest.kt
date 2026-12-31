@@ -3,6 +3,7 @@ package com.byagowi.persiancalendar.app
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.dateIn
+import com.byagowi.persiancalendar.entities.eventsByDay
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
 import kotlin.test.Test
@@ -39,7 +40,7 @@ class EventsTest {
     @Test
     fun searchRespectsTheSameInclusiveYearsAsTheCalendar() {
         val calendar = Calendar.SHAMSI
-        val event = records.getValue(calendar).getValue(423).single { it.metadata["endingPersianYear"] == 1402 }
+        val event = eventsByDay.getValue(calendar).getValue(423).single { it.metadata["endingPersianYear"] == 1402 }
         for (year in listOf(1395, 1396, 1402, 1403)) {
             val day = Jdn(calendar, year, 4, 23)
             val expected = day.takeIf { year in 1396..1402 }

@@ -6,13 +6,13 @@ import androidx.compose.runtime.setValue
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
+import com.byagowi.persiancalendar.entities.eventDayKey
+import com.byagowi.persiancalendar.entities.eventsByDay
 import com.byagowi.persiancalendar.entities.forEachRecurringEvent
+import com.byagowi.persiancalendar.entities.indexByDay
 import com.byagowi.persiancalendar.entities.occursInPersianYear
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.generated.gregorianEvents
-import com.byagowi.persiancalendar.generated.islamicEvents
-import com.byagowi.persiancalendar.generated.persianEvents
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.aban
 import com.byagowi.persiancalendar.shared.generated.resources.afghan_holidays
@@ -179,14 +179,6 @@ val iranEvents = setOf(EventGroup.Holidays, EventGroup.Other)
 
 internal val inIran by lazy { localZone() == "Asia/Tehran" }
 
-internal val records by lazy {
-    mapOf(
-        Calendar.SHAMSI to persianEvents,
-        Calendar.ISLAMIC to islamicEvents,
-        Calendar.GREGORIAN to gregorianEvents,
-    ).mapValues { (_, events) -> events.groupBy { it.month * 100 + it.day } }
-}
-
 internal fun CalendarRecord.forGroups(
     calendar: Calendar, groups: Set<EventGroup>, recurringYear: Int? = null,
 ): CalendarRecord? {
@@ -237,15 +229,15 @@ internal fun Calendar.recurringEvents(year: Int, groups: Set<EventGroup>): Map<I
         forEachRecurringEvent(year) { record, _ ->
             record.forGroups(this@recurringEvents, groups, year)?.let(::add)
         }
-    }.groupBy { it.month * 100 + it.day }.also { recurringYears[key] = it }
+    }.indexByDay().also { recurringYears[key] = it }
 }
 
 fun Jdn.events(groups: Set<EventGroup>): List<CalendarRecord> {
     if (groups.isEmpty()) return emptyList()
     val year = toPersianDate().year
-    return records.flatMap { (calendar, days) ->
+    return eventsByDay.flatMap { (calendar, days) ->
         val date = this on calendar
-        val key = date.month * 100 + date.dayOfMonth
+        val key = date.eventDayKey
         days[key].orEmpty().mapNotNull { it.forGroups(calendar, groups) } +
             calendar.recurringEvents(date.year, groups)[key].orEmpty()
     }.filter { it.source.occursInPersianYear(year, it.metadata) }

@@ -4,12 +4,11 @@ import androidx.compose.ui.input.key.Key
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.dateIn
+import com.byagowi.persiancalendar.entities.eventCalendars
+import com.byagowi.persiancalendar.entities.eventRecords
 import com.byagowi.persiancalendar.entities.forEachRecurringEvent
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.generated.gregorianEvents
-import com.byagowi.persiancalendar.generated.islamicEvents
-import com.byagowi.persiancalendar.generated.persianEvents
 
 // Horizontal movement wraps into neighboring months. Vertical edges let focus leave the grid.
 internal fun gridDay(key: Key, rtl: Boolean, day: Jdn, first: Jdn, last: Jdn): Jdn? = when (key) {
@@ -39,14 +38,6 @@ internal fun List<CalendarEntry>.matching(query: String): List<CalendarEntry> {
     }
 }
 
-private val eventSources by lazy {
-    mapOf(
-        Calendar.SHAMSI to persianEvents,
-        Calendar.ISLAMIC to islamicEvents,
-        Calendar.GREGORIAN to gregorianEvents,
-    )
-}
-
 internal fun iranEvents(
     first: Jdn,
     last: Jdn,
@@ -55,7 +46,7 @@ internal fun iranEvents(
     inIran: Boolean,
 ): List<CalendarEntry> = buildList {
     if (!holidays && !other) return@buildList
-    for ((calendar, events) in eventSources) {
+    for (calendar in eventCalendars) {
         for (year in (first on calendar).year..(last on calendar).year) {
             if (year == 0) continue
             fun include(record: CalendarRecord) {
@@ -69,7 +60,7 @@ internal fun iranEvents(
                 if (day < first || day > last) return
                 add(CalendarEntry(day, record.title, holiday, record.metadata["alias"] as? String))
             }
-            events.forEach(::include)
+            calendar.eventRecords.forEach(::include)
             calendar.forEachRecurringEvent(year, { source, _ -> source == EventSource.Iran }) { record, _ ->
                 include(record)
             }
