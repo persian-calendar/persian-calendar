@@ -1,18 +1,7 @@
 package com.byagowi.persiancalendar.ui.settings
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
@@ -62,13 +51,9 @@ private data class SettingsScene(
             fold = fold,
             first = { entries.first().Content() },
             second = { entries.last().Content() },
-        ) else Row(
-            Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-        ) {
-            Box(Modifier.width(288.dp)) { entries.first().Content() }
-            Box(Modifier.weight(1f)) { entries.last().Content() }
-        }
+        ) else SettingsSplitLayout(
+            categories = { entries.first().Content() },
+            options = { entries.last().Content() },
+        )
     }
 }

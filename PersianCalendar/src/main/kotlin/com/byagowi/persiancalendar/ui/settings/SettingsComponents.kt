@@ -9,23 +9,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,7 +37,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
@@ -68,8 +60,6 @@ import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.appSliderColor
 import com.byagowi.persiancalendar.ui.theme.appSwitchColors
-import com.byagowi.persiancalendar.ui.utils.SettingsHorizontalPaddingItem
-import com.byagowi.persiancalendar.ui.utils.SettingsItemHeight
 import com.byagowi.persiancalendar.ui.utils.highlightItem
 import com.byagowi.persiancalendar.ui.utils.performLongPress
 import com.byagowi.persiancalendar.utils.preferences
@@ -200,20 +190,9 @@ fun SettingsSingleSelect(
         ) {
             Column(Modifier.selectableGroup()) {
                 entries.zip(entryValues) { entry, entryValue ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = SettingsItemHeight.dp)
-                            .selectable(entryValue == persistedValue, role = Role.RadioButton) {
-                                context.preferences.edit { putString(key, entryValue) }
-                                onDismissRequest()
-                            }
-                            .padding(horizontal = SettingsHorizontalPaddingItem.dp),
-                    ) {
-                        RadioButton(selected = entryValue == persistedValue, onClick = null)
-                        Spacer(Modifier.width(SettingsHorizontalPaddingItem.dp))
-                        Text(entry)
+                    SettingsChoiceRow(entry, entryValue == persistedValue, multiple = false) {
+                        context.preferences.edit { putString(key, entryValue) }
+                        onDismissRequest()
                     }
                 }.let {}
             }
@@ -259,19 +238,8 @@ fun SettingsMultiSelect(
             },
         ) {
             entries.zip(entryValues) { entry, entryValue ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = SettingsItemHeight.dp)
-                        .toggleable(value = entryValue in result, role = Role.Checkbox) {
-                            if (it) result += entryValue else result -= entryValue
-                        }
-                        .padding(horizontal = SettingsHorizontalPaddingItem.dp),
-                ) {
-                    Checkbox(checked = entryValue in result, onCheckedChange = null)
-                    Spacer(Modifier.width(SettingsHorizontalPaddingItem.dp))
-                    Text(entry)
+                SettingsChoiceRow(entry, entryValue in result, multiple = true) {
+                    if (entryValue in result) result -= entryValue else result += entryValue
                 }
             }.let {}
         }
@@ -291,16 +259,11 @@ fun SettingsSwitch(
 ) {
     val context = LocalContext.current
     val hapticFeedback = LocalHapticFeedback.current
-    SettingsLayout(
-        title = title,
-        summary = summary,
-        extraWidget = extraWidget,
-        modifier = modifier.toggleable(value, role = Role.Switch) { newValue ->
-            hapticFeedback.performLongPress()
-            val finalValue = onBeforeToggle(newValue)
-            if (value != finalValue) context.preferences.edit { putBoolean(key, finalValue) }
-        },
-    ) { Switch(checked = value, onCheckedChange = null, colors = appSwitchColors()) }
+    SettingsSwitchRow(title, summary, value, modifier, extraWidget, appSwitchColors()) { newValue ->
+        hapticFeedback.performLongPress()
+        val finalValue = onBeforeToggle(newValue)
+        if (value != finalValue) context.preferences.edit { putBoolean(key, finalValue) }
+    }
 }
 
 @Composable

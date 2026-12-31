@@ -82,9 +82,3 @@ private tailrec fun ViewParent.findDialogWindowProvider(): DialogWindowProvider?
 const val ExtraLargeShapeCornerSize = 28f
 const val LargeShapeCornerSize = 16f
 const val SmallShapeCornerSize = 8f
-
-// Plain items in settings should have this horizontal padding
-const val SettingsHorizontalPaddingItem = 24
-
-// Clickable items in settings should have this height
-const val SettingsItemHeight = SettingsHorizontalPaddingItem * 2

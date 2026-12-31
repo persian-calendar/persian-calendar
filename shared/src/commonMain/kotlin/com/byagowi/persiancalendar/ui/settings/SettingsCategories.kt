@@ -1,11 +1,13 @@
 package com.byagowi.persiancalendar.ui.settings
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -28,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.athan
@@ -165,5 +168,21 @@ fun SettingsTabs(
                 onClick = ::onClick,
             )
         }
+    }
+}
+
+@Composable
+fun useSettingsPanes() = LocalWindowInfo.current.containerDpSize.width >= 840.dp
+
+@Composable
+fun SettingsSplitLayout(
+    categories: @Composable () -> Unit,
+    options: @Composable () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+    ) {
+        Box(Modifier.width(288.dp)) { categories() }
+        Box(Modifier.weight(1f)) { options() }
     }
 }

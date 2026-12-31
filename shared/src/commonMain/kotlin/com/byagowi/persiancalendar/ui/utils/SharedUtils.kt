@@ -20,3 +20,9 @@ const val AppBlendAlpha = .75f
 
 // analogous to compat's listPreferredItemPaddingLeft/Right, it's in .dp
 const val ItemWidth = 100f
+
+// Plain items in settings should have this horizontal padding
+const val SettingsHorizontalPaddingItem = 24
+
+// Clickable items in settings should have this height
+const val SettingsItemHeight = SettingsHorizontalPaddingItem * 2

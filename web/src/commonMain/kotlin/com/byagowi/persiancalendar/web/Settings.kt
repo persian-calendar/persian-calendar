@@ -2,9 +2,7 @@ package com.byagowi.persiancalendar.web
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,14 +12,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -32,10 +27,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
@@ -85,11 +78,16 @@ import com.byagowi.persiancalendar.shared.generated.resources.week_number_summar
 import com.byagowi.persiancalendar.shared.generated.resources.week_start
 import com.byagowi.persiancalendar.ui.settings.SettingsCategories
 import com.byagowi.persiancalendar.ui.settings.SettingsCategory
+import com.byagowi.persiancalendar.ui.settings.SettingsChoiceRow
 import com.byagowi.persiancalendar.ui.settings.SettingsGroup
 import com.byagowi.persiancalendar.ui.settings.SettingsLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsSectionLayout
+import com.byagowi.persiancalendar.ui.settings.SettingsSplitLayout
+import com.byagowi.persiancalendar.ui.settings.SettingsSwitchRow
 import com.byagowi.persiancalendar.ui.settings.SettingsTabs
+import com.byagowi.persiancalendar.ui.settings.useSettingsPanes
 import com.byagowi.persiancalendar.utils.titleStringRes
+import com.byagowi.persiancalendar.web.resources.Res as WebRes
 import com.byagowi.persiancalendar.web.resources.choose_city
 import com.byagowi.persiancalendar.web.resources.english_month_examples
 import com.byagowi.persiancalendar.web.resources.english_months
@@ -106,7 +104,6 @@ import io.github.persiancalendar.praytimes.MidnightMethod
 import io.github.persiancalendar.praytimes.PrayTimes
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
-import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 private val keys = listOf("lat", "lon", "zone")
 private val limits = listOf(89.0, 180.0, 14.0)
@@ -153,12 +150,11 @@ private fun <T> Choice(title: String, value: T, options: Map<T, String>, change:
         onDismissRequest = { open = false },
         title = { Text(title) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
                 options.forEach { (key, label) ->
-                    Row(Modifier.fillMaxWidth().clickable { change(key); open = false }.padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(value == key, null, Modifier.padding(end = 12.dp))
-                        Text(label)
+                    SettingsChoiceRow(label, key == value, multiple = false) {
+                        change(key)
+                        open = false
                     }
                 }
             }
@@ -180,11 +176,8 @@ private fun <T> MultiChoice(title: String, summary: String, value: Set<T>, optio
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 options.forEach { (key, label) ->
                     val checked = key in pending
-                    Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Checkbox) {
-                        pending = if (it) pending + key else pending - key
-                    }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked, null, Modifier.padding(end = 12.dp))
-                        Text(label)
+                    SettingsChoiceRow(label, checked, multiple = true) {
+                        pending = if (checked) pending - key else pending + key
                     }
                 }
             }
@@ -196,10 +189,7 @@ private fun <T> MultiChoice(title: String, summary: String, value: Set<T>, optio
 
 @Composable
 private fun Option(title: String, summary: String?, checked: Boolean, change: (Boolean) -> Unit) {
-    SettingsLayout(
-        title, summary, Modifier.toggleable(checked, role = Role.Switch, onValueChange = change),
-        widget = { Switch(checked, onCheckedChange = null) },
-    )
+    SettingsSwitchRow(title, summary, checked, onChange = change)
 }
 
 private val categories = listOf(SettingsCategory.InterfaceCalendar, SettingsCategory.LocationAthan)
@@ -209,17 +199,20 @@ fun Settings(state: CalendarState) {
     val size = LocalWindowInfo.current.containerDpSize
     val index = if (state.locationSettings) 1 else 0
     val select: (Int) -> Unit = { state.locationSettings = it == 1 }
-    val expanded = size.width >= 840.dp
-    Row(Modifier.fillMaxSize()) {
-        if (expanded) Box(Modifier.width(288.dp)) { SettingsCategories(categories, index, select) }
-        Column(Modifier.weight(1f)) {
-            if (!expanded) SettingsTabs(categories, index, size.width > size.height, select)
-            Panel(Modifier.fillMaxSize()) {
-                Column(Modifier.fillMaxSize().verticalScroll(key(index) { rememberScrollState() })) {
-                    if (state.locationSettings) LocationSettings(state) else InterfaceSettings(state)
-                }
+    @Composable
+    fun Options() {
+        Panel(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().verticalScroll(key(index) { rememberScrollState() })) {
+                if (state.locationSettings) LocationSettings(state) else InterfaceSettings(state)
             }
         }
+    }
+    if (useSettingsPanes()) SettingsSplitLayout(
+        categories = { SettingsCategories(categories, index, select) },
+        options = { Options() },
+    ) else Column(Modifier.fillMaxSize()) {
+        SettingsTabs(categories, index, size.width > size.height, select)
+        Options()
     }
 }
 

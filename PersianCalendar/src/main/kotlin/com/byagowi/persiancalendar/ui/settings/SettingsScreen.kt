@@ -198,7 +198,7 @@ fun SharedTransitionScope.SettingsScreen(
 
             val listStates = SettingsTab.entries.map { rememberLazyListState() }
             val fold = rememberSeparatingFold()
-            val expanded = fold != null || LocalWindowInfo.current.containerDpSize.width >= 840.dp
+            val expanded = fold != null || useSettingsPanes()
             val selectTab: (Int) -> Unit = { index ->
                 coroutineScope.launch {
                     if (expanded) pagerState.scrollToPage(index)
