@@ -1,6 +1,8 @@
 package com.byagowi.persiancalendar.app
 
 import com.byagowi.persiancalendar.ui.astronomy.zodiacAngleDelta
+import com.byagowi.persiancalendar.ui.map.forEachNightPixel
+import com.byagowi.persiancalendar.ui.map.globePitch
 import kotlin.math.PI
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,6 +10,25 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun globeFollowsVerticalDragAndLimitsPitch() {
+        val limit = PI.toFloat() / 3
+        assertEquals(-.25f, globePitch(0f, .25f))
+        assertEquals(0f, globePitch(-.25f, -.25f))
+        assertEquals(limit, globePitch(0f, -2f))
+        assertEquals(-limit, globePitch(0f, 2f))
+    }
+
+    @Test
+    fun nightMaskAtMidnightUtc() {
+        val pixels = Array(60) { IntArray(120) }
+        forEachNightPixel(0L, 3) { x, y, alpha -> pixels[y][x] = alpha }
+        assertEquals(120, pixels[30][60]) // Greenwich meridian
+        assertEquals(0, pixels[30][0]) // opposite meridian
+        assertEquals(120, pixels[0][60]) // northern winter
+        assertEquals(0, pixels[59][60])
+    }
+
     @Test
     fun zodiacDragAndDatePickerShareOneDay() {
         val state = CalendarState()

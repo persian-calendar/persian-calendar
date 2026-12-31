@@ -29,7 +29,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.byagowi.persiancalendar.generated.globeFragmentShader
 import com.byagowi.persiancalendar.ui.utils.isLight
 import com.byagowi.persiancalendar.utils.logException
-import kotlin.math.PI
 
 /** Takes ownership of [bitmap]; the caller must not recycle or mutate it after handing it over. */
 @Composable
@@ -111,9 +110,8 @@ private fun LegacyGlobe(bitmap: Bitmap, zoom: MutableFloatState, modifier: Modif
         if (dx != 0f && renderer.overriddenTime == 0f)
             renderer.overriddenTime = (System.nanoTime() - renderer.startTime) / 1e9f
         renderer.overriddenTime += dx / renderer.overriddenZoom / 200
-        renderer.overriddenY =
-            (renderer.overriddenY + dy / renderer.overriddenZoom / 200)
-                .coerceIn(-PI.toFloat() / 3, PI.toFloat() / 3)
+        // OpenGL fragment coordinates start at the bottom, unlike Compose.
+        renderer.overriddenY = globePitch(renderer.overriddenY, -dy / renderer.overriddenZoom / 200)
     }
 
     renderer.overriddenZoom = zoom.floatValue
