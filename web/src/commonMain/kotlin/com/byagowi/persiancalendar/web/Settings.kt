@@ -103,7 +103,6 @@ import io.github.persiancalendar.praytimes.Coordinates
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import io.github.persiancalendar.praytimes.MidnightMethod
 import io.github.persiancalendar.praytimes.PrayTimes
-import kotlinx.browser.localStorage
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import com.byagowi.persiancalendar.web.resources.Res as WebRes
@@ -114,7 +113,7 @@ internal val defaultLocation = listOf(35.6892, 51.389, 3.5)
 
 internal fun readLocation(): List<Double>? {
     return keys.mapIndexed { i, key ->
-        localStorage.getItem(key)?.toDoubleOrNull()?.takeIf { it in -limits[i]..limits[i] } ?: return null
+        getItem(key)?.toDoubleOrNull()?.takeIf { it in -limits[i]..limits[i] } ?: return null
     }
 }
 
@@ -236,22 +235,22 @@ private fun InterfaceSettings(state: CalendarState) {
         stringResource(WebRes.string.english_months), stringResource(WebRes.string.english_month_examples), englishMonths,
     ) {
         englishMonths = it
-        localStorage.setItem("englishMonths", it.toString())
+        setItem("englishMonths", it.toString())
     }
     Option(stringResource(Res.string.native_digits), stringResource(Res.string.enable_native_digits), numeral == Numeral.PERSIAN) {
         numeral = if (it) Numeral.PERSIAN else Numeral.ARABIC
-        localStorage.setItem("digits", it.toString())
+        setItem("digits", it.toString())
     }
     SettingsSectionLayout(Res.string.calendar)
     MultiChoice(stringResource(Res.string.events), stringResource(Res.string.events_summary),
         state.eventGroups, EventGroup.entries.associateWith { stringResource(it.title) }) { groups ->
         state.eventGroups = groups
         state.updateIslamicCalendar()
-        localStorage.setItem("eventGroups", groups.joinToString(",") { it.name })
+        setItem("eventGroups", groups.joinToString(",") { it.name })
     }
     Option(stringResource(Res.string.show_device_calendar_events), stringResource(Res.string.show_device_calendar_events_summary), state.showNotes) {
         state.showNotes = it
-        localStorage.setItem("showNotes", it.toString())
+        setItem("showNotes", it.toString())
     }
     Choice(stringResource(Res.string.calendars_priority), state.calendarOrder,
         calendars.flatMap { first ->
@@ -261,34 +260,34 @@ private fun InterfaceSettings(state: CalendarState) {
     ) { order ->
         state.calendarOrder = order
         state.calendar = order.first()
-        localStorage.setItem("calendarOrder", order.joinToString(",") { it.name })
+        setItem("calendarOrder", order.joinToString(",") { it.name })
     }
     Option(stringResource(Res.string.astronomy), stringResource(Res.string.astronomical_info_summary), state.zodiac) {
         state.zodiac = it
-        localStorage.setItem("zodiac", it.toString())
+        setItem("zodiac", it.toString())
     }
     if (state.zodiac) Option(stringResource(Res.string.moon_in_scorpio),
         stringResource(Res.string.show_moon_in_scorpio_summary), state.scorpio) {
         state.scorpio = it
-        localStorage.setItem("scorpio", it.toString())
+        setItem("scorpio", it.toString())
     }
     Choice(stringResource(Res.string.hijri_offset), state.hijriOffset, (-2..2).associateWith { it.num() }) {
         state.hijriOffset = it
         IslamicDate.islamicOffset = it
-        localStorage.setItem("hijri", it.toString())
+        setItem("hijri", it.toString())
     }
     Choice(stringResource(Res.string.week_start), state.weekStart, WeekDay.entries.associateWith { weekdays[it.ordinal] }) {
         state.weekStart = it
-        localStorage.setItem("weekStart", it.name)
+        setItem("weekStart", it.name)
     }
     MultiChoice(stringResource(Res.string.week_ends), WeekDay.entries.filter { it in state.weekends }
         .joinToString(spacedComma) { weekdays[it.ordinal] }, state.weekends, WeekDay.entries.associateWith { weekdays[it.ordinal] }) { days ->
         state.weekends = days
-        localStorage.setItem("weekends", days.joinToString(",") { it.name })
+        setItem("weekends", days.joinToString(",") { it.name })
     }
     Option(stringResource(Res.string.week_number), stringResource(Res.string.week_number_summary), state.weekNumbers) {
         state.weekNumbers = it
-        localStorage.setItem("weeks", it.toString())
+        setItem("weeks", it.toString())
     }
 }
 
@@ -339,18 +338,18 @@ private fun LocationSettings(state: CalendarState) {
     }) {
         state.method = it
         state.midnight = it.defaultMidnight
-        localStorage.setItem("method", it.name)
-        localStorage.removeItem("midnight")
+        setItem("method", it.name)
+        removeItem("midnight")
     }
     Choice(stringResource(Res.string.high_latitudes_method), state.highLatitudes, HighLatitudesMethod.entries.associateWith {
         stringResource(it.titleStringRes)
     }) {
         state.highLatitudes = it
-        localStorage.setItem("high", it.name)
+        setItem("high", it.name)
     }
     if (!state.method.isJafari) Option(stringResource(Res.string.asr_hanafi_juristic), null, state.hanafi) {
         state.hanafi = it
-        localStorage.setItem("hanafi", it.toString())
+        setItem("hanafi", it.toString())
     }
     val sunset = stringResource(Res.string.sunset)
     val sunrise = stringResource(Res.string.sunrise)
@@ -363,7 +362,7 @@ private fun LocationSettings(state: CalendarState) {
         MidnightMethod.MidMaghribToFajr to "$maghrib – $fajr",
     ).filterKeys { state.method.isJafari || !it.isJafariOnly }) {
         state.midnight = it
-        localStorage.setItem("midnight", it.name)
+        setItem("midnight", it.name)
     }
     Text(prayerTimes(state), Modifier.padding(24.dp))
 }
@@ -385,7 +384,7 @@ internal fun LocationFields(
     }
     Button(onClick = {
         state.savedLocation = values.filterNotNull()
-        state.location.forEachIndexed { i, v -> localStorage.setItem(keys[i], v.toString()) }
+        state.location.forEachIndexed { i, v -> setItem(keys[i], v.toString()) }
         mark?.invoke(state.location[0], state.location[1])
     }, enabled = null !in values) { Text(stringResource(WebRes.string.save_location)) }
     if (mark != null) {

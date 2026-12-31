@@ -51,7 +51,6 @@ import com.byagowi.persiancalendar.ui.converter.QrCode
 import com.byagowi.persiancalendar.ui.converter.TextWithSlideAnimation
 import com.byagowi.persiancalendar.ui.converter.TimeZonePanes
 import com.byagowi.persiancalendar.ui.converter.TimeZoneWheels
-import kotlinx.browser.localStorage
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
@@ -162,8 +161,8 @@ fun Converter(state: CalendarState) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     if (mode == ConverterScreenMode.CALCULATOR) Calculator(
                         landscape = landscape,
-                        initialInput = remember { localStorage.getItem("calculator").orEmpty() },
-                        saveInput = { localStorage.setItem("calculator", it) },
+                        initialInput = remember { getItem("calculator").orEmpty() },
+                        saveInput = { setItem("calculator", it) },
                         onShareActionChange = { share = it },
                         onResetActionChange = { reset = it },
                         onResetButtonVisibilityChange = { visible = it },
@@ -181,19 +180,6 @@ fun Converter(state: CalendarState) {
         }
     }
 }
-
-@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun zones(): String = js("Intl.supportedValuesOf('timeZone').join(',')")
-
-@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun offsetMinutes(zone: String, millis: Double): Int = js(
-    """{
-        const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'longOffset' })
-            .formatToParts(new Date(millis));
-        const name = parts.find(p => p.type === 'timeZoneName').value;
-        return name === 'GMT' ? 0 : (name[3] === '-' ? -1 : 1) * (Number(name.slice(4,6)) * 60 + Number(name.slice(7)));
-    }"""
-)
 
 @Composable
 private fun TimeZones(state: CalendarState, landscape: Boolean) {

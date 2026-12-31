@@ -89,7 +89,6 @@ import io.github.cosinekitty.astronomy.eclipticGeoMoon
 import io.github.cosinekitty.astronomy.sunPosition
 import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.PrayTimes
-import kotlinx.browser.localStorage
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -99,10 +98,10 @@ import kotlin.math.sqrt
 
 @Composable
 internal fun CalendarTimes(state: CalendarState) {
-    var expanded by remember { mutableStateOf(localStorage.getItem("expandedTimes") == "true") }
+    var expanded by remember { mutableStateOf(getItem("expandedTimes") == "true") }
     fun toggle() {
         expanded = !expanded
-        localStorage.setItem("expandedTimes", expanded.toString())
+        setItem("expandedTimes", expanded.toString())
     }
     fun settings() {
         state.locationSettings = true

@@ -14,6 +14,7 @@ kotlin {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(project(":web"))
     implementation(compose.desktop.currentOs)
     implementation(libs.jna)
     implementation(libs.jna.platform)
@@ -21,6 +22,10 @@ dependencies {
 
 compose.desktop {
     application {
+        nativeDistributions {
+            packageName = "Persian Calendar"
+            modules("java.prefs")
+        }
         mainClass = "com.byagowi.persiancalendar.desktop.MainKt"
     }
 }

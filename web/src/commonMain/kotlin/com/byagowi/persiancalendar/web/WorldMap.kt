@@ -64,13 +64,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
-@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun locate(found: (Double, Double) -> Unit, failed: () -> Unit): Unit = js(
-    """navigator.geolocation ? navigator.geolocation.getCurrentPosition(
-        p => found(p.coords.latitude, p.coords.longitude), () => failed(), {timeout: 15000}
-    ) : failed()"""
-)
-
 @Composable
 internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
     var millis by remember { mutableLongStateOf(initial) }
@@ -111,7 +104,7 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             },
             onGrid = { grid = !grid },
             onGps = {
-                if (!locating) {
+                if (!isBrowser) editing = here else if (!locating) {
                     locating = true
                     locate({ lat, lon ->
                         locating = false

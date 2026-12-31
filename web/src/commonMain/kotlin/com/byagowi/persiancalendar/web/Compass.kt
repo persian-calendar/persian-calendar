@@ -76,7 +76,6 @@ import com.byagowi.persiancalendar.web.resources.denied
 import com.byagowi.persiancalendar.web.resources.enable_sensor
 import com.byagowi.persiancalendar.web.resources.kaaba
 import io.github.cosinekitty.astronomy.Observer
-import kotlinx.browser.localStorage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -112,8 +111,8 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
     }
     val observer = remember(position) { position?.let { Observer(latitude, longitude, 0.0) } }
     val bearing = remember(position) { position?.toEarthHeading(kaabaLocation) }
-    var trueNorth by remember { mutableStateOf(localStorage.getItem("trueNorth") != "false") }
-    var qibla by remember { mutableStateOf(localStorage.getItem("qibla") != "false") }
+    var trueNorth by remember { mutableStateOf(getItem("trueNorth") != "false") }
+    var qibla by remember { mutableStateOf(getItem("qibla") != "false") }
     var stopped by remember { mutableStateOf(false) }
     val orientation = rememberOrientation(stopped)
     val now = state.now
@@ -152,12 +151,12 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
             OverflowMenu { close ->
                 AppDropdownMenuCheckableItem({ Text(stringResource(Res.string.true_north)) }, trueNorth) {
                     trueNorth = it
-                    localStorage.setItem("trueNorth", it.toString())
+                    setItem("trueNorth", it.toString())
                     close()
                 }
                 AppDropdownMenuCheckableItem({ Text(stringResource(Res.string.qibla)) }, qibla) {
                     qibla = it
-                    localStorage.setItem("qibla", it.toString())
+                    setItem("qibla", it.toString())
                     close()
                 }
                 if (state.zodiac) TraditionalDirections(state.current.toIslamicDate().dayOfMonth)

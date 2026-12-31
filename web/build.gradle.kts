@@ -16,6 +16,7 @@ plugins.withType<BinaryenPlugin> {
 
 val webResources = tasks.register<Sync>("prepareWebResources") {
     into(layout.buildDirectory.dir("generated/webResources"))
+    from("src/commonMain/composeResources")
     // Read the same version as the Android release without depending on an APK build.
     from("../PersianCalendar/build.gradle.kts") {
         into("values")
@@ -45,7 +46,7 @@ val webResources = tasks.register<Sync>("prepareWebResources") {
 
 compose.resources {
     customDirectory(
-        sourceSetName = "wasmJsMain",
+        sourceSetName = "commonMain",
         directoryProvider = webResources.map { layout.buildDirectory.dir("generated/webResources").get() },
     )
     generateResClass = always
@@ -57,6 +58,7 @@ kotlin {
         allWarningsAsErrors = true
     }
 
+    jvm("desktop")
     wasmJs {
         browser {
             commonWebpackConfig {
@@ -67,12 +69,12 @@ kotlin {
     }
 
     sourceSets {
-        wasmJsTest.dependencies { implementation(kotlin("test")) }
-        wasmJsMain.dependencies {
+        commonTest.dependencies { implementation(kotlin("test")) }
+        wasmJsMain.dependencies { implementation(libs.kotlinx.browser) }
+        commonMain.dependencies {
             implementation(project(":shared"))
             implementation(libs.compose.multiplatform.ui)
             implementation(libs.compose.multiplatform.material3)
-            implementation(libs.kotlinx.browser)
         }
     }
 }

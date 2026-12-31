@@ -105,7 +105,7 @@ fun About(licenses: Boolean, showLicenses: () -> Unit) {
         Column(Modifier.verticalScroll(scroll)) {
             AboutHeader(
                 stringResource(Res.string.version, numeral.format(stringResource(WebRes.string.app_version), skipSeparators = true)) +
-                    " • " + stringResource(WebRes.string.web_platform) + "\n" + stringResource(
+                    " • " + (if (isBrowser) stringResource(WebRes.string.web_platform) else "Desktop") + "\n" + stringResource(
                         Res.string.year_version, (supportedYearOfIranCalendar - 1).num(), supportedYearOfIranCalendar.num(),
                     ),
                 Modifier.offset { IntOffset(0, scroll.value * 3 / 4) },
@@ -130,9 +130,6 @@ fun About(licenses: Boolean, showLicenses: () -> Unit) {
         }
     }
 }
-
-@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun encode(value: String): String = js("encodeURIComponent(value)")
 
 @Composable
 private fun EmailDialog(dismiss: () -> Unit) {

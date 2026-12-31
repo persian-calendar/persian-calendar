@@ -103,7 +103,6 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowDownIco
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowUpIcon
-import kotlinx.browser.window
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -200,12 +199,13 @@ internal fun CalendarViews(state: CalendarState) {
                     dismiss()
                     picking = true
                 }
-                AppDropdownMenuItem({ Text(stringResource(Res.string.print)) }) {
+                val print = printCalendar
+                if (print != null) AppDropdownMenuItem({ Text(stringResource(Res.string.print)) }) {
                     dismiss()
                     scope.launch {
                         // Let the menu close before the browser snapshots the Compose canvas.
                         delay(250)
-                        window.print()
+                        print()
                     }
                 }
             }

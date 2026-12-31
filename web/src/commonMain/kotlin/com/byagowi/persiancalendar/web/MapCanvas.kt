@@ -53,7 +53,6 @@ import com.byagowi.persiancalendar.ui.map.skyMap
 import com.byagowi.persiancalendar.ui.map.worldMapWidth
 import com.byagowi.persiancalendar.web.resources.kaaba
 import io.github.cosinekitty.astronomy.Time
-import kotlinx.browser.localStorage
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -83,7 +82,7 @@ internal fun MapCanvas(
 ) {
     val sunIcon = painterResource(AstronomyMode.SUN.icon)
     val moonIcon = painterResource(AstronomyMode.MOON.icon)
-    val kaaba = if (marker && origin != null && localStorage.getItem("qibla") != "false") {
+    val kaaba = if (marker && origin != null && getItem("qibla") != "false") {
         painterResource(WebRes.drawable.kaaba)
     } else null
     val measure = rememberTextMeasurer()

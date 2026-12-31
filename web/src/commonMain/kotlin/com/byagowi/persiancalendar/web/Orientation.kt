@@ -1,5 +1,3 @@
-@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-
 package com.byagowi.persiancalendar.web
 
 import androidx.compose.foundation.background
@@ -41,34 +39,6 @@ import org.jetbrains.compose.resources.stringResource
 import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
 internal data class WebOrientation(val beta: Double, val gamma: Double, val heading: Double?, val rotation: Int)
-
-internal fun canRequestOrientation(): Boolean =
-    js("typeof window.DeviceOrientationEvent?.requestPermission === 'function'")
-
-internal fun requestOrientation(onDenied: () -> Unit): Unit = js(
-    """void window.DeviceOrientationEvent.requestPermission(true).then(
-        status => { if (status !== 'granted') onDenied() }, () => onDenied()
-    )""",
-)
-
-// Relative alpha has no north reference. Keep it out of the compass even when tilt is available.
-private fun listen(onReading: (Double, Double, Double, Int) -> Unit): () -> Unit = js(
-    """(() => {
-        const read = e => {
-            if (!Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) return
-            const heading = Number.isFinite(e.webkitCompassHeading) ? e.webkitCompassHeading :
-                (e.absolute || e.type === 'deviceorientationabsolute') && Number.isFinite(e.alpha)
-                    ? 360 - e.alpha : NaN
-            onReading(e.beta, e.gamma, heading, screen.orientation?.angle ?? window.orientation ?? 0)
-        }
-        window.addEventListener('deviceorientationabsolute', read)
-        window.addEventListener('deviceorientation', read)
-        return () => {
-            window.removeEventListener('deviceorientationabsolute', read)
-            window.removeEventListener('deviceorientation', read)
-        }
-    })()""",
-)
 
 @Composable
 internal fun rememberOrientation(stopped: Boolean): WebOrientation? {

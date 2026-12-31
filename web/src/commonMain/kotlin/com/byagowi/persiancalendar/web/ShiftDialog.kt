@@ -64,7 +64,6 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.expandMoreIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.removeCircleOutlineIcon
 import com.byagowi.persiancalendar.web.resources.leave
 import com.byagowi.persiancalendar.web.resources.shift_type
-import kotlinx.browser.localStorage
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -87,7 +86,7 @@ internal data class Shifts(val start: Jdn, val recurs: Boolean, val records: Lis
     }
 
     fun save() {
-        localStorage.setItem("shifts", buildString {
+        setItem("shifts", buildString {
             appendLine(start.value)
             appendLine(recurs)
             for (record in records) appendLine(record.length.toString() + ":" + record.type)
@@ -96,7 +95,7 @@ internal data class Shifts(val start: Jdn, val recurs: Boolean, val records: Lis
 }
 
 internal fun readShifts(): Shifts? {
-    val lines = localStorage.getItem("shifts")?.lines() ?: return null
+    val lines = getItem("shifts")?.lines() ?: return null
     val start = lines.first().toLongOrNull() ?: return null
     val recurs = lines.getOrNull(1)?.toBooleanStrictOrNull() ?: return null
     val records = lines.drop(2).mapNotNull { line ->
@@ -182,7 +181,7 @@ internal fun ShiftDialog(state: CalendarState, close: () -> Unit) {
                         TextButton({
                             val active = records.filter { it.length > 0 }
                             val shifts = if (active.isEmpty()) null else Shifts(start, recurs, active)
-                            if (shifts == null) localStorage.removeItem("shifts") else shifts.save()
+                            if (shifts == null) removeItem("shifts") else shifts.save()
                             state.calendarOptions.shifts = shifts
                             close()
                         }, enabled = records.none { it.type.isBlank() && it.length > 0 }) {

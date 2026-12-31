@@ -33,7 +33,6 @@ import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
 import com.byagowi.persiancalendar.ui.icons.material.outlined.swipeDownOutlinedIcon
 import com.byagowi.persiancalendar.ui.icons.material.outlined.swipeUpOutlinedIcon
-import kotlinx.browser.localStorage
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
@@ -53,10 +52,10 @@ private val downViews = listOf(CalendarView.MonthView, CalendarView.YearView)
 
 class CalendarOptions {
     var dialog by mutableStateOf<CalendarView?>(null)
-    var secondary by mutableStateOf(localStorage.getItem("secondary") == "true")
+    var secondary by mutableStateOf(getItem("secondary") == "true")
     internal var shifts by mutableStateOf(readShifts())
-    private var up by mutableStateOf(localStorage.getItem("swipeUp") ?: SwipeUpAction.entries.first().name)
-    private var down by mutableStateOf(localStorage.getItem("swipeDown") ?: SwipeDownAction.entries.first().name)
+    private var up by mutableStateOf(getItem("swipeUp") ?: SwipeUpAction.entries.first().name)
+    private var down by mutableStateOf(getItem("swipeDown") ?: SwipeDownAction.entries.first().name)
 
     fun preferred(item: CalendarView) = item.name == if (item in upViews) up else down
 
@@ -64,10 +63,10 @@ class CalendarOptions {
         val name = if (preferred(item)) "None" else item.name
         if (item in upViews) {
             up = name
-            localStorage.setItem("swipeUp", name)
+            setItem("swipeUp", name)
         } else {
             down = name
-            localStorage.setItem("swipeDown", name)
+            setItem("swipeDown", name)
         }
     }
 
@@ -145,15 +144,15 @@ internal fun CalendarMenu(state: CalendarState) {
             secondaryCalendar = state.calendarOrder[1].takeIf { options.secondary },
             onWeekNumbersChange = {
                 state.weekNumbers = it
-                localStorage.setItem("weeks", it.toString())
+                setItem("weeks", it.toString())
                 close()
             },
         ) { calendar ->
             options.secondary = calendar != null
-            localStorage.setItem("secondary", options.secondary.toString())
+            setItem("secondary", options.secondary.toString())
             if (calendar != null) {
                 state.calendarOrder = listOf(state.mainCalendar, calendar) + (state.calendarOrder.drop(1) - calendar)
-                localStorage.setItem("calendarOrder", state.calendarOrder.joinToString(",") { it.name })
+                setItem("calendarOrder", state.calendarOrder.joinToString(",") { it.name })
             }
             close()
         }

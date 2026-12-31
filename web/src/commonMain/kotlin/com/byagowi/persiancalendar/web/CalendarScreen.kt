@@ -88,7 +88,6 @@ import com.byagowi.persiancalendar.web.resources.date_details
 import com.byagowi.persiancalendar.web.resources.hour_note
 import io.github.cosinekitty.astronomy.Time
 import io.github.persiancalendar.calendar.AbstractDate
-import kotlinx.browser.localStorage
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.time.Clock
@@ -307,13 +306,12 @@ private fun Agenda(state: CalendarState, modifier: Modifier, wide: Boolean) {
 internal fun noteKey(day: Jdn, hour: Int) = "note:${day.value}:$hour"
 
 internal fun readNotes(): Map<Jdn, List<String>> = buildMap<Jdn, MutableList<String>> {
-    repeat(localStorage.length) { index ->
-        val key = localStorage.key(index) ?: return@repeat
-        if (!key.startsWith("note:")) return@repeat
-        val day = key.substringAfter(':').substringBefore(':').toLongOrNull() ?: return@repeat
-        val hour = key.substringAfterLast(':').toIntOrNull() ?: return@repeat
-        if (hour !in 0..23 || key != "note:$day:$hour") return@repeat
-        val text = localStorage.getItem(key)?.takeIf { it.isNotBlank() } ?: return@repeat
+    storageKeys().forEach { key ->
+        if (!key.startsWith("note:")) return@forEach
+        val day = key.substringAfter(':').substringBefore(':').toLongOrNull() ?: return@forEach
+        val hour = key.substringAfterLast(':').toIntOrNull() ?: return@forEach
+        if (hour !in 0..23 || key != "note:$day:$hour") return@forEach
+        val text = getItem(key)?.takeIf { it.isNotBlank() } ?: return@forEach
         getOrPut(Jdn(day)) { MutableList(24) { "" } }[hour] = text
     }
 }
@@ -357,7 +355,7 @@ fun NoteDialog(state: CalendarState, initialHour: Int) {
     val day = remember { state.selected }
     var hour by remember { mutableIntStateOf(initialHour) }
     val noteKey = noteKey(day, hour)
-    val field = key(noteKey) { rememberTextFieldState(localStorage.getItem(noteKey).orEmpty()) }
+    val field = key(noteKey) { rememberTextFieldState(getItem(noteKey).orEmpty()) }
     val focus = remember { FocusRequester() }
     val close = { state.noteHour = null }
     AlertDialog(
@@ -374,7 +372,7 @@ fun NoteDialog(state: CalendarState, initialHour: Int) {
                     inputTransformation = InputTransformation.maxLengthTrim(160),
                 )
                 LaunchedEffect(Unit) { focus.requestFocus() }
-                Text(stringResource(WebRes.string.browser_only))
+                if (isBrowser) Text(stringResource(WebRes.string.browser_only))
             }
         },
         confirmButton = {

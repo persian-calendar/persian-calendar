@@ -78,8 +78,6 @@ import com.byagowi.persiancalendar.web.resources.month_variants
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.IslamicDate
-import kotlinx.browser.document
-import kotlinx.browser.localStorage
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.jetbrains.compose.resources.ResourceEnvironment
@@ -87,16 +85,13 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import com.byagowi.persiancalendar.web.resources.Res as WebRes
 
-@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun localDate(): String = js("new Date().toLocaleDateString('sv-SE')")
-
 fun today(): Jdn {
     val (y, m, d) = localDate().split("-").map(String::toInt)
     return Jdn(CivilDate(y, m, d))
 }
 
 val calendars = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC)
-var englishMonths by mutableStateOf(localStorage.getItem("englishMonths") == "true")
+var englishMonths by mutableStateOf(getItem("englishMonths") == "true")
 
 private class DateNames(
     val weekdays: List<String>,
@@ -151,10 +146,10 @@ internal suspend fun loadDateNames(environment: ResourceEnvironment, language: S
     )
     currentCoroutineContext().ensureActive()
     names = loaded
-    document.title = title
+    setTitle(title)
 }
 
-var numeral by mutableStateOf(if (localStorage.getItem("digits") == "false") Numeral.ARABIC else Numeral.PERSIAN)
+var numeral by mutableStateOf(if (getItem("digits") == "false") Numeral.ARABIC else Numeral.PERSIAN)
 fun Any.num() = numeral.format(toString())
 fun AbstractDate.numeric() = "$year/$month/$dayOfMonth".num()
 fun monthNames(calendar: Calendar): List<String> {
@@ -182,9 +177,6 @@ enum class EventGroup(val title: StringResource) {
 }
 
 val iranEvents = setOf(EventGroup.Holidays, EventGroup.Other)
-
-@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-internal fun localZone(): String = js("Intl.DateTimeFormat().resolvedOptions().timeZone")
 
 internal val inIran by lazy { localZone() == "Asia/Tehran" }
 
