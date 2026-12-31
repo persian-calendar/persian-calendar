@@ -170,7 +170,7 @@ internal class ScheduleRows(
         it is Item && it.value is String && it.value.length > 512
     }
 
-    @RequiresApi(Build.VERSION_CODES.S)
+    @RequiresApi(Build.VERSION_CODES.S_V2)
     fun collection(widthCells: Int): RemoteViews.RemoteCollectionItems {
         val builder = RemoteViews.RemoteCollectionItems.Builder()
             .setHasStableIds(true)

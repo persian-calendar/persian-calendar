@@ -347,7 +347,10 @@ private fun performUpdate(
         }
         // Keep provider observation and large lists in the service. Both widths travel together.
         val scheduleRows by lazy(LazyThreadSafetyMode.NONE) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !isShowDeviceCalendarEvents) {
+            // Match RemoteViewsCompat.setRemoteAdapter and start at API 32 because API 31
+            // serializes RemoteCollectionItems inefficiently when sending them to the launcher.
+            // https://github.com/androidx/androidx/blob/androidx-main/core/core-remoteviews/src/main/java/androidx/core/widget/RemoteViewsCompat.kt#L68-L91
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2 && !isShowDeviceCalendarEvents) {
                 ScheduleRows(context, jdn, DeviceCalendarEventsStore.empty()).takeIf { it.canInline }
             } else null
         }
@@ -915,9 +918,10 @@ private fun createScheduleRemoteViews(
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_schedule)
     remoteViews.setDirection(R.id.widget_schedule, context.resources)
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && rows != null) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2 && rows != null) {
         remoteViews.setRemoteAdapter(R.id.widget_schedule_content, rows.collection(widthCells))
     } else {
+        // The service supports older SDKs, observes calendar edits and loads large schedules on demand.
         @Suppress("DEPRECATION")
         remoteViews.setRemoteAdapter(
             R.id.widget_schedule_content,

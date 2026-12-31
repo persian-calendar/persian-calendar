@@ -55,7 +55,7 @@ class WidgetPreviewTest {
     private val widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S)
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S_V2)
     fun scheduleCollectionsKeepRowsAndAdaptDayLabels() {
         updateStoredPreference(context)
         val rows = ScheduleRows(context, Jdn.today(), DeviceCalendarEventsStore.empty())
@@ -74,7 +74,7 @@ class WidgetPreviewTest {
     }
 
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S)
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S_V2)
     fun bothScheduleWidthsFitInOneUpdate() {
         updateStoredPreference(context)
         val rows = ScheduleRows(context, Jdn.today(), DeviceCalendarEventsStore.empty())
