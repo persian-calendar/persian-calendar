@@ -43,6 +43,7 @@ import androidx.core.graphics.withClip
 import androidx.core.graphics.withScale
 import androidx.core.net.toUri
 import androidx.core.text.layoutDirection
+import androidx.core.util.SizeFCompat
 import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilter
 import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilterResource
 import androidx.core.widget.RemoteViewsCompat.setTextClockFormat12Hour
@@ -50,6 +51,7 @@ import androidx.core.widget.RemoteViewsCompat.setTextClockFormat24Hour
 import androidx.core.widget.RemoteViewsCompat.setTextClockTimeZone
 import androidx.core.widget.RemoteViewsCompat.setViewAlpha
 import androidx.core.widget.RemoteViewsCompat.setViewLayoutDirection
+import androidx.core.widget.updateAppWidget
 import com.byagowi.persiancalendar.ADD_EVENT
 import com.byagowi.persiancalendar.AgeWidget
 import com.byagowi.persiancalendar.BuildConfig
@@ -341,8 +343,10 @@ private fun performUpdate(
         updateFromRemoteViews<WidgetMoon>(context, now) { size, _ ->
             createMoonRemoteViews(context, size, now)
         }
-        updateFromRemoteViews<WidgetSchedule>(context, now) { size, widgetId ->
-            createScheduleRemoteViews(context, size, widgetId)
+        forEachWidgetId<WidgetSchedule>(context, now) { widgetId ->
+            updateAppWidget(widgetId, scheduleSizes) {
+                createScheduleRemoteViews(context, it.scheduleWidthCells, widgetId)
+            }
         }
         updateFromRemoteViews<WidgetWeekView>(context, now) { size, widgetId ->
             createWeekViewRemoteViews(context, size, date, jdn, preferences, widgetId)
@@ -421,14 +425,15 @@ private fun tomorrowPrayTimes() = coordinates?.calculatePrayTimes(
 )
 
 fun AppWidgetManager.getWidgetSize(resources: Resources, widgetId: Int): DpSize? {
-    // https://stackoverflow.com/a/69080699
+    // Render bitmap widgets once. Exact sizing would retain a bitmap per host size.
+    val options = getAppWidgetOptions(widgetId) ?: return null
     val isLandscape = resources.isLandscape
     val [width, height] = listOf(
         if (isLandscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
         else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,
         if (isLandscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
         else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,
-    ).map { getAppWidgetOptions(widgetId)?.getInt(it, 0) ?: 0 }
+    ).map { options.getInt(it) }
     // Crashes terribly if is below zero, let's make sure that won't happen till we understand it better
     return DpSize(width.dp, height.dp).takeIf { width > 10 && height > 10 }
 }
@@ -438,13 +443,21 @@ private inline fun <reified T> AppWidgetManager.updateFromRemoteViews(
     now: Long,
     widgetUpdateAction: (size: DpSize?, widgetId: Int) -> RemoteViews,
 ) {
+    forEachWidgetId<T>(context, now) { widgetId ->
+        val size = getWidgetSize(context.resources, widgetId)
+        updateAppWidget(widgetId, widgetUpdateAction(size, widgetId))
+    }
+}
+
+private inline fun <reified T> AppWidgetManager.forEachWidgetId(
+    context: Context,
+    now: Long,
+    update: (Int) -> Unit,
+) {
     runCatching {
         getAppWidgetIds(ComponentName(context, T::class.java))?.forEach { widgetId ->
             latestAnyWidgetUpdate = now
-            updateAppWidget(
-                widgetId,
-                widgetUpdateAction(getWidgetSize(context.resources, widgetId), widgetId),
-            )
+            update(widgetId)
         }
     }.onFailure(logException).onFailure {
         if (BuildConfig.DEVELOPMENT) ContextCompat.getMainExecutor(context).execute {
@@ -884,18 +897,13 @@ internal fun scheduleAdapterIntent(context: Context, widthCells: Int, widgetId: 
         it.data = it.toUri(Intent.URI_INTENT_SCHEME)?.toUri()
     }
 
-private fun createScheduleRemoteViews(context: Context, size: DpSize?, widgetId: Int): RemoteViews {
+// Only the width changes the schedule layout.
+internal val scheduleSizes = listOf(SizeFCompat(110f, 1f), SizeFCompat(182f, 1f))
+internal val SizeFCompat.scheduleWidthCells get() = if (width < 182f) 2 else 3
+
+private fun createScheduleRemoteViews(context: Context, widthCells: Int, widgetId: Int): RemoteViews {
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_schedule)
     remoteViews.setDirection(R.id.widget_schedule, context.resources)
-
-    // An estimation, https://developer.android.com/guide/practices/ui_guidelines/widget_design.html
-    val widthCells = size?.width?.let {
-        when {
-            it < 182.dp -> 2
-            it < 310.dp -> 3
-            else -> 4
-        }
-    } ?: 3
 
     @Suppress("DEPRECATION") remoteViews.setRemoteAdapter(
         R.id.widget_schedule_content,

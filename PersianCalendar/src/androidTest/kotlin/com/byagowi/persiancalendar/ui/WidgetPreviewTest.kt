@@ -26,6 +26,8 @@ import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetMonthVie
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetWeekViewConfigurationActivity
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.scheduleAdapterIntent
+import com.byagowi.persiancalendar.utils.scheduleSizes
+import com.byagowi.persiancalendar.utils.scheduleWidthCells
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -38,6 +40,14 @@ import kotlin.time.Duration.Companion.milliseconds
 class WidgetPreviewTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    @Test
+    fun scheduleWidthsUseDistinctAdapters() {
+        val [narrow, wide] = scheduleSizes.map { it.scheduleWidthCells }
+        assertTrue(narrow < 3 && wide >= 3)
+        val adapter = scheduleAdapterIntent(context, narrow, widgetId)
+        assertFalse(adapter.filterEquals(scheduleAdapterIntent(context, wide, widgetId)))
+    }
 
     @Test
     fun scheduleAdapterTracksLabelsAndAdditionalCalendars() {
