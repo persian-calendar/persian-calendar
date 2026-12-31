@@ -23,7 +23,6 @@ import android.widget.Toast
 import androidx.annotation.CheckResult
 import androidx.annotation.ColorInt
 import androidx.annotation.IdRes
-import androidx.annotation.RequiresApi
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -44,6 +43,13 @@ import androidx.core.graphics.withClip
 import androidx.core.graphics.withScale
 import androidx.core.net.toUri
 import androidx.core.text.layoutDirection
+import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilter
+import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilterResource
+import androidx.core.widget.RemoteViewsCompat.setTextClockFormat12Hour
+import androidx.core.widget.RemoteViewsCompat.setTextClockFormat24Hour
+import androidx.core.widget.RemoteViewsCompat.setTextClockTimeZone
+import androidx.core.widget.RemoteViewsCompat.setViewAlpha
+import androidx.core.widget.RemoteViewsCompat.setViewLayoutDirection
 import com.byagowi.persiancalendar.ADD_EVENT
 import com.byagowi.persiancalendar.AgeWidget
 import com.byagowi.persiancalendar.BuildConfig
@@ -737,30 +743,27 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
                 it is CalendarEvent.DeviceCalendarEvent -> {
                     val background =
                         if (it.color.isEmpty()) Color.GRAY else it.color.toLong().toInt()
-                    eventView.setInt(R.id.title_background, "setColorFilter", background)
+                    eventView.setImageViewColorFilter(R.id.title_background, background)
                     eventView.setInt(R.id.title, "setTextColor", eventTextColor(background))
                 }
 
                 it.isHoliday -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        eventView.setColor(
+                        eventView.setImageViewColorFilterResource(
                             R.id.title_background,
-                            "setColorFilter",
                             R.color.widget_accent,
                         )
                         eventView.setColorInt(
                             R.id.title, "setTextColor", Color.WHITE, Color.BLACK,
                         )
                     } else {
-                        eventView.setInt(
-                            R.id.title_background, "setColorFilter", 0xFFFF8A65.toInt(),
-                        )
+                        eventView.setImageViewColorFilter(R.id.title_background, 0xFFFF8A65.toInt())
                         eventView.setInt(R.id.title, "setTextColor", Color.WHITE)
                     }
                 }
 
                 else -> {
-                    eventView.setInt(R.id.title_background, "setColorFilter", 0xFF8D95AD.toInt())
+                    eventView.setImageViewColorFilter(R.id.title_background, 0xFF8D95AD.toInt())
                     eventView.setInt(R.id.title, "setTextColor", Color.WHITE)
                 }
             }
@@ -997,7 +1000,7 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
             cellRadius.let {
                 it * if (mainCalendarNumeral.isArabicIndicVariants) 1f else .8f
             }.let { remoteViews.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_PX, it * .8f) }
-            remoteViews.setAlpha(id, .5f)
+            remoteViews.setViewAlpha(id, .5f)
             remoteViews.setColor(id, "setTextColor", R.color.widget_foreground)
         } else null,
         setText = if (size != null && prefersWidgetsDynamicColors) { i, text, isHoliday ->
@@ -1009,14 +1012,14 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
             when {
                 i < 7 -> .5f
                 else -> 1f
-            }.also { remoteViews.setAlpha(id, it) }
+            }.also { remoteViews.setViewAlpha(id, it) }
         } else null,
     )
     val footerSize = min(width, height) / 7f * 20 / 40 * (if (language.isTamil) .8f else 1f)
     if (size != null && prefersWidgetsDynamicColors) {
         remoteViews.setTextViewText(R.id.month_year, contentDescription)
         remoteViews.setTextViewTextSize(R.id.month_year, TypedValue.COMPLEX_UNIT_PX, footerSize)
-        remoteViews.setAlpha(R.id.month_year, 0.5f)
+        remoteViews.setViewAlpha(R.id.month_year, 0.5f)
         remoteViews.setColor(R.id.month_year, "setTextColor", R.color.widget_foreground)
         remoteViews.setViewPadding(R.id.month_year, 0, 0, 0, (height * .02f).roundToInt())
     } else {
@@ -1500,10 +1503,10 @@ fun create4x2RemoteViews(
                 },
             )
             remoteViews.setupForegroundTextColors(viewId)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) remoteViews.setAlpha(viewId, 1f)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) remoteViews.setViewAlpha(viewId, 1f)
             if (next == null || next.tomorrow || prayTime != next.prayer) {
                 if (prefersWidgetsDynamicColors) {
-                    remoteViews.setAlpha(viewId, .6f)
+                    remoteViews.setViewAlpha(viewId, .6f)
                     remoteViews.setColor(viewId, "setTextColor", R.color.widget_foreground)
                 } else remoteViews.setTextColor(
                     viewId, ColorUtils.setAlphaComponent(selectedWidgetTextColor, 180),
@@ -1907,8 +1910,8 @@ private data class NotificationData(
                                 )
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                     val alpha = if (prayTime == nextPrayTime) 1f else .6f
-                                    it.setAlpha(headViewId, alpha)
-                                    it.setAlpha(timeViewId, alpha)
+                                    it.setViewAlpha(headViewId, alpha)
+                                    it.setViewAlpha(timeViewId, alpha)
                                 }
                             }.let {}
                             it.setTextViewTextOrHideIfEmpty(
@@ -1941,7 +1944,7 @@ private fun RemoteViews.setRoundBackground(
     when {
         prefersWidgetsDynamicColors -> {
             setImageViewResource(viewId, R.drawable.widget_background)
-            setAlpha(viewId, 1 - widgetTransparency)
+            setViewAlpha(viewId, 1 - widgetTransparency)
         }
 
         color == DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR -> setImageViewResource(viewId, 0)
@@ -1958,19 +1961,15 @@ fun RemoteViews.setDirection(@IdRes viewId: Int, resources: Resources) {
         language.isArabicScript -> View.LAYOUT_DIRECTION_RTL
         else -> resources.configuration.layoutDirection
     }
-    setInt(viewId, "setLayoutDirection", direction)
+    setViewLayoutDirection(viewId, direction)
 }
 
 private fun RemoteViews.configureClock(@IdRes viewId: Int) {
-    if (isForcedIranTimeEnabled) setString(viewId, "setTimeZone", IRAN_TIMEZONE_ID)
+    if (isForcedIranTimeEnabled) setTextClockTimeZone(viewId, IRAN_TIMEZONE_ID)
     val clockFormat = if (clockIn24) "kk:mm" else "h:mm"
-    setCharSequence(viewId, "setFormat12Hour", clockFormat)
-    setCharSequence(viewId, "setFormat24Hour", clockFormat)
+    setTextClockFormat12Hour(viewId, clockFormat)
+    setTextClockFormat24Hour(viewId, clockFormat)
 }
-
-@RequiresApi(Build.VERSION_CODES.S)
-private fun RemoteViews.setAlpha(@IdRes viewId: Int, value: Float): Unit =
-    setFloat(viewId, "setAlpha", value)
 
 private fun RemoteViews.setupForegroundTextColors(@IdRes vararg ids: Int) {
     ids.forEach {

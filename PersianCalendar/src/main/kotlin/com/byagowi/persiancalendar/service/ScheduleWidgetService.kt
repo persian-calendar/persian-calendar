@@ -11,6 +11,7 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
+import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilter
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.Jdn
@@ -230,7 +231,7 @@ private class EventsViewFactory(
                 } else if (event.isHoliday) 0xFFB0C6FF.toInt() else 0xFFD9E2FF.toInt()
             } else null.debugAssertNotNull ?: Color.TRANSPARENT
         }
-        row.setInt(R.id.event_background, "setColorFilter", backgroundColor)
+        row.setImageViewColorFilter(R.id.event_background, backgroundColor)
         val textColor = eventTextColor(backgroundColor)
         row.setTextColor(R.id.event, textColor)
         row.setTextColor(R.id.event_time, textColor)
