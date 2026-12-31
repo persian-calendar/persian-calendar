@@ -20,19 +20,14 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.month_pray_times
 import com.byagowi.persiancalendar.shared.generated.resources.planetary_hours
-import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.shift_work_settings
 import com.byagowi.persiancalendar.shared.generated.resources.year_view
 import com.byagowi.persiancalendar.ui.astronomy.SkyAction
-import com.byagowi.persiancalendar.ui.calendar.CalendarDisplayOptions
-import com.byagowi.persiancalendar.ui.calendar.CalendarSwipeMenuItem
+import com.byagowi.persiancalendar.ui.calendar.CalendarMenuItems
+import com.byagowi.persiancalendar.ui.calendar.CalendarSwipe
 import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
-import com.byagowi.persiancalendar.ui.common.AppDropdownMenuGroup
-import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
-import com.byagowi.persiancalendar.ui.icons.material.outlined.swipeDownOutlinedIcon
-import com.byagowi.persiancalendar.ui.icons.material.outlined.swipeUpOutlinedIcon
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
@@ -112,54 +107,38 @@ private fun CalendarState.secondaryTitle(secondary: Calendar): String {
 internal fun CalendarMenu(state: CalendarState) {
     val options = state.calendarOptions
     OverflowMenu(grouped = true) { close ->
-        @Composable
-        fun item(view: CalendarView, swipe: Boolean = false) {
-            val select = {
-                close()
-                state.openCalendarView(view)
-            }
-            if (swipe) CalendarSwipeMenuItem(
-                view.title, if (view in upViews) swipeUpOutlinedIcon else swipeDownOutlinedIcon,
-                preferred = options.preferred(view),
-                onToggle = { options.toggleSwipe(view) },
-                onClick = select,
-            ) else AppDropdownMenuItem({ Text(stringResource(view.title)) }, onClick = select)
-        }
-        AppDropdownMenuGroup(index = 0, count = 3) {
-            AppDropdownMenuItem({ Text(stringResource(Res.string.select_date)) }) {
-                close()
-                state.picking = true
-            }
-            item(CalendarView.Shifts)
-            if (state.savedLocation != null) {
-                item(CalendarView.Prayers)
-                if (state.zodiac) item(CalendarView.PlanetaryHours)
-            }
-        }
-        AppDropdownMenuGroup(index = 1, count = 3) {
-            upViews.forEach { item(it, swipe = true) }
-            downViews.forEach { item(it, swipe = true) }
-        }
-        AppDropdownMenuGroup(index = 2, count = 3) {
-            CalendarDisplayOptions(
-                weekNumbers = state.weekNumbers,
-                calendars = state.calendarOrder,
-                secondaryCalendar = state.calendarOrder[1].takeIf { options.secondary },
-                onWeekNumbersChange = {
-                    state.weekNumbers = it
-                    setItem("weeks", it.toString())
-                    close()
-                },
-            ) { calendar ->
+        fun swipe(view: CalendarView) = CalendarSwipe(
+            title = view.title,
+            preferred = options.preferred(view),
+            onToggle = { options.toggleSwipe(view) },
+            onClick = { state.openCalendarView(view) },
+        )
+        CalendarMenuItems(
+            close = close,
+            selectDate = { state.picking = true },
+            shiftWork = { state.openCalendarView(CalendarView.Shifts) },
+            monthPrayers = if (state.savedLocation == null) null else ({ state.openCalendarView(CalendarView.Prayers) }),
+            planetaryHours = if (state.savedLocation != null && state.zodiac) {
+                { state.openCalendarView(CalendarView.PlanetaryHours) }
+            } else null,
+            swipeUp = upViews.map(::swipe),
+            swipeDown = downViews.map(::swipe),
+            weekNumbers = state.weekNumbers,
+            calendars = state.calendarOrder,
+            secondaryCalendar = state.calendarOrder[1].takeIf { options.secondary },
+            onWeekNumbersChange = {
+                state.weekNumbers = it
+                setItem("weeks", it.toString())
+            },
+            onSecondaryCalendarChange = { calendar ->
                 options.secondary = calendar != null
                 setItem("secondary", options.secondary.toString())
                 if (calendar != null) {
                     state.calendarOrder = listOf(state.mainCalendar, calendar) + (state.calendarOrder.drop(1) - calendar)
                     setItem("calendarOrder", state.calendarOrder.joinToString(",") { it.name })
                 }
-                close()
-            }
-        }
+            },
+        )
     }
     val close = { options.dialog = null }
     when (options.dialog) {

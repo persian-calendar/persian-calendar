@@ -195,15 +195,11 @@ import com.byagowi.persiancalendar.shared.generated.resources.enable_exact_alarm
 import com.byagowi.persiancalendar.shared.generated.resources.enable_notification
 import com.byagowi.persiancalendar.shared.generated.resources.events
 import com.byagowi.persiancalendar.shared.generated.resources.exempt_from_battery_optimizations
-import com.byagowi.persiancalendar.shared.generated.resources.month_pray_times
 import com.byagowi.persiancalendar.shared.generated.resources.more
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
-import com.byagowi.persiancalendar.shared.generated.resources.planetary_hours
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.search_in_events
-import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.select_year
-import com.byagowi.persiancalendar.shared.generated.resources.shift_work_settings
 import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.shared.generated.resources.year_view
 import com.byagowi.persiancalendar.shared.generated.resources.yes
@@ -221,8 +217,6 @@ import com.byagowi.persiancalendar.ui.calendar.yearview.YearViewCommand
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewIsInYearSelection
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewLazyListState
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewOffset
-import com.byagowi.persiancalendar.ui.common.AppDropdownMenuGroup
-import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.AppModesDropDown
@@ -239,8 +233,6 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.editIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowDownIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowUpIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.searchIcon
-import com.byagowi.persiancalendar.ui.icons.material.outlined.swipeDownOutlinedIcon
-import com.byagowi.persiancalendar.ui.icons.material.outlined.swipeUpOutlinedIcon
 import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
@@ -1705,20 +1697,12 @@ private fun SharedTransitionScope.Menu(
     val coroutineScope = rememberCoroutineScope()
 
     ThreeDotsDropdownMenu(grouped = true) { closeMenu ->
-        AppDropdownMenuGroup(index = 0, count = 3) {
-            AppDropdownMenuItem({ Text(stringResource(Res.string.select_date)) }) {
-                closeMenu()
-                showDatePickerDialog = true
-            }
-
-            AppDropdownMenuItem({ Text(stringResource(Res.string.shift_work_settings)) }) {
-                closeMenu()
-                showShiftWorkDialog = true
-            }
-
-            val shareFacilitator = ShareFacilitator.create(stringResource(Res.string.calendar))
-            if (coordinates != null) AppDropdownMenuItem(text = { Text(stringResource(Res.string.month_pray_times)) }) {
-                closeMenu()
+        val shareFacilitator = ShareFacilitator.create(stringResource(Res.string.calendar))
+        CalendarMenuItems(
+            close = closeMenu,
+            selectDate = { showDatePickerDialog = true },
+            shiftWork = { showShiftWorkDialog = true },
+            monthPrayers = if (coordinates == null) null else ({
                 val selectedMonth = mainCalendar.getMonthStartFromMonthsDistance(
                     baseJdn = today,
                     monthsDistance = selectedMonthOffset,
@@ -1726,53 +1710,40 @@ private fun SharedTransitionScope.Menu(
                 coroutineScope.launch {
                     shareFacilitator.openHtmlInBrowser(prayTimeHtmlReport(resources, selectedMonth))
                 }
-            }
-            if (coordinates != null && isAstronomicalExtraFeaturesEnabled) AppDropdownMenuItem(
-                { Text(stringResource(Res.string.planetary_hours)) },
-            ) {
-                showPlanetaryHoursDialog = true
-                closeMenu()
-            }
-        }
-        AppDropdownMenuGroup(index = 1, count = 3) {
-            swipeUpActions.forEach { [item, action] ->
-                if (item != SwipeUpAction.None) CalendarSwipeMenuItem(
-                    item.titleRes, swipeUpOutlinedIcon.takeUnless { isTalkBackEnabled },
+            }),
+            planetaryHours = if (coordinates != null && isAstronomicalExtraFeaturesEnabled) {
+                { showPlanetaryHoursDialog = true }
+            } else null,
+            showSwipeIcons = !isTalkBackEnabled,
+            swipeUp = swipeUpActions.filterKeys { it != SwipeUpAction.None }.map { [item, action] ->
+                CalendarSwipe(
+                    title = item.titleRes,
                     preferred = item == preferredSwipeUpAction,
                     onToggle = {
                         val value = if (preferredSwipeUpAction == item) SwipeUpAction.None else item
                         context.preferences.edit { putString(PREF_SWIPE_UP_ACTION, value.name) }
                     },
-                ) {
-                    closeMenu()
-                    action()
-                }
-            }
-
-            swipeDownActions.forEach { [item, action] ->
-                if (item != SwipeDownAction.None) CalendarSwipeMenuItem(
-                    item.titleRes, swipeDownOutlinedIcon.takeUnless { isTalkBackEnabled },
+                    onClick = action,
+                )
+            },
+            swipeDown = swipeDownActions.filterKeys { it != SwipeDownAction.None }.map { [item, action] ->
+                CalendarSwipe(
+                    title = item.titleRes,
                     preferred = item == preferredSwipeDownAction,
                     onToggle = {
                         val value = if (preferredSwipeDownAction == item) SwipeDownAction.None else item
                         context.preferences.edit { putString(PREF_SWIPE_DOWN_ACTION, value.name) }
                     },
-                ) {
-                    closeMenu()
-                    action()
-                }
-            }
-        }
-        AppDropdownMenuGroup(index = 2, count = 3) {
-            CalendarDisplayOptions(
-                weekNumbers = isShowWeekOfYearEnabled,
-                calendars = if (isTalkBackEnabled) emptyList() else enabledCalendars,
-                secondaryCalendar = secondaryCalendar,
-                onWeekNumbersChange = {
-                    context.preferences.edit { putBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, it) }
-                    closeMenu()
-                },
-            ) { calendar ->
+                    onClick = action,
+                )
+            },
+            weekNumbers = isShowWeekOfYearEnabled,
+            calendars = if (isTalkBackEnabled) emptyList() else enabledCalendars,
+            secondaryCalendar = secondaryCalendar,
+            onWeekNumbersChange = {
+                context.preferences.edit { putBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, it) }
+            },
+            onSecondaryCalendarChange = { calendar ->
                 context.preferences.edit {
                     if (calendar == null) remove(PREF_SECONDARY_CALENDAR_IN_TABLE) else {
                         putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, true)
@@ -1785,9 +1756,8 @@ private fun SharedTransitionScope.Menu(
                         )
                     }
                 }
-                closeMenu()
-            }
-        }
+            },
+        )
     }
 }
 
