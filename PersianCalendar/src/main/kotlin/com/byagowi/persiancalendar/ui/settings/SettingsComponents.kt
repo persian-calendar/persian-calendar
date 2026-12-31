@@ -259,11 +259,17 @@ fun SettingsSwitch(
 ) {
     val context = LocalContext.current
     val hapticFeedback = LocalHapticFeedback.current
-    SettingsSwitchRow(title, summary, value, modifier, extraWidget, appSwitchColors()) { newValue ->
-        hapticFeedback.performLongPress()
-        val finalValue = onBeforeToggle(newValue)
-        if (value != finalValue) context.preferences.edit { putBoolean(key, finalValue) }
-    }
+    SettingsSwitchRow(
+        title, summary, value,
+        onChange = { newValue ->
+            hapticFeedback.performLongPress()
+            val finalValue = onBeforeToggle(newValue)
+            if (value != finalValue) context.preferences.edit { putBoolean(key, finalValue) }
+        },
+        modifier = modifier,
+        colors = appSwitchColors(),
+        content = extraWidget,
+    )
 }
 
 @Composable

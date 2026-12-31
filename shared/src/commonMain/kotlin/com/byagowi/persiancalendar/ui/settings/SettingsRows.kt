@@ -146,13 +146,13 @@ fun SettingsSwitchRow(
     title: String,
     summary: String?,
     checked: Boolean,
-    modifier: Modifier = Modifier,
-    extraWidget: (@Composable () -> Unit)? = null,
-    colors: SwitchColors = SwitchDefaults.colors(),
     onChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    colors: SwitchColors = SwitchDefaults.colors(),
+    content: (@Composable () -> Unit)? = null,
 ) {
     SettingsLayout(
         title, summary, modifier.toggleable(checked, role = Role.Switch, onValueChange = onChange),
-        extraWidget = extraWidget,
+        extraWidget = content,
     ) { Switch(checked, onCheckedChange = null, colors = colors) }
 }
