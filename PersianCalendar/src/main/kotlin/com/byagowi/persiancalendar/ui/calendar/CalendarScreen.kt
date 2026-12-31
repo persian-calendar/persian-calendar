@@ -67,7 +67,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -222,6 +221,7 @@ import com.byagowi.persiancalendar.ui.calendar.yearview.YearViewCommand
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewIsInYearSelection
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewLazyListState
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewOffset
+import com.byagowi.persiancalendar.ui.common.AppDropdownMenuGroup
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
 import com.byagowi.persiancalendar.ui.common.AppIconButton
@@ -1704,89 +1704,89 @@ private fun SharedTransitionScope.Menu(
 
     val coroutineScope = rememberCoroutineScope()
 
-    ThreeDotsDropdownMenu { closeMenu ->
-        AppDropdownMenuItem({ Text(stringResource(Res.string.select_date)) }) {
-            closeMenu()
-            showDatePickerDialog = true
-        }
-
-        AppDropdownMenuItem({ Text(stringResource(Res.string.shift_work_settings)) }) {
-            closeMenu()
-            showShiftWorkDialog = true
-        }
-
-        val shareFacilitator = ShareFacilitator.create(stringResource(Res.string.calendar))
-        if (coordinates != null) AppDropdownMenuItem(text = { Text(stringResource(Res.string.month_pray_times)) }) {
-            closeMenu()
-            val selectedMonth = mainCalendar.getMonthStartFromMonthsDistance(
-                baseJdn = today,
-                monthsDistance = selectedMonthOffset,
-            )
-            coroutineScope.launch {
-                shareFacilitator.openHtmlInBrowser(prayTimeHtmlReport(resources, selectedMonth))
-            }
-        }
-        if (coordinates != null && isAstronomicalExtraFeaturesEnabled) AppDropdownMenuItem(
-            { Text(stringResource(Res.string.planetary_hours)) },
-        ) {
-            showPlanetaryHoursDialog = true
-            closeMenu()
-        }
-
-        HorizontalDivider()
-
-        swipeUpActions.forEach { [item, action] ->
-            if (item != SwipeUpAction.None) CalendarSwipeMenuItem(
-                item.titleRes, swipeUpOutlinedIcon.takeUnless { isTalkBackEnabled },
-                preferred = item == preferredSwipeUpAction,
-                onToggle = {
-                    val value = if (preferredSwipeUpAction == item) SwipeUpAction.None else item
-                    context.preferences.edit { putString(PREF_SWIPE_UP_ACTION, value.name) }
-                },
-            ) {
+    ThreeDotsDropdownMenu(grouped = true) { closeMenu ->
+        AppDropdownMenuGroup(index = 0, count = 3) {
+            AppDropdownMenuItem({ Text(stringResource(Res.string.select_date)) }) {
                 closeMenu()
-                action()
+                showDatePickerDialog = true
             }
-        }
 
-        swipeDownActions.forEach { [item, action] ->
-            if (item != SwipeDownAction.None) CalendarSwipeMenuItem(
-                item.titleRes, swipeDownOutlinedIcon.takeUnless { isTalkBackEnabled },
-                preferred = item == preferredSwipeDownAction,
-                onToggle = {
-                    val value = if (preferredSwipeDownAction == item) SwipeDownAction.None else item
-                    context.preferences.edit { putString(PREF_SWIPE_DOWN_ACTION, value.name) }
-                },
-            ) {
+            AppDropdownMenuItem({ Text(stringResource(Res.string.shift_work_settings)) }) {
                 closeMenu()
-                action()
+                showShiftWorkDialog = true
             }
-        }
 
-        HorizontalDivider()
-
-        CalendarDisplayOptions(
-            weekNumbers = isShowWeekOfYearEnabled,
-            calendars = if (isTalkBackEnabled) emptyList() else enabledCalendars,
-            secondaryCalendar = secondaryCalendar,
-            onWeekNumbersChange = {
-                context.preferences.edit { putBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, it) }
+            val shareFacilitator = ShareFacilitator.create(stringResource(Res.string.calendar))
+            if (coordinates != null) AppDropdownMenuItem(text = { Text(stringResource(Res.string.month_pray_times)) }) {
                 closeMenu()
-            },
-        ) { calendar ->
-            context.preferences.edit {
-                if (calendar == null) remove(PREF_SECONDARY_CALENDAR_IN_TABLE) else {
-                    putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, true)
-                    val newOtherCalendars =
-                        listOf(calendar) + (enabledCalendars.drop(1) - calendar)
-                    putString(
-                        PREF_OTHER_CALENDARS_KEY,
-                        // Put the chosen calendars at the first of calendars priorities
-                        newOtherCalendars.joinToString(","),
-                    )
+                val selectedMonth = mainCalendar.getMonthStartFromMonthsDistance(
+                    baseJdn = today,
+                    monthsDistance = selectedMonthOffset,
+                )
+                coroutineScope.launch {
+                    shareFacilitator.openHtmlInBrowser(prayTimeHtmlReport(resources, selectedMonth))
                 }
             }
-            closeMenu()
+            if (coordinates != null && isAstronomicalExtraFeaturesEnabled) AppDropdownMenuItem(
+                { Text(stringResource(Res.string.planetary_hours)) },
+            ) {
+                showPlanetaryHoursDialog = true
+                closeMenu()
+            }
+        }
+        AppDropdownMenuGroup(index = 1, count = 3) {
+            swipeUpActions.forEach { [item, action] ->
+                if (item != SwipeUpAction.None) CalendarSwipeMenuItem(
+                    item.titleRes, swipeUpOutlinedIcon.takeUnless { isTalkBackEnabled },
+                    preferred = item == preferredSwipeUpAction,
+                    onToggle = {
+                        val value = if (preferredSwipeUpAction == item) SwipeUpAction.None else item
+                        context.preferences.edit { putString(PREF_SWIPE_UP_ACTION, value.name) }
+                    },
+                ) {
+                    closeMenu()
+                    action()
+                }
+            }
+
+            swipeDownActions.forEach { [item, action] ->
+                if (item != SwipeDownAction.None) CalendarSwipeMenuItem(
+                    item.titleRes, swipeDownOutlinedIcon.takeUnless { isTalkBackEnabled },
+                    preferred = item == preferredSwipeDownAction,
+                    onToggle = {
+                        val value = if (preferredSwipeDownAction == item) SwipeDownAction.None else item
+                        context.preferences.edit { putString(PREF_SWIPE_DOWN_ACTION, value.name) }
+                    },
+                ) {
+                    closeMenu()
+                    action()
+                }
+            }
+        }
+        AppDropdownMenuGroup(index = 2, count = 3) {
+            CalendarDisplayOptions(
+                weekNumbers = isShowWeekOfYearEnabled,
+                calendars = if (isTalkBackEnabled) emptyList() else enabledCalendars,
+                secondaryCalendar = secondaryCalendar,
+                onWeekNumbersChange = {
+                    context.preferences.edit { putBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, it) }
+                    closeMenu()
+                },
+            ) { calendar ->
+                context.preferences.edit {
+                    if (calendar == null) remove(PREF_SECONDARY_CALENDAR_IN_TABLE) else {
+                        putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, true)
+                        val newOtherCalendars =
+                            listOf(calendar) + (enabledCalendars.drop(1) - calendar)
+                        putString(
+                            PREF_OTHER_CALENDARS_KEY,
+                            // Put the chosen calendars at the first of calendars priorities
+                            newOtherCalendars.joinToString(","),
+                        )
+                    }
+                }
+                closeMenu()
+            }
         }
     }
 }

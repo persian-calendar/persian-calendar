@@ -91,7 +91,6 @@ fun <T> AppModesDropDown(
                 AppDropdownMenuRadioItem(
                     text = { Text(label) },
                     isSelected = value == entry,
-                    withRadio = false,
                 ) {
                     showMenu = false
                     onHapticFeedback()

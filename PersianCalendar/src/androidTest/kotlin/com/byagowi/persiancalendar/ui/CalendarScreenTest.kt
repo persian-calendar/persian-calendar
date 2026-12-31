@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.byagowi.persiancalendar.entities.Jdn
@@ -15,6 +19,9 @@ import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.ui.calendar.CalendarScreen
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.skipZeroWidthPager
 import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
+import com.byagowi.persiancalendar.ui.common.AppDropdownMenu
+import com.byagowi.persiancalendar.ui.common.AppDropdownMenuGroup
+import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -25,6 +32,25 @@ class CalendarScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
     private val today = Jdn.today()
+
+    @Test
+    fun longGroupedMenuCanScrollToAndSelectLastOption() {
+        var selected = -1
+        composeTestRule.setContent {
+            AppDropdownMenu(expanded = true, onDismissRequest = {}, grouped = true) {
+                repeat(2) { group ->
+                    AppDropdownMenuGroup(group, 2) {
+                        repeat(20) { index ->
+                            val option = group * 20 + index
+                            AppDropdownMenuItem({ Text("Option $option") }) { selected = option }
+                        }
+                    }
+                }
+            }
+        }
+        composeTestRule.onNodeWithText("Option 39").performScrollTo().performClick()
+        composeTestRule.runOnIdle { assertEquals(39, selected) }
+    }
 
     @Test
     fun zeroWidthPagerDefersPagesUntilVisible() {

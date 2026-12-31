@@ -26,6 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SharedTransitionScope.ThreeDotsDropdownMenu(
     modifier: Modifier = Modifier,
+    grouped: Boolean = false,
     content: @Composable ColumnScope.(onDismissRequest: () -> Unit) -> Unit,
 ) {
     OverflowMenu(
@@ -36,6 +37,7 @@ fun SharedTransitionScope.ThreeDotsDropdownMenu(
             animatedVisibilityScope = LocalNavAnimatedContentScope.current,
             boundsTransform = appBoundsTransform,
         ),
+        grouped = grouped,
         content = content,
     )
 }
@@ -43,6 +45,7 @@ fun SharedTransitionScope.ThreeDotsDropdownMenu(
 @Composable
 fun OverflowMenu(
     modifier: Modifier = Modifier,
+    grouped: Boolean = false,
     content: @Composable ColumnScope.(onDismissRequest: () -> Unit) -> Unit,
 ) {
     Box(modifier) {
@@ -65,6 +68,7 @@ fun OverflowMenu(
         AppDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            grouped = grouped,
             content = content,
         )
     }

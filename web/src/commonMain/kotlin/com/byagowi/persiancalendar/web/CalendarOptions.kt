@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +28,7 @@ import com.byagowi.persiancalendar.ui.calendar.CalendarDisplayOptions
 import com.byagowi.persiancalendar.ui.calendar.CalendarSwipeMenuItem
 import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
+import com.byagowi.persiancalendar.ui.common.AppDropdownMenuGroup
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
 import com.byagowi.persiancalendar.ui.icons.material.outlined.swipeDownOutlinedIcon
@@ -111,7 +111,7 @@ private fun CalendarState.secondaryTitle(secondary: Calendar): String {
 @Composable
 internal fun CalendarMenu(state: CalendarState) {
     val options = state.calendarOptions
-    OverflowMenu { close ->
+    OverflowMenu(grouped = true) { close ->
         @Composable
         fun item(view: CalendarView, swipe: Boolean = false) {
             val select = {
@@ -125,36 +125,40 @@ internal fun CalendarMenu(state: CalendarState) {
                 onClick = select,
             ) else AppDropdownMenuItem({ Text(stringResource(view.title)) }, onClick = select)
         }
-        AppDropdownMenuItem({ Text(stringResource(Res.string.select_date)) }) {
-            close()
-            state.picking = true
-        }
-        item(CalendarView.Shifts)
-        if (state.savedLocation != null) {
-            item(CalendarView.Prayers)
-            if (state.zodiac) item(CalendarView.PlanetaryHours)
-        }
-        HorizontalDivider()
-        upViews.forEach { item(it, swipe = true) }
-        downViews.forEach { item(it, swipe = true) }
-        HorizontalDivider()
-        CalendarDisplayOptions(
-            weekNumbers = state.weekNumbers,
-            calendars = state.calendarOrder,
-            secondaryCalendar = state.calendarOrder[1].takeIf { options.secondary },
-            onWeekNumbersChange = {
-                state.weekNumbers = it
-                setItem("weeks", it.toString())
+        AppDropdownMenuGroup(index = 0, count = 3) {
+            AppDropdownMenuItem({ Text(stringResource(Res.string.select_date)) }) {
                 close()
-            },
-        ) { calendar ->
-            options.secondary = calendar != null
-            setItem("secondary", options.secondary.toString())
-            if (calendar != null) {
-                state.calendarOrder = listOf(state.mainCalendar, calendar) + (state.calendarOrder.drop(1) - calendar)
-                setItem("calendarOrder", state.calendarOrder.joinToString(",") { it.name })
+                state.picking = true
             }
-            close()
+            item(CalendarView.Shifts)
+            if (state.savedLocation != null) {
+                item(CalendarView.Prayers)
+                if (state.zodiac) item(CalendarView.PlanetaryHours)
+            }
+        }
+        AppDropdownMenuGroup(index = 1, count = 3) {
+            upViews.forEach { item(it, swipe = true) }
+            downViews.forEach { item(it, swipe = true) }
+        }
+        AppDropdownMenuGroup(index = 2, count = 3) {
+            CalendarDisplayOptions(
+                weekNumbers = state.weekNumbers,
+                calendars = state.calendarOrder,
+                secondaryCalendar = state.calendarOrder[1].takeIf { options.secondary },
+                onWeekNumbersChange = {
+                    state.weekNumbers = it
+                    setItem("weeks", it.toString())
+                    close()
+                },
+            ) { calendar ->
+                options.secondary = calendar != null
+                setItem("secondary", options.secondary.toString())
+                if (calendar != null) {
+                    state.calendarOrder = listOf(state.mainCalendar, calendar) + (state.calendarOrder.drop(1) - calendar)
+                    setItem("calendarOrder", state.calendarOrder.joinToString(",") { it.name })
+                }
+                close()
+            }
         }
     }
     val close = { options.dialog = null }
