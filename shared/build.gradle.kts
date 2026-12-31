@@ -1,4 +1,7 @@
-@file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+@file:OptIn(
+    org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi::class,
+    org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class,
+)
 
 import com.android.build.api.dsl.Lint
 
@@ -49,6 +52,8 @@ kotlin {
     jvm("desktop")
     wasmJs {
         browser()
+        // Compose browser tests need webpack to bundle the Skiko runtime.
+        binaries.executable()
     }
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
@@ -92,6 +97,10 @@ kotlin {
                 implementation(libs.androidx.core.ktx)
             }
         }
+        named("desktopTest") {
+            dependencies { implementation(kotlin("test")) }
+        }
+        wasmJsTest.dependencies { implementation(kotlin("test")) }
         wasmJsMain {
             dependencies {
                 implementation(libs.kotlinx.browser)

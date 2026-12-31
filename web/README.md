@@ -3,8 +3,10 @@
 The Kotlin/Wasm app uses Compose Multiplatform. Android and web share the navigation rail,
 seasonal header, adaptive layout rules, calendar grid, display options, search field,
 event cards, converter controls, compass dial, astronomy charts, moon, map, globe,
-settings rows and About content in `shared/src/commonMain`. The HTML file hosts the
-Compose viewport.
+settings rows and About content in `shared/src/commonMain`. The browser and desktop share screens and state in
+`shared/src/desktopWebMain`. Browser services live in `shared/src/wasmJsMain`, and the
+`web` module hosts the Compose viewport. Run browser unit tests with
+`./gradlew :shared:wasmJsBrowserTest`.
 
 From the repository root with submodules initialized, run
 `.\gradlew.bat :web:wasmJsBrowserDevelopmentRun` for development.

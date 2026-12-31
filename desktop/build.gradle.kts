@@ -14,7 +14,6 @@ kotlin {
 
 dependencies {
     implementation(project(":shared"))
-    implementation(project(":web"))
     implementation(libs.compose.multiplatform.ui)
     implementation(libs.compose.multiplatform.foundation)
     implementation(libs.compose.multiplatform.material)

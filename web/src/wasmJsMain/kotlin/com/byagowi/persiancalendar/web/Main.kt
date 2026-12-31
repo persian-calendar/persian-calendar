@@ -6,6 +6,8 @@ import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.ComposeViewport
+import com.byagowi.persiancalendar.app.CalendarApp
+import com.byagowi.persiancalendar.app.browserCalendarState
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_ui
 import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_ui_bold

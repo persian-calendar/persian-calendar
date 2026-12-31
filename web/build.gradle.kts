@@ -19,7 +19,6 @@ kotlin {
         allWarningsAsErrors = true
     }
 
-    jvm("desktop")
     wasmJs {
         browser {
             commonWebpackConfig {
@@ -30,12 +29,10 @@ kotlin {
     }
 
     sourceSets {
-        commonTest.dependencies { implementation(kotlin("test")) }
-        wasmJsMain.dependencies { implementation(libs.kotlinx.browser) }
-        commonMain.dependencies {
+        wasmJsMain.dependencies {
             implementation(project(":shared"))
             implementation(libs.compose.multiplatform.ui)
-            implementation(libs.compose.multiplatform.material3)
+            implementation(libs.kotlinx.browser)
         }
     }
 }
