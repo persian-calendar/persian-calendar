@@ -209,9 +209,6 @@ abstract class CodeGenerators : DefaultTask() {
             listOf("holiday", "month", "day", "type", "title", "calendar").forEach {
                 assert(it in element.keys)
             }
-            element.keys.all { key ->
-                key in listOf("holiday", "month", "day", "type", "title", "calendar", "metadata")
-            }
             Event(
                 holiday = element["holiday"]?.jsonPrimitive?.boolean ?: false,
                 month = element["month"]?.jsonPrimitive?.int ?: 0,

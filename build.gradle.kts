@@ -15,7 +15,6 @@ plugins {
     id("io.github.persiancalendar.appbuildplugin") apply false
 
     // gradlePlugins plugins
-    `kotlin-dsl` apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.plugin.parcelize) apply false

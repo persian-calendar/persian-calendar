@@ -10,7 +10,7 @@ class AppBuildPlugin : Plugin<Project> {
         // (currently the shared KMP module).
         if (target.file("data/events/events.json").exists()) {
             val taskProvider = target.tasks.register("codegenerators", CodeGenerators::class.java) {
-                configure()
+                it.configure()
             }
 
             target.plugins.withId("com.android.application") {
@@ -30,7 +30,7 @@ class AppBuildPlugin : Plugin<Project> {
             "downloadIcons",
             MaterialSymbolsDownload::class.java,
         ) {
-            iconsByVariant.set(
+            it.iconsByVariant.set(
                 mapOf(
                     "filled" to listOf(
                         "3d_rotation", "add", "android", "arrow_back", "backspace", "brightness_4",
@@ -54,15 +54,15 @@ class AppBuildPlugin : Plugin<Project> {
                     "rounded" to listOf("drag_handle"),
                 ),
             )
-            outputRootDir.set(
+            it.outputRootDir.set(
                 target.layout.projectDirectory.dir("src/commonMain/kotlin/com/byagowi/persiancalendar/ui/icons/material"),
             )
-            outputs.upToDateWhen { false }
+            it.outputs.upToDateWhen { false }
         }
 
         target.tasks.register("updateDependenciesReport", DependenciesReport::class.java) {
-            configurationName.set("releaseRuntimeClasspath")
-            reportFile.set(target.layout.projectDirectory.file("runtime-dependencies-report.txt"))
+            it.configurationName.set("releaseRuntimeClasspath")
+            it.reportFile.set(target.layout.projectDirectory.file("runtime-dependencies-report.txt"))
         }
 
         // guard against duplicate task registration (wear, the main app)
@@ -72,6 +72,6 @@ class AppBuildPlugin : Plugin<Project> {
         }
         target.tasks.matching {
             it.name == "preReleaseBuild" || it.name == "preNightlyBuild"
-        }.configureEach { dependsOn(checkSubmodules) }
+        }.configureEach { it.dependsOn(checkSubmodules) }
     }
 }

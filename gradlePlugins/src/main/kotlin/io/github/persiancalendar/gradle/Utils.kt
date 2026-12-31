@@ -16,11 +16,11 @@ internal fun ExecOperations.gitResult(dir: File?, vararg args: String): GitResul
     val out = ByteArrayOutputStream()
     val errors = ByteArrayOutputStream()
     val result = this.exec {
-        if (dir != null) workingDir(dir)
-        commandLine(listOf("git") + args)
-        standardOutput = out
-        errorOutput = errors
-        isIgnoreExitValue = true
+        if (dir != null) it.workingDir(dir)
+        it.commandLine(listOf("git") + args)
+        it.standardOutput = out
+        it.errorOutput = errors
+        it.isIgnoreExitValue = true
     }
     return GitResult(out.toString().trimEnd(), result.exitValue, errors.toString().trimEnd())
 }
