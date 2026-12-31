@@ -2,39 +2,26 @@ package com.byagowi.persiancalendar.ui.map
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue.Expanded
 import androidx.compose.material3.SheetValue.Hidden
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,7 +41,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
@@ -74,16 +60,16 @@ import com.byagowi.persiancalendar.shared.generated.resources.hours
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
-import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.ui.FixStatusBarIconsColor
 import com.byagowi.persiancalendar.ui.common.DatePickerDialog
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.TimeArrow
+import com.byagowi.persiancalendar.ui.map.MapLayerOptions
+import com.byagowi.persiancalendar.ui.map.MapTimeBar
 import com.byagowi.persiancalendar.ui.settings.locationathan.location.CoordinatesDialog
 import com.byagowi.persiancalendar.ui.settings.locationathan.location.GPSLocationDialog
-import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.millisOn
@@ -169,19 +155,9 @@ fun SharedTransitionScope.MapScreen(
         onDismissRequest = { showMapTypesDialog = false },
     ) {
         FixStatusBarIconsColor()
-        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-            MapType.entries.drop(1).forEach {
-                Text(
-                    stringResource(it.title),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            showMapTypesDialog = false
-                            mapType = it
-                        }
-                        .padding(vertical = 16.dp, horizontal = 24.dp),
-                )
-            }
+        MapLayerOptions {
+            showMapTypesDialog = false
+            mapType = it
         }
     }
 
@@ -301,55 +277,17 @@ fun SharedTransitionScope.MapScreen(
     }
 
     Box(Modifier.fillMaxSize()) {
-        AnimatedVisibility(
-            visible = formattedTime.isNotEmpty(),
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .safeDrawingPadding(),
-            enter = fadeIn(),
-            exit = fadeOut(),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .padding(vertical = 16.dp, horizontal = 8.dp)
-                    .height(46.dp)
-                    .background(MaterialTheme.colorScheme.surface.copy(.75f), CircleShape)
-                    .padding(horizontal = 8.dp)
-                    .fillMaxWidth(),
-            ) {
-                TimeArrow(mapType, timeInMillis, isPrevious = true)
-                AnimatedContent(
-                    modifier = Modifier.weight(1f, fill = false),
-                    targetState = formattedTime,
-                    transitionSpec = appCrossfadeSpec,
-                ) { state ->
-                    Text(
-                        text = state,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .combinedClickable(
-                                onClick = { showDatePickerDialog = true },
-                                onClickLabel = stringResource(Res.string.select_date),
-                                onLongClick = {
-                                    timeInMillis.longValue = System.currentTimeMillis()
-                                },
-                                onLongClickLabel = stringResource(Res.string.today),
-                            )
-                            .sharedElement(
-                                sharedContentState = rememberSharedContentState(
-                                    key = SHARED_CONTENT_KEY_TIME_BAR,
-                                ),
-                                animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                                boundsTransform = appBoundsTransform,
-                            ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                TimeArrow(mapType, timeInMillis, isPrevious = false)
-            }
-        }
+            MapTimeBar(
+                formattedTime = formattedTime,
+                onPickDate = { showDatePickerDialog = true },
+                onReset = { timeInMillis.longValue = System.currentTimeMillis() },
+                modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding(),
+                labelModifier = Modifier.sharedElement(
+                    sharedContentState = rememberSharedContentState(key = SHARED_CONTENT_KEY_TIME_BAR),
+                    animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                    boundsTransform = appBoundsTransform,
+                ),
+            ) { TimeArrow(mapType, timeInMillis, isPrevious = it) }
     }
 }
 

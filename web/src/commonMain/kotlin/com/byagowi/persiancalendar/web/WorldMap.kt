@@ -1,15 +1,10 @@
 package com.byagowi.persiancalendar.web
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -19,7 +14,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -46,12 +39,12 @@ import com.byagowi.persiancalendar.shared.generated.resources.location
 import com.byagowi.persiancalendar.shared.generated.resources.navigate_up
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
-import com.byagowi.persiancalendar.shared.generated.resources.select_date
-import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
+import com.byagowi.persiancalendar.ui.map.MapLayerOptions
+import com.byagowi.persiancalendar.ui.map.MapTimeBar
 import com.byagowi.persiancalendar.ui.map.MapToolbar
 import com.byagowi.persiancalendar.ui.map.MapType
 import com.byagowi.persiancalendar.ui.map.mapMenuHeight
@@ -125,48 +118,35 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             },
         )
         if (locating) CircularProgressIndicator(Modifier.align(Alignment.Center))
-        Column(Modifier.align(Alignment.BottomCenter).padding(8.dp, 16.dp),
+        Column(Modifier.align(Alignment.BottomCenter),
             horizontalAlignment = Alignment.CenterHorizontally) {
             if (direct && !globe && destination == null) {
-                Surface(shape = CircleShape) {
+                Surface(Modifier.padding(8.dp, 16.dp), shape = CircleShape) {
                     Text(stringResource(WebRes.string.destination), Modifier.padding(12.dp, 4.dp))
                 }
             }
-            if (layer != MapType.NONE && layer != MapType.TECTONIC_PLATES && layer != MapType.TIME_ZONES) {
-                @Composable
-                fun Arrow(previous: Boolean) {
-                    val amount = if (previous) -1 else 1
-                    val label = if (previous) Res.string.previous_x else Res.string.next_x
-                    Icon(
-                        if (previous) keyboardArrowLeftIcon else keyboardArrowRightIcon,
-                        stringResource(label, if (layer.isCrescentVisibility) stringResource(Res.string.day)
-                            else pluralStringResource(Res.plurals.hours, 1, 1.num())),
-                        Modifier.combinedClickable(
-                            onClick = { millis += amount * if (layer.isCrescentVisibility) dayMillis else 3600000L },
-                            onLongClick = { millis += amount * 10 * dayMillis },
-                            onLongClickLabel = stringResource(label, pluralStringResource(Res.plurals.days, 10, 10.num())),
-                        ).padding(12.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = .75f),
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ) {
-                    Row(Modifier.height(46.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Arrow(previous = true)
-                        Text(if (layer.isCrescentVisibility) local.date().label(state.mainCalendar)
-                            else local.labelWithTime(calendar = state.mainCalendar),
-                            Modifier.weight(1f).combinedClickable(
-                                onClick = { picking = true },
-                                onClickLabel = stringResource(Res.string.select_date),
-                                onLongClickLabel = stringResource(Res.string.today),
-                                onLongClick = { millis = Clock.System.now().toEpochMilliseconds() },
-                            ).padding(8.dp), textAlign = TextAlign.Center)
-                        Arrow(previous = false)
-                    }
-                }
+            MapTimeBar(
+                formattedTime = when (layer) {
+                    MapType.NONE, MapType.TECTONIC_PLATES, MapType.TIME_ZONES -> ""
+                    else -> if (layer.isCrescentVisibility) local.date().label(state.mainCalendar)
+                    else local.labelWithTime(calendar = state.mainCalendar)
+                },
+                onPickDate = { picking = true },
+                onReset = { millis = Clock.System.now().toEpochMilliseconds() },
+            ) { previous ->
+                val amount = if (previous) -1 else 1
+                val label = if (previous) Res.string.previous_x else Res.string.next_x
+                Icon(
+                    if (previous) keyboardArrowLeftIcon else keyboardArrowRightIcon,
+                    stringResource(label, if (layer.isCrescentVisibility) stringResource(Res.string.day)
+                        else pluralStringResource(Res.plurals.hours, 1, 1.num())),
+                    Modifier.combinedClickable(
+                        onClick = { millis += amount * if (layer.isCrescentVisibility) dayMillis else 3600000L },
+                        onLongClick = { millis += amount * 10 * dayMillis },
+                        onLongClickLabel = stringResource(label, pluralStringResource(Res.plurals.days, 10, 10.num())),
+                    ).padding(12.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
             }
         }
     }
@@ -177,16 +157,9 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
         onDismissRequest = { layers = false },
         title = { Text(stringResource(WebRes.string.layers)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                MapType.entries.forEach { type ->
-                    Row(Modifier.fillMaxWidth().clickable {
-                        layer = type
-                        layers = false
-                    }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(type == layer, null, Modifier.padding(end = 12.dp))
-                        Text(stringResource(type.title))
-                    }
-                }
+            MapLayerOptions(layer) { type ->
+                layer = type
+                layers = false
             }
         },
         confirmButton = { TextButton({ layers = false }) { Text(stringResource(Res.string.close)) } },
