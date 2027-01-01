@@ -6,6 +6,9 @@ import androidx.core.content.edit
 import com.byagowi.persiancalendar.DEFAULT_CITY
 import com.byagowi.persiancalendar.DEFAULT_HIJRI_OFFSET
 import com.byagowi.persiancalendar.DEFAULT_LOCAL_NUMERAL
+import com.byagowi.persiancalendar.DEFAULT_WALLPAPER_ALTERNATIVE
+import com.byagowi.persiancalendar.DEFAULT_WALLPAPER_AUTOMATIC
+import com.byagowi.persiancalendar.DEFAULT_WALLPAPER_DARK
 import com.byagowi.persiancalendar.PREF_ALTITUDE
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_ASR_HANAFI_JURISTIC
@@ -28,6 +31,9 @@ import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_SHOW_DEVICE_CALENDAR_EVENTS
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
+import com.byagowi.persiancalendar.PREF_WALLPAPER_ALTERNATIVE
+import com.byagowi.persiancalendar.PREF_WALLPAPER_AUTOMATIC
+import com.byagowi.persiancalendar.PREF_WALLPAPER_DARK
 import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
 import com.byagowi.persiancalendar.entities.Calendar
@@ -75,6 +81,16 @@ fun SharedPreferences.dismissAlarmPrompt(needsExactAlarmAccess: Boolean) =
         val key = dismissalCountKey(needsExactAlarmAccess)
         putInt(key, getInt(key, 0) + 1)
     }
+
+internal data class WallpaperPreferences(val automatic: Boolean, val dark: Boolean, val alternative: Boolean) {
+    fun useDarkColors(nightMode: Boolean) = if (automatic) nightMode else dark
+}
+
+internal fun SharedPreferences.readWallpaperPreferences() = WallpaperPreferences(
+    automatic = getBoolean(PREF_WALLPAPER_AUTOMATIC, DEFAULT_WALLPAPER_AUTOMATIC),
+    dark = getBoolean(PREF_WALLPAPER_DARK, DEFAULT_WALLPAPER_DARK),
+    alternative = getBoolean(PREF_WALLPAPER_ALTERNATIVE, DEFAULT_WALLPAPER_ALTERNATIVE),
+)
 
 internal data class WeekPreferences(
     val start: WeekDay,

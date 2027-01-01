@@ -39,9 +39,6 @@ import com.byagowi.persiancalendar.DEFAULT_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.DEFAULT_THEME_CYBERPUNK
 import com.byagowi.persiancalendar.DEFAULT_THEME_GRADIENT
 import com.byagowi.persiancalendar.DEFAULT_TRUE_NORTH_IN_COMPASS
-import com.byagowi.persiancalendar.DEFAULT_WALLPAPER_ALTERNATIVE
-import com.byagowi.persiancalendar.DEFAULT_WALLPAPER_AUTOMATIC
-import com.byagowi.persiancalendar.DEFAULT_WALLPAPER_DARK
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_CLOCK
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_CUSTOMIZATIONS
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_IN_24
@@ -87,9 +84,6 @@ import com.byagowi.persiancalendar.PREF_THEME
 import com.byagowi.persiancalendar.PREF_THEME_CYBERPUNK
 import com.byagowi.persiancalendar.PREF_THEME_GRADIENT
 import com.byagowi.persiancalendar.PREF_TRUE_NORTH_IN_COMPASS
-import com.byagowi.persiancalendar.PREF_WALLPAPER_ALTERNATIVE
-import com.byagowi.persiancalendar.PREF_WALLPAPER_AUTOMATIC
-import com.byagowi.persiancalendar.PREF_WALLPAPER_DARK
 import com.byagowi.persiancalendar.PREF_WHAT_TO_SHOW_WIDGETS
 import com.byagowi.persiancalendar.PREF_WIDGETS_PREFER_SYSTEM_COLORS
 import com.byagowi.persiancalendar.PREF_WIDGET_CLOCK
@@ -292,15 +286,6 @@ val isShowWeekOfYearEnabled get() = weekPreferences.value.showWeekNumbers
 
 private val dreamNoise_ = mutableStateOf(DEFAULT_DREAM_NOISE)
 val dreamNoise by dreamNoise_
-
-private val wallpaperDark_ = mutableStateOf(DEFAULT_WALLPAPER_DARK)
-val wallpaperDark by wallpaperDark_
-
-private val wallpaperAutomatic_ = mutableStateOf(DEFAULT_WALLPAPER_AUTOMATIC)
-val wallpaperAutomatic by wallpaperAutomatic_
-
-private val wallpaperAlternative_ = mutableStateOf(DEFAULT_WALLPAPER_ALTERNATIVE)
-val wallpaperAlternative by wallpaperAlternative_
 
 private val deviceCalendarSettings_ = mutableStateOf(DeviceCalendarSettings())
 internal val deviceCalendarSettings by deviceCalendarSettings_
@@ -616,11 +601,6 @@ fun updateStoredPreference(context: Context) {
         )
 
     dreamNoise_.value = preferences.getBoolean(PREF_DREAM_NOISE, DEFAULT_DREAM_NOISE)
-    wallpaperDark_.value = preferences.getBoolean(PREF_WALLPAPER_DARK, DEFAULT_WALLPAPER_DARK)
-    wallpaperAutomatic_.value =
-        preferences.getBoolean(PREF_WALLPAPER_AUTOMATIC, DEFAULT_WALLPAPER_AUTOMATIC)
-    wallpaperAlternative_.value =
-        preferences.getBoolean(PREF_WALLPAPER_ALTERNATIVE, DEFAULT_WALLPAPER_ALTERNATIVE)
 
     widgetTransparency_.floatValue =
         preferences.getFloat(PREF_WIDGET_TRANSPARENCY, DEFAULT_WIDGET_TRANSPARENCY)

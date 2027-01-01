@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.service
 
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -15,27 +16,19 @@ import android.os.SystemClock
 import android.service.wallpaper.WallpaperService
 import android.view.MotionEvent
 import android.view.SurfaceHolder
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.Color
 import androidx.core.content.getSystemService
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.ServiceLifecycleDispatcher
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import com.byagowi.persiancalendar.global.wallpaperAlternative
-import com.byagowi.persiancalendar.global.wallpaperAutomatic
-import com.byagowi.persiancalendar.global.wallpaperDark
+import com.byagowi.persiancalendar.PREF_WALLPAPER_ALTERNATIVE
+import com.byagowi.persiancalendar.PREF_WALLPAPER_AUTOMATIC
+import com.byagowi.persiancalendar.PREF_WALLPAPER_DARK
 import com.byagowi.persiancalendar.ui.common.PatternDrawable
 import com.byagowi.persiancalendar.ui.utils.dp
 import com.byagowi.persiancalendar.ui.utils.isSystemInDarkTheme
 import com.byagowi.persiancalendar.utils.logException
-import kotlinx.coroutines.launch
+import com.byagowi.persiancalendar.utils.preferences
+import com.byagowi.persiancalendar.utils.readWallpaperPreferences
 import kotlin.time.Duration.Companion.seconds
 
 internal class WallpaperFrames {
@@ -69,55 +62,46 @@ private inline fun SurfaceHolder.drawFrame(crossinline render: (Canvas) -> Unit)
     }.onFailure(logException)
 }
 
-class PersianCalendarWallpaperService : WallpaperService(), LifecycleOwner {
-    private val dispatcher = ServiceLifecycleDispatcher(this)
-
-    private var configurationChangeCounter by mutableIntStateOf(0)
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        ++configurationChangeCounter
-    }
+class PersianCalendarWallpaperService : WallpaperService(), SharedPreferences.OnSharedPreferenceChangeListener {
+    private var patternDrawable: PatternDrawable? = null
+    private var alternative = false
 
     override fun onCreate() {
-        dispatcher.onServicePreSuperOnCreate()
         super.onCreate()
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                snapshotFlow {
-                    Triple(wallpaperDark, wallpaperAutomatic, configurationChangeCounter)
-                }.collect { [wallpaperDark, wallpaperAutomatic, _] ->
-                    val isNightMode = isSystemInDarkTheme(resources.configuration)
-                    val accentColor =
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-                            resources.getColor(
-                                if (isNightMode)
-                                    android.R.color.system_accent1_500
-                                else
-                                    android.R.color.system_accent1_300,
-                                null,
-                            )
-                        else
-                            null
-                    patternDrawable =
-                        PatternDrawable(
-                            preferredTintColor = accentColor?.let { Color(it) },
-                            darkBaseColor = if (wallpaperAutomatic) isNightMode else wallpaperDark,
-                            dp = resources.dp,
-                        )
-                }
-            }
-        }
+        preferences.registerOnSharedPreferenceChangeListener(this)
+        refreshPattern()
     }
 
     override fun onDestroy() {
-        dispatcher.onServicePreSuperOnDestroy()
+        preferences.unregisterOnSharedPreferenceChangeListener(this)
         super.onDestroy()
     }
 
-    private var patternDrawable: PatternDrawable? = null
-    override val lifecycle: Lifecycle get() = dispatcher.lifecycle
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        refreshPattern()
+    }
+
+    override fun onSharedPreferenceChanged(preferences: SharedPreferences, key: String?) {
+        when (key) {
+            null, PREF_WALLPAPER_DARK, PREF_WALLPAPER_AUTOMATIC, PREF_WALLPAPER_ALTERNATIVE -> refreshPattern()
+        }
+    }
+
+    private fun refreshPattern() {
+        val wallpaper = preferences.readWallpaperPreferences()
+        alternative = wallpaper.alternative
+        val night = isSystemInDarkTheme(resources.configuration)
+        val accentColor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val color = if (night) android.R.color.system_accent1_500 else android.R.color.system_accent1_300
+            Color(resources.getColor(color, null))
+        } else null
+        patternDrawable = PatternDrawable(
+            preferredTintColor = accentColor,
+            darkBaseColor = wallpaper.useDarkColors(night),
+            dp = resources.dp,
+        )
+    }
 
     override fun onCreateEngine() =
         object : Engine() {
@@ -131,7 +115,6 @@ class PersianCalendarWallpaperService : WallpaperService(), LifecycleOwner {
             override fun onVisibilityChanged(visible: Boolean) {
                 super.onVisibilityChanged(visible)
                 frames.visible = visible
-                if (visible) dispatcher.onServicePreSuperOnStart()
                 updateRendering()
             }
 
@@ -239,7 +222,7 @@ half4 main(vec2 fragCoord) {
                 val delay = frames.delayMillis(SystemClock.uptimeMillis())
                 time += .05f * direction * (delay / 100f)
                 surfaceHolder.drawFrame { canvas ->
-                    if (wallpaperAlternative && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    if (alternative && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         shader?.setFloatUniform(
                             "iTime",
                             System.currentTimeMillis() % 100_000L / 1000f,

@@ -14,6 +14,9 @@ import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_SWIPE_DOWN_ACTION
 import com.byagowi.persiancalendar.PREF_SWIPE_UP_ACTION
+import com.byagowi.persiancalendar.PREF_WALLPAPER_ALTERNATIVE
+import com.byagowi.persiancalendar.PREF_WALLPAPER_AUTOMATIC
+import com.byagowi.persiancalendar.PREF_WALLPAPER_DARK
 import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
 import com.byagowi.persiancalendar.entities.Calendar
@@ -28,6 +31,7 @@ import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
 import com.byagowi.persiancalendar.ui.calendar.readSwipePreferences
 import com.byagowi.persiancalendar.utils.dynamicIconEnabled
 import com.byagowi.persiancalendar.utils.preferences
+import com.byagowi.persiancalendar.utils.readWallpaperPreferences
 import com.byagowi.persiancalendar.utils.readWeekPreferences
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
@@ -53,6 +57,23 @@ class PreferenceLoadingTest {
 
     @After
     fun restore() = updateStoredPreference(app)
+
+    @Test
+    fun automaticWallpaperFollowsNightModeWithoutLosingTheManualChoice() {
+        val preferences = context.preferences
+        assertEquals(true, preferences.readWallpaperPreferences().useDarkColors(false))
+        preferences.edit {
+            putBoolean(PREF_WALLPAPER_AUTOMATIC, true)
+            putBoolean(PREF_WALLPAPER_DARK, false)
+            putBoolean(PREF_WALLPAPER_ALTERNATIVE, true)
+        }
+        val automatic = preferences.readWallpaperPreferences()
+        assertEquals(true, automatic.useDarkColors(true))
+        assertEquals(false, automatic.useDarkColors(false))
+        assertEquals(true, automatic.alternative)
+        preferences.edit { putBoolean(PREF_WALLPAPER_AUTOMATIC, false) }
+        assertEquals(false, preferences.readWallpaperPreferences().useDarkColors(true))
+    }
 
     @Test
     fun swipeChoicesPreserveNoneAndFallBackIndependently() {
