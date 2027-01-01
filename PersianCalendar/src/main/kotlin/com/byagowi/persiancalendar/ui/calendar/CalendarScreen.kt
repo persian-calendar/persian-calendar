@@ -459,9 +459,9 @@ fun SharedTransitionScope.CalendarScreen(
                         enabledEvents = remember(today, eventsRepository) {
                             eventsRepository.getEnabledEvents(today)
                         },
-                        personalResults = { deviceCalendarEventsCache.rememberDeviceCalendarSearch(it, today).data },
-                    ) { event ->
-                        bringDay(event.searchDate(today, selectedMonthOffset), true, true)
+                        bringEvent = { bringDay(it.searchDate(today, selectedMonthOffset), true, true) },
+                    ) { query ->
+                        deviceCalendarEventsCache.rememberDeviceCalendarSearch(query, today).data
                     } else Toolbar(
                         openNavigationRail = openNavigationRail,
                         swipeUpActions = swipeUpActions,
@@ -920,8 +920,8 @@ private fun Search(
     requestFocus: Boolean,
     closeSearch: () -> Unit,
     enabledEvents: List<CalendarEvent<*>>,
-    personalResults: @Composable (String) -> List<CalendarEvent<*>>,
     bringEvent: (CalendarEvent<*>) -> Unit,
+    personalResults: @Composable (String) -> List<CalendarEvent<*>>,
 ) {
     var alpha by rememberSaveable { mutableFloatStateOf(1f) }
     PredictiveBackHandler { flow ->
