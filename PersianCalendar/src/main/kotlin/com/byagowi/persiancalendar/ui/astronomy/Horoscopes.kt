@@ -14,6 +14,7 @@ import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.kabulCoordinates
 import com.byagowi.persiancalendar.tehranCoordinates
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.touchExplorationEnabled
 import com.byagowi.persiancalendar.utils.dateStringOfOtherCalendars
@@ -30,13 +31,14 @@ fun HoroscopeDialog(
     timeInMillis: Long = System.currentTimeMillis(),
     onDismissRequest: () -> Unit,
 ) {
+    val calendarText = LocalCalendarText.current
     val mainCalendar = LocalCalendars.current.mainCalendar
     val [coordinates, cityName] = LocalContext.current.appSettings.location
     HoroscopeContent(
         Time.fromMillisecondsSince1970(timeInMillis), numeral, language.isArabicScript, coordinates,
         dateLabel =
             buildString {
-                append(Date(timeInMillis).toGregorianCalendar().formatDateAndTime(mainCalendar))
+                append(Date(timeInMillis).toGregorianCalendar().formatDateAndTime(calendarText, mainCalendar))
                 cityName?.let {
                     append(spacedComma)
                     append(it)
@@ -53,6 +55,7 @@ fun YearHoroscopeDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val calendarText = LocalCalendarText.current
     val zone = LocalContext.current.calendarTimeZone
     val context = LocalContext.current
     val mainCalendar = LocalCalendars.current.mainCalendar
@@ -81,7 +84,7 @@ fun YearHoroscopeDialog(
     val location =
         HoroscopeLocation(
             coordinates, cityName,
-            formatDate = { Date(it).toGregorianCalendar(zone).formatDateAndTime(mainCalendar, withWeekDay = true) },
+            formatDate = { Date(it).toGregorianCalendar(zone).formatDateAndTime(calendarText, mainCalendar, withWeekDay = true) },
             otherDates = { context.dateStringOfOtherCalendars(Jdn(Date(it).toGregorianCalendar(zone).toCivilDate()), spacedComma) },
         )
     YearHoroscopeContent(

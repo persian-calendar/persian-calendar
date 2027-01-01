@@ -29,15 +29,15 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.withRotation
 import com.byagowi.persiancalendar.entities.Clock
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.shared.R
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.calendar.DaylightGraph
 import com.byagowi.persiancalendar.ui.calendar.daylightProgress
 import com.byagowi.persiancalendar.ui.calendar.rememberDaylightAnimation
 import com.byagowi.persiancalendar.ui.common.SolarDraw
 import com.byagowi.persiancalendar.ui.theme.appSunViewColors
 import com.byagowi.persiancalendar.ui.utils.dp
+import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.PrayerSettings
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
 import io.github.cosinekitty.astronomy.Time
@@ -65,6 +65,7 @@ data class SunViewColors(
  * MEHDIMYADI
  */
 class SunViewDraw(
+    private val calendarText: CalendarText,
     resources: Resources,
     prayTimes: PrayTimes?,
     colors: SunViewColors,
@@ -85,9 +86,9 @@ class SunViewDraw(
         if (sunset == null || sunrise == null) {
             ""
         } else {
-            resources.getString(R.string.length_of_day) + spacedColon +
+            resources.getString(R.string.length_of_day) + calendarText.spacedColon +
                 run {
-                    dayLength.asRemainingTime(resources, short = true)
+                    dayLength.asRemainingTime(resources, calendarText, short = true)
                 }
         }
 
@@ -102,9 +103,9 @@ class SunViewDraw(
         if (remaining == null) {
             ""
         } else {
-            resources.getString(R.string.remaining_daylight) + spacedColon +
+            resources.getString(R.string.remaining_daylight) + calendarText.spacedColon +
                 run {
-                    remaining?.asRemainingTime(resources, short = true)
+                    remaining?.asRemainingTime(resources, calendarText, short = true)
                 }
         }
 
@@ -112,16 +113,16 @@ class SunViewDraw(
         if (sunset == null || sunrise == null) {
             ""
         } else {
-            resources.getString(R.string.length_of_day) + spacedColon +
+            resources.getString(R.string.length_of_day) + calendarText.spacedColon +
                 run {
-                    dayLength.asRemainingTime(resources)
+                    dayLength.asRemainingTime(resources, calendarText)
                 } +
                 if (remaining == null) {
                     ""
                 } else {
-                    "\n\n" + resources.getString(R.string.remaining_daylight) + spacedColon +
+                    "\n\n" + resources.getString(R.string.remaining_daylight) + calendarText.spacedColon +
                         run {
-                            remaining?.asRemainingTime(resources)
+                            remaining?.asRemainingTime(resources, calendarText)
                         }
                 }
         }
@@ -142,8 +143,8 @@ class SunViewDraw(
     private val dp = resources.dp
     private val fontSize =
         when {
-            language.isArabicScript -> 14f
-            language.isTamil -> 11f
+            calendarText.language.isArabicScript -> 14f
+            calendarText.language.isTamil -> 11f
             else -> 11.5f
         } * dp
     private val sunriseTextPaint =
@@ -204,12 +205,12 @@ class SunViewDraw(
         )
 
         // draw remaining time
-        if (language.isTamil) {
+        if (calendarText.language.isTamil) {
             val [a, b] =
-                dayLengthString.split(spacedColon).takeIf { it.size == 2 }
+                dayLengthString.split(calendarText.spacedColon).takeIf { it.size == 2 }
                     ?: listOf("", "")
             val [c, d] =
-                remainingString.split(spacedColon).takeIf { it.size == 2 }
+                remainingString.split(calendarText.spacedColon).takeIf { it.size == 2 }
                     ?: listOf("", "")
             val lineHeight = belowTextPaint.descent() - belowTextPaint.ascent()
             canvas.drawSideText(isRtl, width, height * .94f - lineHeight / 2, a, c)
@@ -233,6 +234,7 @@ fun SunView(
     typeface: Typeface?,
     modifier: Modifier = Modifier,
 ) {
+    val calendarText = LocalCalendarText.current
     BoxWithConstraints(modifier) {
         val resources = LocalResources.current
         val density = LocalDensity.current
@@ -241,9 +243,10 @@ fun SunView(
         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         val sunView =
             remember(
-                resources, prayTimes, sunViewColors, density, now, typeface, isRtl, width, height,
+                resources, calendarText, prayTimes, sunViewColors, density, now, typeface, isRtl, width, height,
             ) {
                 SunViewDraw(
+                    calendarText = calendarText,
                     resources = resources,
                     prayTimes = prayTimes,
                     colors = sunViewColors,

@@ -9,7 +9,6 @@ import com.byagowi.persiancalendar.AFGHANISTAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.NEPAL_TIMEZONE_ID
 import com.byagowi.persiancalendar.global.iso8601DateFormat
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.listOf12Items
@@ -153,12 +152,12 @@ enum class Language(val code: String, val nativeName: String) {
                 ZH_CN, ZH_TW -> $$"%2$s 年 %1$s"
                 else -> $$"%1$s %2$s"
             }
-    val timeAndDateFormat: String
-        get() =
-            when (this) {
-                JA, ZH_CN, ZH_TW -> $$"%2$s %1$s"
-                else -> $$"%1$s$$spacedComma%2$s"
-            }
+    fun timeAndDateFormat(spacedComma: String): String =
+        when (this) {
+            JA, ZH_CN, ZH_TW -> $$"%2$s %1$s"
+            else -> $$"%1$s$$spacedComma%2$s"
+        }
+
     val clockAmPmOrder: String
         get() =
             when (this) {

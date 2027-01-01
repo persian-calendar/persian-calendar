@@ -35,6 +35,7 @@ import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.equivalent_to
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.common.CalendarsOverview
@@ -149,6 +150,7 @@ private fun TimeZones(
     onResetActionChange: (() -> Unit) -> Unit,
     onResetButtonVisibilityChange: (Boolean) -> Unit,
 ) {
+    val calendarText = LocalCalendarText.current
     val view = LocalView.current
     val zones =
         remember {
@@ -162,10 +164,10 @@ private fun TimeZones(
     TimeZoneConverter(
         zones, TimeZone.getDefault()?.id ?: "UTC", numeral, isLandscape(), pendingConfirms,
         offsetMinutes = { id, millis -> (TimeZone.getTimeZone(id)?.getOffset(millis) ?: 0) / 60_000 },
-        formatDifference = { Clock(it / 60.0).asRemainingTime(LocalResources.current) },
+        formatDifference = { Clock(it / 60.0).asRemainingTime(LocalResources.current, calendarText) },
         formatZone = { id, millis, _ ->
             val zone = TimeZone.getTimeZone(id)
-            (zone?.displayName ?: id) + ": " + Clock(GregorianCalendar(zone).also { it.timeInMillis = millis }).toBasicFormatString()
+            (zone?.displayName ?: id) + ": " + Clock(GregorianCalendar(zone).also { it.timeInMillis = millis }).toBasicFormatString(calendarText.numeral)
         },
         updateActions = { changed, reset, share ->
             onResetButtonVisibilityChange(changed)

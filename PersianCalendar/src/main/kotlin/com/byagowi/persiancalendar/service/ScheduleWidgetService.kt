@@ -34,6 +34,7 @@ import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.ui.calendar.eventTextColor
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
 import com.byagowi.persiancalendar.utils.calendar
+import com.byagowi.persiancalendar.utils.calendarText
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.eventKey
 import com.byagowi.persiancalendar.utils.getEnabledAlarms
@@ -402,7 +403,7 @@ internal fun Context.getNextEnabledTime(enabledAlarms: Set<PrayTime>): NextTime?
                 ?.first
         if (next != null) {
             val title =
-                prayTimesTitles[next].orEmpty() + spacedColon + times[next].toFormattedString()
+                prayTimesTitles[next].orEmpty() + spacedColon + times[next].toFormattedString(calendarText)
             return NextTime(title, next.tint.toArgb())
         }
         date.add(GregorianCalendar.DAY_OF_MONTH, 1)

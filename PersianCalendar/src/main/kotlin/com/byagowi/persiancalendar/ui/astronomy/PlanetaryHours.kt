@@ -7,6 +7,7 @@ import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.spacedComma
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
 import com.byagowi.persiancalendar.utils.formatDate
@@ -22,6 +23,7 @@ fun PlanetaryHoursDialog(
     isToday: Boolean = true,
     onDismissRequest: () -> Unit,
 ) {
+    val calendarText = LocalCalendarText.current
     val mainCalendar = LocalCalendars.current.mainCalendar
     val settings = LocalContext.current.appSettings.prayerSettings
     val cityName = LocalContext.current.appSettings.location.cityName
@@ -40,6 +42,6 @@ fun PlanetaryHoursDialog(
         }
     PlanetaryHoursContent(
         formatDate(day on mainCalendar) + cityName?.let { spacedComma + it }.orEmpty(),
-        rows, { Clock(it).toFormattedString() }, modifier, onDismissRequest = onDismissRequest,
+        rows, { Clock(it).toFormattedString(calendarText) }, modifier, onDismissRequest = onDismissRequest,
     )
 }

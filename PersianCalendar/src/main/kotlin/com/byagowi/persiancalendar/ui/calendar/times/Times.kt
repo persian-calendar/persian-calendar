@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimeGrid
 import com.byagowi.persiancalendar.ui.theme.nextTimeColor
 import com.byagowi.persiancalendar.ui.utils.isLandscape
@@ -23,6 +24,7 @@ fun Times(
     isJafari: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val calendarText = LocalCalendarText.current
     val context = LocalContext.current
     val anyAthanEnabled = remember { getEnabledAlarms(context).isNotEmpty() }
     PrayerTimeGrid(
@@ -33,7 +35,7 @@ fun Times(
         landscape = isLandscape(),
         showAthan = (anyAthanEnabled || isExpanded) && language.isPersian,
         nextColor = nextTimeColor(),
-        format = { Clock(it).toFormattedString() },
+        format = { Clock(it).toFormattedString(calendarText) },
         modifier = modifier,
     )
 }

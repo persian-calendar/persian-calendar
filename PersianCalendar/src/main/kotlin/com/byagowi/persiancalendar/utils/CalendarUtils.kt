@@ -25,7 +25,6 @@ import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.numericalDatePreferred
-import com.byagowi.persiancalendar.global.spacedAndInDates
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.global.spacedOr
 import com.byagowi.persiancalendar.global.yearAwareMonthsNames
@@ -151,14 +150,15 @@ fun Date.toGregorianCalendar(zone: TimeZone = TimeZone.getDefault()): GregorianC
     GregorianCalendar(zone).also { it.time = this }
 
 fun GregorianCalendar.formatDateAndTime(
+    calendarText: CalendarText,
     mainCalendar: Calendar,
     withWeekDay: Boolean = false,
     withSeconds: Boolean = false,
 ): String {
     val jdn = Jdn(this.toCivilDate())
     val weekDayName = if (withWeekDay) jdn.weekDay.title + spacedComma else ""
-    return language.timeAndDateFormat.format(
-        Clock(this).toFormattedString(withSeconds = withSeconds),
+    return calendarText.language.timeAndDateFormat(calendarText.spacedComma).format(
+        Clock(this).toFormattedString(calendarText, withSeconds = withSeconds),
         weekDayName + formatDate(jdn on mainCalendar, forceNonNumerical = true),
     )
 }
@@ -422,7 +422,7 @@ fun Context.calculateDaysDifference(
             else
                 listOf(
                     R.plurals.years to years, R.plurals.months to months, R.plurals.days to daysOfMonth,
-                ).filter { [_, n] -> n != 0 }.joinToString(spacedAndInDates) { [@PluralsRes pluralId, n] ->
+                ).filter { [_, n] -> n != 0 }.joinToString(calendarText.spacedAndInDates) { [@PluralsRes pluralId, n] ->
                     resources.getQuantityString(pluralId, n, numeral.format(n))
                 },
             if (weeks == 0)

@@ -75,6 +75,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.show_device_calend
 import com.byagowi.persiancalendar.shared.generated.resources.spring_equinox
 import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.astronomy.YearHoroscopeDialog
@@ -453,6 +454,7 @@ fun readEventsWithEquinox(
     jdn: Jdn,
     deviceEvents: DeviceCalendarEventsStore,
 ): List<CalendarEvent<*>> {
+    val calendarText = LocalCalendarText.current
     val zone = LocalContext.current.calendarTimeZone
     val astronomy = LocalContext.current.appSettings.astronomy
     val mainCalendar = LocalCalendars.current.mainCalendar
@@ -486,7 +488,7 @@ fun readEventsWithEquinox(
                     }
                 } + "\n" +
                     Date(equinoxTime).toGregorianCalendar(zone).formatDateAndTime(
-                        mainCalendar,
+                        calendarText, mainCalendar,
                         withWeekDay = true,
                         withSeconds = true,
                     )

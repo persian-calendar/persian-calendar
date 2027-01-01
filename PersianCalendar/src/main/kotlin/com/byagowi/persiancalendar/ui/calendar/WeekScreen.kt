@@ -249,7 +249,7 @@ fun DaysView(
             lruCache(
                 1024,
                 create = { minutes: Int ->
-                    Clock(minutes / 60.0).toBasicFormatString()
+                    Clock(minutes / 60.0).toBasicFormatString(numeral)
                 },
             )
         }

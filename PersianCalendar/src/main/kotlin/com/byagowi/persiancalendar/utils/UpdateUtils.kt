@@ -103,7 +103,6 @@ import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.alternativePersianMonthsInAzeri
-import com.byagowi.persiancalendar.global.clockIn24
 import com.byagowi.persiancalendar.global.easternGregorianArabicMonths
 import com.byagowi.persiancalendar.global.englishGregorianPersianMonths
 import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
@@ -362,7 +361,7 @@ fun getOwghat(
             buildString {
                 append(context.getString(it.prayer.stringResId))
                 append(": ")
-                append(it.time.toFormattedString())
+                append(it.time.toFormattedString(context.calendarText))
                 if (OWGHAT_LOCATION_KEY in widgets.contents) {
                     context.appSettings.location.cityName?.also { append(" ($it)") }
                 }
@@ -615,6 +614,7 @@ fun createSunViewRemoteViews(
     val height = size?.height?.roundToPx(context.resources) ?: 250
     val sunView =
         SunViewDraw(
+            calendarText = context.calendarText,
             resources = context.resources,
             prayTimes = prayTimes,
             colors = colors,
@@ -1305,7 +1305,7 @@ fun createMapRemoteViews(context: Context, size: DpSize?, now: Long): RemoteView
     val bitmap =
         mapWidgetCache?.get() ?: createBitmap(mapSize * 2, mapSize)
             .applyCanvas {
-                val mapDraw = MapDraw(context.appSettings.calendars.mainCalendar, context.resources, 4, Color.TRANSPARENT, foregroundColor)
+                val mapDraw = MapDraw(context.calendarText, context.appSettings.calendars.mainCalendar, context.resources, 4, Color.TRANSPARENT, foregroundColor)
                 mapDraw.updateMap(now, MapType.DAY_NIGHT)
                 withClip(createRoundPath(mapSize * 2, mapSize, roundPixelSize)) {
                     mapDraw.markersScale = .75f
@@ -1435,7 +1435,7 @@ fun create4x1RemoteViews(
             },
         )
     remoteViews.setupTamilTimeSlot(widgets, clock, R.id.time_header_4x1)
-    if (widgets.clock) remoteViews.configureClock(context.appSettings.forceIranTime, R.id.textPlaceholder1_4x1)
+    if (widgets.clock) remoteViews.configureClock(context, R.id.textPlaceholder1_4x1)
     remoteViews.setRoundBackground(widgets, context.resources, R.id.widget_layout4x1_background, size)
     remoteViews.setDirection(R.id.widget_layout4x1, context.resources)
     remoteViews.setupForegroundTextColors(
@@ -1511,7 +1511,7 @@ fun create2x2RemoteViews(
     remoteViews.setTextViewTextSizeSp(R.id.time_2x2, 34 * scale)
     if (widgets.clock) {
         remoteViews.setTextViewTextSizeSp(R.id.time_header_2x2, 22 * scale)
-        remoteViews.configureClock(context.appSettings.forceIranTime, R.id.time_2x2)
+        remoteViews.configureClock(context, R.id.time_2x2)
     }
     remoteViews.setRoundBackground(widgets, context.resources, R.id.widget_layout2x2_background, size)
     remoteViews.setDirection(R.id.widget_layout2x2, context.resources)
@@ -1619,7 +1619,7 @@ fun create4x2RemoteViews(
     remoteViews.setTextViewTextSizeSp(R.id.textPlaceholder4times_5_4x2, 14 * scale)
     remoteViews.setTextViewTextSizeSp(R.id.event_4x2, 13 * scale)
 
-    if (widgets.clock) remoteViews.configureClock(context.appSettings.forceIranTime, R.id.textPlaceholder0_4x2)
+    if (widgets.clock) remoteViews.configureClock(context, R.id.textPlaceholder0_4x2)
     remoteViews.setRoundBackground(widgets, context.resources, R.id.widget_layout4x2_background, size)
     remoteViews.setDirection(R.id.widget_layout4x2, context.resources)
 
@@ -1663,7 +1663,7 @@ fun create4x2RemoteViews(
                 viewId,
                 buildString {
                     appendLine(prayTime.widgetTitle(context))
-                    append(timeClock.toFormattedString(printAmPm = false))
+                    append(timeClock.toFormattedString(context.calendarText, printAmPm = false))
                 },
             )
             remoteViews.setupForegroundTextColors(widgets, viewId)
@@ -1690,7 +1690,7 @@ fun create4x2RemoteViews(
                 R.id.textPlaceholder2_4x2,
                 context.getString(
                     com.byagowi.persiancalendar.shared.R.string.n_till,
-                    difference.asRemainingTime(context.resources, short = language.isTamil),
+                    difference.asRemainingTime(context.resources, context.calendarText, short = language.isTamil),
                     context.getString(next.prayer.stringResId),
                 ),
             )
@@ -2134,7 +2134,7 @@ private data class NotificationData(
                                         )
                                         it.setTextViewText(
                                             timeViewId,
-                                            prayTimes[prayTime].toFormattedString(printAmPm = false),
+                                            prayTimes[prayTime].toFormattedString(context.calendarText, printAmPm = false),
                                         )
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                             val alpha = if (prayTime == nextPrayTime) 1f else .6f
@@ -2199,9 +2199,9 @@ fun RemoteViews.setDirection(@IdRes viewId: Int, resources: Resources) {
     setViewLayoutDirection(viewId, direction)
 }
 
-private fun RemoteViews.configureClock(forceIranTime: Boolean, @IdRes viewId: Int) {
-    if (forceIranTime) setTextClockTimeZone(viewId, IRAN_TIMEZONE_ID)
-    val clockFormat = if (clockIn24) "kk:mm" else "h:mm"
+private fun RemoteViews.configureClock(context: Context, @IdRes viewId: Int) {
+    if (context.appSettings.forceIranTime) setTextClockTimeZone(viewId, IRAN_TIMEZONE_ID)
+    val clockFormat = if (context.calendarText.clockIn24) "kk:mm" else "h:mm"
     setTextClockFormat12Hour(viewId, clockFormat)
     setTextClockFormat24Hour(viewId, clockFormat)
 }

@@ -28,6 +28,7 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.brightness4Icon
 import com.byagowi.persiancalendar.ui.icons.material.filled.brightness7Icon
 import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
+import com.byagowi.persiancalendar.utils.calendarText
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.getAthanUri
 import com.byagowi.persiancalendar.utils.logException
@@ -128,7 +129,7 @@ fun startAthanNotification(context: Context, prayTime: PrayTime) {
     val isJafari = settings.method.isJafari
     val subtitle =
         prayTime.upcomingTimes(isJafari).joinToString(" - ") {
-            "${context.getString(it.stringResId)}: ${prayTimes?.get(it)?.toFormattedString().orEmpty()}"
+            "${context.getString(it.stringResId)}: ${prayTimes?.get(it)?.toFormattedString(context.calendarText).orEmpty()}"
         }
 
     val notificationBuilder = NotificationCompat.Builder(context, notificationChannelId)

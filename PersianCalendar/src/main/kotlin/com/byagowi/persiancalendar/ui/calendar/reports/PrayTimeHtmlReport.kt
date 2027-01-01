@@ -57,7 +57,7 @@ fun MonthPrayerTimes(date: AbstractDate, close: () -> Unit, select: (Jdn) -> Uni
         MonthlyPrayerReport(
             mainCalendar, date, settings.method.isJafari, numeral,
             calculate = { location.calculatePrayTimes(settings, it.toGregorianCalendar()) },
-            format = { Clock(it).toBasicFormatString() },
+            format = { Clock(it).toBasicFormatString(numeral) },
         )
     val title =
         listOfNotNull(

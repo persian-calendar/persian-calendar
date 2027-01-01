@@ -2,6 +2,9 @@ package com.byagowi.persiancalendar
 
 import androidx.collection.IntIntPair
 import com.byagowi.persiancalendar.entities.Clock
+import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.Numeral
+import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
 import io.github.persiancalendar.praytimes.AsrMethod
 import io.github.persiancalendar.praytimes.CalculationMethod
@@ -14,8 +17,17 @@ import kotlin.test.assertEquals
 
 class PrayTimeTests {
     @Test
+    fun clockFormattingUsesTheSuppliedLanguageAndHourCycle() {
+        val text = CalendarText(Language.EN_US, Numeral.ARABIC, clockIn24 = false, am = "AM", pm = "PM")
+        assertEquals("12:00 AM", Clock.zero.toFormattedString(text))
+        assertEquals("12:00 PM", Clock(12.0).toFormattedString(text))
+        assertEquals("PM 1:30", Clock(13.5).toFormattedString(text.copy(language = Language.ZH_CN)))
+        assertEquals("13:30", Clock(13.5).toFormattedString(text.copy(clockIn24 = true)))
+    }
+
+    @Test
     fun unavailableSunrise() {
-        assertEquals(EN_DASH, Clock(Double.NaN).toFormattedString())
+        assertEquals(EN_DASH, Clock(Double.NaN).toFormattedString(CalendarText()))
     }
 
     @Test

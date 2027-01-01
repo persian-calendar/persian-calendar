@@ -29,7 +29,6 @@ import com.byagowi.persiancalendar.PREF_WIDGET_IN_24
 import com.byagowi.persiancalendar.PREF_WIDGET_TRANSPARENCY
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
-import com.byagowi.persiancalendar.global.clockIn24
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numericalDatePreferred
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -57,6 +56,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.widget_customizati
 import com.byagowi.persiancalendar.shared.generated.resources.widget_prefer_device_colors
 import com.byagowi.persiancalendar.shared.generated.resources.widget_text_color
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.settings.SettingsColor
 import com.byagowi.persiancalendar.ui.settings.SettingsMultiSelect
@@ -87,7 +87,7 @@ fun WidgetSettings(modifier: Modifier = Modifier) {
         )
         SettingsSwitch(
             key = PREF_WIDGET_IN_24,
-            value = clockIn24,
+            value = LocalCalendarText.current.clockIn24,
             title = stringResource(Res.string.clock_in_24),
             summary = stringResource(Res.string.showing_clock_in_24),
         )

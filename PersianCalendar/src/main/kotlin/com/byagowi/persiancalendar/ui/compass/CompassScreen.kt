@@ -146,7 +146,7 @@ fun SharedTransitionScope.CompassScreen(
 
     CompassPage(
         path = path,
-        title = if (isSliderShown) Clock(time).toBasicFormatString() else stringResource(Res.string.compass),
+        title = if (isSliderShown) Clock(time).toBasicFormatString(numeral) else stringResource(Res.string.compass),
         subtitle =
             cityName ?: coordinates?.run {
                 formatCoordinateISO6709(latitude, longitude, elevation.takeIf { it != 0.0 })

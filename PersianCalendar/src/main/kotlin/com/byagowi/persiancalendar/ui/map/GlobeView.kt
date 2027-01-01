@@ -29,6 +29,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.generated.globeFragmentShader
 import com.byagowi.persiancalendar.ui.utils.isLight
+import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.logException
 
 /** Takes ownership of [bitmap]; the caller must not recycle or mutate it after handing it over. */
@@ -146,7 +147,7 @@ internal fun GlobeViewPreview() {
     val globeTextureSize = 2048
     val bitmap = createBitmap(globeTextureSize, globeTextureSize)
     val resources = LocalResources.current
-    val mapDraw = remember(resources) { MapDraw(Calendar.SHAMSI, resources) }
+    val mapDraw = remember(resources) { MapDraw(CalendarText(), Calendar.SHAMSI, resources) }
     bitmap.applyCanvas {
         val scale = globeTextureSize / 2f / mapDraw.mapHeight
         withScale(x = scale, y = scale * 2) {

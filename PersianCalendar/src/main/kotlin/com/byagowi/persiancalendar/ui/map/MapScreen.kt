@@ -31,6 +31,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.ui.FixStatusBarIconsColor
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.booleanPreference
 import com.byagowi.persiancalendar.ui.common.DatePickerDialog
@@ -57,11 +58,12 @@ fun SharedTransitionScope.MapScreen(
     today: Jdn,
     modifier: Modifier = Modifier,
 ) {
+    val calendarText = LocalCalendarText.current
     val zone = LocalContext.current.calendarTimeZone
     val mainCalendar = LocalCalendars.current.mainCalendar
     val coordinates = LocalContext.current.appSettings.location.coordinates
     val resources = LocalResources.current
-    var mapDraw by remember(resources, mainCalendar) { mutableStateOf(MapDraw(mainCalendar, resources)) }
+    var mapDraw by remember(resources, calendarText, mainCalendar) { mutableStateOf(MapDraw(calendarText, mainCalendar, resources)) }
 
     var saveCoordinates by rememberSaveable { mutableStateOf(fromSettings) }
     MapScreenContent(
@@ -93,14 +95,14 @@ fun SharedTransitionScope.MapScreen(
         sheetAppearance = { FixStatusBarIconsColor() },
     ) { frame, tap, closeGlobe ->
         val [millis, mapType, showGlobeView, displayGrid, markedCoordinates, displayLocation, directPathDestination] = frame
-        LaunchedEffect(resources, millis, mapType, language, mainCalendar) {
+        LaunchedEffect(resources, millis, mapType, calendarText, mainCalendar) {
             val requestedTime = millis
             val requestedType = mapType
             // The displayed renderer stays untouched until a complete replacement is ready.
             // withContext also prevents a canceled request from publishing a stale result.
             mapDraw =
                 withContext(Dispatchers.Default) {
-                    MapDraw(mainCalendar, resources).apply { updateMapAsync(requestedTime, requestedType) }
+                    MapDraw(calendarText, mainCalendar, resources).apply { updateMapAsync(requestedTime, requestedType) }
                 }
         }
 

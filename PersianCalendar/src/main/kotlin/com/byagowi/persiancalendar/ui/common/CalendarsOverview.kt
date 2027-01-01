@@ -50,6 +50,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio_co
 import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio_sign
 import com.byagowi.persiancalendar.shared.generated.resources.moon_leaves_scorpio
 import com.byagowi.persiancalendar.shared.generated.resources.solar_zodiac
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.astronomy.LunarAge
 import com.byagowi.persiancalendar.ui.astronomy.Tithi
@@ -90,6 +91,7 @@ fun SharedTransitionScope.CalendarsOverview(
     val astronomy = LocalContext.current.appSettings.astronomy
     val weekPreferences = LocalWeekPreferences.current
     val isTalkBackEnabled = touchExplorationEnabled()
+    val calendarText = LocalCalendarText.current
     val context = LocalContext.current
     val isToday = today == jdn
     val clipboard = LocalClipboard.current
@@ -173,7 +175,7 @@ fun SharedTransitionScope.CalendarsOverview(
                             }
                         runCatching {
                             searchMoonAgeTime(jdn, targetDegrees)?.let {
-                                spacedColon + it.toFormattedString()
+                                spacedColon + it.toFormattedString(calendarText)
                             }
                         }.onFailure(logException).getOrNull().orEmpty()
                     }
@@ -203,14 +205,14 @@ fun SharedTransitionScope.CalendarsOverview(
                     is MoonInScorpioState.Start -> {
                         stringResource(
                             Res.string.moon_enters_scorpio,
-                            moonInScorpioState.clock.toFormattedString(),
+                            moonInScorpioState.clock.toFormattedString(calendarText),
                         )
                     }
 
                     is MoonInScorpioState.End -> {
                         stringResource(
                             Res.string.moon_leaves_scorpio,
-                            moonInScorpioState.clock.toFormattedString(),
+                            moonInScorpioState.clock.toFormattedString(calendarText),
                         )
                     }
 

@@ -21,6 +21,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.kilometer
 import com.byagowi.persiancalendar.ui.common.SolarDraw
 import com.byagowi.persiancalendar.ui.utils.getDrawableOrFallback
+import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.formatDate
 import com.byagowi.persiancalendar.utils.formatDateAndTime
 import com.byagowi.persiancalendar.utils.toCivilDate
@@ -32,6 +33,7 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color as ComposeColor
 
 class MapDraw(
+    private val calendarText: CalendarText,
     private val mainCalendar: Calendar,
     resources: Resources,
     private val scaleDegree: Int = 1,
@@ -87,7 +89,7 @@ class MapDraw(
             when {
                 layer.image == null -> ""
                 mapType.isCrescentVisibility -> formatDate(Jdn(calendar.toCivilDate()) on mainCalendar, forceNonNumerical = true)
-                else -> calendar.formatDateAndTime(mainCalendar)
+                else -> calendar.formatDateAndTime(calendarText, mainCalendar)
             }
     }
 

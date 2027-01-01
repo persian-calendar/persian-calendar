@@ -20,13 +20,13 @@ import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
-import com.byagowi.persiancalendar.global.clockIn24
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.today
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.common.DatePickerDialog
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
@@ -61,6 +61,7 @@ fun SharedTransitionScope.AstronomyScreen(
     noBackStackAction: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val calendarText = LocalCalendarText.current
     val zone = LocalContext.current.calendarTimeZone
     val mainCalendar = LocalCalendars.current.mainCalendar
     val coordinates = LocalContext.current.appSettings.location.coordinates
@@ -128,7 +129,7 @@ fun SharedTransitionScope.AstronomyScreen(
         },
         resetTime = System::currentTimeMillis,
         shiftDays = { timeInMillis.longValue.shiftCalendarDays(it, zone) },
-        label = Date(timeInMillis.longValue).toGregorianCalendar(zone).formatDateAndTime(mainCalendar),
+        label = Date(timeInMillis.longValue).toGregorianCalendar(zone).formatDateAndTime(calendarText, mainCalendar),
         surface = { surfaceModifier, content -> ScreenSurface(surfaceModifier) { content() } },
         details = { Header(astronomyState, jdn, mode, isTropical, timeInMillis, it) },
         modifier = modifier,
@@ -160,6 +161,7 @@ private fun Header(
     timeInMillis: MutableLongState,
     modifier: Modifier = Modifier,
 ) {
+    val calendarText = LocalCalendarText.current
     val zone = LocalContext.current.calendarTimeZone
     val mainCalendar = LocalCalendars.current.mainCalendar
     val coordinates = LocalContext.current.appSettings.location.coordinates
@@ -179,9 +181,9 @@ private fun Header(
     val coroutineScope = rememberCoroutineScope()
     val persianYear = jdn.toPersianDate().year
     val equinoxes =
-        remember(persianYear, language, numeral, mainCalendar, clockIn24, zone) {
+        remember(persianYear, calendarText, mainCalendar, zone) {
             seasonInstants(persianYear).map { time ->
-                time to Date(time).toGregorianCalendar(zone).formatDateAndTime(mainCalendar, withSeconds = true)
+                time to Date(time).toGregorianCalendar(zone).formatDateAndTime(calendarText, mainCalendar, withSeconds = true)
             }
         }
     AstronomyDetails(
@@ -189,7 +191,7 @@ private fun Header(
         mode = mode,
         isTropical = isTropical,
         eclipses = headerCache[jdn] ?: null.debugAssertNotNull ?: emptyList(),
-        formatEclipse = { Date(it).toGregorianCalendar(zone).formatDateAndTime(mainCalendar) },
+        formatEclipse = { Date(it).toGregorianCalendar(zone).formatDateAndTime(calendarText, mainCalendar) },
         yearName =
             generateYearName(
                 jdn = jdn,

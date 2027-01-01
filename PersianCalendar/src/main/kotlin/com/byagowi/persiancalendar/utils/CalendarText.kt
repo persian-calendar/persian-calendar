@@ -1,0 +1,33 @@
+package com.byagowi.persiancalendar.utils
+
+import android.content.Context
+import android.content.res.Resources
+import com.byagowi.persiancalendar.DEFAULT_AM
+import com.byagowi.persiancalendar.DEFAULT_PM
+import com.byagowi.persiancalendar.DEFAULT_WIDGET_IN_24
+import com.byagowi.persiancalendar.MainApplication
+import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.Numeral
+import com.byagowi.persiancalendar.shared.R
+
+data class CalendarText(
+    val language: Language = Language.FA,
+    val numeral: Numeral = Numeral.PERSIAN,
+    val clockIn24: Boolean = DEFAULT_WIDGET_IN_24,
+    val am: String = DEFAULT_AM,
+    val pm: String = DEFAULT_PM,
+    val spacedAndInDates: String = " و ",
+    val spacedColon: String = ": ",
+    val spacedComma: String = "، ",
+) {
+    internal fun localized(resources: Resources) = copy(
+        // Widget resources can temporarily reflect the system locale.
+        am = if (language.isPersianOrDari) DEFAULT_AM else resources.getString(R.string.am),
+        pm = if (language.isPersianOrDari) DEFAULT_PM else resources.getString(R.string.pm),
+        spacedAndInDates = if (language.languagePrefersHalfSpaceAndInDates) " " else resources.getString(R.string.spaced_and),
+        spacedColon = resources.getString(R.string.spaced_colon),
+        spacedComma = resources.getString(R.string.spaced_comma),
+    )
+}
+
+internal val Context.calendarText get() = (applicationContext as? MainApplication)?.settings?.calendarText ?: CalendarText()

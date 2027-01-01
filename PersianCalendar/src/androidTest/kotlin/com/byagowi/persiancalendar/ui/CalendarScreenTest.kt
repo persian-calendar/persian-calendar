@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -44,6 +45,7 @@ import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenu
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuGroup
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
+import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.dismissAlarmPrompt
 import com.byagowi.persiancalendar.utils.isAlarmPromptDismissed
 import com.byagowi.persiancalendar.utils.saveSecondaryCalendar
@@ -59,6 +61,22 @@ class CalendarScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
     private val today = Jdn.today()
+
+    @Test
+    fun calendarTextOverrideFollowsChanges() {
+        val text = mutableStateOf(CalendarText(clockIn24 = false))
+        var observed: Boolean? = null
+        composeTestRule.setContent {
+            CompositionLocalProvider(LocalCalendarText provides text.value) {
+                observed = LocalCalendarText.current.clockIn24
+            }
+        }
+        composeTestRule.runOnIdle {
+            assertEquals(false, observed)
+            text.value = text.value.copy(clockIn24 = true)
+        }
+        composeTestRule.runOnIdle { assertEquals(true, observed) }
+    }
 
     @Test
     fun timesSetupRequiresAnUndismissedPromptAndNoExplicitLanguage() {

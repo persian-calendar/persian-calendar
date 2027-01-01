@@ -5,7 +5,6 @@ import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
-import com.byagowi.persiancalendar.DEFAULT_AM
 import com.byagowi.persiancalendar.DEFAULT_AZERI_ALTERNATIVE_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_EASTERN_GREGORIAN_ARABIC_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS
@@ -14,7 +13,6 @@ import com.byagowi.persiancalendar.DEFAULT_HOLIDAY
 import com.byagowi.persiancalendar.DEFAULT_IRAN_TIME
 import com.byagowi.persiancalendar.DEFAULT_ISO8601_DATE_FORMAT
 import com.byagowi.persiancalendar.DEFAULT_NUMERICAL_DATE_PREFERRED
-import com.byagowi.persiancalendar.DEFAULT_PM
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_IN_24
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
@@ -89,9 +87,6 @@ val weekDaysTitlesInitials by weekDaysTitlesInitials_
 private val numeral_ = mutableStateOf(Numeral.PERSIAN)
 val numeral by numeral_
 
-private val clockIn24_ = mutableStateOf(DEFAULT_WIDGET_IN_24)
-val clockIn24 by clockIn24_
-
 private val language_ = mutableStateOf(Language.FA)
 val language by language_
 
@@ -113,12 +108,6 @@ val englishWeekDaysInIranEnglish by englishWeekDaysInIranEnglish_
 private val iso8601DateFormat_ = mutableStateOf(DEFAULT_ISO8601_DATE_FORMAT)
 val iso8601DateFormat by iso8601DateFormat_
 
-private val amString_ = mutableStateOf(DEFAULT_AM)
-val amString by amString_
-private val pmString_ = mutableStateOf(DEFAULT_PM)
-val pmString by pmString_
-private val spacedAndInDates_ = mutableStateOf(" و ")
-val spacedAndInDates by spacedAndInDates_
 private val spacedOr_ = mutableStateOf(" یا ")
 val spacedOr by spacedOr_
 private val spacedColon_ = mutableStateOf(": ")
@@ -225,19 +214,7 @@ fun loadLanguageResources(context: Context) {
                 },
             )
         }
-    when {
-        // This is mostly pointless except we want to make sure even on broken language resources state
-        // which might happen in widgets updates we don't have wrong values for these important two
-        language.isPersianOrDari -> {
-            amString_.value = DEFAULT_AM
-            pmString_.value = DEFAULT_PM
-        }
-
-        else -> {
-            amString_.value = resources.getString(R.string.am)
-            pmString_.value = resources.getString(R.string.pm)
-        }
-    }
+    context.appSettings.calendarText = context.appSettings.calendarText.localized(resources)
     holidayString_.value =
         when {
             language.isPersian -> DEFAULT_HOLIDAY
@@ -247,11 +224,6 @@ fun loadLanguageResources(context: Context) {
     nothingScheduledString_.value = resources.getString(R.string.nothing_scheduled)
     prayTimesTitles_.value = PrayTime.entries.associateWith { resources.getString(it.stringResId) }
     spacedOr_.value = resources.getString(R.string.spaced_or)
-    spacedAndInDates_.value =
-        if (language.languagePrefersHalfSpaceAndInDates)
-            " "
-        else
-            resources.getString(R.string.spaced_and)
     spacedColon_.value = resources.getString(R.string.spaced_colon)
     spacedComma_.value = resources.getString(R.string.spaced_comma)
 }
@@ -296,7 +268,11 @@ fun updateStoredPreference(context: Context) {
             Numeral.ARABIC
         }
 
-    clockIn24_.value = preferences.getBoolean(PREF_WIDGET_IN_24, DEFAULT_WIDGET_IN_24)
+    context.appSettings.calendarText = context.appSettings.calendarText.copy(
+        language = language,
+        numeral = numeral,
+        clockIn24 = preferences.getBoolean(PREF_WIDGET_IN_24, DEFAULT_WIDGET_IN_24),
+    )
     context.appSettings.forceIranTime = language.showIranTimeOption &&
         preferences.getBoolean(
             PREF_IRAN_TIME, DEFAULT_IRAN_TIME,
