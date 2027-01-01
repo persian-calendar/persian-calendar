@@ -28,13 +28,12 @@ import com.byagowi.persiancalendar.PREF_DISMISSED_TIMES
 import com.byagowi.persiancalendar.PREF_EXACT_ALARM_IGNORED_COUNT
 import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.mainCalendar
-import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.ui.calendar.CalendarDetailPager
 import com.byagowi.persiancalendar.ui.calendar.CalendarScreen
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
@@ -109,6 +108,9 @@ class CalendarScreenTest {
 
     @Test
     fun monthDayReturnsToCalendar() {
+    val calendarSettings = ApplicationProvider.getApplicationContext<Context>().appSettings.calendars
+    val mainCalendar = calendarSettings.mainCalendar
+    val mainCalendarNumeral = calendarSettings.mainCalendarNumeral
         val start = Jdn(mainCalendar.getMonthStartFromMonthsDistance(today, 0))
         var selected: Jdn? = null
         var closed = false

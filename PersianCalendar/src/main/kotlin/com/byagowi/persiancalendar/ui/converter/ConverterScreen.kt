@@ -28,7 +28,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
@@ -36,6 +35,7 @@ import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.equivalent_to
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.common.CalendarsOverview
 import com.byagowi.persiancalendar.ui.common.DatePicker
@@ -197,6 +197,8 @@ private fun SharedTransitionScope.ConverterAndDistance(
     today: Jdn,
     modifier: Modifier = Modifier,
 ) {
+    val calendarsList = enabledCalendarsWithDefault
+    val mainCalendar = LocalCalendars.current.mainCalendar
     val isGradient = LocalAppearance.current.isGradient
     var calendar by rememberSaveable { mutableStateOf(mainCalendar) }
     var selectedDate by rememberSaveable { mutableStateOf(today) }
@@ -228,7 +230,6 @@ private fun SharedTransitionScope.ConverterAndDistance(
         }
         onShareActionChange { shareFacilitator ->
             if (screenMode == ConverterScreenMode.CONVERTER) {
-                val calendarsList = enabledCalendarsWithDefault
                 val otherCalendars = calendarsList - calendar
                 shareFacilitator.shareText(
                     text =
@@ -260,7 +261,6 @@ private fun SharedTransitionScope.ConverterAndDistance(
         }
     }
 
-    val calendarsList = enabledCalendarsWithDefault
     if (calendar !in calendarsList) calendar = mainCalendar
     val view = LocalView.current
     DateConversion(

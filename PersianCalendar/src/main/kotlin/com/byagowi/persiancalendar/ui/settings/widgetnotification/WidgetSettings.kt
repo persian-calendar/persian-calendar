@@ -32,7 +32,6 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.global.clockIn24
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numericalDatePreferred
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.center_align_widgets
@@ -59,6 +58,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.widget_customizati
 import com.byagowi.persiancalendar.shared.generated.resources.widget_prefer_device_colors
 import com.byagowi.persiancalendar.shared.generated.resources.widget_text_color
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.settings.SettingsColor
 import com.byagowi.persiancalendar.ui.settings.SettingsMultiSelect
 import com.byagowi.persiancalendar.ui.settings.SettingsSlider
@@ -70,6 +70,7 @@ import java.util.TimeZone
 // Consider that it is used both in MainActivity and WidgetConfigurationActivity
 @Composable
 fun WidgetSettings(modifier: Modifier = Modifier) {
+    val mainCalendar = LocalCalendars.current.mainCalendar
     val widgets = LocalContext.current.appSettings.widgets
     Column(modifier) {
         WidgetColoringSettings()

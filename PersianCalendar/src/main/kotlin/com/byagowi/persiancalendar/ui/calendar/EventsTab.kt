@@ -60,7 +60,6 @@ import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -74,6 +73,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.show_device_calend
 import com.byagowi.persiancalendar.shared.generated.resources.spring_equinox
 import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.astronomy.YearHoroscopeDialog
 import com.byagowi.persiancalendar.ui.common.RollingDigit
@@ -450,6 +450,7 @@ fun readEventsWithEquinox(
     jdn: Jdn,
     deviceEvents: DeviceCalendarEventsStore,
 ): List<CalendarEvent<*>> {
+    val mainCalendar = LocalCalendars.current.mainCalendar
     val events = eventsRepository.getEvents(jdn, deviceEvents)
     return if (mainCalendar == Calendar.SHAMSI || isAstronomicalExtraFeaturesEnabled) {
         val resources = LocalResources.current
@@ -480,6 +481,7 @@ fun readEventsWithEquinox(
                     }
                 } + "\n" +
                     Date(equinoxTime).toGregorianCalendar().formatDateAndTime(
+                        mainCalendar,
                         withWeekDay = true,
                         withSeconds = true,
                     )

@@ -6,8 +6,7 @@ import androidx.compose.ui.unit.DpSize
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.mainCalendar
-import com.byagowi.persiancalendar.global.secondaryCalendar
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
 import com.byagowi.persiancalendar.utils.AddEventData
 
@@ -26,6 +25,9 @@ fun CalendarPager(
     navigateToWeek: (Jdn) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val calendarSettings = LocalCalendars.current
+    val mainCalendar = calendarSettings.mainCalendar
+    val secondaryCalendar = calendarSettings.secondaryCalendar
     val daysTable =
         daysTable(
             eventsRepository = eventsRepository,

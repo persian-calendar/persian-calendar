@@ -26,11 +26,9 @@ import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.nothingScheduledString
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.prayTimesTitles
-import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
@@ -134,6 +132,9 @@ internal class ScheduleRows(
 
     private val items: List<Any> =
         run {
+            val calendarSettings = context.appSettings.calendars
+            val mainCalendar = calendarSettings.mainCalendar
+            val secondaryCalendar = calendarSettings.secondaryCalendar
             val nextPrayer = context.getNextEnabledTime(getEnabledAlarms(context))
             val days = (today..<today + 14).toList()
             val dates = days.map { it on mainCalendar }

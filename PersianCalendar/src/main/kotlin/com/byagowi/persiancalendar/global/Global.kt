@@ -2,7 +2,6 @@ package com.byagowi.persiancalendar.global
 
 import android.content.Context
 import androidx.annotation.VisibleForTesting
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
@@ -17,7 +16,6 @@ import com.byagowi.persiancalendar.DEFAULT_IRAN_TIME
 import com.byagowi.persiancalendar.DEFAULT_ISO8601_DATE_FORMAT
 import com.byagowi.persiancalendar.DEFAULT_NUMERICAL_DATE_PREFERRED
 import com.byagowi.persiancalendar.DEFAULT_PM
-import com.byagowi.persiancalendar.DEFAULT_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.DEFAULT_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_IN_24
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
@@ -29,10 +27,7 @@ import com.byagowi.persiancalendar.PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH
 import com.byagowi.persiancalendar.PREF_IRAN_TIME
 import com.byagowi.persiancalendar.PREF_ISO8601_DATE_FORMAT
-import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_NUMERICAL_DATE_PREFERRED
-import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
-import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_SETTING
 import com.byagowi.persiancalendar.PREF_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.PREF_WIDGET_IN_24
@@ -43,25 +38,22 @@ import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.eventsRepository
-import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.utils.DeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.ShiftWorkSettings
 import com.byagowi.persiancalendar.utils.applyAppLanguage
-import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.isOldEra
 import com.byagowi.persiancalendar.utils.localNumeralPreference
-import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.normalizeShiftTitles
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readAppearance
+import com.byagowi.persiancalendar.utils.readCalendars
 import com.byagowi.persiancalendar.utils.readDeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.readLocation
 import com.byagowi.persiancalendar.utils.readPrayerSettings
 import com.byagowi.persiancalendar.utils.readWeekPreferences
 import com.byagowi.persiancalendar.utils.readWidgetPreferences
-import com.byagowi.persiancalendar.utils.splitFilterNotEmpty
 import com.byagowi.persiancalendar.utils.stringResId
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.calendar.CivilDate
@@ -128,21 +120,6 @@ val englishWeekDaysInIranEnglish by englishWeekDaysInIranEnglish_
 private val iso8601DateFormat_ = mutableStateOf(DEFAULT_ISO8601_DATE_FORMAT)
 val iso8601DateFormat by iso8601DateFormat_
 
-private val enabledCalendars_: MutableState<List<Calendar>> =
-    mutableStateOf(listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC))
-val enabledCalendars by enabledCalendars_
-
-val mainCalendar get() = enabledCalendars.getOrNull(0) ?: Calendar.SHAMSI
-val mainCalendarNumeral
-    get() =
-        when {
-            secondaryCalendar == null -> numeral
-            numeral.isArabic || !language.canHaveLocalNumeral -> Numeral.ARABIC
-            else -> mainCalendar.preferredNumeral
-        }
-val secondaryCalendar
-    get() = if (secondaryCalendarEnabled) enabledCalendars.getOrNull(1) else null
-
 private val deviceCalendarSettings_ = mutableStateOf(DeviceCalendarSettings())
 internal val deviceCalendarSettings by deviceCalendarSettings_
 
@@ -183,9 +160,6 @@ val numericalDatePreferred by numericalDatePreferred_
 private val calendarsTitlesAbbr_ = mutableStateOf(emptyMap<Calendar, String>())
 val calendarsTitlesAbbr by calendarsTitlesAbbr_
 
-private val secondaryCalendarEnabled_ = mutableStateOf(false)
-val secondaryCalendarEnabled by secondaryCalendarEnabled_
-
 // This should be called before any use of Utils on the activity and services
 fun initGlobal(context: Context) {
     debugLog("Utils: initGlobal is called")
@@ -205,7 +179,7 @@ fun initGlobal(context: Context) {
 }
 
 fun configureCalendarsAndLoadEvents(context: Context) {
-    context.calendarApp.eventCache.refresh(context, language, numeral, enabledCalendars)
+    context.calendarApp.eventCache.refresh(context, language, numeral, context.appSettings.calendars.enabledCalendars)
 }
 
 // For better or worse it needs the year to function correctly
@@ -351,36 +325,7 @@ fun updateStoredPreference(context: Context) {
 
     context.appSettings.prayerSettings = preferences.readPrayerSettings(language, location.coordinates)
 
-    runCatching {
-        val mainCalendar =
-            Calendar.valueOf(
-                preferences.getString(PREF_MAIN_CALENDAR_KEY, null)
-                    ?: language.defaultCalendars[0].name,
-            )
-        val otherCalendars =
-            (preferences.getString(PREF_OTHER_CALENDARS_KEY, null)
-                ?: language.defaultCalendars.drop(1).joinToString(",") { it.name })
-                .splitFilterNotEmpty(
-                    ",",
-                ).map(Calendar::valueOf)
-        enabledCalendars_.value = (listOf(mainCalendar) + otherCalendars).distinct()
-//            .let {
-//                val timesDismissed = preferences.getBoolean(PREF_DISMISSED_TIMES, false)
-//                val notSetExplicitly = PREF_OTHER_CALENDARS_KEY !in preferences
-//                if (language.isUserAbleToReadPersian && timesDismissed && notSetExplicitly && coordinates == null) (it - Calendar.ISLAMIC) else it
-//            }
-        secondaryCalendarEnabled_.value =
-            preferences.getBoolean(
-                PREF_SECONDARY_CALENDAR_IN_TABLE, DEFAULT_SECONDARY_CALENDAR_IN_TABLE,
-            )
-    }.onFailure(logException)
-        .onFailure {
-            // This really shouldn't happen, just in case
-            enabledCalendars_.value = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC)
-            secondaryCalendarEnabled_.value = false
-        }.getOrNull()
-        .debugAssertNotNull
-
+    context.appSettings.calendars = preferences.readCalendars(language, numeral)
     context.appSettings.week = preferences.readWeekPreferences(language)
     deviceCalendarSettings_.value = preferences.readDeviceCalendarSettings()
 

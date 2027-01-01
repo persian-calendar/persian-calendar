@@ -23,8 +23,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.core.net.toUri
 import com.byagowi.persiancalendar.entities.Calendar
-import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.logException
@@ -120,7 +120,7 @@ fun <T> ChangesHapticFeedback(sampleMillis: Long? = null, block: () -> T) {
 // If the user has disabled all the other available calendars, this tries to return the default
 // where it makes more sense
 val enabledCalendarsWithDefault: List<Calendar>
-    get() = enabledCalendars.takeIf { it.size > 1 } ?: language.defaultCalendars
+    @Composable get() = LocalCalendars.current.enabledCalendars.takeIf { it.size > 1 } ?: language.defaultCalendars
 
 @Composable
 @ReadOnlyComposable

@@ -118,12 +118,9 @@ import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
-import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.ask_calendar_permission
@@ -137,6 +134,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.exempt_from_batter
 import com.byagowi.persiancalendar.shared.generated.resources.more
 import com.byagowi.persiancalendar.shared.generated.resources.yes
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.astronomy.PlanetaryHoursDialog
 import com.byagowi.persiancalendar.ui.booleanPreference
@@ -211,6 +209,9 @@ fun SharedTransitionScope.CalendarScreen(
     now: Long,
     modifier: Modifier = Modifier,
 ) {
+    val calendarSettings = LocalCalendars.current
+    val mainCalendar = calendarSettings.mainCalendar
+    val enabledCalendars = calendarSettings.enabledCalendars
     val isGradient = LocalAppearance.current.isGradient
     val settings = LocalContext.current.appSettings
     val [coordinates, cityName] = settings.location
@@ -456,7 +457,7 @@ fun SharedTransitionScope.CalendarScreen(
                         }
 
                         Key.N -> {
-                            addEvent(AddEventData.fromJdn(selectedDay))
+                            addEvent(AddEventData.fromJdn(selectedDay, mainCalendar))
                         }
                         else -> {
                             return@onKeyEvent false
@@ -575,7 +576,7 @@ fun SharedTransitionScope.CalendarScreen(
                 isGradient = isGradient,
                 onClick = {
                     if (!isButtonsMode || ((isTalkBackEnabled || !deviceCalendarSettings.enabled) && !isAddEventBoxEnabled)) {
-                        addEvent(AddEventData.fromJdn(selectedDay))
+                        addEvent(AddEventData.fromJdn(selectedDay, mainCalendar))
                     } else {
                         addAction()
                     }
@@ -925,6 +926,9 @@ private fun SharedTransitionScope.CalendarsTab(
     topPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
+    val calendarSettings = LocalCalendars.current
+    val mainCalendar = calendarSettings.mainCalendar
+    val enabledCalendars = calendarSettings.enabledCalendars
     val isNotifyDate = booleanPreference(PREF_NOTIFY_DATE, DEFAULT_NOTIFY_DATE)
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     Column(
@@ -1067,6 +1071,9 @@ private fun SharedTransitionScope.Toolbar(
     toggleCalendarPager: () -> Unit,
     isCalendarPagerVisible: Boolean,
 ) {
+    val calendarSettings = LocalCalendars.current
+    val mainCalendar = calendarSettings.mainCalendar
+    val secondaryCalendar = calendarSettings.secondaryCalendar
     val isTalkBackEnabled = touchExplorationEnabled()
     val coroutineScope = rememberCoroutineScope()
     val selectedMonth =
@@ -1245,6 +1252,9 @@ private fun SharedTransitionScope.Menu(
     today: Jdn,
     now: Long,
 ) {
+    val calendarSettings = LocalCalendars.current
+    val secondaryCalendar = calendarSettings.secondaryCalendar
+    val enabledCalendars = calendarSettings.enabledCalendars
     val weekPreferences = LocalWeekPreferences.current
     val coordinates = LocalContext.current.appSettings.location.coordinates
     val context = LocalContext.current

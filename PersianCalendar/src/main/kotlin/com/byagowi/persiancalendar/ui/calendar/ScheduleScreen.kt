@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,8 +27,6 @@ import com.byagowi.persiancalendar.entities.DeviceEventInterval
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
-import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -35,6 +34,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.print
 import com.byagowi.persiancalendar.shared.generated.resources.schedule
 import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.calendar.reports.monthHtmlReport
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.DatePickerDialog
@@ -68,6 +68,10 @@ fun SharedTransitionScope.ScheduleScreen(
     today: Jdn,
     modifier: Modifier = Modifier,
 ) {
+    val calendarSettings = LocalCalendars.current
+    val mainCalendar = calendarSettings.mainCalendar
+    val currentMainCalendar = rememberUpdatedState(mainCalendar)
+    val mainCalendarNumeral = calendarSettings.mainCalendarNumeral
     val customFontName = LocalAppearance.current.customFontName
     val isTalkBackEnabled = touchExplorationEnabled()
     val coroutineScope = rememberCoroutineScope()
@@ -178,7 +182,7 @@ fun SharedTransitionScope.ScheduleScreen(
                                             )
                                     }
                                 }
-                            if (settings != deviceCalendarQuerySettings() || date.calendar != mainCalendar) {
+                            if (settings != deviceCalendarQuerySettings() || date.calendar != currentMainCalendar.value) {
                                 return@launch
                             }
                             // HTML formatting, preference reads, and launching stay on Main.

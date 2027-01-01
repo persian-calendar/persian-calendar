@@ -16,7 +16,9 @@ import com.byagowi.persiancalendar.PREF_LATITUDE
 import com.byagowi.persiancalendar.PREF_LONGITUDE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
+import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
+import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_SELECTED_WIDGET_TEXT_COLOR
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
@@ -35,9 +37,9 @@ import com.byagowi.persiancalendar.PREF_WIDGETS_PREFER_SYSTEM_COLORS
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
@@ -47,6 +49,7 @@ import com.byagowi.persiancalendar.utils.dreamNoise
 import com.byagowi.persiancalendar.utils.dynamicIconEnabled
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readAppearance
+import com.byagowi.persiancalendar.utils.readCalendars
 import com.byagowi.persiancalendar.utils.readLocation
 import com.byagowi.persiancalendar.utils.readPrayerSettings
 import com.byagowi.persiancalendar.utils.readWallpaperPreferences
@@ -147,6 +150,24 @@ class PreferenceLoadingTest {
     }
 
     @Test
+    fun calendarOrderIsDistinctAndSecondaryVisibilityPreservesPriority() {
+        val preferences = context.preferences
+        preferences.edit {
+            putString(PREF_MAIN_CALENDAR_KEY, Calendar.GREGORIAN.name)
+            putString(PREF_OTHER_CALENDARS_KEY, "SHAMSI,GREGORIAN,SHAMSI,ISLAMIC")
+            putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, true)
+        }
+        val calendars = preferences.readCalendars(Language.FA, Numeral.PERSIAN)
+        assertEquals(listOf(Calendar.GREGORIAN, Calendar.SHAMSI, Calendar.ISLAMIC), calendars.enabledCalendars)
+        assertEquals(Calendar.SHAMSI, calendars.secondaryCalendar)
+        preferences.edit { putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, false) }
+        val hidden = preferences.readCalendars(Language.FA, Numeral.PERSIAN)
+        assertEquals(calendars.enabledCalendars, hidden.enabledCalendars)
+        assertEquals(null, hidden.secondaryCalendar)
+        assertEquals(Numeral.PERSIAN, hidden.mainCalendarNumeral)
+    }
+
+    @Test
     fun widgetsKeepEmptySelectionsAndRecoverFromInvalidColors() {
         context.preferences.edit {
             putBoolean(PREF_WIDGETS_PREFER_SYSTEM_COLORS, false)
@@ -206,7 +227,7 @@ class PreferenceLoadingTest {
         for (calendar in listOf(Calendar.NEPALI, Calendar.SHAMSI)) {
             context.preferences.edit { putString(PREF_MAIN_CALENDAR_KEY, calendar.name) }
             updateStoredPreference(context)
-            assertEquals(calendar == Calendar.SHAMSI, context.preferences.dynamicIconEnabled(mainCalendar, language))
+            assertEquals(calendar == Calendar.SHAMSI, context.preferences.dynamicIconEnabled(context.appSettings.calendars.mainCalendar, language))
         }
         assertEquals(false, supportsDynamicIcon(Calendar.GREGORIAN, Language.EN_US))
     }

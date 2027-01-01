@@ -45,10 +45,9 @@ import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.daysTable
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
@@ -79,6 +78,9 @@ fun SharedTransitionScope.WeekScreen(
     now: Long,
     modifier: Modifier = Modifier,
 ) {
+    val calendarSettings = LocalCalendars.current
+    val mainCalendar = calendarSettings.mainCalendar
+    val secondaryCalendar = calendarSettings.secondaryCalendar
     val weekPreferences = LocalWeekPreferences.current
     val isGradient = LocalAppearance.current.isGradient
     val snackbarHostState = remember { SnackbarHostState() }
@@ -103,7 +105,6 @@ fun SharedTransitionScope.WeekScreen(
         windowHeightPx,
         heading = { selectedDay, hasWeeksPager ->
             val date = selectedDay on mainCalendar
-            val secondaryCalendar = secondaryCalendar
             val title: String
             val subtitle: String
             if (secondaryCalendar == null) {
@@ -222,6 +223,7 @@ fun DaysView(
     modifier: Modifier = Modifier,
     content: (@Composable ColumnScope.(appointments: List<CalendarEvent<*>>, headerScrollState: ScrollState, onHasContentChange: (Boolean) -> Unit) -> Unit)? = null,
 ) {
+    val mainCalendar = LocalCalendars.current.mainCalendar
     val weekPreferences = LocalWeekPreferences.current
     val isTalkBackEnabled = touchExplorationEnabled()
     val density = LocalDensity.current

@@ -105,16 +105,12 @@ import com.byagowi.persiancalendar.global.alternativePersianMonthsInAzeri
 import com.byagowi.persiancalendar.global.clockIn24
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.easternGregorianArabicMonths
-import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.englishGregorianPersianMonths
 import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.loadLanguageResources
-import com.byagowi.persiancalendar.global.mainCalendar
-import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.service.BroadcastReceivers
@@ -253,7 +249,7 @@ private fun performUpdate(
     }
 
     val jdn = Jdn.today()
-    val date = jdn on mainCalendar
+    val date = jdn on context.appSettings.calendars.mainCalendar
     if (jdn != latestJdnUpdate || updateDate) {
         debugLog("UpdateUtils: date has changed")
         // A manual clock change invalidates WorkManager delays even on the same day.
@@ -275,7 +271,7 @@ private fun performUpdate(
         dayTitleSummary(
             jdn, date, calendarNameInLinear = OTHER_CALENDARS_KEY in widgets.contents,
         ) + if (shiftWorkTitle == null) "" else " ($shiftWorkTitle)"
-    val subtitle = dateStringOfOtherCalendars(jdn, spacedComma)
+    val subtitle = context.dateStringOfOtherCalendars(jdn, spacedComma)
 
     val preferences = context.preferences
 
@@ -702,8 +698,9 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
                 it.offset
             }
         } ?: 0
-    val mainCalendar = mainCalendar
-    val secondaryCalendar = secondaryCalendar
+    val calendarSettings = context.appSettings.calendars
+    val mainCalendar = calendarSettings.mainCalendar
+    val secondaryCalendar = calendarSettings.secondaryCalendar
     val monthStartDate = mainCalendar.getMonthStartFromMonthsDistance(today, offset)
     remoteViews.setTextViewText(
         R.id.month_name,
@@ -948,8 +945,8 @@ internal fun scheduleAdapterIntent(context: Context, widthCells: Int, widgetId: 
         it.putExtra("calendarRevision", scheduleCalendarRevision)
         it.putExtra("calendarSettings", deviceCalendarQuerySettings().hashCode())
         it.putExtra("shiftWork", shiftWorkSettings.hashCode())
-        it.putExtra("enabledCalendars", enabledCalendars.joinToString(",") { calendar -> calendar.name })
-        it.putExtra("secondaryCalendar", secondaryCalendar?.name)
+        it.putExtra("enabledCalendars", context.appSettings.calendars.enabledCalendars.joinToString(",") { calendar -> calendar.name })
+        it.putExtra("secondaryCalendar", context.appSettings.calendars.secondaryCalendar?.name)
         it.putExtra("englishWeekDays", englishWeekDaysInIranEnglish)
         it.putExtra("englishGregorianMonths", englishGregorianPersianMonths)
         it.putExtra("easternGregorianMonths", easternGregorianArabicMonths)
@@ -1006,6 +1003,10 @@ private fun createScheduleRemoteViews(
 }
 
 fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): RemoteViews {
+    val calendarSettings = context.appSettings.calendars
+    val mainCalendar = calendarSettings.mainCalendar
+    val secondaryCalendar = calendarSettings.secondaryCalendar
+    val mainCalendarNumeral = calendarSettings.mainCalendarNumeral
     val widgets = context.appSettings.widgets
     val isTalkBackEnabled = context.touchExplorationEnabled
     val width = size?.width?.roundToPx(context.resources) ?: 250
@@ -1062,11 +1063,13 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
             }
     val contentDescription =
         renderMonthWidget(
+            mainCalendarNumeral = mainCalendarNumeral,
             secondaryCalendar = secondaryCalendar.takeIf { OTHER_CALENDARS_KEY in widgets.contents },
             eventsRepository = context.eventsRepository,
             dayPainter =
                 DayPainter(
                     context = context,
+                    mainCalendarNumeral = mainCalendarNumeral,
                     resources = context.resources,
                     secondaryCalendar = secondaryCalendar,
                     width = cellWidth,
@@ -1302,7 +1305,7 @@ fun createMapRemoteViews(context: Context, size: DpSize?, now: Long): RemoteView
     val bitmap =
         mapWidgetCache?.get() ?: createBitmap(mapSize * 2, mapSize)
             .applyCanvas {
-                val mapDraw = MapDraw(context.resources, 4, Color.TRANSPARENT, foregroundColor)
+                val mapDraw = MapDraw(context.appSettings.calendars.mainCalendar, context.resources, 4, Color.TRANSPARENT, foregroundColor)
                 mapDraw.updateMap(now, MapType.DAY_NIGHT)
                 withClip(createRoundPath(mapSize * 2, mapSize, roundPixelSize)) {
                     mapDraw.markersScale = .75f
@@ -1646,7 +1649,7 @@ fun create4x2RemoteViews(
         buildString {
             if (widgets.clock) append(jdn.weekDay.title + "\n")
             append(formatDate(date, calendarNameInLinear = showOtherCalendars))
-            if (showOtherCalendars) appendLine().append(dateStringOfOtherCalendars(jdn, "\n"))
+            if (showOtherCalendars) appendLine().append(context.dateStringOfOtherCalendars(jdn, "\n"))
         },
     )
 
@@ -1725,6 +1728,7 @@ fun createWeekViewRemoteViews(
     preferences: SharedPreferences,
     widgetId: Int,
 ): RemoteViews {
+    val mainCalendar = context.appSettings.calendars.mainCalendar
     val widgets = context.appSettings.widgets
     val scale = preferences.getWidgetTextScale(widgetId)
     val weekDays =
@@ -2224,6 +2228,7 @@ fun Context.launchAppPendingIntent(
     action: String? = null,
     isMutable: Boolean = false,
 ): PendingIntent? {
+    val mainCalendar = this.appSettings.calendars.mainCalendar
     val activityIntent =
         if (preferences.dynamicIconEnabled(mainCalendar, language) == true) {
             val [_, _, dayOfMonth] = Jdn.today() on mainCalendar

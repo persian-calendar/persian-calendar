@@ -5,11 +5,11 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.ui.MainActivity
@@ -36,6 +36,7 @@ class PersianCalendarTileService : TileService() {
     }
 
     override fun onStartListening() {
+    val mainCalendar = this.appSettings.calendars.mainCalendar
         val tile = qsTile ?: return
         val jdn = Jdn.today()
         val today = jdn on mainCalendar

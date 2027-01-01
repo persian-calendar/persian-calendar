@@ -12,3 +12,7 @@ internal val LocalAppearance = compositionLocalWithComputedDefaultOf {
 internal val LocalWeekPreferences = compositionLocalWithComputedDefaultOf {
     LocalContext.currentValue.appSettings.week
 }
+
+internal val LocalCalendars = compositionLocalWithComputedDefaultOf {
+    LocalContext.currentValue.appSettings.calendars
+}

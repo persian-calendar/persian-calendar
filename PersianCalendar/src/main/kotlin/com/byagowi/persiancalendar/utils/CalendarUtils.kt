@@ -22,11 +22,9 @@ import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.calendarsTitlesAbbr
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
-import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.numericalDatePreferred
 import com.byagowi.persiancalendar.global.shiftWorkSettings
@@ -65,6 +63,7 @@ fun Context.getA11yDaySummary(
     buildString {
         if (isToday) appendLine(resources.getString(R.string.today))
 
+        val mainCalendar = appSettings.calendars.mainCalendar
         val mainDate = jdn on mainCalendar
 
         if (withTitle) {
@@ -162,6 +161,7 @@ fun Date.toGregorianCalendar(forceLocalTime: Boolean = false): GregorianCalendar
 }
 
 fun GregorianCalendar.formatDateAndTime(
+    mainCalendar: Calendar,
     withWeekDay: Boolean = false,
     withSeconds: Boolean = false,
 ): String {
@@ -369,7 +369,7 @@ fun Context.createMonthEventsList(
     date: AbstractDate, deviceEvents: DeviceCalendarEventsStore,
 ): Map<Jdn, List<CalendarEvent<*>>> {
     val baseJdn = Jdn(date)
-    return (0..<mainCalendar.getMonthLength(date.year, date.month))
+    return (0..<date.calendar.getMonthLength(date.year, date.month))
         .map { baseJdn + it }
         .associateWith { eventsRepository.getEvents(it, deviceEvents) }
 }
@@ -413,7 +413,7 @@ fun calculateDatePartsDifference(
 fun Context.calculateDaysDifference(
     jdn: Jdn,
     baseJdn: Jdn,
-    calendar: Calendar = mainCalendar,
+    calendar: Calendar = appSettings.calendars.mainCalendar,
     isInWidget: Boolean = false,
 ): String {
     val baseDate = baseJdn on calendar
@@ -542,8 +542,8 @@ fun getSecondaryCalendarNumeral(secondaryCalendar: Calendar?) =
         else -> secondaryCalendar?.preferredNumeral ?: Numeral.ARABIC
     }
 
-fun dateStringOfOtherCalendars(jdn: Jdn, separator: String): String? {
-    return enabledCalendars
+fun Context.dateStringOfOtherCalendars(jdn: Jdn, separator: String): String? {
+    return appSettings.calendars.enabledCalendars
         .drop(1)
         .takeIf { it.isNotEmpty() }
         ?.joinToString(separator) { formatDate(jdn on it) }

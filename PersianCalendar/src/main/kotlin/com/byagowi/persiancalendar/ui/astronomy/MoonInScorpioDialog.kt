@@ -6,12 +6,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.R
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.utils.performHapticFeedbackVirtualKey
 import com.byagowi.persiancalendar.utils.formatDate
 import com.byagowi.persiancalendar.utils.lunarLongitude
@@ -25,11 +26,12 @@ fun MoonInScorpioDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val mainCalendar = LocalCalendars.current.mainCalendar
     val view = LocalView.current
     ScorpioDialog(
         (Jdn(now.toCivilDate()) on mainCalendar).year, numeral, spacedComma,
         "ورود ماه", "خروج ماه",
-        loadEntries = ::generateMoonInScorpioEntries,
+        loadEntries = { year, range, upcoming -> generateMoonInScorpioEntries(year, range, upcoming, mainCalendar) },
         modifier = modifier,
         symbolFont = FontFamily(Font(R.font.notosanssymbolsregularzodiacsubset)),
         feedback = { view.performHapticFeedbackVirtualKey() },
@@ -42,6 +44,7 @@ fun generateMoonInScorpioEntries(
     year: Int,
     range: List<Double>,
     markUpcoming: Boolean,
+    mainCalendar: Calendar,
 ): List<Entry> =
     scorpioEntries(
         year, range, markUpcoming, Jdn.today(), mainCalendar,

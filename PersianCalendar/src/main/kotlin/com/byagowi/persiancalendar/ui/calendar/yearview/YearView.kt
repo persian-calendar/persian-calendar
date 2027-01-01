@@ -14,14 +14,11 @@ import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.shortTitle
-import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
-import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.showMoonInScorpio
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
@@ -51,6 +48,11 @@ fun YearView(
     modifier: Modifier = Modifier,
     selectMonth: (calendar: Calendar, monthsDistance: Int) -> Unit,
 ) {
+    val calendarSettings = LocalCalendars.current
+    val mainCalendar = calendarSettings.mainCalendar
+    val enabledCalendars = calendarSettings.enabledCalendars
+    val mainCalendarNumeral = calendarSettings.mainCalendarNumeral
+    val secondaryCalendar = calendarSettings.secondaryCalendar
     val weekPreferences = LocalWeekPreferences.current
     val contents = LocalContext.current.appSettings.widgets.contents
     if (yearViewCalendar == null) onYearViewCalendarChange(mainCalendar)

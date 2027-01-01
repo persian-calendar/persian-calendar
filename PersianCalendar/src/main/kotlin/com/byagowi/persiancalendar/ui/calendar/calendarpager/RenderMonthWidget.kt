@@ -7,9 +7,9 @@ import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.ui.calendar.DeviceEventDays
@@ -18,6 +18,7 @@ import com.byagowi.persiancalendar.utils.monthName
 import io.github.persiancalendar.calendar.AbstractDate
 
 internal fun renderMonthWidget(
+    mainCalendarNumeral: Numeral,
     secondaryCalendar: Calendar?,
     eventsRepository: EventsRepository,
     dayPainter: DayPainter,

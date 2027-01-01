@@ -18,10 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceEventInterval
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.google_calendar_required
 import com.byagowi.persiancalendar.shared.generated.resources.install
@@ -46,7 +46,7 @@ data class AddEventData(
             .also { if (description != null) it.putExtra(CalendarContract.Events.DESCRIPTION, description) }
 
     companion object {
-        fun fromJdn(jdn: Jdn): AddEventData {
+        fun fromJdn(jdn: Jdn, mainCalendar: Calendar): AddEventData {
             val utc = SimpleTimeZone(0, "UTC")
             return AddEventData(
                 beginTime = DeviceEventInterval.startOfDay(jdn.toCivilDate(), utc).time,

@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.utils.Appearance
+import com.byagowi.persiancalendar.utils.CalendarPreferences
 import com.byagowi.persiancalendar.utils.LocationPreferences
 import com.byagowi.persiancalendar.utils.PrayerSettings
 import com.byagowi.persiancalendar.utils.WeekPreferences
@@ -19,4 +20,5 @@ internal class AppSettings {
     var appearance by mutableStateOf(Appearance())
     var widgets by mutableStateOf(WidgetPreferences())
     var week by mutableStateOf(WeekPreferences(Language.FA.defaultWeekStart, emptySet(), false))
+    var calendars by mutableStateOf(CalendarPreferences())
 }

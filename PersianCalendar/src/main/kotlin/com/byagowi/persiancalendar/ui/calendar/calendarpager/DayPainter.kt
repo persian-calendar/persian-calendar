@@ -15,8 +15,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.res.ResourcesCompat
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
@@ -34,6 +34,7 @@ class DayPainter private constructor(
 ) {
     constructor(
         context: Context,
+        mainCalendarNumeral: Numeral,
         resources: Resources,
         width: Float,
         height: Float,
@@ -48,7 +49,7 @@ class DayPainter private constructor(
     ) : this(
         paints =
             Paints(
-                resources, secondaryCalendar, min(width, height), colors, isWidget, isYearView,
+                mainCalendarNumeral, resources, secondaryCalendar, min(width, height), colors, isWidget, isYearView,
                 holidayCircleColor,
                 typeface =
                     fontFile?.let(Typeface::createFromFile).let {
@@ -242,6 +243,7 @@ class DayPainter private constructor(
 }
 
 private class Paints(
+    mainCalendarNumeral: Numeral,
     resources: Resources,
     secondaryCalendar: Calendar?,
     diameter: Float,

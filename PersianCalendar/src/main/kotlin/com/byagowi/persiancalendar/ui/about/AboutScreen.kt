@@ -32,7 +32,6 @@ import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.about
@@ -40,6 +39,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.app_name
 import com.byagowi.persiancalendar.shared.generated.resources.device_information
 import com.byagowi.persiancalendar.shared.generated.resources.version
 import com.byagowi.persiancalendar.shared.generated.resources.year_version
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.NavigationOpenNavigationRailIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
@@ -95,6 +95,7 @@ fun SharedTransitionScope.AboutScreen(
 
 @Composable
 private fun Header(modifier: Modifier = Modifier) {
+    val mainCalendar = LocalCalendars.current.mainCalendar
     var showPeriodicTableDialog by rememberSaveable { mutableStateOf(false) }
     if (showPeriodicTableDialog) PeriodicTableDialog { showPeriodicTableDialog = false }
     val clickHandler = createEasterEggClickHandler { showPeriodicTableDialog = true }

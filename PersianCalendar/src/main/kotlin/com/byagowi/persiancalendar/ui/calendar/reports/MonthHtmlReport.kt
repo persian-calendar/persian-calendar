@@ -9,9 +9,7 @@ import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.ui.utils.isRtl
@@ -94,6 +92,9 @@ sup { font-size: x-small; position: absolute }
 }
 
 private fun DIV.generateMonthPage(context: Context, date: AbstractDate, deviceEvents: DeviceCalendarEventsStore) {
+    val calendarSettings = context.appSettings.calendars
+    val mainCalendar = calendarSettings.mainCalendar
+    val secondaryCalendar = calendarSettings.secondaryCalendar
     val week = context.appSettings.week
     val events = context.createMonthEventsList(date, deviceEvents)
 

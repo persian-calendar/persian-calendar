@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.byagowi.persiancalendar.PREF_CALENDARS_IDS_AS_HOLIDAY
 import com.byagowi.persiancalendar.PREF_CALENDARS_IDS_TO_EXCLUDE
 import com.byagowi.persiancalendar.PREF_SHOW_DEVICE_CALENDAR_EVENTS
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.DeviceEventInterval
@@ -64,7 +65,7 @@ class DeviceEventsTest {
 
     @Test
     fun allDayInsertSpansOneUtcDate() {
-        val intent = AddEventData.fromJdn(Jdn(CivilDate(2024, 2, 29))).asIntent()
+        val intent = AddEventData.fromJdn(Jdn(CivilDate(2024, 2, 29)), Calendar.SHAMSI).asIntent()
         assertTrue(intent.getBooleanExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, false))
         assertEquals(1709164800000L, intent.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0))
         assertEquals(1709251200000L, intent.getLongExtra(CalendarContract.EXTRA_EVENT_END_TIME, 0))

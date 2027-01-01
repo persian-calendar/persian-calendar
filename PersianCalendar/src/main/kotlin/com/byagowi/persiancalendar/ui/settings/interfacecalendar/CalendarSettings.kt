@@ -64,7 +64,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
-import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
@@ -78,6 +77,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.events_summary
 import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events_summary
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.about.EnableInDeviceCalendar
 import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
@@ -114,6 +114,7 @@ fun CalendarSettings(
     deviceEventsCache: DeviceCalendarEventsCache,
     modifier: Modifier = Modifier,
 ) {
+    val enabledCalendars = LocalCalendars.current.enabledCalendars
     val weekPreferences = LocalWeekPreferences.current
     Column(modifier = modifier) {
         val context = LocalContext.current

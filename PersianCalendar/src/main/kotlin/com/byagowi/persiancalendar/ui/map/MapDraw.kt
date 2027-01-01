@@ -12,10 +12,10 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.kaabaLocation
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.kilometer
@@ -32,6 +32,7 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color as ComposeColor
 
 class MapDraw(
+    private val mainCalendar: Calendar,
     resources: Resources,
     private val scaleDegree: Int = 1,
     private val mapBackgroundColor: Int? = null,
@@ -86,7 +87,7 @@ class MapDraw(
             when {
                 layer.image == null -> ""
                 mapType.isCrescentVisibility -> formatDate(Jdn(calendar.toCivilDate()) on mainCalendar, forceNonNumerical = true)
-                else -> calendar.formatDateAndTime()
+                else -> calendar.formatDateAndTime(mainCalendar)
             }
     }
 
