@@ -110,7 +110,6 @@ import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.loadLanguageResources
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.service.BroadcastReceivers
 import com.byagowi.persiancalendar.service.ScheduleRows
@@ -263,7 +262,7 @@ private fun performUpdate(
         updateLauncherIcon(date, context)
     }
 
-    val shiftWorkTitle = shiftWorkSettings.workTitle(jdn)
+    val shiftWorkTitle = context.appSettings.shiftWork.workTitle(jdn)
     val title =
         dayTitleSummary(jdn, date) + if (shiftWorkTitle == null) "" else " ($shiftWorkTitle)"
     val widgetTitle =
@@ -792,7 +791,7 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
             // TODO: Consider use of addStableView
             remoteViews.addView(id, dayView)
         }
-        val shiftWork = shiftWorkSettings.workTitle(day)
+        val shiftWork = context.appSettings.shiftWork.workTitle(day)
         shiftWork?.let {
             val shiftWorkView = RemoteViews(context.packageName, R.layout.widget_month_shift_work)
             shiftWorkView.setTextViewText(R.id.title, it)
@@ -943,7 +942,7 @@ internal fun scheduleAdapterIntent(context: Context, widthCells: Int, widgetId: 
         it.putExtra("deviceEvents", deviceCalendarEvents.occurrenceKeys().hashCode())
         it.putExtra("calendarRevision", scheduleCalendarRevision)
         it.putExtra("calendarSettings", context.deviceCalendarQuerySettings().hashCode())
-        it.putExtra("shiftWork", shiftWorkSettings.hashCode())
+        it.putExtra("shiftWork", context.appSettings.shiftWork.hashCode())
         it.putExtra("enabledCalendars", context.appSettings.calendars.enabledCalendars.joinToString(",") { calendar -> calendar.name })
         it.putExtra("secondaryCalendar", context.appSettings.calendars.secondaryCalendar?.name)
         it.putExtra("englishWeekDays", englishWeekDaysInIranEnglish)
@@ -1062,6 +1061,7 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
             }
     val contentDescription =
         renderMonthWidget(
+            shiftWorkSettings = context.appSettings.shiftWork,
             mainCalendarNumeral = mainCalendarNumeral,
             secondaryCalendar = secondaryCalendar.takeIf { OTHER_CALENDARS_KEY in widgets.contents },
             eventsRepository = context.eventsRepository,

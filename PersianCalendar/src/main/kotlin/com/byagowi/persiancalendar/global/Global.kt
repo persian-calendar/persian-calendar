@@ -125,10 +125,6 @@ val isAstronomicalExtraFeaturesEnabled by isAstronomicalExtraFeaturesEnabled_
 private val showMoonInScorpio_ = mutableStateOf(DEFAULT_SHOW_MOON_IN_SCORPIO)
 val showMoonInScorpio by showMoonInScorpio_
 
-private val shiftWorkTitles_ = mutableStateOf(emptyMap<String, String>())
-val shiftWorkTitles by shiftWorkTitles_
-private val shiftWorkSettings_ = mutableStateOf(ShiftWorkSettings.empty)
-val shiftWorkSettings by shiftWorkSettings_
 private val amString_ = mutableStateOf(DEFAULT_AM)
 val amString by amString_
 private val pmString_ = mutableStateOf(DEFAULT_PM)
@@ -166,10 +162,10 @@ fun initGlobal(context: Context) {
 
     val preferences = context.preferences
     preferences.getString(PREF_SHIFT_WORK_SETTING, null)?.let { saved ->
-        val normalized = normalizeShiftTitles(saved, shiftWorkTitles)
+        val normalized = normalizeShiftTitles(saved, context.appSettings.shiftWork.titles)
         if (normalized != saved) {
             preferences.edit { putString(PREF_SHIFT_WORK_SETTING, normalized) }
-            shiftWorkSettings_.value = ShiftWorkSettings(preferences)
+            context.appSettings.shiftWork = ShiftWorkSettings(preferences, context.appSettings.shiftWork.titles)
         }
     }
 }
@@ -222,13 +218,14 @@ fun loadLanguageResources(context: Context) {
             Language.EN_US.getWeekDaysInitials(resources)
         else
             language.getWeekDaysInitials(resources)
-    shiftWorkTitles_.value =
-        mapOf(
+    context.appSettings.shiftWork = context.appSettings.shiftWork.copy(
+        titles = mapOf(
             "d" to resources.getString(R.string.shift_work_morning), // d -> day work, legacy key
             "r" to resources.getString(R.string.shift_work_off), // r -> rest, legacy key
             "e" to resources.getString(R.string.shift_work_evening),
             "n" to resources.getString(R.string.shift_work_night),
-        )
+        ),
+    )
     calendarsTitlesAbbr_.value =
         Calendar.entries.associateWith {
             resources.getString(
@@ -338,7 +335,7 @@ fun updateStoredPreference(context: Context) {
     // TODO: probably can be done in applyAppLanguage itself?
     if (language.language != context.getString(R.string.code)) applyAppLanguage(context)
 
-    shiftWorkSettings_.value = ShiftWorkSettings(preferences)
+    context.appSettings.shiftWork = ShiftWorkSettings(preferences, context.appSettings.shiftWork.titles)
 }
 
 @VisibleForTesting

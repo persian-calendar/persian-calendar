@@ -10,6 +10,7 @@ import com.byagowi.persiancalendar.utils.CalendarPreferences
 import com.byagowi.persiancalendar.utils.DeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.LocationPreferences
 import com.byagowi.persiancalendar.utils.PrayerSettings
+import com.byagowi.persiancalendar.utils.ShiftWorkSettings
 import com.byagowi.persiancalendar.utils.WeekPreferences
 import com.byagowi.persiancalendar.utils.WidgetPreferences
 
@@ -23,4 +24,5 @@ internal class AppSettings {
     var week by mutableStateOf(WeekPreferences(Language.FA.defaultWeekStart, emptySet(), false))
     var calendars by mutableStateOf(CalendarPreferences())
     var deviceCalendars by mutableStateOf(DeviceCalendarSettings())
+    var shiftWork by mutableStateOf(ShiftWorkSettings.empty)
 }

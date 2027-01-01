@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
@@ -24,8 +25,6 @@ import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.shiftWorkSettings
-import com.byagowi.persiancalendar.global.shiftWorkTitles
 import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.LocalCalendars
@@ -54,6 +53,7 @@ fun daysTable(
     deviceEvents: DeviceCalendarEventsStore, onlyWeek: Int?,
     isHighlighted: Boolean, selectedDay: Jdn,
 ) -> Unit {
+    val shiftWorkSettings = LocalContext.current.appSettings.shiftWork
     val calendarSettings = LocalCalendars.current
     val mainCalendar = calendarSettings.mainCalendar
     val mainCalendarNumeral = calendarSettings.mainCalendarNumeral
@@ -126,8 +126,6 @@ fun daysTable(
                     isHoliday,
                     secondaryCalendar,
                     shiftWorkSettings,
-                    // titles is used inside the settings object
-                    shiftWorkTitles,
                 ) {
                     baseDayPainter.copy().setDayOfMonthItem(
                         isToday = false,

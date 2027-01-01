@@ -26,7 +26,6 @@ import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.numericalDatePreferred
-import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.global.spacedAndInDates
 import com.byagowi.persiancalendar.global.spacedComma
@@ -70,7 +69,7 @@ fun Context.getA11yDaySummary(
             append(dayTitleSummary(jdn, mainDate))
         }
 
-        val shift = shiftWorkSettings.workTitle(jdn)
+        val shift = appSettings.shiftWork.workTitle(jdn)
         if (shift != null) {
             appendLine()
             append(shift)

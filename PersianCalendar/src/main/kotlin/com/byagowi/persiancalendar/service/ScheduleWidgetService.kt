@@ -28,7 +28,6 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.nothingScheduledString
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.prayTimesTitles
-import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.ui.calendar.eventTextColor
@@ -146,7 +145,7 @@ internal class ScheduleRows(
                 }.flatMapIndexed { i, [day, events] ->
                     val items =
                         buildList {
-                            val shiftWorkTitle = shiftWorkSettings.workTitle(day)
+                            val shiftWorkTitle = context.appSettings.shiftWork.workTitle(day)
                             if (shiftWorkTitle != null) add(shiftWorkTitle)
                             if (events.isEmpty() && shiftWorkTitle == null && i == 0) {
                                 add(nothingScheduledString)

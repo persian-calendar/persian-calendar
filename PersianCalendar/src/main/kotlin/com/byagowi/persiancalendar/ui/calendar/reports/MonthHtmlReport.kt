@@ -10,7 +10,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.ui.utils.isRtl
 import com.byagowi.persiancalendar.utils.calendar
@@ -143,7 +142,7 @@ private fun DIV.generateMonthPage(context: Context, date: AbstractDate, deviceEv
                                     val numeral = getSecondaryCalendarNumeral(it)
                                     numeral.format(secondaryDateDay)
                                 },
-                                shiftWorkSettings.workTitle(jdn),
+                                context.appSettings.shiftWork.workTitle(jdn),
                             ).joinToString(" ").takeIf { it.isNotEmpty() }?.let { sup { +" $it" } }
                         }
                     }

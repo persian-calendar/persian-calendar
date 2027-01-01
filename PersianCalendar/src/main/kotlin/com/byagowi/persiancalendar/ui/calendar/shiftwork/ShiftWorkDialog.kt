@@ -16,12 +16,11 @@ import androidx.core.content.edit
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_RECURS
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_SETTING
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_STARTING_JDN
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.shiftWorkSettings
-import com.byagowi.persiancalendar.global.shiftWorkTitles
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.recurs
@@ -65,14 +64,15 @@ fun ShiftWorkDialogContent(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val shiftWorkSettings = LocalContext.current.appSettings.shiftWork
     val mainCalendar = LocalCalendars.current.mainCalendar
     val context = LocalContext.current
     ShiftEditor(
         selectedJdn, shiftWorkSettings.startingJdn, shiftWorkSettings.records, shiftWorkSettings.recurs,
-        shiftWorkTitles.keys.toList() + language.additionalShiftWorkTitles, "d", "r", numeral,
+        shiftWorkSettings.titles.keys.toList() + language.additionalShiftWorkTitles, "d", "r", numeral,
         spacedColon, spacedComma,
         formatDate = { formatDate(it on mainCalendar) },
-        shiftWorkKeyToString = { shiftWorkTitles[it] ?: it },
+        shiftWorkKeyToString = { shiftWorkSettings.titles[it] ?: it },
         sanitize = { it.replace("=", "").replace(",", "") },
         onDismissRequest = onDismissRequest,
         modifier = modifier,

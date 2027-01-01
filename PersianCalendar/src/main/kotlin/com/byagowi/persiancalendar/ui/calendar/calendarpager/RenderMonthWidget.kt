@@ -11,13 +11,14 @@ import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.ui.calendar.DeviceEventDays
+import com.byagowi.persiancalendar.utils.ShiftWorkSettings
 import com.byagowi.persiancalendar.utils.WeekPreferences
 import com.byagowi.persiancalendar.utils.monthName
 import io.github.persiancalendar.calendar.AbstractDate
 
 internal fun renderMonthWidget(
+    shiftWorkSettings: ShiftWorkSettings,
     mainCalendarNumeral: Numeral,
     secondaryCalendar: Calendar?,
     eventsRepository: EventsRepository,

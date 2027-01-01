@@ -1,7 +1,9 @@
 package com.byagowi.persiancalendar
 
+import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.ui.calendar.shiftwork.trimEmptyRows
+import com.byagowi.persiancalendar.utils.ShiftWorkSettings
 import com.byagowi.persiancalendar.utils.normalizeShiftTitles
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -9,6 +11,19 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ShiftWorkEditorTest {
+    @Test
+    fun shiftLabelsBelongToTheSelectedLanguage() {
+        val start = Jdn(2460000L)
+        val shifts = ShiftWorkSettings(
+            true, start, listOf(ShiftWorkRecord("d", 1), ShiftWorkRecord("r", 1)),
+            mapOf("d" to "Morning", "r" to "Off"),
+        )
+        val translated = shifts.copy(titles = mapOf("d" to "Day"))
+        assertEquals("Morning", shifts.workTitle(start))
+        assertEquals("Day", translated.workTitle(start))
+        assertEquals(null, shifts.workTitle(start + 1, abbreviated = true))
+    }
+
     @Test
     fun builtInShiftKeysSurviveLanguageChanges() {
         val saved = "Morning=2,Off=1,Custom=3,n=2"
