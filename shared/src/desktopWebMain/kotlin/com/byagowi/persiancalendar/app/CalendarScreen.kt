@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -221,7 +222,7 @@ fun DateDetails(state: CalendarState, skip: Calendar? = null, expanded: Boolean 
     ) {
         if (expanded) {
             val time = remember(day, state.current) {
-                Time.fromMillisecondsSince1970(Clock.System.now().toEpochMilliseconds() + (day - state.current) * 86_400_000L)
+                Time.fromMillisecondsSince1970(Clock.System.now().toEpochMilliseconds() + (day - state.current) * dayMillis)
             }
             val astronomy = stringResource(Res.string.astronomy)
             CalendarMoon(

@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.EarthPosition
+import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.close
@@ -82,7 +84,7 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         if (!globe) Panel(Modifier.fillMaxSize().padding(top = (mapMenuHeight + 32).dp)) {}
-        MapCanvas(layer, millis, local.date(), globe, grid, start, marker, destination) {
+        MapCanvas(layer, millis, Jdn.fromUtcMillis(local), globe, grid, start, marker, destination) {
             if (direct) destination = it else editing = it
         }
         MapToolbar(
@@ -127,7 +129,7 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             MapTimeBar(
                 formattedTime = when (layer) {
                     MapType.NONE, MapType.TECTONIC_PLATES, MapType.TIME_ZONES -> ""
-                    else -> if (layer.isCrescentVisibility) local.date().label(state.mainCalendar)
+                    else -> if (layer.isCrescentVisibility) Jdn.fromUtcMillis(local).label(state.mainCalendar)
                     else local.labelWithTime(calendar = state.mainCalendar)
                 },
                 onPickDate = { picking = true },
@@ -149,8 +151,8 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             }
         }
     }
-    if (picking) DateDialog(state, local.date(), { picking = false }) {
-        millis += (it - local.date()) * dayMillis
+    if (picking) DateDialog(state, Jdn.fromUtcMillis(local), { picking = false }) {
+        millis += (it - Jdn.fromUtcMillis(local)) * dayMillis
     }
     if (layers) AlertDialog(
         onDismissRequest = { layers = false },

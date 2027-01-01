@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import com.byagowi.persiancalendar.entities.EarthPosition
+import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.entities.kaabaLocation
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calibrate_compass_summary

@@ -38,6 +38,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.day
 import com.byagowi.persiancalendar.shared.generated.resources.map
@@ -78,10 +79,6 @@ import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-internal const val dayMillis = 86_400_000L
-internal const val epoch = 2440588L
-
-internal fun Long.date() = Jdn(floorDiv(dayMillis) + epoch)
 internal fun Long.timeLabel(withSeconds: Boolean = false): String {
     val seconds = mod(dayMillis) / 1000
     fun twoDigits(value: Long) = (value % 60).toString().padStart(2, '0')
@@ -90,17 +87,17 @@ internal fun Long.timeLabel(withSeconds: Boolean = false): String {
 }
 
 internal fun Long.labelWithTime(withSeconds: Boolean = false, calendar: Calendar = Calendar.SHAMSI) =
-    "${timeLabel(withSeconds)}${spacedComma}${date().label(calendar)}"
+    "${timeLabel(withSeconds)}${spacedComma}${Jdn.fromUtcMillis(this).label(calendar)}"
 
 // Keep the calendar as the only source of the day, even during a fast fling.
 internal class AstronomyTime(private val state: CalendarState, private val offset: Long) : MutableLongState {
     private val timeOfDay = mutableLongStateOf((Clock.System.now().toEpochMilliseconds() + offset).mod(dayMillis))
 
     override var longValue: Long
-        get() = (state.selected.value - epoch) * dayMillis + timeOfDay.longValue - offset
+        get() = state.selected.utcStart() + timeOfDay.longValue - offset
         set(value) {
             val local = value + offset
-            state.selected = local.date()
+            state.selected = Jdn.fromUtcMillis(local)
             timeOfDay.longValue = local.mod(dayMillis)
         }
 
@@ -132,7 +129,7 @@ fun Astronomy(state: CalendarState) {
     val size = LocalWindowInfo.current.containerDpSize
     val details: @Composable (Modifier) -> Unit = { modifier ->
         val eclipses = remember(day, observer) {
-            upcomingEclipses(Time.fromMillisecondsSince1970((day.value - epoch) * dayMillis - offset), observer)
+            upcomingEclipses(Time.fromMillisecondsSince1970(day.utcStart() - offset), observer)
         }
         val persian = day.toPersianDate()
         val isPersian = state.language == "fa"

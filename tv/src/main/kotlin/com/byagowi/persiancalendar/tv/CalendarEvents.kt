@@ -21,7 +21,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.utils.calendarInstancesUri
 import com.byagowi.persiancalendar.utils.withEventTimes
@@ -32,11 +31,8 @@ import kotlinx.coroutines.withContext
 import java.util.TimeZone
 import com.byagowi.persiancalendar.shared.R as SharedR
 
-private const val dayMillis = 86_400_000L
-private val epoch = Jdn(Calendar.GREGORIAN, 1970, 1, 1)
 private val utc = TimeZone.getTimeZone("UTC")
 private val eventOrder = compareBy<CalendarEntry>({ it.day.value }, { !it.holiday })
-private fun Jdn.utcStart() = (this - epoch) * dayMillis
 
 // All-day timestamps describe UTC dates even when the device is west of Greenwich.
 internal fun eventDay(time: Long, allDay: Boolean, zone: TimeZone) =

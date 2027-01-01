@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.abjad
@@ -100,7 +101,7 @@ fun CalendarZodiac(state: CalendarState) {
     val date = state.selected.toPersianDate()
     val sign = Zodiac.fromPersianCalendar(date)
     val inScorpio = remember(state.selected, state.location, state.scorpio) {
-        val noon = (state.selected.value - epoch) * dayMillis + ((12 - state.location[2]) * 3600000).toLong()
+        val noon = state.selected.utcStart() + ((12 - state.location[2]) * 3600000).toLong()
         state.scorpio && eclipticGeoMoon(Time.fromMillisecondsSince1970(noon)).lon in Zodiac.scorpioRange
     }
     val isPersian = state.language == "fa"
@@ -191,7 +192,7 @@ private fun Scorpio(state: CalendarState, year: Int, offset: Long) {
     }
     val intervals = remember(year, sign, offset, state.mainCalendar) {
         val (start, end) = if (sign) Zodiac.SCORPIO.tropicalRange else Zodiac.SCORPIO.iauRange
-        fun newYear(y: Int) = Time.fromMillisecondsSince1970((Jdn(state.mainCalendar, y, 1, 1).value - epoch) * dayMillis - offset)
+        fun newYear(y: Int) = Time.fromMillisecondsSince1970(Jdn(state.mainCalendar, y, 1, 1).utcStart() - offset)
         val first = newYear(year)
         val last = newYear(year + 1)
         fun crossing(t: Time, degrees: Double, days: Double) = search(t, t.addDays(days), 1.0) {

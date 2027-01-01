@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.month_pray_times
 import com.byagowi.persiancalendar.shared.generated.resources.planetary_hours
@@ -146,7 +147,7 @@ internal fun CalendarMenu(state: CalendarState) {
         CalendarView.PlanetaryHours -> {
             val offset = (state.location[2] * 3600000).toLong()
             val now = remember { Clock.System.now().toEpochMilliseconds() }
-            val millis = now + (state.selected - (now + offset).date()) * dayMillis
+            val millis = now + (state.selected - Jdn.fromUtcMillis(now + offset)) * dayMillis
             SkyDialog(SkyAction.PlanetaryHours, state, millis, offset, close)
         }
         CalendarView.Prayers -> PrayerDialog(state, close)

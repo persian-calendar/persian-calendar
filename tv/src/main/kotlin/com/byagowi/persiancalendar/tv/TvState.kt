@@ -47,7 +47,7 @@ internal fun validCoordinates(lat: Double?, lon: Double?): Coordinates? =
     if (lat != null && lat in -90.0..90.0 && lon != null && lon in -180.0..180.0) Coordinates(lat, lon, 0.0) else null
 
 internal fun dayInZone(now: Long, zone: TimeZone): Jdn =
-    Jdn(Math.floorDiv(now + zone.getOffset(now), 86_400_000L) + 2_440_588L)
+    Jdn.fromUtcMillis(now + zone.getOffset(now))
 
 internal val supportedDates = CivilDate(1, 1, 1).toJdn()..CivilDate(3999, 12, 31).toJdn()
 
@@ -220,7 +220,7 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
 }
 
 internal fun PrayerSettings.time(millis: Long, numeral: Numeral): String {
-    val minutes = Math.floorMod(millis + zone.getOffset(millis), 86_400_000L) / 60_000
+    val minutes = Math.floorMod(millis + zone.getOffset(millis), Jdn.dayMillis) / 60_000
     return numeral.format("${minutes / 60}:" + (minutes % 60).toString().padStart(2, '0'))
 }
 

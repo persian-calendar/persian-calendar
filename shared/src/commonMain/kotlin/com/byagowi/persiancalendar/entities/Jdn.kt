@@ -25,6 +25,15 @@ value class Jdn(val value: Long) : CommonParcelable {
         day: Int,
     ) : this(calendar.createDate(year, month, day))
 
+    companion object {
+        private const val unixEpoch = 2_440_588L
+        const val dayMillis = 86_400_000L
+
+        fun fromUtcMillis(millis: Long) = Jdn(millis.floorDiv(dayMillis) + unixEpoch)
+    }
+
+    fun utcStart() = (value - unixEpoch) * dayMillis
+
     val weekDay: WeekDay get() = WeekDay.entries[((value + 2L) % 7L).toInt()]
 
     infix fun on(calendar: Calendar): AbstractDate = when (calendar) {

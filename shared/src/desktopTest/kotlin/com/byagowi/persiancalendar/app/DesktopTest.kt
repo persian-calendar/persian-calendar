@@ -3,6 +3,7 @@ package com.byagowi.persiancalendar.app
 import androidx.compose.ui.geometry.Offset
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.ui.astronomy.zodiacAngleDelta
@@ -18,6 +19,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun utcDaysStartAtMidnightOnBothSidesOfTheEpoch() {
+        val epoch = Jdn(Calendar.GREGORIAN, 1970, 1, 1)
+        assertEquals(epoch - 1, Jdn.fromUtcMillis(-1L))
+        assertEquals(epoch, Jdn.fromUtcMillis(0L))
+        assertEquals(-86_400_000L, (epoch - 1).utcStart())
+        assertEquals(86_400_000L, (epoch + 1).utcStart())
+    }
+
     @Test
     fun prayerHoursRoundAndWrapAtMidnight() {
         assertEquals("—", prayerHourLabel(Double.NaN))
@@ -79,10 +89,10 @@ class DesktopTest {
         val state = CalendarState()
         val offset = 12_600_000L
         val time = AstronomyTime(state, offset)
-        val midnight = (state.selected.value - epoch) * dayMillis - offset
+        val midnight = state.selected.utcStart() - offset
         for (delta in listOf(-1L, 0L, 20 * dayMillis, -35 * dayMillis + 1234)) {
             time.longValue = midnight + delta
-            assertEquals((midnight + delta + offset).date(), state.selected)
+            assertEquals(Jdn.fromUtcMillis(midnight + delta + offset), state.selected)
             assertEquals(midnight + delta, time.longValue)
         }
         state.selected += 2

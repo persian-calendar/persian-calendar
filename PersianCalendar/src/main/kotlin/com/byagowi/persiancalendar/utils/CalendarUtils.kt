@@ -43,7 +43,6 @@ import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.global.yearAwareMonthsNames
 import com.byagowi.persiancalendar.shared.R
 import io.github.persiancalendar.calendar.AbstractDate
-import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.PersianDate
 import java.util.Date
 import java.util.GregorianCalendar
@@ -160,14 +159,6 @@ internal fun GregorianCalendar.millisOn(day: Jdn): Long {
 internal fun Long.shiftCalendarDays(days: Int): Long {
     val calendar = Date(this).toGregorianCalendar()
     return calendar.millisOn(Jdn(calendar.toCivilDate()) + days)
-}
-
-fun GregorianCalendar.toCivilDate(): CivilDate {
-    return CivilDate(
-        this[GregorianCalendar.YEAR],
-        this[GregorianCalendar.MONTH] + 1,
-        this[GregorianCalendar.DAY_OF_MONTH],
-    )
 }
 
 fun Date.toGregorianCalendar(forceLocalTime: Boolean = false): GregorianCalendar {
