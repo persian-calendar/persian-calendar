@@ -15,6 +15,7 @@ import io.github.cosinekitty.astronomy.Time
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class CalendarStateTest {
@@ -100,7 +101,7 @@ class CalendarStateTest {
             return checkNotNull(result)
         }
         assertEquals(0.0, tilt(0.0, 0.0, -1.0).first, 1e-6)
-        assertEquals(-30.0, tilt(.5, 0.0, -kotlin.math.sqrt(.75)).second!!, 1e-6)
+        assertEquals(-30.0, assertNotNull(tilt(.5, 0.0, -kotlin.math.sqrt(.75)).second), 1e-6)
         assertEquals(-30.0, tilt(0.0, -.5, -kotlin.math.sqrt(.75)).first, 1e-6)
         assertEquals(180f, tilt(0.0, 1.0, 0.0).rotation)
     }
