@@ -6,12 +6,26 @@ import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.global.initiateMonthNamesForTest
 import com.byagowi.persiancalendar.utils.calculateDatePartsDifference
 import com.byagowi.persiancalendar.utils.formatDate
+import com.byagowi.persiancalendar.utils.toGregorianCalendar
 import io.github.persiancalendar.calendar.IslamicDate
 import io.github.persiancalendar.calendar.PersianDate
+import java.util.Date
+import java.util.GregorianCalendar
+import java.util.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AndroidCalendarTests {
+    @Test
+    fun `calendar zone determines the date near midnight`() {
+        val instant = Date(22 * 60 * 60 * 1000L)
+        val utc = instant.toGregorianCalendar(TimeZone.getTimeZone("UTC"))
+        val tehran = instant.toGregorianCalendar(TimeZone.getTimeZone(IRAN_TIMEZONE_ID))
+        assertEquals(1, utc[GregorianCalendar.DAY_OF_MONTH])
+        assertEquals(2, tehran[GregorianCalendar.DAY_OF_MONTH])
+        assertEquals(utc.timeInMillis, tehran.timeInMillis)
+    }
+
     @Test
     fun `test date parts difference`() {
         listOf(

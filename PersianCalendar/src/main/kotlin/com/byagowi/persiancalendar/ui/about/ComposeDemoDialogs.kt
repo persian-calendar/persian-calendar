@@ -67,6 +67,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.language
@@ -383,7 +384,8 @@ fun ConverterDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
-    val today = remember { Jdn.today() } // take this from App.kt's today
+    val zone = LocalContext.current.calendarTimeZone
+    val today = remember(zone) { Jdn.today(zone) } // take this from App.kt's today
     val lazyListState = rememberLazyListState(pagesCount / 2)
     val textStyle = LocalTextStyle.current
     val calendars = enabledCalendarsWithDefault

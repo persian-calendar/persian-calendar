@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import com.byagowi.persiancalendar.OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
@@ -32,7 +33,7 @@ import java.util.GregorianCalendar
 class Widget1x1ConfigurationActivity : BaseWidgetConfigurationActivity() {
     override fun preview(size: DpSize): RemoteViews {
         return create1x1RemoteViews(
-            this, size, Jdn.today() on appSettings.calendars.mainCalendar, preferences, appWidgetId,
+            this, size, Jdn.today(calendarTimeZone) on appSettings.calendars.mainCalendar, preferences, appWidgetId,
         )
     }
 
@@ -45,7 +46,7 @@ class Widget1x1ConfigurationActivity : BaseWidgetConfigurationActivity() {
 
 class Widget4x1ConfigurationActivity : BaseWidgetConfigurationActivity() {
     override fun preview(size: DpSize): RemoteViews {
-        val jdn = Jdn.today()
+        val jdn = Jdn.today(calendarTimeZone)
         val today = jdn on appSettings.calendars.mainCalendar
         val clock = Clock(GregorianCalendar())
         val subtitle = dateStringOfOtherCalendars(jdn, spacedComma)
@@ -70,7 +71,7 @@ class Widget4x1ConfigurationActivity : BaseWidgetConfigurationActivity() {
 
 class Widget2x2ConfigurationActivity : BaseWidgetConfigurationActivity() {
     override fun preview(size: DpSize): RemoteViews {
-        val jdn = Jdn.today()
+        val jdn = Jdn.today(calendarTimeZone)
         val today = jdn on appSettings.calendars.mainCalendar
         val clock = Clock(GregorianCalendar())
         val prayTimes = appSettings.location.coordinates?.calculatePrayTimes(appSettings.prayerSettings)
@@ -96,13 +97,13 @@ class Widget2x2ConfigurationActivity : BaseWidgetConfigurationActivity() {
 
 class Widget4x2ConfigurationActivity : BaseWidgetConfigurationActivity() {
     override fun preview(size: DpSize): RemoteViews {
-        val jdn = Jdn.today()
+        val jdn = Jdn.today(calendarTimeZone)
         val date = jdn on appSettings.calendars.mainCalendar
         val clock = Clock(GregorianCalendar())
         return create4x2RemoteViews(
             this,
             size,
-            Jdn.today(),
+            Jdn.today(calendarTimeZone),
             date,
             clock,
             appSettings.location.coordinates?.calculatePrayTimes(appSettings.prayerSettings),
@@ -122,7 +123,7 @@ class Widget4x2ConfigurationActivity : BaseWidgetConfigurationActivity() {
 
 class WidgetWeekViewConfigurationActivity : BaseWidgetConfigurationActivity() {
     override fun preview(size: DpSize): RemoteViews {
-        val today = Jdn.today()
+        val today = Jdn.today(calendarTimeZone)
         val date = today on appSettings.calendars.mainCalendar
         return createWeekViewRemoteViews(this, size, date, today, preferences, appWidgetId)
     }
@@ -158,7 +159,7 @@ class WidgetMapConfigurationActivity : BaseWidgetConfigurationActivity() {
 
 class WidgetMonthViewConfigurationActivity : BaseWidgetConfigurationActivity() {
     override fun preview(size: DpSize): RemoteViews =
-        createMonthViewRemoteViews(this, size, Jdn.today())
+        createMonthViewRemoteViews(this, size, Jdn.today(calendarTimeZone))
 
     @Composable
     override fun ColumnScope.Settings() {

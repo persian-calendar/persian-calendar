@@ -34,6 +34,7 @@ import com.byagowi.persiancalendar.PREF_LAST_APP_VISIT_VERSION
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.PREF_WIDGET_TEXT_SCALE
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.configureCalendarsAndLoadEvents
@@ -105,7 +106,7 @@ abstract class BaseActivity : ComponentActivity(),
             }
             PREF_HIJRI_OFFSET -> {
                 this.preferences.edit {
-                    putJdn(PREF_HIJRI_OFFSET_SET_DATE, Jdn.today())
+                    putJdn(PREF_HIJRI_OFFSET_SET_DATE, Jdn.today(calendarTimeZone))
                 }
             }
         }

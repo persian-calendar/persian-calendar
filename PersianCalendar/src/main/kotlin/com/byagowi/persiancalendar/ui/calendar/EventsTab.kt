@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.PREF_SHOW_DEVICE_CALENDAR_EVENTS
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
@@ -452,6 +453,7 @@ fun readEventsWithEquinox(
     jdn: Jdn,
     deviceEvents: DeviceCalendarEventsStore,
 ): List<CalendarEvent<*>> {
+    val zone = LocalContext.current.calendarTimeZone
     val astronomy = LocalContext.current.appSettings.astronomy
     val mainCalendar = LocalCalendars.current.mainCalendar
     val events = eventsRepository.getEvents(jdn, deviceEvents)
@@ -483,7 +485,7 @@ fun readEventsWithEquinox(
                         it
                     }
                 } + "\n" +
-                    Date(equinoxTime).toGregorianCalendar().formatDateAndTime(
+                    Date(equinoxTime).toGregorianCalendar(zone).formatDateAndTime(
                         mainCalendar,
                         withWeekDay = true,
                         withSeconds = true,

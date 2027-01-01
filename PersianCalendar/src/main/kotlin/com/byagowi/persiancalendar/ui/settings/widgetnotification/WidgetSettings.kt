@@ -30,7 +30,6 @@ import com.byagowi.persiancalendar.PREF_WIDGET_TRANSPARENCY
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.global.clockIn24
-import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numericalDatePreferred
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -105,7 +104,7 @@ fun WidgetSettings(modifier: Modifier = Modifier) {
         if (isInIranTimeVisible)
             SettingsSwitch(
                 key = PREF_IRAN_TIME,
-                value = isForcedIranTimeEnabled,
+                value = LocalContext.current.appSettings.forceIranTime,
                 title = stringResource(Res.string.iran_time),
                 summary = stringResource(Res.string.showing_iran_time),
             )

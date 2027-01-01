@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.byagowi.persiancalendar.AFGHANISTAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.language
@@ -35,7 +36,7 @@ fun HoroscopeDialog(
         Time.fromMillisecondsSince1970(timeInMillis), numeral, language.isArabicScript, coordinates,
         dateLabel =
             buildString {
-                append(Date(timeInMillis).toGregorianCalendar(forceLocalTime = true).formatDateAndTime(mainCalendar))
+                append(Date(timeInMillis).toGregorianCalendar().formatDateAndTime(mainCalendar))
                 cityName?.let {
                     append(spacedComma)
                     append(it)
@@ -52,6 +53,7 @@ fun YearHoroscopeDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val zone = LocalContext.current.calendarTimeZone
     val context = LocalContext.current
     val mainCalendar = LocalCalendars.current.mainCalendar
     val isTalkBackEnabled = touchExplorationEnabled()
@@ -79,8 +81,8 @@ fun YearHoroscopeDialog(
     val location =
         HoroscopeLocation(
             coordinates, cityName,
-            formatDate = { Date(it).toGregorianCalendar().formatDateAndTime(mainCalendar, withWeekDay = true) },
-            otherDates = { context.dateStringOfOtherCalendars(Jdn(Date(it).toGregorianCalendar().toCivilDate()), spacedComma) },
+            formatDate = { Date(it).toGregorianCalendar(zone).formatDateAndTime(mainCalendar, withWeekDay = true) },
+            otherDates = { context.dateStringOfOtherCalendars(Jdn(Date(it).toGregorianCalendar(zone).toCivilDate()), spacedComma) },
         )
     YearHoroscopeContent(
         initialPersianYear, location, numeral, language.isArabicScript, language.isPersianOrDari,

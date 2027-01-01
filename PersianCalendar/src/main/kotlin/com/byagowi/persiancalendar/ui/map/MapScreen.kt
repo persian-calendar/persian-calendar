@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.PREF_SHOW_QIBLA_IN_COMPASS
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
@@ -56,6 +57,7 @@ fun SharedTransitionScope.MapScreen(
     today: Jdn,
     modifier: Modifier = Modifier,
 ) {
+    val zone = LocalContext.current.calendarTimeZone
     val mainCalendar = LocalCalendars.current.mainCalendar
     val coordinates = LocalContext.current.appSettings.location.coordinates
     val resources = LocalResources.current
@@ -64,10 +66,10 @@ fun SharedTransitionScope.MapScreen(
     var saveCoordinates by rememberSaveable { mutableStateOf(fromSettings) }
     MapScreenContent(
         initialTime, coordinates?.toEarthPosition(), numeral, navigateUp,
-        shiftDays = { millis, days -> millis.shiftCalendarDays(days) },
+        shiftDays = { millis, days -> millis.shiftCalendarDays(days, zone) },
         navigation = { back -> NavigationNavigateUpIcon { back() } },
         datePicker = { millis, close, select ->
-            val current = Date(millis).toGregorianCalendar()
+            val current = Date(millis).toGregorianCalendar(zone)
             DatePickerDialog(
                 initialJdn = Jdn(current.toCivilDate()),
                 onDismissRequest = close,

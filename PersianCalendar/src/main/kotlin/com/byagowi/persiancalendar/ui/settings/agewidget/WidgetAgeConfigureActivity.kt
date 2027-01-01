@@ -26,6 +26,7 @@ import com.byagowi.persiancalendar.PREF_SELECTED_WIDGET_BACKGROUND_COLOR
 import com.byagowi.persiancalendar.PREF_SELECTED_WIDGET_TEXT_COLOR
 import com.byagowi.persiancalendar.PREF_TITLE_AGE_WIDGET
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -77,13 +78,13 @@ class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
         // Put today's jdn if it wasn't set by the dialog, maybe a day counter is meant
         if (preferences.getJdnOrNull(PREF_SELECTED_DATE_AGE_WIDGET + appWidgetId) == null) {
             preferences.edit {
-                putJdn(PREF_SELECTED_DATE_AGE_WIDGET + appWidgetId, Jdn.today())
+                putJdn(PREF_SELECTED_DATE_AGE_WIDGET + appWidgetId, Jdn.today(calendarTimeZone))
             }
         }
     }
 
     override fun preview(size: DpSize): RemoteViews =
-        createAgeRemoteViews(this, size, appWidgetId, Jdn.today(), preferences, draftTitle)
+        createAgeRemoteViews(this, size, appWidgetId, Jdn.today(calendarTimeZone), preferences, draftTitle)
 
     @Composable
     override fun ColumnScope.Settings() {
@@ -102,7 +103,7 @@ class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
 
         val primaryKey = PREF_SELECTED_DATE_AGE_WIDGET + appWidgetId
         // Ideally this should be updated with time but doesn't worth to for now
-        val today = remember { Jdn.today() }
+        val today = remember { Jdn.today(calendarTimeZone) }
         var primaryJdn by remember {
             mutableStateOf(context.preferences.getJdnOrNull(primaryKey) ?: today)
         }

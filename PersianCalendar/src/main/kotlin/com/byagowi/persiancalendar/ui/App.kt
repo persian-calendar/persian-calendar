@@ -39,6 +39,7 @@ import com.byagowi.persiancalendar.PREF_SYSTEM_DARK_THEME
 import com.byagowi.persiancalendar.PREF_SYSTEM_LIGHT_THEME
 import com.byagowi.persiancalendar.PREF_THEME
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Season
 import com.byagowi.persiancalendar.entities.eventsRepository
@@ -132,10 +133,11 @@ private fun AppDestinations(
     newIntentCount: Int,
     finish: () -> Unit,
 ) {
+    val zone = LocalContext.current.calendarTimeZone
     val backStack = stacks.getValue(sections.last())
     val atLaunchRoot = sections.size == 1 && backStack.size == 1
     val eventsRepository = LocalContext.current.eventsRepository
-    val today = remember(now) { Jdn.today() }
+    val today = remember(now, zone) { Jdn.today(zone) }
     val deviceEventsCache = rememberDeviceCalendarEventsCache()
     SharedTransitionLayout {
         var bringDayCommand by rememberSaveable { mutableStateOf(initialJdn) }

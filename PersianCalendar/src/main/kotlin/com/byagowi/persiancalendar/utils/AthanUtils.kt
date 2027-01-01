@@ -30,6 +30,7 @@ import com.byagowi.persiancalendar.PREF_ATHAN_GAP
 import com.byagowi.persiancalendar.PREF_ATHAN_URI
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.get
@@ -84,7 +85,7 @@ fun startAthan(context: Context, prayTime: PrayTime, intendedTime: Long?, prayer
     }
 
     // skips if already called through either WorkManager or AlarmManager
-    val day = prayerDay ?: Jdn.today()
+    val day = prayerDay ?: Jdn.today(context.calendarTimeZone)
     val delivered = context.getSharedPreferences("delivered-prayers", Context.MODE_PRIVATE)
     if (claimPrayer(delivered, context.preferences, prayTime, day))
         startAthanBody(

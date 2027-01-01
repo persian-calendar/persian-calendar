@@ -14,8 +14,12 @@ import com.byagowi.persiancalendar.entities.EventCache
 import com.byagowi.persiancalendar.global.initGlobal
 import com.byagowi.persiancalendar.service.BroadcastReceivers
 import com.byagowi.persiancalendar.utils.update
+import java.util.TimeZone
 
 internal val Context.calendarApp get() = applicationContext as MainApplication
+
+internal val Context.calendarTimeZone: TimeZone
+    get() = if (appSettings.forceIranTime) TimeZone.getTimeZone(IRAN_TIMEZONE_ID) else TimeZone.getDefault()
 
 class MainApplication : Application() {
     internal val settings = AppSettings()

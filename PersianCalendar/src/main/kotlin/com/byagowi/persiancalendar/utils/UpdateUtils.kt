@@ -88,6 +88,7 @@ import com.byagowi.persiancalendar.WidgetSchedule
 import com.byagowi.persiancalendar.WidgetSunView
 import com.byagowi.persiancalendar.WidgetWeekView
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.Clock
@@ -106,7 +107,6 @@ import com.byagowi.persiancalendar.global.clockIn24
 import com.byagowi.persiancalendar.global.easternGregorianArabicMonths
 import com.byagowi.persiancalendar.global.englishGregorianPersianMonths
 import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
-import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.loadLanguageResources
 import com.byagowi.persiancalendar.global.numeral
@@ -246,7 +246,7 @@ private fun performUpdate(
         pastLanguage = language
     }
 
-    val jdn = Jdn.today()
+    val jdn = Jdn.today(context.calendarTimeZone)
     val date = jdn on context.appSettings.calendars.mainCalendar
     if (jdn != latestJdnUpdate || updateDate) {
         debugLog("UpdateUtils: date has changed")
@@ -274,7 +274,7 @@ private fun performUpdate(
     val preferences = context.preferences
 
     // region upcoming pray time text
-    val clock = Clock(Date().toGregorianCalendar(forceLocalTime = true))
+    val clock = Clock(Date().toGregorianCalendar())
     val prayTimes = context.appSettings.location.coordinates?.calculatePrayTimes(context.appSettings.prayerSettings)
     // endregion
 
@@ -686,7 +686,7 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
     val week = context.appSettings.week
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_month)
     remoteViews.setDirection(R.id.widget_month, context.resources)
-    val today = Jdn.today()
+    val today = Jdn.today(context.calendarTimeZone)
     val offset =
         monthWidgetOffsets[widgetId]?.let {
             if (it.isExpired) {
@@ -938,7 +938,7 @@ internal fun scheduleAdapterIntent(context: Context, widthCells: Int, widgetId: 
             (System.currentTimeMillis().milliseconds / 1.hours).roundToInt(),
         )
         it.putExtra("appOpenCount", resumeToken)
-        it.putExtra("day", Jdn.today().value)
+        it.putExtra("day", Jdn.today(context.calendarTimeZone).value)
         it.putExtra("deviceEvents", deviceCalendarEvents.occurrenceKeys().hashCode())
         it.putExtra("calendarRevision", scheduleCalendarRevision)
         it.putExtra("calendarSettings", context.deviceCalendarQuerySettings().hashCode())
@@ -1435,7 +1435,7 @@ fun create4x1RemoteViews(
             },
         )
     remoteViews.setupTamilTimeSlot(widgets, clock, R.id.time_header_4x1)
-    if (widgets.clock) remoteViews.configureClock(R.id.textPlaceholder1_4x1)
+    if (widgets.clock) remoteViews.configureClock(context.appSettings.forceIranTime, R.id.textPlaceholder1_4x1)
     remoteViews.setRoundBackground(widgets, context.resources, R.id.widget_layout4x1_background, size)
     remoteViews.setDirection(R.id.widget_layout4x1, context.resources)
     remoteViews.setupForegroundTextColors(
@@ -1466,7 +1466,7 @@ fun create4x1RemoteViews(
     )
     remoteViews.setTextViewText(
         R.id.textPlaceholder3_4x1,
-        if (widgets.clock && isForcedIranTimeEnabled)
+        if (widgets.clock && context.appSettings.forceIranTime)
             "(" +
                 context.getString(
                     com.byagowi.persiancalendar.shared.R.string.iran_time,
@@ -1511,7 +1511,7 @@ fun create2x2RemoteViews(
     remoteViews.setTextViewTextSizeSp(R.id.time_2x2, 34 * scale)
     if (widgets.clock) {
         remoteViews.setTextViewTextSizeSp(R.id.time_header_2x2, 22 * scale)
-        remoteViews.configureClock(R.id.time_2x2)
+        remoteViews.configureClock(context.appSettings.forceIranTime, R.id.time_2x2)
     }
     remoteViews.setRoundBackground(widgets, context.resources, R.id.widget_layout2x2_background, size)
     remoteViews.setDirection(R.id.widget_layout2x2, context.resources)
@@ -1619,7 +1619,7 @@ fun create4x2RemoteViews(
     remoteViews.setTextViewTextSizeSp(R.id.textPlaceholder4times_5_4x2, 14 * scale)
     remoteViews.setTextViewTextSizeSp(R.id.event_4x2, 13 * scale)
 
-    if (widgets.clock) remoteViews.configureClock(R.id.textPlaceholder0_4x2)
+    if (widgets.clock) remoteViews.configureClock(context.appSettings.forceIranTime, R.id.textPlaceholder0_4x2)
     remoteViews.setRoundBackground(widgets, context.resources, R.id.widget_layout4x2_background, size)
     remoteViews.setDirection(R.id.widget_layout4x2, context.resources)
 
@@ -2199,8 +2199,8 @@ fun RemoteViews.setDirection(@IdRes viewId: Int, resources: Resources) {
     setViewLayoutDirection(viewId, direction)
 }
 
-private fun RemoteViews.configureClock(@IdRes viewId: Int) {
-    if (isForcedIranTimeEnabled) setTextClockTimeZone(viewId, IRAN_TIMEZONE_ID)
+private fun RemoteViews.configureClock(forceIranTime: Boolean, @IdRes viewId: Int) {
+    if (forceIranTime) setTextClockTimeZone(viewId, IRAN_TIMEZONE_ID)
     val clockFormat = if (clockIn24) "kk:mm" else "h:mm"
     setTextClockFormat12Hour(viewId, clockFormat)
     setTextClockFormat24Hour(viewId, clockFormat)
@@ -2231,7 +2231,7 @@ fun Context.launchAppPendingIntent(
     val mainCalendar = this.appSettings.calendars.mainCalendar
     val activityIntent =
         if (preferences.dynamicIconEnabled(mainCalendar, language) == true) {
-            val [_, _, dayOfMonth] = Jdn.today() on mainCalendar
+            val [_, _, dayOfMonth] = Jdn.today(calendarTimeZone) on mainCalendar
             Intent.makeMainActivity(
                 ComponentName(this, "$dynamicIconActivityNamePrefix$dayOfMonth"),
             )

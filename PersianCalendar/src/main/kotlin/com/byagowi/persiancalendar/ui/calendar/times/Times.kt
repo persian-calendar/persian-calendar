@@ -29,7 +29,7 @@ fun Times(
         expanded = isExpanded,
         times = prayTimes,
         isJafari = isJafari,
-        currentHour = if (isToday) Clock(Date(now).toGregorianCalendar(forceLocalTime = true)).value else null,
+        currentHour = if (isToday) Clock(Date(now).toGregorianCalendar()).value else null,
         landscape = isLandscape(),
         showAthan = (anyAthanEnabled || isExpanded) && language.isPersian,
         nextColor = nextTimeColor(),

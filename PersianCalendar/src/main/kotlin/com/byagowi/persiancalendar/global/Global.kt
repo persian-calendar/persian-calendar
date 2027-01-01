@@ -92,9 +92,6 @@ val numeral by numeral_
 private val clockIn24_ = mutableStateOf(DEFAULT_WIDGET_IN_24)
 val clockIn24 by clockIn24_
 
-private val isForcedIranTimeEnabled_ = mutableStateOf(DEFAULT_IRAN_TIME)
-val isForcedIranTimeEnabled by isForcedIranTimeEnabled_
-
 private val language_ = mutableStateOf(Language.FA)
 val language by language_
 
@@ -300,7 +297,7 @@ fun updateStoredPreference(context: Context) {
         }
 
     clockIn24_.value = preferences.getBoolean(PREF_WIDGET_IN_24, DEFAULT_WIDGET_IN_24)
-    isForcedIranTimeEnabled_.value = language.showIranTimeOption &&
+    context.appSettings.forceIranTime = language.showIranTimeOption &&
         preferences.getBoolean(
             PREF_IRAN_TIME, DEFAULT_IRAN_TIME,
         ) && TimeZone.getDefault()?.id != IRAN_TIMEZONE_ID

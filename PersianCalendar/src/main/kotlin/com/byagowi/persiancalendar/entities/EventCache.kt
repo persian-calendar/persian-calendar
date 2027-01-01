@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.byagowi.persiancalendar.calendarApp
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readHijriOffset
 import io.github.persiancalendar.calendar.IslamicDate
@@ -31,7 +32,7 @@ internal class EventCache {
             numeral,
             EventsRepository.getEnabledTypes(preferences, language),
             Calendar.ISLAMIC in calendars,
-            preferences.readHijriOffset(Jdn.today()),
+            preferences.readHijriOffset(Jdn.today(context.calendarTimeZone)),
             context.resources.configuration.locales.toLanguageTags(),
         )
         if (settings == loaded) return

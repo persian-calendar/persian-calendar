@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.core.util.lruCache
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.clockIn24
@@ -60,6 +61,7 @@ fun SharedTransitionScope.AstronomyScreen(
     noBackStackAction: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val zone = LocalContext.current.calendarTimeZone
     val mainCalendar = LocalCalendars.current.mainCalendar
     val coordinates = LocalContext.current.appSettings.location.coordinates
     val timeInMillis = rememberSaveable { mutableLongStateOf(initialTime) }
@@ -74,10 +76,10 @@ fun SharedTransitionScope.AstronomyScreen(
     var mode by rememberSaveable { mutableStateOf(AstronomyMode.entries[0]) }
     var isTropical by rememberSaveable { mutableStateOf(false) }
     var isDatePickerDialogShown by rememberSaveable { mutableStateOf(false) }
-    val jdn by remember {
+    val jdn by remember(zone) {
         derivedStateOf {
             val date = Date(timeInMillis.longValue)
-            Jdn(date.toGregorianCalendar().toCivilDate())
+            Jdn(date.toGregorianCalendar(zone).toCivilDate())
         }
     }
     val astronomyState =
@@ -103,7 +105,7 @@ fun SharedTransitionScope.AstronomyScreen(
             }
         }
         SkyAction.MoonInScorpio -> {
-            MoonInScorpioDialog(Date(timeInMillis.longValue).toGregorianCalendar()) { dismiss() }
+            MoonInScorpioDialog(Date(timeInMillis.longValue).toGregorianCalendar(zone)) { dismiss() }
         }
         else -> {}
     }
@@ -125,8 +127,8 @@ fun SharedTransitionScope.AstronomyScreen(
             }
         },
         resetTime = System::currentTimeMillis,
-        shiftDays = { timeInMillis.longValue.shiftCalendarDays(it) },
-        label = Date(timeInMillis.longValue).toGregorianCalendar().formatDateAndTime(mainCalendar),
+        shiftDays = { timeInMillis.longValue.shiftCalendarDays(it, zone) },
+        label = Date(timeInMillis.longValue).toGregorianCalendar(zone).formatDateAndTime(mainCalendar),
         surface = { surfaceModifier, content -> ScreenSurface(surfaceModifier) { content() } },
         details = { Header(astronomyState, jdn, mode, isTropical, timeInMillis, it) },
         modifier = modifier,
@@ -143,7 +145,7 @@ fun SharedTransitionScope.AstronomyScreen(
             coroutineScope.launch {
                 animateToTime(
                     timeInMillis,
-                    targetValue = Date(timeInMillis.longValue).toGregorianCalendar().millisOn(jdn),
+                    targetValue = Date(timeInMillis.longValue).toGregorianCalendar(zone).millisOn(jdn),
                 )
             }
         }
@@ -158,6 +160,7 @@ private fun Header(
     timeInMillis: MutableLongState,
     modifier: Modifier = Modifier,
 ) {
+    val zone = LocalContext.current.calendarTimeZone
     val mainCalendar = LocalCalendars.current.mainCalendar
     val coordinates = LocalContext.current.appSettings.location.coordinates
     val resources = LocalResources.current
@@ -176,9 +179,9 @@ private fun Header(
     val coroutineScope = rememberCoroutineScope()
     val persianYear = jdn.toPersianDate().year
     val equinoxes =
-        remember(persianYear, language, numeral, mainCalendar, clockIn24) {
+        remember(persianYear, language, numeral, mainCalendar, clockIn24, zone) {
             seasonInstants(persianYear).map { time ->
-                time to Date(time).toGregorianCalendar().formatDateAndTime(mainCalendar, withSeconds = true)
+                time to Date(time).toGregorianCalendar(zone).formatDateAndTime(mainCalendar, withSeconds = true)
             }
         }
     AstronomyDetails(
@@ -186,7 +189,7 @@ private fun Header(
         mode = mode,
         isTropical = isTropical,
         eclipses = headerCache[jdn] ?: null.debugAssertNotNull ?: emptyList(),
-        formatEclipse = { Date(it).toGregorianCalendar().formatDateAndTime(mainCalendar) },
+        formatEclipse = { Date(it).toGregorianCalendar(zone).formatDateAndTime(mainCalendar) },
         yearName =
             generateYearName(
                 jdn = jdn,

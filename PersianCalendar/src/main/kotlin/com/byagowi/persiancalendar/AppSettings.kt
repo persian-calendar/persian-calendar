@@ -18,6 +18,7 @@ import com.byagowi.persiancalendar.utils.WidgetPreferences
 internal val Context.appSettings get() = calendarApp.settings
 
 internal class AppSettings {
+    var forceIranTime by mutableStateOf(false)
     var location by mutableStateOf(LocationPreferences())
     var prayerSettings by mutableStateOf(PrayerSettings())
     var appearance by mutableStateOf(Appearance())

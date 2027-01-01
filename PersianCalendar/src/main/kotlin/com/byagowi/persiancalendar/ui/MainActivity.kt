@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalView
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.global.initGlobal
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.ui.theme.AppTheme
@@ -93,7 +94,7 @@ class MainActivity : BaseActivity() {
                     view.dispatchConfigurationChanged(resources.configuration)
                 }
 
-                val initialJdn = initialDayFromIntent(intent)
+                val initialJdn = initialDayFromIntent(intent, calendarTimeZone)
                 App(
                     intentStartDestination = intent?.action,
                     initialJdn = initialJdn,

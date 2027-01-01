@@ -60,6 +60,7 @@ import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
@@ -118,7 +119,7 @@ fun CalendarSettings(
     val weekPreferences = LocalWeekPreferences.current
     Column(modifier = modifier) {
         val context = LocalContext.current
-        val today = remember { Jdn.today() }
+        val today = remember { Jdn.today(context.calendarTimeZone) }
         if ((language.isIranExclusive || language.isAfghanistanExclusive || language.isUserAbleToReadPersian) && (when (TimeZone.getDefault()?.id) {
                 AFGHANISTAN_TIMEZONE_ID, IRAN_TIMEZONE_ID -> false
                 else -> true
@@ -206,13 +207,13 @@ fun CalendarSettings(
         AnimatedVisibility(Calendar.ISLAMIC in enabledCalendars) {
             val preferences = context.preferences
             LaunchedEffect(Unit) {
-                if (PREF_HIJRI_OFFSET in preferences && preferences.isIslamicOffsetExpired(Jdn.today())) {
+                if (PREF_HIJRI_OFFSET in preferences && preferences.isIslamicOffsetExpired(Jdn.today(context.calendarTimeZone))) {
                     preferences.edit { putString(PREF_HIJRI_OFFSET, DEFAULT_HIJRI_OFFSET.toString()) }
                 }
             }
             val offset =
                 remember(preferences, preferencesUpdateToken) {
-                    preferences.readHijriOffset(Jdn.today())
+                    preferences.readHijriOffset(Jdn.today(context.calendarTimeZone))
                 }
             HijriOffsetChoice(offset, numeral) { value ->
                 preferences.edit { putString(PREF_HIJRI_OFFSET, value.toString()) }

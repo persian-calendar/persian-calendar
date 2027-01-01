@@ -38,7 +38,6 @@ import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.toAstronomyTime
-import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedColon
@@ -98,7 +97,7 @@ fun SharedTransitionScope.CalendarsOverview(
     CalendarOverview(
         jdn, today, selectedCalendar, shownCalendars, weekPreferences.start, numeral, spacedColon,
         weekday =
-            if (isToday && isForcedIranTimeEnabled)
+            if (isToday && LocalContext.current.appSettings.forceIranTime)
                 language.inParentheses.format(
                     jdn.weekDay.title, stringResource(Res.string.iran_time),
                 )

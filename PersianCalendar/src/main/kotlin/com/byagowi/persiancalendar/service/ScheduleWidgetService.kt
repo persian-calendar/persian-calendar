@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilter
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
@@ -92,7 +93,7 @@ private class EventsViewFactory(
     private var rows: ScheduleRows? = null
 
     override fun onDataSetChanged() {
-        val today = Jdn.today()
+        val today = Jdn.today(context.calendarTimeZone)
         rows = ScheduleRows(context, today, context.readTwoWeekDeviceEvents(today))
     }
 

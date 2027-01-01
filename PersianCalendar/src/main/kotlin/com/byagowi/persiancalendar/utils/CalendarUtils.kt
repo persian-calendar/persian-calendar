@@ -8,9 +8,9 @@ import android.provider.CalendarContract
 import androidx.annotation.PluralsRes
 import androidx.core.app.ActivityCompat
 import com.byagowi.persiancalendar.EN_DASH
-import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.RLM
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.Clock
@@ -22,7 +22,6 @@ import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.calendarsTitlesAbbr
 import com.byagowi.persiancalendar.global.holidayString
-import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.numericalDatePreferred
@@ -143,19 +142,13 @@ internal fun GregorianCalendar.millisOn(day: Jdn): Long {
         }.timeInMillis
 }
 
-internal fun Long.shiftCalendarDays(days: Int): Long {
-    val calendar = Date(this).toGregorianCalendar()
+internal fun Long.shiftCalendarDays(days: Int, zone: TimeZone): Long {
+    val calendar = Date(this).toGregorianCalendar(zone)
     return calendar.millisOn(Jdn(calendar.toCivilDate()) + days)
 }
 
-fun Date.toGregorianCalendar(forceLocalTime: Boolean = false): GregorianCalendar {
-    val calendar = GregorianCalendar()
-    if (!forceLocalTime && isForcedIranTimeEnabled)
-        calendar.timeZone =
-            TimeZone.getTimeZone(IRAN_TIMEZONE_ID)
-    calendar.time = this
-    return calendar
-}
+fun Date.toGregorianCalendar(zone: TimeZone = TimeZone.getDefault()): GregorianCalendar =
+    GregorianCalendar(zone).also { it.time = this }
 
 fun GregorianCalendar.formatDateAndTime(
     mainCalendar: Calendar,
@@ -332,7 +325,7 @@ internal fun Context.deviceCalendarQuerySettings(): DeviceCalendarQuerySettings 
     val settings = appSettings.deviceCalendars
     return DeviceCalendarQuerySettings(
         enabled = settings.enabled,
-        timeZone = if (isForcedIranTimeEnabled) TimeZone.getTimeZone(IRAN_TIMEZONE_ID) else TimeZone.getDefault(),
+        timeZone = calendarTimeZone,
         excludedIds = settings.excludedIds,
         holidayIds = settings.holidayIds,
         numeral = numeral,

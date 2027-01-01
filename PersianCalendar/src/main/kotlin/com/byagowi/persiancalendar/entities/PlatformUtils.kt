@@ -32,4 +32,4 @@ fun Jdn.toGregorianCalendar(): GregorianCalendar =
 
 // Better to use App provided today() where possible
 @RememberInComposition
-fun Jdn.Companion.today() = Jdn(Date().toGregorianCalendar().toCivilDate())
+fun Jdn.Companion.today(zone: TimeZone = TimeZone.getDefault()) = Jdn(Date().toGregorianCalendar(zone).toCivilDate())

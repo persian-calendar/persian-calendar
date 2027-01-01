@@ -3,9 +3,11 @@ package com.byagowi.persiancalendar.ui.astronomy
 import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
@@ -26,12 +28,13 @@ fun MoonInScorpioDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val zone = LocalContext.current.calendarTimeZone
     val mainCalendar = LocalCalendars.current.mainCalendar
     val view = LocalView.current
     ScorpioDialog(
         (Jdn(now.toCivilDate()) on mainCalendar).year, numeral, spacedComma,
         "ورود ماه", "خروج ماه",
-        loadEntries = { year, range, upcoming -> generateMoonInScorpioEntries(year, range, upcoming, mainCalendar) },
+        loadEntries = { year, range, upcoming -> generateMoonInScorpioEntries(year, range, upcoming, mainCalendar, Jdn.today(zone)) },
         modifier = modifier,
         symbolFont = FontFamily(Font(R.font.notosanssymbolsregularzodiacsubset)),
         feedback = { view.performHapticFeedbackVirtualKey() },
@@ -45,9 +48,10 @@ fun generateMoonInScorpioEntries(
     range: List<Double>,
     markUpcoming: Boolean,
     mainCalendar: Calendar,
+    today: Jdn,
 ): List<Entry> =
     scorpioEntries(
-        year, range, markUpcoming, Jdn.today(), mainCalendar,
+        year, range, markUpcoming, today, mainCalendar,
         longitude = { lunarLongitude(it, hourOfDay = 0) },
         crossing = { day, target -> searchLunarLongitude(day, target)?.toFormattedString() },
         date = { formatDate(it on mainCalendar) },

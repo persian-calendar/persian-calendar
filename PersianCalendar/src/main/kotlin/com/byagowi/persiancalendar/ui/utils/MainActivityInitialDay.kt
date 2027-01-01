@@ -7,10 +7,11 @@ import com.byagowi.persiancalendar.utils.jdnActionKey
 import com.byagowi.persiancalendar.utils.toCivilDate
 import com.byagowi.persiancalendar.utils.toGregorianCalendar
 import java.util.Date
+import java.util.TimeZone
 
-fun initialDayFromIntent(intent: Intent?): Jdn? {
+fun initialDayFromIntent(intent: Intent?, zone: TimeZone): Jdn? {
     val intent = intent ?: return null
-    return initialDayFromAndroidCalendarIntent(intent) ?: run {
+    return initialDayFromAndroidCalendarIntent(intent, zone) ?: run {
         Jdn(initialDayFromExtras(intent) ?: initialDayFromAction(intent) ?: return null)
     }
 }
@@ -24,7 +25,7 @@ private fun initialDayFromAction(intent: Intent): Long? {
     return action.replace(jdnActionKey, "").toLongOrNull()
 }
 
-private fun initialDayFromAndroidCalendarIntent(intent: Intent): Jdn? {
+private fun initialDayFromAndroidCalendarIntent(intent: Intent, zone: TimeZone): Jdn? {
     // Follows https://github.com/FossifyOrg/Calendar/blob/fb56145d/app/src/main/kotlin/org/fossify/calendar/activities/MainActivity.kt#L531-L554
     // Receives content://com.android.calendar/time/1740774600000 or content://0@com.android.calendar/time/1740774600000
     val data = intent.data ?: return null
@@ -41,5 +42,5 @@ private fun initialDayFromAndroidCalendarIntent(intent: Intent): Jdn? {
     }
 
     val time = data.pathSegments?.last()?.toLongOrNull() ?: return null
-    return Jdn(Date(time).toGregorianCalendar().toCivilDate())
+    return Jdn(Date(time).toGregorianCalendar(zone).toCivilDate())
 }

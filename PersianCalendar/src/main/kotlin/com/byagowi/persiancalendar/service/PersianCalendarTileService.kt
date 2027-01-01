@@ -6,6 +6,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
@@ -38,7 +39,7 @@ class PersianCalendarTileService : TileService() {
     override fun onStartListening() {
     val mainCalendar = this.appSettings.calendars.mainCalendar
         val tile = qsTile ?: return
-        val jdn = Jdn.today()
+        val jdn = Jdn.today(calendarTimeZone)
         val today = jdn on mainCalendar
         tile.icon = Icon.createWithResource(this, getDayIconResource(today.dayOfMonth))
         val title = jdn.weekDay.title
