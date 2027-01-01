@@ -36,15 +36,15 @@ import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.days
 import com.byagowi.persiancalendar.shared.generated.resources.n_hours_minutes
+import com.byagowi.persiancalendar.ui.common.CalendarPickerContent
 import com.byagowi.persiancalendar.ui.common.DatePickerContent
-import com.byagowi.persiancalendar.ui.common.SegmentedButtonItemsPicker
-import com.byagowi.persiancalendar.ui.common.calendarPickerHeight
 import com.byagowi.persiancalendar.ui.converter.ConverterContent
 import com.byagowi.persiancalendar.ui.converter.ConverterPanes
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
 import com.byagowi.persiancalendar.ui.converter.TextWithSlideAnimation
 import com.byagowi.persiancalendar.ui.converter.TimeZonePanes
 import com.byagowi.persiancalendar.ui.converter.TimeZoneWheels
+import com.byagowi.persiancalendar.ui.converter.timeZoneLabel
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
@@ -131,12 +131,11 @@ fun Converter(state: CalendarState) {
                 timeZones = { TimeZones(state, landscape) },
                 dates = {
                     val controls: @Composable () -> Unit = {
-                        SegmentedButtonItemsPicker(
+                        CalendarPickerContent(
                             value = state.calendar,
-                            items = state.calendarOrder.associateWith { stringResource(it.title) },
+                            items = state.calendarOrder,
                             onValueChange = { state.calendar = it },
                             backgroundColor = MaterialTheme.colorScheme.surface,
-                            height = calendarPickerHeight(),
                             isGradient = true,
                             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                         )
@@ -185,12 +184,7 @@ private fun TimeZones(state: CalendarState, landscape: Boolean) {
         val minutes = (millis / 60000 + offset(index)).mod(1440)
         TimeZoneWheels(
             numeral, zones.size, index,
-            zoneLabel = {
-                val value = offset(it)
-                val sign = if (value < 0) "-" else "+"
-                val name = zones[it].substringAfterLast('/').replace('_', ' ')
-                "$name ($sign${(abs(value) / 60).pad()}:${(abs(value) % 60).pad()})"
-            },
+            zoneLabel = { timeZoneLabel(zones[it], offset(it)) },
             hour = minutes / 60, minute = minutes % 60,
             onZone = { selected[which] = it },
             onHour = { millis += (it - minutes / 60) * 3600000L },

@@ -71,10 +71,8 @@ import com.byagowi.persiancalendar.utils.formatDate
 import com.byagowi.persiancalendar.utils.preferences
 import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
-import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.abs
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
@@ -419,15 +417,7 @@ private fun TimeZoneClock(
         numeral = numeral,
         zoneCount = zones.size,
         selected = zones.indexOf(timeZone).coerceAtLeast(0),
-        zoneLabel = {
-            val hoursFraction =
-                (zones[it].getOffset(clock.longValue)).milliseconds / 1.hours
-            val [h, m] = Clock(abs(hoursFraction)).toHoursAndMinutesPair()
-            val sign = if (hoursFraction < 0) "-" else "+"
-            val offset = "%s%02d:%02d".format(Locale.ENGLISH, sign, h, m)
-            val id = zones[it].id.replace("_", " ").replace(Regex(".*/"), "")
-            "$id ($offset)"
-        },
+        zoneLabel = { timeZoneLabel(zones[it].id, zones[it].getOffset(clock.longValue) / 60_000) },
         hour = time[GregorianCalendar.HOUR_OF_DAY],
         minute = time[GregorianCalendar.MINUTE],
         onZone = {

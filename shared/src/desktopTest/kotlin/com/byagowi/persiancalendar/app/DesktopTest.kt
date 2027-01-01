@@ -8,6 +8,7 @@ import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.ui.astronomy.zodiacAngleDelta
+import com.byagowi.persiancalendar.ui.converter.timeZoneLabel
 import com.byagowi.persiancalendar.ui.map.drawWrappedBody
 import com.byagowi.persiancalendar.ui.map.forEachNightPixel
 import com.byagowi.persiancalendar.ui.map.globePitch
@@ -23,6 +24,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun timeZoneLabelsIncludeSignedFractionalOffsets() {
+        assertEquals("St Johns (-03:30)", timeZoneLabel("America/St_Johns", -210))
+        assertEquals("Kathmandu (+05:45)", timeZoneLabel("Asia/Kathmandu", 345))
+        assertEquals("UTC (+00:00)", timeZoneLabel("UTC", 0))
+    }
+
     @Test
     fun solarEclipseDependsOnTheSavedObserver() {
         val state = CalendarState()
