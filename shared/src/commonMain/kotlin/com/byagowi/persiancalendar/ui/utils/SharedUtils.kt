@@ -11,11 +11,15 @@ import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.logException
 
+fun HapticFeedback.performLongPress() = performFeedback(HapticFeedbackType.LongPress)
+
+internal fun HapticFeedback.performConfirm() = performFeedback(HapticFeedbackType.Confirm)
+
 @Suppress("DirectHapticFeedbackUsage")
-fun HapticFeedback.performLongPress() {
-    debugLog("Preformed a haptic feedback long press")
+private fun HapticFeedback.performFeedback(type: HapticFeedbackType) {
+    debugLog("Performing haptic feedback: $type")
     runCatching {
-        performHapticFeedback(HapticFeedbackType.LongPress)
+        performHapticFeedback(type)
     }.onFailure(logException).getOrNull().debugAssertNotNull
 }
 

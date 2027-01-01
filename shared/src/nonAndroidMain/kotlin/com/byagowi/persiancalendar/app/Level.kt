@@ -17,7 +17,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
@@ -28,6 +27,7 @@ import com.byagowi.persiancalendar.ui.common.NavigationArrow
 import com.byagowi.persiancalendar.ui.level.LevelFeedback
 import com.byagowi.persiancalendar.ui.level.LevelScreenContent
 import com.byagowi.persiancalendar.ui.level.LevelTilt
+import com.byagowi.persiancalendar.ui.utils.performConfirm
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.asin
@@ -50,7 +50,7 @@ internal fun Level(onBack: () -> Unit) {
         val start = remember { TimeSource.Monotonic.markNow() }
         LaunchedEffect(tilt.isLevel) {
             if (feedback.shouldVibrate(tilt.isLevel, start.elapsedNow().inWholeMilliseconds)) {
-                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                haptic.performConfirm()
             }
         }
     }
