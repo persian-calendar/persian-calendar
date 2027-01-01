@@ -14,7 +14,9 @@ import io.github.persiancalendar.calendar.PersianDate
 
 sealed interface EntryType {
     object Date : EntryType
+
     class NonHoliday(val source: EventSource?) : EntryType
+
     class Holiday(val source: EventSource?) : EntryType
 }
 
@@ -37,7 +39,8 @@ fun generateEntries(
         if (previousYear == 0) previousYear = persianDate.year
         val events = getEventsOfDay(enabledEvents, civilDate)
         if (events.isNotEmpty() || day == 0) {
-            var dateTitle = localeUtils.weekDayName(jdn) + spacedComma +
+            var dateTitle =
+                localeUtils.weekDayName(jdn) + spacedComma +
                     localeUtils.format(persianDate.dayOfMonth) + " " +
                     localeUtils.persianMonth(persianDate)
             if (withYear && (previousYear != persianDate.year || day == 0)) {
@@ -46,10 +49,13 @@ fun generateEntries(
             previousYear = persianDate.year
             listOf(
                 Entry(dateTitle, EntryType.Date, jdn),
-            ) + events.ifEmpty {
-                listOf(Entry("رویدادی یافت نشد", EntryType.NonHoliday(null)))
-            }
-        } else emptyList()
+            ) +
+                events.ifEmpty {
+                    listOf(Entry("رویدادی یافت نشد", EntryType.NonHoliday(null)))
+                }
+        } else {
+            emptyList()
+        }
     }
 }
 
@@ -69,20 +75,22 @@ fun getEventsOfDay(enabledEvents: Set<String>, civilDate: CivilDate): List<Entry
     val jdn = civilDate.toJdn()
     val persianDate = PersianDate(jdn)
     val islamicDate = IslamicDate(jdn)
-    val events = buildList {
-        fun addEvent(record: CalendarRecord) {
-            val type = if (record.isHoliday) EntryType.Holiday(record.source) else EntryType.NonHoliday(record.source)
-            add(Entry(record.title, type))
-        }
-        fun addFixed(date: AbstractDate) {
-            eventsByDay.getValue(date.calendar)[date.eventDayKey]?.forEach {
-                if (isEnabled(it.source, it.isHoliday, enabledEvents)) addEvent(it)
+    val events =
+        buildList {
+            fun addEvent(record: CalendarRecord) {
+                val type = if (record.isHoliday) EntryType.Holiday(record.source) else EntryType.NonHoliday(record.source)
+                add(Entry(record.title, type))
             }
+
+            fun addFixed(date: AbstractDate) {
+                eventsByDay.getValue(date.calendar)[date.eventDayKey]?.forEach {
+                    if (isEnabled(it.source, it.isHoliday, enabledEvents)) addEvent(it)
+                }
+            }
+            addFixed(persianDate)
+            addFixed(islamicDate)
+            Jdn(jdn).forEachRecurringEvent({ source, holiday -> isEnabled(source, holiday, enabledEvents) }, ::addEvent)
+            addFixed(civilDate)
         }
-        addFixed(persianDate)
-        addFixed(islamicDate)
-        Jdn(jdn).forEachRecurringEvent({ source, holiday -> isEnabled(source, holiday, enabledEvents) }, ::addEvent)
-        addFixed(civilDate)
-    }
     return events.filter { it.type is EntryType.Holiday } + events.filter { it.type is EntryType.NonHoliday }
 }

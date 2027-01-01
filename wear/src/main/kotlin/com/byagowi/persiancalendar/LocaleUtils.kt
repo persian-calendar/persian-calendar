@@ -27,11 +27,12 @@ class LocaleUtils {
 
     fun persianMonth(persianDate: PersianDate): String = persianMonths[persianDate.month - 1]
 
-    private val noSeparatorFormatter = run {
-        val symbols = DecimalFormatSymbols.getInstance(persianLocale)
-        symbols.groupingSeparator = '\u0000'
-        DecimalFormat("#", symbols)
-    }
+    private val noSeparatorFormatter =
+        run {
+            val symbols = DecimalFormatSymbols.getInstance(persianLocale)
+            symbols.groupingSeparator = '\u0000'
+            DecimalFormat("#", symbols)
+        }
 
     fun weekDayName(jdn: Jdn): String = weekDayNames[jdn.weekDay.ordinal]
 
@@ -40,9 +41,10 @@ class LocaleUtils {
     fun format(date: AbstractDate) =
         format(date.dayOfMonth) + " " + monthsFromDate(date)[date.month - 1] + " " + format(date.year)
 
-    private fun monthsFromDate(date: AbstractDate) = when (date) {
-        is PersianDate -> persianMonths
-        is CivilDate -> gregorianMonths
-        else -> islamicMonths
-    }
+    private fun monthsFromDate(date: AbstractDate) =
+        when (date) {
+            is PersianDate -> persianMonths
+            is CivilDate -> gregorianMonths
+            else -> islamicMonths
+        }
 }

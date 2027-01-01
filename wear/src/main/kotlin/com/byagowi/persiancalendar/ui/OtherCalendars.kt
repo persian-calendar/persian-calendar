@@ -29,42 +29,48 @@ fun OtherCalendars(
     Box(modifier) {
         val weekDayName = localeUtils.weekDayName(day)
 
-        val firstText = localeUtils.format(
-            when (calendarIndex) {
-                0 -> day.toCivilDate()
-                1 -> day.toPersianDate()
-                else -> day.toPersianDate()
-            },
-        )
-        val secondText = localeUtils.format(
-            when (calendarIndex) {
-                0 -> day.toIslamicDate()
-                1 -> day.toIslamicDate()
-                else -> day.toCivilDate()
-            },
-        )
+        val firstText =
+            localeUtils.format(
+                when (calendarIndex) {
+                    0 -> day.toCivilDate()
+                    1 -> day.toPersianDate()
+                    else -> day.toPersianDate()
+                },
+            )
+        val secondText =
+            localeUtils.format(
+                when (calendarIndex) {
+                    0 -> day.toIslamicDate()
+                    1 -> day.toIslamicDate()
+                    else -> day.toCivilDate()
+                },
+            )
         val weekDayColor = MaterialTheme.colorScheme.primaryDim
         val othersColor = MaterialTheme.colorScheme.secondaryDim
         val isRound = LocalConfiguration.current.isScreenRound
         val nonCurvedStyle = MaterialTheme.typography.bodySmall
         if (isRound || onTop) {
-            val curvedStyle = MaterialTheme.typography.arcSmall.copy(
-                fontSize = with(LocalDensity.current) { 12.dp.toPx().toSp() },
-            )
+            val curvedStyle =
+                MaterialTheme.typography.arcSmall.copy(
+                    fontSize = with(LocalDensity.current) { 12.dp.toPx().toSp() },
+                )
             if (withWeekDayName) {
                 if (isRound) {
                     CurvedLayout(
                         anchor = 90f,
                         angularDirection = CurvedDirection.Angular.CounterClockwise,
                     ) { curvedText(text = weekDayName, style = curvedStyle, color = weekDayColor) }
-                } else Text(
-                    weekDayName,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(top = 20.dp),
-                    color = weekDayColor,
-                    style = nonCurvedStyle,
-                )
+                } else {
+                    Text(
+                        weekDayName,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(top = 20.dp),
+                        color = weekDayColor,
+                        style = nonCurvedStyle,
+                    )
+                }
             }
             CurvedLayout(
                 anchor = if (onTop) 315f else 45f,
@@ -75,14 +81,16 @@ fun OtherCalendars(
                 angularDirection = if (onTop) CurvedDirection.Angular.Clockwise else CurvedDirection.Angular.CounterClockwise,
             ) { curvedText(text = secondText, style = curvedStyle, color = othersColor) }
         } else {
-            if (withWeekDayName) Text(
-                weekDayName,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 20.dp),
-                color = weekDayColor,
-                style = nonCurvedStyle,
-            )
+            if (withWeekDayName)
+                Text(
+                    weekDayName,
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 20.dp),
+                    color = weekDayColor,
+                    style = nonCurvedStyle,
+                )
             Column(
                 Modifier.align(Alignment.BottomCenter),
                 horizontalAlignment = Alignment.CenterHorizontally,

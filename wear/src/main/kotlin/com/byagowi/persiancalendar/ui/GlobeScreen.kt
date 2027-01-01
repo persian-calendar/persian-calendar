@@ -64,10 +64,13 @@ import kotlin.time.Duration.Companion.minutes
 
 @Composable
 fun GlobeScreen(modifier: Modifier = Modifier) {
-    val runtimeShader = remember {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) RuntimeShader(globeRuntimeShader)
-        else null
-    }
+    val runtimeShader =
+        remember {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                RuntimeShader(globeRuntimeShader)
+            else
+                null
+        }
     val path = remember { addPathNodes(worldmap).toPath() }
 
     var zoom by remember { mutableFloatStateOf(1f) }
@@ -76,9 +79,10 @@ fun GlobeScreen(modifier: Modifier = Modifier) {
     val time by rememberInfiniteTransition().animateFloat(
         initialValue = 0f,
         targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 360_000, easing = LinearEasing),
-        ),
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 360_000, easing = LinearEasing),
+            ),
     )
     val colorScheme = MaterialTheme.colorScheme
     ScreenScaffold(modifier) {
@@ -108,9 +112,11 @@ fun GlobeScreen(modifier: Modifier = Modifier) {
                                 if (x.floatValue.isNaN()) time else x.floatValue,
                             )
                             runtimeShader.setFloatUniform("u_y", y)
-                            this.renderEffect = RenderEffect.createRuntimeShaderEffect(
-                                runtimeShader, "content",
-                            ).asComposeRenderEffect()
+                            this.renderEffect =
+                                RenderEffect
+                                    .createRuntimeShaderEffect(
+                                        runtimeShader, "content",
+                                    ).asComposeRenderEffect()
                         }
                     },
             ) {
@@ -125,17 +131,21 @@ fun GlobeScreen(modifier: Modifier = Modifier) {
             val coroutineScope = rememberCoroutineScope()
             val scrollDelta = remember { MutableSharedFlow<Float>() }
             val motionScheme = MaterialTheme.motionScheme
+
             suspend fun zoomOverscrollEffect() {
-                if (zoom !in .5f..3f) animate(
-                    initialValue = zoom,
-                    targetValue = if (zoom > 3f) 3f else .5f,
-                    animationSpec = motionScheme.defaultEffectsSpec(),
-                ) { value, _ -> zoom = value }
+                if (zoom !in .5f..3f)
+                    animate(
+                        initialValue = zoom,
+                        targetValue = if (zoom > 3f) 3f else .5f,
+                        animationSpec = motionScheme.defaultEffectsSpec(),
+                    ) { value, _ -> zoom = value }
             }
             @OptIn(FlowPreview::class) LaunchedEffect(Unit) {
-                scrollDelta.onEach { delta ->
-                    zoom = (zoom + delta / 1000).coerceAtLeast(.1f)
-                }.debounce(50.milliseconds).collect { zoomOverscrollEffect() }
+                scrollDelta
+                    .onEach { delta ->
+                        zoom = (zoom + delta / 1000).coerceAtLeast(.1f)
+                    }.debounce(50.milliseconds)
+                    .collect { zoomOverscrollEffect() }
             }
             Box(
                 Modifier
@@ -148,22 +158,21 @@ fun GlobeScreen(modifier: Modifier = Modifier) {
                         },
                         onFling = { x.floatValue += it / 10 / widthPx / zoom },
                         onRelease = { coroutineScope.launch { zoomOverscrollEffect() } },
-                    )
-                    .requestFocusOnHierarchyActive()
+                    ).requestFocusOnHierarchyActive()
                     .rotaryScrollable(
-                        behavior = remember {
-                            object : RotaryScrollableBehavior {
-                                override suspend fun CoroutineScope.performScroll(
-                                    timestampMillis: Long,
-                                    delta: Float,
-                                    inputDeviceId: Int,
-                                    orientation: Orientation,
-                                ) = scrollDelta.emit(delta)
-                            }
-                        },
+                        behavior =
+                            remember {
+                                object : RotaryScrollableBehavior {
+                                    override suspend fun CoroutineScope.performScroll(
+                                        timestampMillis: Long,
+                                        delta: Float,
+                                        inputDeviceId: Int,
+                                        orientation: Orientation,
+                                    ) = scrollDelta.emit(delta)
+                                }
+                            },
                         focusRequester = remember { FocusRequester() },
-                    )
-                    .fillMaxSize(.7f),
+                    ).fillMaxSize(.7f),
             )
         }
     }
@@ -171,9 +180,10 @@ fun GlobeScreen(modifier: Modifier = Modifier) {
 
 private fun dayNightMask(timeInMillis: Long): ImageBitmap? {
     val scaleDegree = 3
-    val result = runCatching {
-        createBitmap(360 / scaleDegree, 180 / scaleDegree)
-    }.getOrNull() ?: return null
+    val result =
+        runCatching {
+            createBitmap(360 / scaleDegree, 180 / scaleDegree)
+        }.getOrNull() ?: return null
     forEachNightPixel(timeInMillis, scaleDegree) { x, y, alpha ->
         result[x, y] = alpha shl 24
     }

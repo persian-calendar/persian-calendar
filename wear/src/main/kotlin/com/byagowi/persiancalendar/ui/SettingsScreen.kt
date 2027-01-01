@@ -62,9 +62,10 @@ fun SettingsScreen(
         fun EventsSwitch(key: String, title: String) {
             SwitchButton(
                 key in enabledEvents,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp),
                 label = { Text(title) },
                 onCheckedChange = { value ->
                     coroutineScope.launch {
@@ -83,9 +84,10 @@ fun SettingsScreen(
             val value = preferences?.get(key) ?: false
             SwitchButton(
                 value,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp),
                 label = { title(value) },
                 onCheckedChange = { newValue ->
                     coroutineScope.launch {

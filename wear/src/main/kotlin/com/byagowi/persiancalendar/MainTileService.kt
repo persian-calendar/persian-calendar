@@ -47,31 +47,34 @@ class MainTileService : TileService() {
             val today = Jdn.today()
             val root = LayoutElementBuilders.Box.Builder()
             root.addContent(
-                LayoutElementBuilders.Arc.Builder()
+                LayoutElementBuilders.Arc
+                    .Builder()
                     .addContent(
-                        LayoutElementBuilders.ArcLine.Builder()
+                        LayoutElementBuilders.ArcLine
+                            .Builder()
                             .setLength(degrees(360f))
                             .setThickness(dp(2f))
                             .setColor(colorScheme.primaryContainer.colorProp)
                             .build(),
-                    )
-                    .build(),
+                    ).build(),
             )
-            val sweepAngle = run {
-                val date = today.toPersianDate()
-                360f * date.dayOfMonth / date.monthLength
-            }
+            val sweepAngle =
+                run {
+                    val date = today.toPersianDate()
+                    360f * date.dayOfMonth / date.monthLength
+                }
             root.addContent(
-                LayoutElementBuilders.Arc.Builder()
+                LayoutElementBuilders.Arc
+                    .Builder()
                     .setAnchorAngle(degrees(sweepAngle / 2))
                     .addContent(
-                        LayoutElementBuilders.ArcLine.Builder()
+                        LayoutElementBuilders.ArcLine
+                            .Builder()
                             .setLength(degrees(sweepAngle))
                             .setThickness(dp(2f))
                             .setColor(colorScheme.primaryDim.colorProp)
                             .build(),
-                    )
-                    .build(),
+                    ).build(),
             )
 
             val todayEntries = generateEntries(localeUtils, today, enabledEvents, 1, false)
@@ -84,34 +87,45 @@ class MainTileService : TileService() {
                         )
                     },
                     mainSlot = {
-                        val column = LayoutElementBuilders.Column.Builder()
-                            .setWidth(expand())
-                            .setHeight(wrap())
-                            .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
-                        todayEntries.drop(1).take(if (todayEntries.size > 4) 2 else 3).map {
-                            if (it.type is EntryType.Holiday) text(
-                                ("تعطیلی رسمی به مناسبت " + it.title).layoutString,
-                                color = colorScheme.primary,
-                            ) else text(it.title.layoutString)
-                        }.forEach(column::addContent)
+                        val column =
+                            LayoutElementBuilders.Column
+                                .Builder()
+                                .setWidth(expand())
+                                .setHeight(wrap())
+                                .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
+                        todayEntries
+                            .drop(1)
+                            .take(if (todayEntries.size > 4) 2 else 3)
+                            .map {
+                                if (it.type is EntryType.Holiday)
+                                    text(
+                                        ("تعطیلی رسمی به مناسبت " + it.title).layoutString,
+                                        color = colorScheme.primary,
+                                    )
+                                else
+                                    text(it.title.layoutString)
+                            }.forEach(column::addContent)
                         if (todayEntries.size > 4) column.addContent(text("…".layoutString))
-                        LayoutElementBuilders.Box.Builder()
+                        LayoutElementBuilders.Box
+                            .Builder()
                             .setWidth(expand())
                             .setHeight(expand())
                             .setModifiers(
-                                ModifiersBuilders.Modifiers.Builder()
+                                ModifiersBuilders.Modifiers
+                                    .Builder()
                                     .setBackground(
-                                        ModifiersBuilders.Background.Builder().setColor(
-                                            colorScheme.surfaceContainer.colorProp,
-                                        ).setCorner(
-                                            ModifiersBuilders.Corner.Builder()
-                                                .setRadius(dp(24f))
-                                                .build(),
-                                        ).build(),
-                                    )
-                                    .build(),
-                            )
-                            .addContent(column.build())
+                                        ModifiersBuilders.Background
+                                            .Builder()
+                                            .setColor(
+                                                colorScheme.surfaceContainer.colorProp,
+                                            ).setCorner(
+                                                ModifiersBuilders.Corner
+                                                    .Builder()
+                                                    .setRadius(dp(24f))
+                                                    .build(),
+                                            ).build(),
+                                    ).build(),
+                            ).addContent(column.build())
                             .build()
                     },
                     bottomSlot = {
@@ -128,8 +142,13 @@ class MainTileService : TileService() {
 
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> {
         return SuspendToFutureAdapter.launchFuture {
-            val enabledEvents = dataStore.data.firstOrNull()?.get(enabledEventsKey).orEmpty()
-            TileBuilders.Tile.Builder()
+            val enabledEvents =
+                dataStore.data
+                    .firstOrNull()
+                    ?.get(enabledEventsKey)
+                    .orEmpty()
+            TileBuilders.Tile
+                .Builder()
                 .setResourcesVersion(RESOURCES_VERSION)
                 .setTileTimeline(
                     TimelineBuilders.Timeline.fromLayoutElement(
@@ -138,14 +157,14 @@ class MainTileService : TileService() {
                             enabledEvents,
                         ),
                     ),
-                )
-                .build()
+                ).build()
         }
     }
 
     override fun onTileResourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> {
         return ImmediateFuture(
-            ResourceBuilders.Resources.Builder()
+            ResourceBuilders.Resources
+                .Builder()
                 .setVersion(RESOURCES_VERSION)
                 .build(),
         )

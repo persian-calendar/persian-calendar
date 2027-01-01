@@ -69,12 +69,13 @@ fun MainScreen(
         },
     ) {
         OtherCalendars(
-            modifier = Modifier.scrollAway(
-                scrollInfoProvider = ScrollInfoProvider(scrollState),
-                screenStage = {
-                    if (scrollState.canScrollBackward) ScreenStage.Scrolling else ScreenStage.Idle
-                },
-            ),
+            modifier =
+                Modifier.scrollAway(
+                    scrollInfoProvider = ScrollInfoProvider(scrollState),
+                    screenStage = {
+                        if (scrollState.canScrollBackward) ScreenStage.Scrolling else ScreenStage.Idle
+                    },
+                ),
             localeUtils = localeUtils,
             day = today,
             onTop = true,
@@ -89,20 +90,25 @@ fun MainScreen(
             edgeButton = { EdgeButton({ showWarningDialog = false }) { Text("متوجه شدم") } },
         )
         ScalingLazyColumn(Modifier.fillMaxWidth(), state = scrollState) {
-            val entries = generateEntries(
-                localeUtils, today, enabledEvents, days = 14, withYear = true,
-            )
+            val entries =
+                generateEntries(
+                    localeUtils, today, enabledEvents, days = 14, withYear = true,
+                )
             items(items = entries) {
-                if (it.type == EntryType.Date) ListSubHeader {
-                    Text(
-                        text = it.title,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { it.jdn?.let(navigateToDay) },
-                        textAlign = TextAlign.Center,
-                    )
-                } else EventView(it)
+                if (it.type == EntryType.Date)
+                    ListSubHeader {
+                        Text(
+                            text = it.title,
+                            maxLines = 1,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable { it.jdn?.let(navigateToDay) },
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                else
+                    EventView(it)
             }
         }
     }
@@ -113,14 +119,18 @@ fun EventView(entry: Entry, modifier: Modifier = Modifier) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val isHoliday = entry.type is EntryType.Holiday
     val onClick = { isExpanded = !isExpanded }
-    val modifier = modifier
-        .padding(horizontal = 8.dp)
-        .fillMaxWidth()
-    if (isHoliday) Button(onClick = onClick, modifier = modifier) {
-        EventViewContent(isExpanded, entry)
-    } else FilledTonalButton(onClick = onClick, modifier = modifier) {
-        EventViewContent(isExpanded, entry)
-    }
+    val modifier =
+        modifier
+            .padding(horizontal = 8.dp)
+            .fillMaxWidth()
+    if (isHoliday)
+        Button(onClick = onClick, modifier = modifier) {
+            EventViewContent(isExpanded, entry)
+        }
+    else
+        FilledTonalButton(onClick = onClick, modifier = modifier) {
+            EventViewContent(isExpanded, entry)
+        }
 }
 
 @Composable
@@ -134,9 +144,10 @@ private fun EventViewContent(isExpanded: Boolean, entry: Entry) {
                 } + entry.title,
                 maxLines = if (state) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .fillMaxWidth(),
             )
         }
         when (val type = entry.type) {

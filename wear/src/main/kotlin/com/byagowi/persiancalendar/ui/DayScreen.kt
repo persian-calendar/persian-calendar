@@ -59,14 +59,14 @@ fun DayScreen(
             items(events) { EventView(it) }
         }
         OtherCalendars(
-            modifier = Modifier
-                .scrollAway(
-                    scrollInfoProvider = ScrollInfoProvider(scrollState),
-                    screenStage = {
-                        if (scrollState.canScrollBackward) ScreenStage.Scrolling else ScreenStage.Idle
-                    },
-                )
-                .fillMaxSize(),
+            modifier =
+                Modifier
+                    .scrollAway(
+                        scrollInfoProvider = ScrollInfoProvider(scrollState),
+                        screenStage = {
+                            if (scrollState.canScrollBackward) ScreenStage.Scrolling else ScreenStage.Idle
+                        },
+                    ).fillMaxSize(),
             localeUtils = localeUtils,
             day = day,
             withWeekDayName = events.size < 2,

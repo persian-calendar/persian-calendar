@@ -43,28 +43,33 @@ fun ConverterScreen(todayJdn: Jdn, modifier: Modifier = Modifier) {
     var selectedIndex by rememberSaveable { mutableIntStateOf(1) }
     // This one could use rememberPickerState but the rest doesn't as we need to control the keys
     // and, it's great they were generous enough to make PickerState public say unlike pager state…
-    val calendarPickerState = rememberSaveable(saver = PickerState.Saver) {
-        PickerState(3, 0, false)
-    }
+    val calendarPickerState =
+        rememberSaveable(saver = PickerState.Saver) {
+            PickerState(3, 0, false)
+        }
     val calendarIndex = calendarPickerState.rememberSelectedIndex()
     val yearsLimit = 200
-    val yearPickerState = rememberSaveable(
-        calendarIndex, yearsLimit, saver = PickerState.Saver,
-    ) { PickerState(yearsLimit, yearsLimit / 2) }
-    val monthPickerState = rememberSaveable(
-        calendarIndex, today[calendarIndex].month, saver = PickerState.Saver,
-    ) { PickerState(12, today[calendarIndex].month - 1) }
+    val yearPickerState =
+        rememberSaveable(
+            calendarIndex, yearsLimit, saver = PickerState.Saver,
+        ) { PickerState(yearsLimit, yearsLimit / 2) }
+    val monthPickerState =
+        rememberSaveable(
+            calendarIndex, today[calendarIndex].month, saver = PickerState.Saver,
+        ) { PickerState(12, today[calendarIndex].month - 1) }
     val year = yearPickerState.rememberSelectedIndex() - yearsLimit / 2 + today[calendarIndex].year
     val month = monthPickerState.rememberSelectedIndex() + 1
-    val calendar = when (calendarIndex) {
-        0 -> Calendar.SHAMSI
-        1 -> Calendar.GREGORIAN
-        else -> Calendar.ISLAMIC
-    }
+    val calendar =
+        when (calendarIndex) {
+            0 -> Calendar.SHAMSI
+            1 -> Calendar.GREGORIAN
+            else -> Calendar.ISLAMIC
+        }
     val days = calendar.getMonthLength(year, month)
-    val dayPickerState = rememberSaveable(calendarIndex, saver = PickerState.Saver) {
-        PickerState(days, (today[calendarIndex].dayOfMonth - 1).coerceAtMost(days - 1))
-    }
+    val dayPickerState =
+        rememberSaveable(calendarIndex, saver = PickerState.Saver) {
+            PickerState(days, (today[calendarIndex].dayOfMonth - 1).coerceAtMost(days - 1))
+        }
     SideEffect {
         if (dayPickerState.numberOfOptions != days) dayPickerState.numberOfOptions = days
     }
@@ -72,12 +77,13 @@ fun ConverterScreen(todayJdn: Jdn, modifier: Modifier = Modifier) {
         Jdn(calendar, year, month, (dayPickerState.rememberSelectedIndex() + 1).coerceAtMost(days))
 
     ScreenScaffold(modifier) {
-        val pickerStates = listOf(
-            calendarPickerState,
-            dayPickerState,
-            monthPickerState,
-            yearPickerState,
-        )
+        val pickerStates =
+            listOf(
+                calendarPickerState,
+                dayPickerState,
+                monthPickerState,
+                yearPickerState,
+            )
         PickerGroup(selectedPickerState = pickerStates[selectedIndex]) {
             pickerStates.forEachIndexed { i, pickerState ->
                 PickerGroupItem(
@@ -87,29 +93,40 @@ fun ConverterScreen(todayJdn: Jdn, modifier: Modifier = Modifier) {
                 ) { optionIndex, pickerSelected ->
                     Text(
                         when (i) {
-                            0 -> when (optionIndex) {
-                                0 -> "شمسی"
-                                1 -> "میلادی"
-                                else -> "قمری"
+                            0 -> {
+                                when (optionIndex) {
+                                    0 -> "شمسی"
+                                    1 -> "میلادی"
+                                    else -> "قمری"
+                                }
                             }
 
-                            1 -> localeUtils.format(optionIndex + 1)
+                            1 -> {
+                                localeUtils.format(optionIndex + 1)
+                            }
 
-                            2 -> when (calendarIndex) {
-                                0 -> localeUtils.persianMonths
-                                1 -> localeUtils.gregorianMonths
-                                else -> localeUtils.islamicMonths
-                            }[optionIndex]
+                            2 -> {
+                                when (calendarIndex) {
+                                    0 -> localeUtils.persianMonths
+                                    1 -> localeUtils.gregorianMonths
+                                    else -> localeUtils.islamicMonths
+                                }[optionIndex]
+                            }
 
-                            else -> localeUtils.format(
-                                optionIndex + today[calendarIndex].year - yearsLimit / 2,
-                            )
+                            else -> {
+                                localeUtils.format(
+                                    optionIndex + today[calendarIndex].year - yearsLimit / 2,
+                                )
+                            }
                         },
                         textAlign = TextAlign.Center,
                         modifier = Modifier.defaultMinSize(minWidth = 40.dp),
                         fontSize = MaterialTheme.typography.displayMedium.fontSize,
-                        color = if (pickerSelected) DatePickerDefaults.datePickerColors().activePickerContentColor
-                        else DatePickerDefaults.datePickerColors().inactivePickerContentColor,
+                        color =
+                            if (pickerSelected)
+                                DatePickerDefaults.datePickerColors().activePickerContentColor
+                            else
+                                DatePickerDefaults.datePickerColors().inactivePickerContentColor,
                     )
                 }
             }
