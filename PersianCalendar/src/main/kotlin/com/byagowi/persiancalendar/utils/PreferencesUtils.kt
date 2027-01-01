@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.DEFAULT_CITY
+import com.byagowi.persiancalendar.DEFAULT_DREAM_NOISE
 import com.byagowi.persiancalendar.DEFAULT_HIJRI_OFFSET
 import com.byagowi.persiancalendar.DEFAULT_LOCAL_NUMERAL
 import com.byagowi.persiancalendar.DEFAULT_WALLPAPER_ALTERNATIVE
@@ -16,6 +17,7 @@ import com.byagowi.persiancalendar.PREF_BATTERY_OPTIMIZATION_IGNORED_COUNT
 import com.byagowi.persiancalendar.PREF_CALENDARS_IDS_AS_HOLIDAY
 import com.byagowi.persiancalendar.PREF_CALENDARS_IDS_TO_EXCLUDE
 import com.byagowi.persiancalendar.PREF_DISMISSED_TIMES
+import com.byagowi.persiancalendar.PREF_DREAM_NOISE
 import com.byagowi.persiancalendar.PREF_EXACT_ALARM_IGNORED_COUNT
 import com.byagowi.persiancalendar.PREF_GEOCODED_CITYNAME
 import com.byagowi.persiancalendar.PREF_HIJRI_OFFSET
@@ -58,6 +60,9 @@ fun SharedPreferences.Editor.putJdn(key: String, jdn: Jdn) {
 
 fun SharedPreferences.getJdnOrNull(key: String): Jdn? =
     getLong(key, -1).takeIf { it != -1L }?.let(::Jdn)
+
+internal val SharedPreferences.dreamNoise
+    get() = getBoolean(PREF_DREAM_NOISE, DEFAULT_DREAM_NOISE)
 
 internal val SharedPreferences.localNumeralPreference
     get() = getBoolean(PREF_LOCAL_NUMERAL, DEFAULT_LOCAL_NUMERAL)

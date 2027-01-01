@@ -19,7 +19,6 @@ import com.byagowi.persiancalendar.DEFAULT_AZERI_ALTERNATIVE_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_BOLD_FONT
 import com.byagowi.persiancalendar.DEFAULT_CENTER_ALIGN_WIDGETS
 import com.byagowi.persiancalendar.DEFAULT_CITY
-import com.byagowi.persiancalendar.DEFAULT_DREAM_NOISE
 import com.byagowi.persiancalendar.DEFAULT_EASTERN_GREGORIAN_ARABIC_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH
@@ -54,7 +53,6 @@ import com.byagowi.persiancalendar.PREF_BOLD_FONT
 import com.byagowi.persiancalendar.PREF_CENTER_ALIGN_WIDGETS
 import com.byagowi.persiancalendar.PREF_CUSTOM_FONT_NAME
 import com.byagowi.persiancalendar.PREF_CUSTOM_IMAGE_NAME
-import com.byagowi.persiancalendar.PREF_DREAM_NOISE
 import com.byagowi.persiancalendar.PREF_EASTERN_GREGORIAN_ARABIC_MONTHS
 import com.byagowi.persiancalendar.PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH
@@ -283,9 +281,6 @@ private val weekPreferences = mutableStateOf(WeekPreferences(Language.FA.default
 val weekStart get() = weekPreferences.value.start
 val weekEnds get() = weekPreferences.value.weekends
 val isShowWeekOfYearEnabled get() = weekPreferences.value.showWeekNumbers
-
-private val dreamNoise_ = mutableStateOf(DEFAULT_DREAM_NOISE)
-val dreamNoise by dreamNoise_
 
 private val deviceCalendarSettings_ = mutableStateOf(DeviceCalendarSettings())
 internal val deviceCalendarSettings by deviceCalendarSettings_
@@ -599,8 +594,6 @@ fun updateStoredPreference(context: Context) {
                 preferences.getString(PREF_HIGH_LATITUDES_METHOD, null)
                     ?: DEFAULT_HIGH_LATITUDES_METHOD,
         )
-
-    dreamNoise_.value = preferences.getBoolean(PREF_DREAM_NOISE, DEFAULT_DREAM_NOISE)
 
     widgetTransparency_.floatValue =
         preferences.getFloat(PREF_WIDGET_TRANSPARENCY, DEFAULT_WIDGET_TRANSPARENCY)

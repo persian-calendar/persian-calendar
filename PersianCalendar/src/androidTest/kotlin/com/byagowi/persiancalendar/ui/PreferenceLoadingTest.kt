@@ -7,6 +7,7 @@ import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SdkSuppress
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
+import com.byagowi.persiancalendar.PREF_DREAM_NOISE
 import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
 import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
 import com.byagowi.persiancalendar.PREF_LATITUDE
@@ -29,6 +30,7 @@ import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
 import com.byagowi.persiancalendar.ui.calendar.readSwipePreferences
+import com.byagowi.persiancalendar.utils.dreamNoise
 import com.byagowi.persiancalendar.utils.dynamicIconEnabled
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readWallpaperPreferences
@@ -57,6 +59,13 @@ class PreferenceLoadingTest {
 
     @After
     fun restore() = updateStoredPreference(app)
+
+    @Test
+    fun screensaverSoundIsOptIn() {
+        assertEquals(false, context.preferences.dreamNoise)
+        context.preferences.edit { putBoolean(PREF_DREAM_NOISE, true) }
+        assertEquals(true, context.preferences.dreamNoise)
+    }
 
     @Test
     fun automaticWallpaperFollowsNightModeWithoutLosingTheManualChoice() {

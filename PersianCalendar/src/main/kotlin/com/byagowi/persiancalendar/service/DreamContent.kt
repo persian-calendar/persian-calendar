@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.byagowi.persiancalendar.global.dreamNoise
 import com.byagowi.persiancalendar.ui.common.PatternDrawable
 import com.byagowi.persiancalendar.ui.theme.SystemTheme
 import com.byagowi.persiancalendar.utils.logException
@@ -34,6 +33,7 @@ import kotlin.random.Random
 
 @Composable
 fun DreamContent(
+    noise: Boolean,
     modifier: Modifier = Modifier,
     finish: () -> Unit,
 ) {
@@ -66,7 +66,7 @@ fun DreamContent(
     ) {
         drawIntoCanvas { patternDrawable.draw(it, rotation * direction) }
     }
-    if (dreamNoise) {
+    if (noise) {
         val samples by produceState<ShortArray?>(null) {
             value = withContext(Dispatchers.Default) { brownNoiseSamples() }
         }
@@ -81,7 +81,7 @@ fun DreamContent(
 
 @Preview
 @Composable
-internal fun DreamContentPreview() = SystemTheme { DreamContent {} }
+internal fun DreamContentPreview() = SystemTheme { DreamContent(noise = false) {} }
 
 private fun AudioTrack.releaseSafely() {
     runCatching { release() }.onFailure(logException)
