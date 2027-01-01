@@ -21,16 +21,11 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_COMPASS
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_LEVEL
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_STOP
 import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.common.AngleDisplay
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
-import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.ui.utils.isLandscape
 import kotlin.math.roundToInt
 
@@ -74,21 +69,6 @@ fun SharedTransitionScope.LevelScreen(
         angles = { Angles(it, angleToShow1, angleToShow2) },
         modifier = modifier.then(if (isFullscreen) Modifier.keepScreenOn() else Modifier),
         isGradient = isGradient,
-        compassModifier = Modifier.sharedBounds(
-            sharedContentState = rememberSharedContentState(key = SHARED_CONTENT_KEY_COMPASS),
-            animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-            boundsTransform = appBoundsTransform,
-        ),
-        stopModifier = Modifier.sharedElement(
-            sharedContentState = rememberSharedContentState(key = SHARED_CONTENT_KEY_STOP),
-            animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-            boundsTransform = appBoundsTransform,
-        ),
-        bubbleModifier = Modifier.sharedBounds(
-            sharedContentState = rememberSharedContentState(key = SHARED_CONTENT_KEY_LEVEL),
-            animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-            boundsTransform = appBoundsTransform,
-        ),
         surface = { shape, content ->
             ScreenSurface(shape = shape, disableSharedContent = everWentFullscreen) { content() }
         },

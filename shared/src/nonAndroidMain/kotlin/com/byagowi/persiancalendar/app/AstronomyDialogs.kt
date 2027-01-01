@@ -22,7 +22,6 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,16 +49,15 @@ import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
 import com.byagowi.persiancalendar.shared.generated.resources.no_sun
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
-import com.byagowi.persiancalendar.shared.generated.resources.tropical
 import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.shared.generated.resources.zodiac_sign
 import com.byagowi.persiancalendar.ui.astronomy.AscendantZodiac
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyMenuItems
-import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.astronomy.PlanetDistances
 import com.byagowi.persiancalendar.ui.astronomy.PlanetaryHoursTable
 import com.byagowi.persiancalendar.ui.astronomy.SkyAction
+import com.byagowi.persiancalendar.ui.astronomy.TropicalSwitch
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.astronomy.planetaryHours
 import com.byagowi.persiancalendar.ui.common.AppIconButton
@@ -80,10 +78,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AstronomyActions(state: CalendarState) {
-    if (state.astronomyMode == AstronomyMode.EARTH) {
-        Text(stringResource(Res.string.tropical), Modifier.padding(horizontal = 8.dp))
-        Switch(state.tropical, { state.tropical = it })
-    }
+    TropicalSwitch(state.astronomyMode, state.tropical) { state.tropical = it }
     OverflowMenu { close ->
         AstronomyMenuItems(state.savedLocation != null, spacedComma) { action ->
             close()

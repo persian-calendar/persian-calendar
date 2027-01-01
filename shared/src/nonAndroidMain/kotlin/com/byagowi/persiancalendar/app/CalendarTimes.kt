@@ -1,8 +1,5 @@
 package com.byagowi.persiancalendar.app
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +31,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MOON
 import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.am
@@ -55,6 +52,8 @@ import com.byagowi.persiancalendar.ui.calendar.DaylightGraph
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimeGrid
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimesPanel
 import com.byagowi.persiancalendar.ui.calendar.daylightProgress
+import com.byagowi.persiancalendar.ui.calendar.rememberDaylightAnimation
+import com.byagowi.persiancalendar.ui.common.screenBounds
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.cosinekitty.astronomy.Time
@@ -99,7 +98,7 @@ internal fun CalendarTimes(state: CalendarState) {
             }
             if (sun) {
                 Daylight(times, hour, time, state.dark)
-            } else CalendarMoon(time, state.location[0] < 0, Modifier.padding(vertical = 15.dp).size(70.dp)
+            } else CalendarMoon(time, state.location[0] < 0, Modifier.padding(vertical = 15.dp).size(70.dp).screenBounds(SHARED_CONTENT_KEY_MOON)
                 .clickable { state.navigate(RailDestination.Astronomy) })
         },
         times = {
@@ -160,10 +159,7 @@ private fun Daylight(times: PrayTimes, hour: Double, time: Time, dark: Boolean) 
     val sun = painterResource(AstronomyMode.SUN.icon)
     val moon = rememberMoonRenderer()
     val phase = remember(time) { eclipticGeoMoon(time).lon - sunPosition(time).elon }
-    val fraction = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        fraction.animateTo(1f, spring(stiffness = Spring.StiffnessVeryLow, visibilityThreshold = .00001f))
-    }
+    val fraction = rememberDaylightAnimation()
     Spacer(Modifier.fillMaxWidth().height(100.dp).semantics {
         contentDescription = "$length\n$remaining".trim()
     }.drawWithCache {

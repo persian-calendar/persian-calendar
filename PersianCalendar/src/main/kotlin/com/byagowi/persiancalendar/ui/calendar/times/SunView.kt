@@ -4,9 +4,6 @@ import android.content.res.Resources
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
@@ -38,6 +34,7 @@ import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.calendar.DaylightGraph
 import com.byagowi.persiancalendar.ui.calendar.daylightProgress
+import com.byagowi.persiancalendar.ui.calendar.rememberDaylightAnimation
 import com.byagowi.persiancalendar.ui.common.SolarDraw
 import com.byagowi.persiancalendar.ui.theme.appSunViewColors
 import com.byagowi.persiancalendar.ui.utils.dp
@@ -220,21 +217,12 @@ fun SunView(
                 isRtl = isRtl,
             )
         }
-        val fraction = remember { Animatable(0f) }
-        LaunchedEffect(Unit) {
-            fraction.animateTo(
-                targetValue = 100_000f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessVeryLow,
-                ),
-            )
-        }
+        val fraction = rememberDaylightAnimation()
         Canvas(
             Modifier
                 .semantics { this.contentDescription = sunView.contentDescription }
                 .fillMaxSize(),
-        ) { sunView.draw(this.drawContext.canvas.nativeCanvas, fraction.value / 100_000) }
+        ) { sunView.draw(this.drawContext.canvas.nativeCanvas, fraction.value) }
     }
 }
 

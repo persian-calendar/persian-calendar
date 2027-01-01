@@ -11,7 +11,6 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -41,14 +40,9 @@ import androidx.core.content.getSystemService
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.PREF_SHOW_QIBLA_IN_COMPASS
 import com.byagowi.persiancalendar.PREF_TRUE_NORTH_IN_COMPASS
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_COMPASS
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_LEVEL
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MAP
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_STOP
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.kaabaLocation
@@ -79,17 +73,16 @@ import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.ui.theme.appSliderColor
 import com.byagowi.persiancalendar.ui.utils.ChangesHapticFeedback
 import com.byagowi.persiancalendar.ui.utils.SensorEventAnnouncer
-import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.formatCoordinateISO6709
 import com.byagowi.persiancalendar.utils.handleAngleWrappingDegrees
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.toEarthPosition
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedTransitionScope.CompassScreen(
@@ -209,49 +202,15 @@ fun SharedTransitionScope.CompassScreen(
                         duration = SnackbarDuration.Long,
                     )
                 },
-                levelModifier = Modifier.sharedBounds(
-                    sharedContentState = rememberSharedContentState(
-                        key = SHARED_CONTENT_KEY_LEVEL,
-                    ),
-                    animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                    boundsTransform = appBoundsTransform,
-                ),
-                mapModifier = Modifier.sharedBounds(
-                    sharedContentState = rememberSharedContentState(
-                        key = SHARED_CONTENT_KEY_MAP,
-                    ),
-                    animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                    boundsTransform = appBoundsTransform,
-                ),
                 angle = { Angle(angle, declination.value) },
-                stop = {
-                    Box(
-                        Modifier.sharedElement(
-                            sharedContentState = rememberSharedContentState(
-                                key = SHARED_CONTENT_KEY_STOP,
-                            ),
-                            animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                            boundsTransform = appBoundsTransform,
-                        ),
-                    ) { StopButton(isStopped, isGradient = isGradient) { isStopped = it } }
-                },
+                stop = { StopButton(isStopped, isGradient = isGradient) { isStopped = it } },
             ) {
-                Box(
-                    Modifier.sharedBounds(
-                        sharedContentState = rememberSharedContentState(
-                            key = SHARED_CONTENT_KEY_COMPASS,
-                        ),
-                        animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                        boundsTransform = appBoundsTransform,
-                    ),
-                ) {
-                    Compass(
-                        declination = declination.value,
-                        qiblaHeading = qiblaHeading,
-                        time = time,
-                        angle = angle,
-                    )
-                }
+                Compass(
+                    declination = declination.value,
+                    qiblaHeading = qiblaHeading,
+                    time = time,
+                    angle = angle,
+                )
             }
         }
     }

@@ -20,6 +20,35 @@ import kotlin.test.assertTrue
 class CalendarLayoutTest {
     @OptIn(ExperimentalComposeUiApi::class)
     @Test
+    fun navigationKeepsTheOutgoingScreenOnlyDuringTheTransition() {
+        val state = CalendarState()
+        ImageComposeScene(500, 720) { CalendarApp(state) }.use { scene ->
+            var frame = 0L
+            fun render(count: Int) {
+                repeat(count) { scene.render(frame++ * 16_000_000L).close() }
+            }
+            fun hasCalendarTabs() = scene.semanticsOwners.any { owner ->
+                owner.getAllSemanticsNodes(mergingEnabled = false).any {
+                    it.config.getOrNull(SemanticsProperties.Role) == Role.Tab
+                }
+            }
+            render(30)
+            assertTrue(hasCalendarTabs())
+            state.updateRoute("compass")
+            render(3)
+            assertTrue(hasCalendarTabs())
+            render(60)
+            assertTrue(!hasCalendarTabs())
+            for (path in listOf("compass/level", "compass", "compass/map", "astronomy", "astronomy/map", "astronomy", "calendar")) {
+                state.updateRoute(path)
+                render(45)
+            }
+            assertTrue(hasCalendarTabs())
+        }
+    }
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
     fun prayerMovesBetweenRowsDuringExpansionAndCollapse() {
         val state = CalendarState()
         val times = state.timesAt(state.selected)

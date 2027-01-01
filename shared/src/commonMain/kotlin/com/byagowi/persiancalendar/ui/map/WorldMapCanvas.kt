@@ -1,5 +1,11 @@
 package com.byagowi.persiancalendar.ui.map
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -15,8 +21,10 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MAP
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.ui.common.appTransformable
+import com.byagowi.persiancalendar.ui.common.screenBounds
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -73,4 +81,22 @@ fun Modifier.wheelZoom(change: (Float, Offset, Size) -> Unit) = pointerInput(Uni
             pointer.consume()
         }
     }
+}
+
+@Composable
+fun <T> MapLayerTransition(layer: T, draw: @Composable (T) -> Unit) {
+    AnimatedContent(
+        targetState = layer,
+        modifier = Modifier.screenBounds(SHARED_CONTENT_KEY_MAP),
+        transitionSpec = {
+            @Suppress("MemberExtensionConflict") // ExitTransition.KeepUntilTransitionsFinished is the intended public extension.
+            (fadeIn(
+                animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
+            ) togetherWith ExitTransition.KeepUntilTransitionsFinished).apply {
+                // The incoming map must be above the held outgoing map.
+                targetContentZIndex = 1f
+            }
+        },
+        label = "mapDraw",
+    ) { draw(it) }
 }

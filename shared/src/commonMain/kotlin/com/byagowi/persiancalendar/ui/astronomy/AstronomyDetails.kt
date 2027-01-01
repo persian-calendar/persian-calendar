@@ -23,12 +23,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_TIME_BAR
 import com.byagowi.persiancalendar.entities.Season
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.moon
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
 import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.sun
+import com.byagowi.persiancalendar.ui.common.screenElement
 import com.byagowi.persiancalendar.utils.eclipseTypeTitleRes
 import io.github.cosinekitty.astronomy.EclipseKind
 import io.github.cosinekitty.astronomy.Time
@@ -150,7 +152,7 @@ fun AstronomyTimeBar(
         Text(
             text = label,
             textAlign = TextAlign.Center,
-            modifier = labelModifier,
+            modifier = labelModifier.screenElement(SHARED_CONTENT_KEY_TIME_BAR),
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(8.dp))

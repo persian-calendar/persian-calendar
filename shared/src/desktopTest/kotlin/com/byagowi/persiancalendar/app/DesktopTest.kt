@@ -174,6 +174,8 @@ class DesktopTest {
         state.selected = day
         val noon = day.utcStart() + 17 * 3_600_000L
         val time = AstronomyTime(state, "America/New_York", noon)
+        assertEquals(noon + 23 * 3_600_000L, time.onDay(day + 1))
+        assertEquals(day, state.selected)
         state.selected += 1
         assertEquals(noon + 23 * 3_600_000L, time.longValue)
     }

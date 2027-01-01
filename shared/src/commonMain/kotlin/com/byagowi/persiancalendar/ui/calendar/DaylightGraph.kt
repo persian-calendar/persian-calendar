@@ -1,5 +1,12 @@
 package com.byagowi.persiancalendar.ui.calendar
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -11,6 +18,15 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
+
+@Composable
+fun rememberDaylightAnimation(): State<Float> {
+    val fraction = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        fraction.animateTo(1f, spring(stiffness = Spring.StiffnessVeryLow, visibilityThreshold = .0000001f))
+    }
+    return fraction.asState()
+}
 
 fun daylightProgress(hour: Double, sunrise: Double, sunset: Double): Float {
     if (hour !in 0.0..24.0 || sunrise !in 0.0..24.0 || sunset !in 0.0..24.0 || sunrise >= sunset) return 0f

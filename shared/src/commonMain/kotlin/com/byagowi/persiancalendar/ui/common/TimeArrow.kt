@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.SHARED_CONTENT_NEXT_ARROW
+import com.byagowi.persiancalendar.SHARED_CONTENT_PREVIOUS_ARROW
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.day
@@ -94,7 +96,9 @@ private fun TimeArrow(
         Icon(
             if (previous) keyboardArrowLeftIcon else keyboardArrowRightIcon,
             contentDescription = title,
-            modifier = modifier.combinedClickable(
+            modifier = modifier.screenElement(
+                if (previous) SHARED_CONTENT_PREVIOUS_ARROW else SHARED_CONTENT_NEXT_ARROW,
+            ).combinedClickable(
                 interactionSource = interactions,
                 indication = ripple(bounded = false, radius = 20.dp),
                 role = Role.Button,

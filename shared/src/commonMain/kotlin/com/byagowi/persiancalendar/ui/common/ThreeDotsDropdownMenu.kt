@@ -15,12 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_THREE_DOTS_MENU
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.more_options
 import com.byagowi.persiancalendar.ui.icons.material.filled.moreVertIcon
-import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -29,17 +27,7 @@ fun SharedTransitionScope.ThreeDotsDropdownMenu(
     grouped: Boolean = false,
     content: @Composable ColumnScope.(onDismissRequest: () -> Unit) -> Unit,
 ) {
-    OverflowMenu(
-        modifier.sharedElement(
-            sharedContentState = rememberSharedContentState(
-                key = SHARED_CONTENT_KEY_THREE_DOTS_MENU,
-            ),
-            animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-            boundsTransform = appBoundsTransform,
-        ),
-        grouped = grouped,
-        content = content,
-    )
+    OverflowMenu(modifier, grouped, content)
 }
 
 @Composable
@@ -48,7 +36,7 @@ fun OverflowMenu(
     grouped: Boolean = false,
     content: @Composable ColumnScope.(onDismissRequest: () -> Unit) -> Unit,
 ) {
-    Box(modifier) {
+    Box(modifier.screenElement(SHARED_CONTENT_KEY_THREE_DOTS_MENU)) {
         var expanded by rememberSaveable { mutableStateOf(false) }
         run {
             val rotation by animateFloatAsState(

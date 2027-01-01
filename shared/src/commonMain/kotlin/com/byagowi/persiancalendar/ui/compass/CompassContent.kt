@@ -32,6 +32,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_COMPASS
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_LEVEL
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MAP
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_STOP
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.above_ground
 import com.byagowi.persiancalendar.shared.generated.resources.below_ground
@@ -56,6 +60,8 @@ import com.byagowi.persiancalendar.ui.common.AppBottomAppBar
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuCheckableItem
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.AppIconButton
+import com.byagowi.persiancalendar.ui.common.screenBounds
+import com.byagowi.persiancalendar.ui.common.screenElement
 import com.byagowi.persiancalendar.ui.icons.in24HoursIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.infoIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.mapIcon
@@ -155,14 +161,12 @@ fun CompassContent(
     angle: @Composable () -> Unit,
     stop: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    levelModifier: Modifier = Modifier,
-    mapModifier: Modifier = Modifier,
     sliderColors: SliderColors = SliderDefaults.colors(),
     dial: @Composable () -> Unit,
 ) {
     Column(modifier) {
         Box(Modifier.weight(1f, fill = false)) {
-            dial()
+            Box(Modifier.screenBounds(SHARED_CONTENT_KEY_COMPASS)) { dial() }
             androidx.compose.animation.AnimatedVisibility(
                 visible = path.slider.value != 0f,
                 enter = fadeIn() + expandVertically(),
@@ -179,14 +183,15 @@ fun CompassContent(
         }
         AppBottomAppBar(overlay = angle) {
             AppIconButton(
-                vectorResource(Res.drawable.ic_level), stringResource(Res.string.level), levelModifier,
+                vectorResource(Res.drawable.ic_level), stringResource(Res.string.level),
+                Modifier.screenBounds(SHARED_CONTENT_KEY_LEVEL),
                 onClick = openLevel,
             )
-            AppIconButton(mapIcon, stringResource(Res.string.map), mapModifier, onClick = openMap)
+            AppIconButton(mapIcon, stringResource(Res.string.map), Modifier.screenBounds(SHARED_CONTENT_KEY_MAP), onClick = openMap)
             Spacer(Modifier.weight(1f))
             AppIconButton(infoIcon, stringResource(Res.string.help), onClick = showHelp)
             Spacer(Modifier.width(4.dp))
-            stop()
+            Box(Modifier.screenElement(SHARED_CONTENT_KEY_STOP)) { stop() }
         }
     }
 }

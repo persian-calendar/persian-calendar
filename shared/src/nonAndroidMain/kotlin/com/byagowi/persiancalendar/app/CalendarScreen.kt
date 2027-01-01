@@ -57,6 +57,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MOON
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
@@ -88,6 +89,7 @@ import com.byagowi.persiancalendar.ui.common.CalendarWeekday
 import com.byagowi.persiancalendar.ui.common.CalendarsFlow
 import com.byagowi.persiancalendar.ui.common.ExpandArrow
 import com.byagowi.persiancalendar.ui.common.NumberPicker
+import com.byagowi.persiancalendar.ui.common.screenBounds
 import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
 import io.github.cosinekitty.astronomy.Time
 import io.github.persiancalendar.calendar.AbstractDate
@@ -253,7 +255,7 @@ fun DateDetails(state: CalendarState, skip: Calendar? = null, expanded: Boolean 
         val astronomy = stringResource(Res.string.astronomy)
         CalendarMoon(
             time, state.location[0] < 0,
-            Modifier.padding(end = 8.dp).size(20.dp)
+            Modifier.padding(end = 8.dp).size(20.dp).screenBounds(SHARED_CONTENT_KEY_MOON)
                 .semantics { contentDescription = astronomy }
                 .clickable { state.navigate(RailDestination.Astronomy) },
         )

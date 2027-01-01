@@ -34,8 +34,8 @@ import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.qibla
 import com.byagowi.persiancalendar.shared.generated.resources.set_location
 import com.byagowi.persiancalendar.ui.RailDestination
-import com.byagowi.persiancalendar.ui.common.StopButton
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
+import com.byagowi.persiancalendar.ui.common.StopButton
 import com.byagowi.persiancalendar.ui.compass.CompassCanvas
 import com.byagowi.persiancalendar.ui.compass.CompassContent
 import com.byagowi.persiancalendar.ui.compass.CompassOptions
@@ -46,7 +46,6 @@ import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import io.github.cosinekitty.astronomy.Observer
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -64,10 +63,8 @@ private fun EarthPosition.label(): String {
 
 @Composable
 internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Unit) {
-    if (state.levelOpen) return Level(state::closePage)
     val (latitude, longitude, zone) = state.location
     val offset = (zone * 3600000).toLong()
-    if (state.mapOpen) return WorldMap(state, remember { Clock.System.now().toEpochMilliseconds() }, offset)
 
     val position = remember(state.savedLocation) {
         if (state.savedLocation != null) EarthPosition(latitude, longitude) else null

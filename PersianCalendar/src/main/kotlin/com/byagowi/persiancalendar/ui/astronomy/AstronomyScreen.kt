@@ -1,8 +1,6 @@
 package com.byagowi.persiancalendar.ui.astronomy
 
 import android.graphics.Paint
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
@@ -48,10 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.util.lruCache
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MAP
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MOON
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_TIME_BAR
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.clockIn24
@@ -66,22 +61,19 @@ import com.byagowi.persiancalendar.shared.generated.resources.astronomy
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.today
-import com.byagowi.persiancalendar.shared.generated.resources.tropical
 import com.byagowi.persiancalendar.ui.common.AstronomyTimeArrow
 import com.byagowi.persiancalendar.ui.common.DatePickerDialog
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.NavigationOpenNavigationRailIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
-import com.byagowi.persiancalendar.ui.common.SwitchWithLabel
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
-import com.byagowi.persiancalendar.ui.common.sharedTimeArrow
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
 import com.byagowi.persiancalendar.ui.common.appTransformable
+import com.byagowi.persiancalendar.ui.common.screenBounds
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.ui.theme.isDynamicGrayscale
 import com.byagowi.persiancalendar.ui.theme.resolveAndroidCustomTypeface
 import com.byagowi.persiancalendar.ui.utils.ChangesHapticFeedback
-import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.formatDateAndTime
@@ -96,13 +88,13 @@ import com.byagowi.persiancalendar.utils.toGregorianCalendar
 import com.byagowi.persiancalendar.utils.toObserver
 import com.byagowi.persiancalendar.utils.upcomingEclipses
 import io.github.cosinekitty.astronomy.Time
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import java.util.Date
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedTransitionScope.AstronomyScreen(
@@ -151,17 +143,7 @@ fun SharedTransitionScope.AstronomyScreen(
         }
     }
 
-    var initialAnimation by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) {
-        if (initialAnimation) {
-            animate(
-                initialValue = .25f,
-                targetValue = 1f,
-                animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow),
-            ) { value, _ -> scale.floatValue = value }
-            initialAnimation = false
-        }
-    }
+    val initialAnimation = rememberAstronomyEntrance(scale)
 
     val resetButtonAction: () -> Unit = {
         coroutineScope.launch {
@@ -205,15 +187,7 @@ fun SharedTransitionScope.AstronomyScreen(
                             isScaled && !initialAnimation
                         } || offsetX.floatValue != 0f || offsetY.floatValue != 0f,
                     ) { resetButtonAction() }
-                    AnimatedVisibility(visible = mode == AstronomyMode.EARTH) {
-                        SwitchWithLabel(
-                            label = stringResource(Res.string.tropical),
-                            checked = isTropical,
-                            labelBeforeSwitch = true,
-                            useUncheckedBorderColorForChecked = true,
-                            onValueChange = { isTropical = it },
-                        )
-                    }
+                    TropicalSwitch(mode, isTropical) { isTropical = it }
 
                     var showHoroscopeDialog by rememberSaveable { mutableStateOf(false) }
                     if (showHoroscopeDialog) HoroscopeDialog(
@@ -316,15 +290,6 @@ fun SharedTransitionScope.AstronomyScreen(
     }
 }
 
-private suspend fun animateToTime(timeInMillis: MutableLongState, targetValue: Long) {
-    val initialValue = timeInMillis.longValue
-    animate(
-        initialValue = 0f,
-        targetValue = (targetValue - initialValue).toFloat(),
-        animationSpec = spring(dampingRatio = .9f, stiffness = Spring.StiffnessLow),
-    ) { value, _ -> timeInMillis.longValue = value.toLong() + initialValue }
-}
-
 private suspend fun animateToValue(
     state: MutableFloatState,
     targetValue: Float,
@@ -366,15 +331,8 @@ private fun SharedTransitionScope.SliderBar(
                 onClickLabel = stringResource(Res.string.select_date),
                 onLongClick = resetButtonAction,
                 onLongClickLabel = stringResource(Res.string.today),
-            )
-            .sharedElement(
-                sharedContentState = rememberSharedContentState(
-                    key = SHARED_CONTENT_KEY_TIME_BAR,
-                ),
-                animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                boundsTransform = appBoundsTransform,
             ),
-        arrow = { AstronomyTimeArrow(it, Modifier.sharedTimeArrow(this@SliderBar, it), ::buttonScrollSlider) },
+        arrow = { AstronomyTimeArrow(it, shiftDays = ::buttonScrollSlider) },
     )
 }
 
@@ -393,24 +351,13 @@ private fun SharedTransitionScope.SolarDisplay(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier) {
-        AstronomyModes(
-            mode, onModeChange, astronomyState.phase,
-            modifier = Modifier.sharedBounds(
-                sharedContentState = rememberSharedContentState(key = SHARED_CONTENT_KEY_MOON),
-                animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                boundsTransform = appBoundsTransform,
-            ),
-        )
+        AstronomyModes(mode, onModeChange, astronomyState.phase)
         val map = stringResource(Res.string.map)
         NavigationRailItem(
             modifier = Modifier
                 .size(56.dp)
                 .align(Alignment.CenterEnd)
-                .sharedBounds(
-                    sharedContentState = rememberSharedContentState(key = SHARED_CONTENT_KEY_MAP),
-                    animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                    boundsTransform = appBoundsTransform,
-                ),
+                .screenBounds(SHARED_CONTENT_KEY_MAP),
             selected = false,
             onClick = { navigateToMap(timeInMillis.longValue) },
             icon = { Text("🗺", modifier = Modifier.semantics { this.contentDescription = map }) },
@@ -423,12 +370,7 @@ private fun SharedTransitionScope.SolarDisplay(
                 this.translationX = offsetX.floatValue
                 this.translationY = offsetY.floatValue
             }
-        Crossfade(
-            targetState = mode,
-            modifier = Modifier
-                .padding(horizontal = 56.dp)
-                .align(Alignment.Center),
-        ) { mode ->
+        AstronomyModeContent(mode) { mode ->
             when (mode) {
                 AstronomyMode.EARTH -> EarthView(
                     isTropical = isTropical,

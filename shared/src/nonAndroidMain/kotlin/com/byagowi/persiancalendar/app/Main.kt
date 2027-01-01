@@ -1,5 +1,7 @@
 package com.byagowi.persiancalendar.app
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
@@ -26,8 +28,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,6 +53,9 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_CARD_CONTENT
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MENU_ARROW_ICON
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CityItem
 import com.byagowi.persiancalendar.entities.Jdn
@@ -74,7 +79,10 @@ import com.byagowi.persiancalendar.ui.astronomy.SkyAction
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.DrawerArrowDrawable
+import com.byagowi.persiancalendar.ui.common.LocalScreenTransitions
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
+import com.byagowi.persiancalendar.ui.common.screenBounds
+import com.byagowi.persiancalendar.ui.common.screenElement
 import com.byagowi.persiancalendar.ui.converter.ConverterActions
 import com.byagowi.persiancalendar.ui.converter.ConverterModePicker
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
@@ -82,6 +90,7 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.searchIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.shareIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
+import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.styledTypography
 import com.byagowi.persiancalendar.ui.utils.usePersistentRail
 import io.github.persiancalendar.calendar.IslamicDate
@@ -160,6 +169,9 @@ fun CalendarApp(state: CalendarState, family: FontFamily, enableTransparency: Bo
 
 private val destinations = RailDestination.entries - RailDestination.Exit
 
+private fun screenFor(path: String) =
+    destinations.find { it.name.lowercase() == path.substringBefore("/") } ?: RailDestination.Calendar
+
 private fun <T : Enum<T>> List<T>.saved(key: String, default: T): T {
     val name = getItem(key)
     return find { it.name == name } ?: default
@@ -195,10 +207,7 @@ class CalendarState {
 
     internal var path by mutableStateOf(currentPath())
         private set
-    val screen get() = destinations.find { it.name.lowercase() == path.substringBefore("/") } ?: RailDestination.Calendar
-    val licenses get() = path == "about/licenses"
-    val mapOpen get() = path == "astronomy/map" || path == "compass/map"
-    val levelOpen get() = path == "compass/level"
+    val screen get() = screenFor(path)
     val calendarOptions = CalendarOptions()
     val calendarPage get() = if (path.startsWith("calendar/")) {
         CalendarView.entries.find { it.page == path.substringAfter('/') }
@@ -393,41 +402,23 @@ private fun App(state: CalendarState) {
         },
     ) { rail ->
         SideEffect { state.railCollapsed = rail.targetValue == WideNavigationRailValue.Collapsed }
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            val navigationIcon: @Composable () -> Unit = {
-                if (!size.usePersistentRail) IconButton(
-                    onClick = { scope.launch { rail.expand() } },
-                    modifier = Modifier.semantics { contentDescription = menu },
-                ) { DrawerArrowDrawable(0f) }
-            }
-            if (state.screen == RailDestination.Calendar && state.searching) {
-                EventSearch(state, requestFocus = state.keyboardSearch)
-            } else if (state.screen != RailDestination.Compass && !state.mapOpen && state.calendarPage == null) {
-                AppTopBar(
-                    navigationIcon = {
-                        if (state.licenses) {
-                            AppIconButton(arrowBackIcon, stringResource(Res.string.navigate_up)) { state.closePage() }
-                        } else navigationIcon()
-                    },
-                    title = {
-                        when {
-                            state.licenses -> Text(stringResource(Res.string.about_license_title))
-                            state.screen == RailDestination.Calendar -> CalendarTitle(state)
-                            state.screen == RailDestination.Converter -> ConverterModePicker(state.mode, { state.mode = it })
-                            else -> Text(stringResource(state.screen.title))
-                        }
-                    },
-                    actions = { if (!state.licenses) HeaderActions(state) },
-                )
-            }
-            when (state.screen) {
-                RailDestination.Calendar -> CalendarScreen(state)
-                RailDestination.Converter -> Converter(state)
-                RailDestination.Compass -> Compass(state, navigationIcon)
-                RailDestination.Astronomy -> Astronomy(state)
-                RailDestination.Settings -> Settings(state)
-                RailDestination.About -> About(state.licenses) { state.openPage("licenses") }
-                RailDestination.Exit -> Unit
+        val astronomyTime = remember(state.screen) { lazy { AstronomyTime(state) } }
+        SharedTransitionLayout(Modifier.weight(1f).fillMaxHeight()) {
+            // Keep the calendar mounted when opening search or changing calendar views.
+            val route = if (state.screen == RailDestination.Calendar) "calendar" else state.path
+            AnimatedContent(route, transitionSpec = appCrossfadeSpec) { path ->
+                CompositionLocalProvider(
+                    LocalScreenTransitions provides this@SharedTransitionLayout,
+                    LocalNavAnimatedContentScope provides this@AnimatedContent,
+                ) {
+                    Destination(state, path, astronomyTime) {
+                        if (!size.usePersistentRail) IconButton(
+                            onClick = { scope.launch { rail.expand() } },
+                            modifier = Modifier.screenElement(SHARED_CONTENT_KEY_MENU_ARROW_ICON)
+                                .semantics { contentDescription = menu },
+                        ) { DrawerArrowDrawable(0f) }
+                    }
+                }
             }
         }
     }
@@ -436,19 +427,70 @@ private fun App(state: CalendarState) {
 }
 
 @Composable
-private fun RowScope.HeaderActions(state: CalendarState) {
-    TodayActionButton(state.selected != state.current && state.screen in listOf(
+private fun Destination(
+    state: CalendarState,
+    path: String,
+    astronomyTime: Lazy<AstronomyTime>,
+    navigationIcon: @Composable () -> Unit,
+) {
+    val screen = screenFor(path)
+    val licenses = path == "about/licenses"
+    val mapOpen = path == "astronomy/map" || path == "compass/map"
+    Column(Modifier.fillMaxSize()) {
+        if (screen == RailDestination.Calendar && state.searching) {
+            EventSearch(state, requestFocus = state.keyboardSearch)
+        } else if (screen != RailDestination.Compass && !mapOpen && state.calendarPage == null) {
+            AppTopBar(
+                navigationIcon = {
+                    if (licenses) {
+                        AppIconButton(arrowBackIcon, stringResource(Res.string.navigate_up)) { state.closePage() }
+                    } else navigationIcon()
+                },
+                title = {
+                    when {
+                        licenses -> Text(stringResource(Res.string.about_license_title))
+                        screen == RailDestination.Calendar -> CalendarTitle(state)
+                        screen == RailDestination.Converter -> ConverterModePicker(state.mode, { state.mode = it })
+                        else -> Text(stringResource(screen.title))
+                    }
+                },
+                actions = { if (!licenses) HeaderActions(state, screen) },
+            )
+        }
+        when (screen) {
+            RailDestination.Calendar -> CalendarScreen(state)
+            RailDestination.Converter -> Converter(state)
+            RailDestination.Compass -> when {
+                path == "compass/level" -> Level(state::closePage)
+                mapOpen -> WorldMap(
+                    state,
+                    remember { Clock.System.now().toEpochMilliseconds() },
+                    (state.location[2] * 3_600_000).toLong(),
+                )
+                else -> Compass(state, navigationIcon)
+            }
+            RailDestination.Astronomy -> Astronomy(state, remember { astronomyTime.value }, mapOpen)
+            RailDestination.Settings -> Settings(state)
+            RailDestination.About -> About(licenses) { state.openPage("licenses") }
+            RailDestination.Exit -> Unit
+        }
+    }
+}
+
+@Composable
+private fun RowScope.HeaderActions(state: CalendarState, screen: RailDestination) {
+    TodayActionButton(state.selected != state.current && screen in listOf(
         RailDestination.Calendar, RailDestination.Astronomy,
     )) { state.selected = state.current }
-    if (state.screen == RailDestination.Astronomy) {
+    if (screen == RailDestination.Astronomy) {
         AstronomyActions(state)
     }
-    if (state.screen == RailDestination.Calendar) {
+    if (screen == RailDestination.Calendar) {
         AppIconButton(searchIcon, stringResource(Res.string.search_in_events), shortcut = "Ctrl+F") {
             state.openSearch(keyboard = false)
         }
         CalendarMenu(state)
-    } else if (state.screen == RailDestination.Converter) {
+    } else if (screen == RailDestination.Converter) {
         val share = ShareFacilitator.create(stringResource(state.mode.titleRes))
         val reset = state.resetConverter
         val action = state.shareConverter
@@ -466,7 +508,7 @@ private fun RowScope.HeaderActions(state: CalendarState) {
 
 @Composable
 fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
+    Surface(modifier.screenBounds(SHARED_CONTENT_KEY_CARD_CONTENT), shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, content = content)
     }
 }

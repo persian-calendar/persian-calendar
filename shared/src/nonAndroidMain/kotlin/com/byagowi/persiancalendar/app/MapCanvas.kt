@@ -45,6 +45,7 @@ import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
 import com.byagowi.persiancalendar.ui.map.CrescentVisibilityMap
 import com.byagowi.persiancalendar.ui.map.GlobeCanvas
 import com.byagowi.persiancalendar.ui.map.MapLayer
+import com.byagowi.persiancalendar.ui.map.MapLayerTransition
 import com.byagowi.persiancalendar.ui.map.MapType
 import com.byagowi.persiancalendar.ui.map.WorldMapCanvas
 import com.byagowi.persiancalendar.ui.map.drawWorldMap
@@ -107,7 +108,7 @@ internal fun MapCanvas(
             }
         }
     }
-    val drawMap: DrawScope.(Float) -> Unit = { scale ->
+    fun DrawScope.drawMap(frame: MapLayer, scale: Float) {
         drawWorldMap(frame, scale, grid, marker, origin, target,
             decorations = {
                 if (kaaba != null) {
@@ -135,7 +136,11 @@ internal fun MapCanvas(
     val dy = remember { mutableFloatStateOf(0f) }
     if (!globe) {
         val name = distance ?: stringResource(Res.string.map)
-        WorldMapCanvas(zoom, dx, dy, onTap, Modifier.semantics { contentDescription = name }, drawMap)
+        MapLayerTransition(frame) { visible ->
+            WorldMapCanvas(zoom, dx, dy, onTap, Modifier.semantics { contentDescription = name }) {
+                drawMap(visible, it)
+            }
+        }
         return
     }
 
@@ -144,7 +149,7 @@ internal fun MapCanvas(
         val image = ImageBitmap(2048, 1024)
         val factor = image.width.toFloat() / worldMapWidth
         CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(image), Size(2048f, 1024f)) {
-            scale(factor, pivot = Offset.Zero) { drawMap(factor) }
+            scale(factor, pivot = Offset.Zero) { drawMap(frame, factor) }
         }
         image
     }

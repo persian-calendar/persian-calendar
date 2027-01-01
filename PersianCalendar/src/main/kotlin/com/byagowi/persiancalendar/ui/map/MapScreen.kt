@@ -1,13 +1,7 @@
 package com.byagowi.persiancalendar.ui.map
 
 import android.widget.Toast
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -44,9 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withScale
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MAP
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_TIME_BAR
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.coordinates
@@ -61,26 +52,24 @@ import com.byagowi.persiancalendar.ui.common.DatePickerDialog
 import com.byagowi.persiancalendar.ui.common.MapTimeArrow
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
-import com.byagowi.persiancalendar.ui.common.sharedTimeArrow
 import com.byagowi.persiancalendar.ui.map.MapLayerOptions
 import com.byagowi.persiancalendar.ui.map.MapTimeBar
 import com.byagowi.persiancalendar.ui.settings.locationathan.location.CoordinatesDialog
 import com.byagowi.persiancalendar.ui.settings.locationathan.location.GPSLocationDialog
-import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.millisOn
 import com.byagowi.persiancalendar.utils.shiftCalendarDays
 import com.byagowi.persiancalendar.utils.toCivilDate
 import com.byagowi.persiancalendar.utils.toEarthPosition
 import com.byagowi.persiancalendar.utils.toGregorianCalendar
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.stringResource
 import java.util.Date
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedTransitionScope.MapScreen(
@@ -169,24 +158,7 @@ fun SharedTransitionScope.MapScreen(
         val scale = rememberSaveable { mutableFloatStateOf(1f) }
         val offsetX = rememberSaveable { mutableFloatStateOf(0f) }
         val offsetY = rememberSaveable { mutableFloatStateOf(0f) }
-        if (!showGlobeView) AnimatedContent(
-            targetState = mapDraw,
-            modifier = Modifier.sharedBounds(
-                sharedContentState = rememberSharedContentState(key = SHARED_CONTENT_KEY_MAP),
-                animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                boundsTransform = appBoundsTransform,
-            ),
-            transitionSpec = {
-                @Suppress("MemberExtensionConflict") // ExitTransition.KeepUntilTransitionsFinished is the intended public extension.
-                (fadeIn(
-                    animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
-                ) togetherWith ExitTransition.KeepUntilTransitionsFinished).apply {
-                    // The incoming map must be above the held outgoing map.
-                    targetContentZIndex = 1f
-                }
-            },
-            label = "mapDraw",
-        ) { mapDraw ->
+        if (!showGlobeView) MapLayerTransition(mapDraw) { mapDraw ->
             WorldMapCanvas(
                 scale, offsetX, offsetY,
                 modifier = Modifier.semantics { this.contentDescription = mapString },
@@ -277,14 +249,9 @@ fun SharedTransitionScope.MapScreen(
                 onPickDate = { showDatePickerDialog = true },
                 onReset = { timeInMillis.longValue = System.currentTimeMillis() },
                 modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding(),
-                labelModifier = Modifier.sharedElement(
-                    sharedContentState = rememberSharedContentState(key = SHARED_CONTENT_KEY_TIME_BAR),
-                    animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                    boundsTransform = appBoundsTransform,
-                ),
             ) { previous ->
                 MapTimeArrow(
-                    previous, mapType.isCrescentVisibility, numeral, Modifier.sharedTimeArrow(this@MapScreen, previous),
+                    previous, mapType.isCrescentVisibility, numeral,
                     shiftDays = { timeInMillis.longValue = timeInMillis.longValue.shiftCalendarDays(it) },
                     shiftHours = { timeInMillis.longValue += it.hours.inWholeMilliseconds },
                 )

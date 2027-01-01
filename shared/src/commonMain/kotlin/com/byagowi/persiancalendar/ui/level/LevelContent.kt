@@ -33,6 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_COMPASS
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_LEVEL
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_STOP
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.centimeter
@@ -45,6 +48,8 @@ import com.byagowi.persiancalendar.ui.common.AppBottomAppBar
 import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.StopButton
+import com.byagowi.persiancalendar.ui.common.screenBounds
+import com.byagowi.persiancalendar.ui.common.screenElement
 import com.byagowi.persiancalendar.ui.icons.material.filled.exploreIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.fullscreenExitIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.fullscreenIcon
@@ -68,9 +73,6 @@ fun LevelScreenContent(
     angles: @Composable (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     isGradient: Boolean = true,
-    compassModifier: Modifier = Modifier,
-    stopModifier: Modifier = Modifier,
-    bubbleModifier: Modifier = Modifier,
     surface: @Composable (CornerBasedShape, @Composable () -> Unit) -> Unit = { shape, content ->
         Surface(shape = shape, content = content)
     },
@@ -97,13 +99,12 @@ fun LevelScreenContent(
             LevelContent(
                 flipped, fullscreen, dpi, numeral, top, openCompass,
                 angles = { Crossfade(showTwoAngles) { angles(it) } },
-                compassModifier = compassModifier,
             ) {
-                Box(stopModifier) { StopButton(stopped, isGradient = isGradient, onIsStoppedChange = onStoppedChange) }
+                Box(Modifier.screenElement(SHARED_CONTENT_KEY_STOP)) { StopButton(stopped, isGradient = isGradient, onIsStoppedChange = onStoppedChange) }
             }
         }
     }
-    Box(Modifier.padding(horizontal = 52.dp, vertical = 58.dp).then(bubbleModifier)) { bubble() }
+    Box(Modifier.padding(horizontal = 52.dp, vertical = 58.dp).screenBounds(SHARED_CONTENT_KEY_LEVEL)) { bubble() }
     Box(Modifier.fillMaxSize()) {
         ShrinkingFloatingActionButton(
             modifier = Modifier.align(Alignment.TopCenter).padding(top = 72.dp),
@@ -139,7 +140,6 @@ private fun LevelContent(
     openCompass: () -> Unit,
     angles: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    compassModifier: Modifier = Modifier,
     stop: @Composable () -> Unit,
 ) {
     Box(modifier.fillMaxSize()) {
@@ -160,7 +160,7 @@ private fun LevelContent(
                 if (!it) AppIconButton(
                     icon = exploreIcon,
                     title = stringResource(Res.string.compass),
-                    modifier = compassModifier,
+                    modifier = Modifier.screenBounds(SHARED_CONTENT_KEY_COMPASS),
                     onClick = openCompass,
                 )
             }

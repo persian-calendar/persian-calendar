@@ -31,8 +31,6 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.SwitchColors
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -276,24 +274,6 @@ fun needsScreenSurfaceDragHandle(): Boolean = when (effectiveTheme()) {
     Theme.BLACK -> true
     Theme.MODERN -> !isGradient
     else -> false
-}
-
-@Composable
-fun appSwitchColors(useUncheckedBorderColorForChecked: Boolean = false): SwitchColors {
-    val defaultColors = SwitchDefaults.colors()
-    return defaultColors.copy(
-        checkedThumbColor = animateColor(defaultColors.checkedThumbColor).value,
-        checkedTrackColor = animateColor(defaultColors.checkedTrackColor).value,
-        checkedBorderColor = animateColor(
-            if (useUncheckedBorderColorForChecked) defaultColors.uncheckedBorderColor
-            else defaultColors.checkedBorderColor,
-        ).value,
-        checkedIconColor = animateColor(defaultColors.checkedIconColor).value,
-        uncheckedThumbColor = animateColor(defaultColors.uncheckedThumbColor).value,
-        uncheckedTrackColor = animateColor(defaultColors.uncheckedTrackColor).value,
-        uncheckedBorderColor = animateColor(defaultColors.uncheckedBorderColor).value,
-        uncheckedIconColor = animateColor(defaultColors.uncheckedIconColor).value,
-    )
 }
 
 // This works better than (Enter|Exit)Transition.None in days screen switches for some reason

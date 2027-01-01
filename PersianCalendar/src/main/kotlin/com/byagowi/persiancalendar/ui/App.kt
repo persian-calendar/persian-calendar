@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.WideNavigationRailState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +55,7 @@ import com.byagowi.persiancalendar.ui.calendar.ScheduleScreen
 import com.byagowi.persiancalendar.ui.calendar.WeekScreen
 import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreen
 import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
+import com.byagowi.persiancalendar.ui.common.LocalScreenTransitions
 import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.compass.CompassScreen
 import com.byagowi.persiancalendar.ui.converter.ConverterScreen
@@ -295,16 +297,18 @@ private fun AppDestinations(
                 entryProvider = provider,
             )
         }
-        NavDisplay(
-            entries = sections.flatMap { entries.getValue(it) },
-            onBack = navigateUp,
-            predictivePopTransitionSpec = {
-                ContentTransform(
-                    targetContentEnter = fadeIn(),
-                    initialContentExit = fadeOut(),
-                )
-            },
-        )
+        CompositionLocalProvider(LocalScreenTransitions provides this) {
+            NavDisplay(
+                entries = sections.flatMap { entries.getValue(it) },
+                onBack = navigateUp,
+                predictivePopTransitionSpec = {
+                    ContentTransform(
+                        targetContentEnter = fadeIn(),
+                        initialContentExit = fadeOut(),
+                    )
+                },
+            )
+        }
     }
 }
 

@@ -23,9 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_TIME_BAR
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.today
+import com.byagowi.persiancalendar.ui.common.screenElement
 import com.byagowi.persiancalendar.ui.map.MapType
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import org.jetbrains.compose.resources.stringResource
@@ -53,7 +55,6 @@ fun MapTimeBar(
     onPickDate: () -> Unit,
     onReset: () -> Unit,
     modifier: Modifier = Modifier,
-    labelModifier: Modifier = Modifier,
     arrow: @Composable (Boolean) -> Unit,
 ) {
     AnimatedVisibility(
@@ -87,7 +88,7 @@ fun MapTimeBar(
                             onLongClick = onReset,
                             onLongClickLabel = stringResource(Res.string.today),
                         )
-                        .then(labelModifier),
+                        .screenElement(SHARED_CONTENT_KEY_TIME_BAR),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
