@@ -51,7 +51,7 @@ import org.junit.Test
 import kotlin.time.Duration.Companion.milliseconds
 
 class WidgetPreviewTest {
-    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
     private val widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
     @Test
@@ -65,10 +65,10 @@ class WidgetPreviewTest {
             assertEquals(rows.count, collection.itemCount)
             assertTrue(collection.hasStableIds())
             repeat(rows.count) { assertEquals(it.toLong(), collection.getItemId(it)) }
-            val first = collection.getItemView(1).apply(context, FrameLayout(context))
+            val first = checkNotNull(collection.getItemView(1).apply(context, FrameLayout(context)))
             assertEquals(
                 if (size.scheduleWidthCells < 3) View.GONE else View.VISIBLE,
-                first.findViewById<View>(R.id.day_wrapper).visibility,
+                checkNotNull(first.findViewById<View>(R.id.day_wrapper)).visibility,
             )
         }
     }
@@ -152,9 +152,9 @@ class WidgetPreviewTest {
     }
 
     private fun launch(type: Class<out BaseWidgetConfigurationActivity>) =
-        ActivityScenario.launch<BaseWidgetConfigurationActivity>(
+        checkNotNull(ActivityScenario.launch<BaseWidgetConfigurationActivity>(
             Intent(context, type).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId),
-        )
+        ))
 
     private fun ActivityScenario<BaseWidgetConfigurationActivity>.awaitPreview(
         ready: (BaseWidgetConfigurationActivity) -> Boolean,

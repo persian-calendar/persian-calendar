@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
 class EventsTest {
     @Test
     fun recurringEventYearsFollowDigitChanges() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
+        val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
         val preferences = context.preferences
         val language = preferences.getString(PREF_APP_LANGUAGE, null)
         val holidays = preferences.getStringSet(PREF_HOLIDAY_TYPES, null)

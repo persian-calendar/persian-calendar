@@ -14,10 +14,10 @@ import java.util.concurrent.Executors
 class PrayerDeliveryTest {
     @Test
     fun concurrentDeliveriesClaimOneOccurrence() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = UUID.randomUUID().toString()
+        val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
+        val name = checkNotNull(UUID.randomUUID()).toString()
         val state = context.getSharedPreferences(name, Context.MODE_PRIVATE)
-        val pool = Executors.newFixedThreadPool(2)
+        val pool = checkNotNull(Executors.newFixedThreadPool(2))
         val start = CountDownLatch(1)
         val outcome = runCatching {
             val results = List(2) {
@@ -27,7 +27,7 @@ class PrayerDeliveryTest {
                 }
             }
             start.countDown()
-            assertEquals(1, results.count { it.get() })
+            assertEquals(1, results.count { it.get() == true })
         }
         pool.shutdownNow()
         context.deleteSharedPreferences(name)
