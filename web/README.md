@@ -20,6 +20,13 @@ python -m http.server 8173 --bind 127.0.0.1 --directory web/build/dist/wasmJs/pr
 Open [the calendar](http://127.0.0.1:8173) in a browser with WebAssembly GC support.
 Serve the whole directory including `composeResources` and map `.wasm` to `application/wasm`.
 
+The production distribution is an installable web app on HTTPS or localhost.
+Visit it online once and let the service worker finish caching the calendar, fonts
+and translations. Use the browser's Install option or Add to Home Screen to open
+it in a standalone window. The calendar also works offline in a browser tab.
+Updates download in the background and take effect after you close all calendar
+tabs and windows and reopen the app. Development builds skip worker registration.
+
 With Playwright and Chromium available to Node, run `node web/smoke.cjs` while the server
 is running. Set `$env:BROWSER_CHANNEL = "msedge"` to use installed Edge.
 

@@ -1,5 +1,9 @@
 @file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
 
+import java.awt.Image
+import java.awt.image.BufferedImage
+import java.security.MessageDigest
+import javax.imageio.ImageIO
 import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec
 import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenPlugin
 
@@ -34,5 +38,49 @@ kotlin {
             implementation(libs.compose.multiplatform.ui)
             implementation(libs.kotlinx.browser)
         }
+    }
+}
+
+val launcherIcon = rootProject.file("fastlane/metadata/android/en-US/images/icon.png")
+tasks.named<Copy>("wasmJsProcessResources") {
+    inputs.file(launcherIcon)
+    doLast {
+        val icon = ImageIO.read(launcherIcon)
+        for (size in listOf(192, 512)) {
+            val image = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
+            val graphics = image.createGraphics()
+            graphics.drawImage(icon.getScaledInstance(size, size, Image.SCALE_AREA_AVERAGING), 0, 0, null)
+            graphics.dispose()
+            ImageIO.write(image, "png", destinationDir.resolve("icon-$size.png"))
+        }
+    }
+}
+
+val worker = file("src/wasmJsMain/sw.js")
+val distribution = layout.buildDirectory.dir("dist/wasmJs/productionExecutable")
+tasks.named("wasmJsBrowserDistribution") {
+    inputs.file(worker)
+    doLast {
+        val dir = distribution.get().asFile
+        val index = dir.resolve("index.html")
+        // Keep development builds free of service workers.
+        index.writeText(index.readText().replace("<!-- offline -->", """
+            <script>
+              if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error)
+            </script>
+        """.trimIndent()))
+        val assets = dir.walkTopDown().filter { it.isFile && it.extension !in listOf("map", "txt") }
+            .map { it.relativeTo(dir).invariantSeparatorsPath }.filter { it != "sw.js" }.sorted().toList()
+        // Keep the active cache intact until the new worker and its assets are ready.
+        val digest = MessageDigest.getInstance("SHA-256")
+        digest.update(worker.readBytes())
+        for (path in assets) {
+            digest.update(path.toByteArray())
+            digest.update(dir.resolve(path).readBytes())
+        }
+        dir.resolve("sw.js").writeText(
+            "const revision = '${digest.digest().toHexString()}'\n" +
+                "const assets = ${groovy.json.JsonOutput.toJson(assets)}\n" + worker.readText(),
+        )
     }
 }
