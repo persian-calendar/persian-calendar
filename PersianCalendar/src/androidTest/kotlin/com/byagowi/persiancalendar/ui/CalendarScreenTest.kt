@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.ui
 
+import android.content.Context
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
@@ -18,7 +19,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
+import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.mainCalendar
@@ -33,6 +38,7 @@ import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenu
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuGroup
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
+import com.byagowi.persiancalendar.utils.saveSecondaryCalendar
 import org.jetbrains.compose.resources.stringResource
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -44,6 +50,19 @@ class CalendarScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
     private val today = Jdn.today()
+
+    @Test
+    fun hidingSecondaryCalendarPreservesItsPriority() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val preferences = context.getSharedPreferences("secondaryCalendarTest", Context.MODE_PRIVATE)
+        val calendars = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC)
+        preferences.saveSecondaryCalendar(Calendar.ISLAMIC, calendars)
+        assertEquals(true, preferences.getBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, false))
+        assertEquals("ISLAMIC,GREGORIAN", preferences.getString(PREF_OTHER_CALENDARS_KEY, null))
+        preferences.saveSecondaryCalendar(null, calendars)
+        assertEquals(false, preferences.contains(PREF_SECONDARY_CALENDAR_IN_TABLE))
+        assertEquals("ISLAMIC,GREGORIAN", preferences.getString(PREF_OTHER_CALENDARS_KEY, null))
+    }
 
     @Test
     fun monthDayReturnsToCalendar() {

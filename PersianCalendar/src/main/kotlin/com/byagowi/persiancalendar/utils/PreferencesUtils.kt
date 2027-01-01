@@ -17,9 +17,11 @@ import com.byagowi.persiancalendar.PREF_LONGITUDE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
+import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CityItem
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
@@ -44,6 +46,16 @@ fun SharedPreferences.getJdnOrNull(key: String): Jdn? =
 // Ignore offset if it isn't set in less than month ago
 val SharedPreferences.isIslamicOffsetExpired
     get() = getJdnOrNull(PREF_HIJRI_OFFSET_SET_DATE)?.let { Jdn.today() - it > 30 } != false
+
+fun SharedPreferences.saveSecondaryCalendar(calendar: Calendar?, enabledCalendars: List<Calendar>) = edit {
+    if (calendar == null) {
+        remove(PREF_SECONDARY_CALENDAR_IN_TABLE)
+    } else {
+        putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, true)
+        val others = listOf(calendar) + (enabledCalendars.drop(1) - calendar)
+        putString(PREF_OTHER_CALENDARS_KEY, others.joinToString(","))
+    }
+}
 
 fun SharedPreferences.saveCity(city: CityItem) = edit {
     listOf(PREF_GEOCODED_CITYNAME, PREF_LATITUDE, PREF_LONGITUDE, PREF_ALTITUDE).forEach(::remove)

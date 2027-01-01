@@ -114,9 +114,7 @@ import com.byagowi.persiancalendar.PREF_EXACT_ALARM_IGNORED_COUNT
 import com.byagowi.persiancalendar.PREF_LAST_APP_VISIT_VERSION
 import com.byagowi.persiancalendar.PREF_NOTIFY_DATE
 import com.byagowi.persiancalendar.PREF_NOTIFY_IGNORED
-import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.PREF_OUTDATED_SHOWN
-import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SHOW_DEVICE_CALENDAR_EVENTS
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_SWIPE_DOWN_ACTION
@@ -195,6 +193,7 @@ import com.byagowi.persiancalendar.utils.monthName
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearSubtitle
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.requestExactAlarmAccess
+import com.byagowi.persiancalendar.utils.saveSecondaryCalendar
 import com.byagowi.persiancalendar.utils.viewEvent
 import io.github.persiancalendar.calendar.AbstractDate
 import java.util.GregorianCalendar
@@ -1274,18 +1273,7 @@ private fun SharedTransitionScope.Menu(
                 context.preferences.edit { putBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, it) }
             },
             onSecondaryCalendarChange = { calendar ->
-                context.preferences.edit {
-                    if (calendar == null) remove(PREF_SECONDARY_CALENDAR_IN_TABLE) else {
-                        putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, true)
-                        val newOtherCalendars =
-                            listOf(calendar) + (enabledCalendars.drop(1) - calendar)
-                        putString(
-                            PREF_OTHER_CALENDARS_KEY,
-                            // Put the chosen calendars at the first of calendars priorities
-                            newOtherCalendars.joinToString(","),
-                        )
-                    }
-                }
+                context.preferences.saveSecondaryCalendar(calendar, enabledCalendars)
             },
         )
     }
