@@ -32,7 +32,15 @@ import com.byagowi.persiancalendar.shared.generated.resources.sun
 import com.byagowi.persiancalendar.utils.eclipseTypeTitleRes
 import io.github.cosinekitty.astronomy.EclipseKind
 import io.github.cosinekitty.astronomy.Time
+import io.github.persiancalendar.calendar.CivilDate
+import io.github.persiancalendar.calendar.PersianDate
+import io.github.persiancalendar.equinox.Equinox
 import org.jetbrains.compose.resources.stringResource
+
+fun seasonInstants(persianYear: Int) = (1..4).map { quarter ->
+    val year = CivilDate(PersianDate(persianYear, quarter * 3, 29)).year
+    Equinox.entries[quarter % 4] of year
+}
 
 @Composable
 fun AstronomyDetails(

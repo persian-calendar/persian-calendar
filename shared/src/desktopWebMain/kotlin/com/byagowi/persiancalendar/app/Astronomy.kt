@@ -76,6 +76,7 @@ import com.byagowi.persiancalendar.ui.astronomy.drawZodiac
 import com.byagowi.persiancalendar.ui.astronomy.drawZodiacBodies
 import com.byagowi.persiancalendar.ui.astronomy.geocentricPlanetsList
 import com.byagowi.persiancalendar.ui.astronomy.rememberMoonRenderer
+import com.byagowi.persiancalendar.ui.astronomy.seasonInstants
 import com.byagowi.persiancalendar.ui.astronomy.zodiacDrag
 import com.byagowi.persiancalendar.ui.astronomy.zodiacRanges
 import com.byagowi.persiancalendar.ui.astronomy.zodiacYearName
@@ -87,8 +88,6 @@ import com.byagowi.persiancalendar.utils.titleStringRes
 import com.byagowi.persiancalendar.utils.upcomingEclipses
 import io.github.cosinekitty.astronomy.Observer
 import io.github.cosinekitty.astronomy.Time
-import io.github.cosinekitty.astronomy.seasons
-import io.github.persiancalendar.calendar.PersianDate
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.Font
@@ -179,20 +178,13 @@ fun Astronomy(state: CalendarState) {
         }
         val persian = day.toPersianDate()
         val isPersian = state.language == "fa"
-        val instants = remember(persian.year) {
-            val year = Jdn(PersianDate(persian.year, 1, 1)).toCivilDate().year
-            val current = seasons(year)
-            listOf(current.juneSolstice, current.septemberEquinox, current.decemberSolstice, seasons(year + 1).marchEquinox)
-        }
         val chineseYear = remember(day) { day.chineseCycleYear() }
+        val instants = remember(persian.year) { seasonInstants(persian.year) }
         AstronomyDetails(
             astronomyState = sky,
             mode = mode,
             isTropical = state.tropical,
             eclipses = eclipses,
-            equinoxes = instants.map {
-                val instant = it.toMillisecondsSince1970()
-                instant to (instant + offset).labelWithTime(withSeconds = true)
             formatEclipse = { time.local(it).labelWithTime(calendar = state.mainCalendar) },
             yearName = zodiacYearName(
                 persian, chineseYear, numeral, stringResource(Res.string.spaced_colon), spacedComma,
@@ -206,6 +198,8 @@ fun Astronomy(state: CalendarState) {
                     else -> "$name ($label)"
                 }
             },
+            equinoxes = instants.map { instant ->
+                instant to time.local(instant).labelWithTime(withSeconds = true, calendar = state.mainCalendar)
             },
             southernHemisphere = state.location[0] < 0,
             spacedColon = stringResource(Res.string.spaced_colon),

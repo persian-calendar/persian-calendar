@@ -54,8 +54,10 @@ import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MOON
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_TIME_BAR
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
+import com.byagowi.persiancalendar.global.clockIn24
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
@@ -97,9 +99,6 @@ import com.byagowi.persiancalendar.utils.toGregorianCalendar
 import com.byagowi.persiancalendar.utils.toObserver
 import com.byagowi.persiancalendar.utils.upcomingEclipses
 import io.github.cosinekitty.astronomy.Time
-import io.github.persiancalendar.calendar.CivilDate
-import io.github.persiancalendar.calendar.PersianDate
-import io.github.persiancalendar.equinox.Equinox
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -526,24 +525,11 @@ private fun Header(
         )
     }
 
-    val seasonsCache = remember {
-        lruCache(
-            maxSize = 1024,
-            create = { year: Int ->
-                Equinox.entries.map {
-                    val time = it of year
-                    time to Date(time).toGregorianCalendar().formatDateAndTime(withSeconds = true)
-                }
-            },
-        )
-    }
     val coroutineScope = rememberCoroutineScope()
-    val equinoxes = run {
-        val persianYear = jdn.toPersianDate().year
-        (1..4).map { i ->
-            seasonsCache[
-                CivilDate(PersianDate(persianYear, i * 3, 29)).year,
-            ]?.getOrNull(i % 4) ?: null.debugAssertNotNull
+    val persianYear = jdn.toPersianDate().year
+    val equinoxes = remember(persianYear, language, numeral, mainCalendar, clockIn24) {
+        seasonInstants(persianYear).map { time ->
+            time to Date(time).toGregorianCalendar().formatDateAndTime(withSeconds = true)
         }
     }
     AstronomyDetails(
