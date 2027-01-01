@@ -28,12 +28,12 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
-import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.kaabaLocation
 import com.byagowi.persiancalendar.ui.compass.compassDirections
 import com.byagowi.persiancalendar.ui.compass.compassRadius
 import com.byagowi.persiancalendar.ui.compass.drawCompassDial
 import com.byagowi.persiancalendar.ui.compass.rememberCompassNeedle
+import com.byagowi.persiancalendar.utils.toEarthPosition
 import kotlin.math.roundToInt
 import com.byagowi.persiancalendar.shared.R as Shared
 
@@ -73,7 +73,7 @@ internal fun CompassScreen(state: TvState, focusRequester: FocusRequester) {
                 reading.heading != null -> {
                     val location = state.coordinates
                     val qibla = remember(location) {
-                        location?.let { EarthPosition(it.latitude, it.longitude).toEarthHeading(kaabaLocation) }
+                        location?.toEarthPosition()?.toEarthHeading(kaabaLocation)
                     }
                     val correction = remember(location, state.today) {
                         if (location == null) 0f else GeomagneticField(

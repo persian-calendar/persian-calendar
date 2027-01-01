@@ -50,6 +50,7 @@ import com.byagowi.persiancalendar.ui.map.MapType
 import com.byagowi.persiancalendar.ui.map.drawWorldMap
 import com.byagowi.persiancalendar.ui.map.mapPoint
 import com.byagowi.persiancalendar.ui.map.worldMapWidth
+import com.byagowi.persiancalendar.utils.toEarthPosition
 import kotlin.math.round
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -73,7 +74,7 @@ internal fun EarthPosition.move(key: Key, zoom: Int): EarthPosition? {
 @Composable
 internal fun MapScreen(state: TvState, focusRequester: FocusRequester) {
     val location = state.coordinates
-    val home = location?.let { EarthPosition(it.latitude, it.longitude) } ?: EarthPosition(.0, .0)
+    val home = location?.toEarthPosition() ?: EarthPosition(.0, .0)
     // A previous pan only applies to the location it started from.
     var center by key(home) { rememberSaveable { mutableStateOf(home) } }
     var zoom by rememberSaveable { mutableIntStateOf(1) }

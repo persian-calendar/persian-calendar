@@ -2,7 +2,6 @@ package com.byagowi.persiancalendar.utils
 
 import android.content.Context
 import android.widget.Toast
-import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.global.asrMethod
 import com.byagowi.persiancalendar.global.calculationMethod
@@ -12,7 +11,6 @@ import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.empty
 import com.byagowi.persiancalendar.shared.generated.resources.not_supported_action
-import io.github.cosinekitty.astronomy.Observer
 import io.github.persiancalendar.praytimes.AsrMethod
 import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.Coordinates
@@ -55,9 +53,6 @@ internal fun Coordinates.calculatePrayTimes(
         midnightMethod,
     )
 }
-
-fun Coordinates.toObserver() = Observer(this.latitude, this.longitude, this.elevation)
-fun Coordinates.toEarthPosition() = EarthPosition(this.latitude, this.longitude)
 
 fun showUnsupportedActionToast(context: Context) {
     val title = runBlocking { getString(Res.string.not_supported_action) }

@@ -44,9 +44,9 @@ import com.byagowi.persiancalendar.ui.astronomy.planetaryHours
 import com.byagowi.persiancalendar.ui.astronomy.rememberMoonRenderer
 import com.byagowi.persiancalendar.ui.astronomy.zodiacRanges
 import com.byagowi.persiancalendar.utils.titleStringRes
+import com.byagowi.persiancalendar.utils.toObserver
 import io.github.cosinekitty.astronomy.Body
 import io.github.cosinekitty.astronomy.KM_PER_AU
-import io.github.cosinekitty.astronomy.Observer
 import java.util.Calendar
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -60,7 +60,7 @@ internal fun AstronomyScreen(state: TvState, focusRequester: FocusRequester) {
     val millis = if (day == state.today) state.now else state.millis(day)
     val location = state.coordinates
     val sky = remember(millis, location) {
-        AstronomyState(millis, location?.let { Observer(it.latitude, it.longitude, it.elevation) })
+        AstronomyState(millis, location?.toObserver())
     }
     val age = LunarAge.fromDegrees(sky.phase)
     var showMoon by rememberSaveable { mutableStateOf(false) }
