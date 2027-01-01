@@ -294,6 +294,11 @@ fun SharedTransitionScope.CalendarScreen(
         )
     }
 
+    fun swipe(up: Boolean) {
+        if (up) swipeUpActions[preferredSwipeUpAction]?.invoke()
+        else swipeDownActions[preferredSwipeDownAction]?.invoke()
+    }
+
     var removeThirdTab by remember { mutableStateOf(false) }
     val isTablet = LocalResources.current.getBoolean(R.bool.is_tablet)
     val tabs = listOfNotNull(
@@ -666,8 +671,7 @@ fun SharedTransitionScope.CalendarScreen(
                         fabPlaceholderHeight = fabPlaceholderHeight,
                         deviceCalendarEventsCache = deviceCalendarEventsCache,
                         navigateToHolidaysSettings = navigateToHolidaysSettings,
-                        swipeUpActions = swipeUpActions,
-                        swipeDownActions = swipeDownActions,
+                        onSwipe = ::swipe,
                         modifier = detailsModifier,
                         isButtonsMode = isButtonsMode,
                         tabs = tabs,
@@ -710,15 +714,7 @@ fun SharedTransitionScope.CalendarScreen(
                                     true
                                 }
                                 .focusable()
-                                .detectSwipe {
-                                    { isUp: Boolean ->
-                                        when {
-                                            isUp -> swipeUpActions[preferredSwipeUpAction]
-                                            !isUp -> swipeDownActions[preferredSwipeDownAction]
-                                            else -> null
-                                        }?.invoke()
-                                    }
-                                },
+                                .detectSwipe { ::swipe },
                         )
 
                     if (fold != null) FoldPanes(
@@ -808,8 +804,7 @@ private fun Details(
     isTablet: Boolean,
     tabs: Map<DetailsTab, @Composable (List<CalendarEvent<*>>, Boolean) -> Unit>,
     navigateToHolidaysSettings: (item: String?) -> Unit,
-    swipeUpActions: Map<SwipeUpAction, () -> Unit>,
-    swipeDownActions: Map<SwipeDownAction, () -> Unit>,
+    onSwipe: (Boolean) -> Unit,
     selectedTab: DetailsTab?,
     onSelectedTabChange: (DetailsTab?) -> Unit,
     isButtonsMode: Boolean,
@@ -824,15 +819,7 @@ private fun Details(
                     bringDay(newJdn, true, false)
                 }
             }
-            .detectSwipe {
-                { isUp: Boolean ->
-                    when {
-                        isUp -> swipeUpActions[preferredSwipeUpAction]
-                        !isUp -> swipeDownActions[preferredSwipeDownAction]
-                        else -> null
-                    }?.invoke()
-                }
-            },
+            .detectSwipe { onSwipe },
     ) {
         val detailsWidth = this.maxWidth
 
@@ -857,16 +844,11 @@ private fun Details(
             scrollState.animateScrollTo(initialScroll)
         }
 
-        fun swipe(up: Boolean) {
-            if (up) swipeUpActions[preferredSwipeUpAction]?.invoke()
-            else swipeDownActions[preferredSwipeDownAction]?.invoke()
-        }
-
         val tabList = tabs.keys.toList()
         if (!isButtonsMode) CalendarAgenda(
             tabList, selectedTab, onSelectedTabChange, selectedDay, today, numeral,
             shiftWorkSettings::workTitle, fabPlaceholderHeight ?: 0.dp,
-            onSwipe = ::swipe,
+            onSwipe = onSwipe,
         ) { tab ->
             tabs[tab]?.invoke(readEventsWithEquinox(selectedDay, dayDeviceEvents), isDayEventsLoading)
         } else DaysView(
@@ -892,7 +874,7 @@ private fun Details(
             scale = scale,
             initialScroll = initialScroll,
             cellHeight = cellHeight,
-            scrollableModifier = Modifier.calendarEdgeSwipe(scrollState, ::swipe),
+            scrollableModifier = Modifier.calendarEdgeSwipe(scrollState, onSwipe),
             numeral = numeral,
         ) { appointments, headerScrollState, onHasContentChange ->
             val shiftWorkTitle = shiftWorkSettings.workTitle(selectedDay)
@@ -901,7 +883,7 @@ private fun Details(
             CalendarAgenda(
                 tabList, selectedTab, onSelectedTabChange, selectedDay, today, numeral,
                 shiftWorkSettings::workTitle, fabPlaceholderHeight ?: 0.dp, headerScrollState,
-                onSwipe = ::swipe,
+                onSwipe = onSwipe,
             ) { tab -> tabs[tab]?.invoke(appointments, isDayEventsLoading) }
         }
     }
