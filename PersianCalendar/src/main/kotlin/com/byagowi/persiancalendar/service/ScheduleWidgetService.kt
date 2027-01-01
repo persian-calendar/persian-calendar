@@ -130,6 +130,7 @@ internal class ScheduleRows(
         val first: Boolean,
     )
 
+    private val calendarText = context.calendarText
     private val items: List<Any> =
         run {
             val calendarSettings = context.appSettings.calendars
@@ -219,13 +220,13 @@ internal class ScheduleRows(
                 run {
                     val headerFirstPart =
                         if (widthCells < 3) {
-                            header.day.weekDay.shortTitle + spacedComma +
+                            header.day.weekDay.shortTitle(calendarText) + spacedComma +
                                 language.dm.format(
                                     numeral.format(header.date.dayOfMonth),
-                                    header.date.monthName,
+                                    header.date.monthName(calendarText),
                                 )
                         } else {
-                            header.date.monthName
+                            header.date.monthName(calendarText)
                         }
                     header.secondaryDate?.let {
                         language.inParentheses.format(
@@ -233,7 +234,7 @@ internal class ScheduleRows(
                             if (widthCells < 3)
                                 it.calendar.preferredNumeral.format(it.dayOfMonth)
                             else
-                                it.monthName,
+                                it.monthName(calendarText),
                         )
                     } ?: headerFirstPart
                 }
@@ -349,7 +350,7 @@ internal class ScheduleRows(
                     } else {
                         R.id.day_first_line
                     },
-                    item.day.weekDay.shortTitle + (item.secondaryDate
+                    item.day.weekDay.shortTitle(calendarText) + (item.secondaryDate
                         ?.let {
                             "(${it.calendar.preferredNumeral.format(it.dayOfMonth)})"
                         }.orEmpty()),

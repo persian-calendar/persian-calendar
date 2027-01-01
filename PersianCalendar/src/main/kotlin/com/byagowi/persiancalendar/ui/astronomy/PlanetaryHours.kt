@@ -41,7 +41,7 @@ fun PlanetaryHoursDialog(
             )
         }
     PlanetaryHoursContent(
-        formatDate(day on mainCalendar) + cityName?.let { spacedComma + it }.orEmpty(),
+        calendarText.formatDate(day on mainCalendar) + cityName?.let { spacedComma + it }.orEmpty(),
         rows, { Clock(it).toFormattedString(calendarText) }, modifier, onDismissRequest = onDismissRequest,
     )
 }

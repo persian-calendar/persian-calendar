@@ -58,5 +58,5 @@ fun generateMoonInScorpioEntries(
         year, range, markUpcoming, today, mainCalendar,
         longitude = { lunarLongitude(it, hourOfDay = 0) },
         crossing = { day, target -> searchLunarLongitude(day, target)?.toFormattedString(calendarText) },
-        date = { formatDate(it on mainCalendar) },
+        date = { calendarText.formatDate(it on mainCalendar) },
     )

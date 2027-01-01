@@ -198,6 +198,7 @@ private fun DayEventContent(
     originalLayoutDirection: LayoutDirection,
     compact: Boolean,
 ) {
+    val calendarText = LocalCalendarText.current
     val tooltipState = rememberTooltipState(isPersistent = true)
     val hasTooltip =
         when {
@@ -296,7 +297,7 @@ private fun DayEventContent(
                                 append(
                                     language.dm.format(
                                         numeral.format(event.date.dayOfMonth),
-                                        event.date.monthName,
+                                        event.date.monthName(calendarText),
                                     ) + spacedComma,
                                 )
                             append(stringResource(event.date.calendar.shortTitle))

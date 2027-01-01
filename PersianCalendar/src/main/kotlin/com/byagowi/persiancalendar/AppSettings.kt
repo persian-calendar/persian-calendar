@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.utils.Appearance
 import com.byagowi.persiancalendar.utils.AstronomyPreferences
+import com.byagowi.persiancalendar.utils.CalendarNamePreferences
 import com.byagowi.persiancalendar.utils.CalendarPreferences
 import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.DeviceCalendarSettings
@@ -29,5 +30,6 @@ internal class AppSettings {
     var deviceCalendars by mutableStateOf(DeviceCalendarSettings())
     var shiftWork by mutableStateOf(ShiftWorkSettings.empty)
     var astronomy by mutableStateOf(AstronomyPreferences())
+    var calendarNames by mutableStateOf(CalendarNamePreferences())
     var calendarText by mutableStateOf(CalendarText())
 }

@@ -199,6 +199,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
     today: Jdn,
     modifier: Modifier = Modifier,
 ) {
+    val calendarText = LocalCalendarText.current
     val astronomy = LocalContext.current.appSettings.astronomy
     val calendarsList = enabledCalendarsWithDefault
     val mainCalendar = LocalCalendars.current.mainCalendar
@@ -237,13 +238,13 @@ private fun SharedTransitionScope.ConverterAndDistance(
                 shareFacilitator.shareText(
                     text =
                         listOf(
-                            dayTitleSummary(
+                            calendarText.dayTitleSummary(
                                 jdn = selectedDate,
                                 date = selectedDate on calendar,
                             ),
                             equivalentToString,
                             otherCalendars.joinToString(spacedComma) {
-                                formatDate(date = selectedDate on it)
+                                calendarText.formatDate(date = selectedDate on it)
                             },
                         ).joinToString(separator = " "),
                 )
@@ -256,8 +257,8 @@ private fun SharedTransitionScope.ConverterAndDistance(
                                 baseJdn = secondSelectedDate,
                                 calendar = calendar,
                             ),
-                            formatDate(selectedDate on calendar),
-                            formatDate(secondSelectedDate on calendar),
+                            calendarText.formatDate(selectedDate on calendar),
+                            calendarText.formatDate(secondSelectedDate on calendar),
                         ).joinToString("\n"),
                 )
             }

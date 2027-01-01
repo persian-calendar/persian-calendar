@@ -16,6 +16,7 @@ import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
 import com.byagowi.persiancalendar.shared.generated.resources.day
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.utils.isRtl
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
@@ -46,6 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MonthPrayerTimes(date: AbstractDate, close: () -> Unit, select: (Jdn) -> Unit) {
+    val calendarText = LocalCalendarText.current
     val mainCalendar = LocalCalendars.current.mainCalendar
     val settings = LocalContext.current.appSettings.prayerSettings
     val [coordinates, cityName] = LocalContext.current.appSettings.location
@@ -61,7 +63,7 @@ fun MonthPrayerTimes(date: AbstractDate, close: () -> Unit, select: (Jdn) -> Uni
         )
     val title =
         listOfNotNull(
-            cityName, language.my.format(date.monthName, numeral.format(date.year)),
+            cityName, language.my.format(date.monthName(calendarText), numeral.format(date.year)),
         ).joinToString(spacedComma)
     PrayerReportDialog(report, title, close, printReport = {
         scope.launch { share.openHtmlInBrowser(prayTimeHtmlReport(resources, title, report, settings.method)) }

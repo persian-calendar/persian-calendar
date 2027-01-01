@@ -77,6 +77,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.common.AppDialogWithLazyColumn
 import com.byagowi.persiancalendar.ui.theme.resolveFontFile
@@ -384,6 +385,7 @@ fun ConverterDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val calendarText = LocalCalendarText.current
     val zone = LocalContext.current.calendarTimeZone
     val today = remember(zone) { Jdn.today(zone) } // take this from App.kt's today
     val lazyListState = rememberLazyListState(pagesCount / 2)
@@ -484,7 +486,7 @@ fun ConverterDialog(
                     )
                 Text(
                     language.my.format(
-                        date.monthName,
+                        date.monthName(calendarText),
                         numeral.format(date.year),
                     ),
                     maxLines = 1,
@@ -500,7 +502,7 @@ fun ConverterDialog(
                 Text(
                     language.dmy.format(
                         numeral.format(startOfMonth.dayOfMonth),
-                        startOfMonth.monthName,
+                        startOfMonth.monthName(calendarText),
                         numeral.format(startOfMonth.year),
                     ),
                     maxLines = 1,
@@ -522,7 +524,7 @@ fun ConverterDialog(
                 Text(
                     language.dmy.format(
                         numeral.format(endOfMonth.dayOfMonth),
-                        endOfMonth.monthName,
+                        endOfMonth.monthName(calendarText),
                         numeral.format(endOfMonth.year),
                     ),
                     maxLines = 1,

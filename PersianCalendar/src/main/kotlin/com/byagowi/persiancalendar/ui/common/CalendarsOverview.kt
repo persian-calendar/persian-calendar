@@ -88,10 +88,10 @@ fun SharedTransitionScope.CalendarsOverview(
     navigateToAstronomy: (Jdn) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val calendarText = LocalCalendarText.current
     val astronomy = LocalContext.current.appSettings.astronomy
     val weekPreferences = LocalWeekPreferences.current
     val isTalkBackEnabled = touchExplorationEnabled()
-    val calendarText = LocalCalendarText.current
     val context = LocalContext.current
     val isToday = today == jdn
     val clipboard = LocalClipboard.current
@@ -101,18 +101,18 @@ fun SharedTransitionScope.CalendarsOverview(
         weekday =
             if (isToday && LocalContext.current.appSettings.forceIranTime)
                 language.inParentheses.format(
-                    jdn.weekDay.title, stringResource(Res.string.iran_time),
+                    jdn.weekDay.title(calendarText), stringResource(Res.string.iran_time),
                 )
             else
-                jdn.weekDay.title,
+                jdn.weekDay.title(calendarText),
         isExpanded = isExpanded,
         alwaysShowMoon = language.alwaysNeedMoonState,
         astronomicalExtras = astronomy.enabled,
         persian = language.isPersian,
         ancientEvents = showAncientEvents,
-        monthName = { it.monthName },
-        linearDate = { it.toLinearDate() },
-        formatDate = { formatDate(it) },
+        monthName = { it.monthName(calendarText) },
+        linearDate = { calendarText.toLinearDate(it) },
+        formatDate = { calendarText.formatDate(it) },
         copyDate = { text ->
             ClipData.newPlainText("date", text)?.let { entry ->
                 scope.launch { clipboard.setClipEntry(entry.toClipEntry()) }
@@ -183,7 +183,7 @@ fun SharedTransitionScope.CalendarsOverview(
                 val moonName = stringResource(phase.title)
                 AutoSizedBodyText(
                     if (language.isNepali) {
-                        phase.emoji(coordinates) + " " + jdn.toNepaliDate().monthName + " " + moonName +
+                        phase.emoji(coordinates) + " " + jdn.toNepaliDate().monthName(calendarText) + " " + moonName +
                             " ~" + Tithi.tithiName(time.toMillisecondsSince1970())
                     } else {
                         phase.emoji(coordinates) + " " + moonName + exactTime

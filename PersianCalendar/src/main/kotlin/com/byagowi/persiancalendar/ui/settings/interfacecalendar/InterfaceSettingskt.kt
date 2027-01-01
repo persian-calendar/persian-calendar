@@ -16,13 +16,10 @@ import com.byagowi.persiancalendar.PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH
 import com.byagowi.persiancalendar.PREF_ISO8601_DATE_FORMAT
 import com.byagowi.persiancalendar.PREF_LOCAL_NUMERAL
 import com.byagowi.persiancalendar.PREF_THEME
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Language
-import com.byagowi.persiancalendar.global.alternativePersianMonthsInAzeri
-import com.byagowi.persiancalendar.global.easternGregorianArabicMonths
-import com.byagowi.persiancalendar.global.englishGregorianPersianMonths
-import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
-import com.byagowi.persiancalendar.global.iso8601DateFormat
 import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.preferencesUpdateToken
 import com.byagowi.persiancalendar.ui.settings.InterfacePreferences
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitch
@@ -38,6 +35,7 @@ fun InterfaceSettings(
     modifier: Modifier = Modifier,
     destination: String? = null,
 ) {
+    val names = LocalContext.current.appSettings.calendarNames
     val preferences = LocalContext.current.preferences
     val feedback = LocalHapticFeedback.current
     val themeKey = preferences.getString(PREF_THEME, null)
@@ -51,7 +49,7 @@ fun InterfaceSettings(
         themeName = stringResource(theme.title),
         languageName = language.nativeName,
         persian = language.isPersian,
-        englishMonths = englishGregorianPersianMonths,
+        englishMonths = names.englishGregorianPersianMonths,
         nativeDigits = preferencesUpdateToken.let { preferences.localNumeralPreference },
         themeDialog = { ThemeDialog(onDismissRequest = it) },
         languageDialog = { LanguageDialog(onDismissRequest = it) },
@@ -69,7 +67,7 @@ fun InterfaceSettings(
         AnimatedVisibility(language.isArabic) {
             SettingsSwitch(
                 key = PREF_EASTERN_GREGORIAN_ARABIC_MONTHS,
-                value = easternGregorianArabicMonths,
+                value = names.easternGregorianArabicMonths,
                 title = "السنة الميلادية بالاسماء الشرقية",
                 summary = "كانون الثاني، شباط، آذار، …",
             )
@@ -77,7 +75,7 @@ fun InterfaceSettings(
         AnimatedVisibility(language == Language.AZB) {
             SettingsSwitch(
                 key = PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS,
-                value = alternativePersianMonthsInAzeri,
+                value = names.alternativePersianMonthsInAzeri,
                 title = "آذربایجان دیلینده ایل آیلار",
                 summary = "آغلارگۆلر، گۆلن، قیزاران، …",
             )
@@ -85,7 +83,7 @@ fun InterfaceSettings(
         AnimatedVisibility(language == Language.EN_IR) {
             SettingsSwitch(
                 key = PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH,
-                value = englishWeekDaysInIranEnglish,
+                value = names.englishWeekDaysInIranEnglish,
                 title = "English weekday names",
                 summary = "Sunday, Monday, Tuesday, …",
             )
@@ -93,7 +91,7 @@ fun InterfaceSettings(
         AnimatedVisibility(language == Language.EN_US) {
             SettingsSwitch(
                 key = PREF_ISO8601_DATE_FORMAT,
-                value = iso8601DateFormat,
+                value = LocalCalendarText.current.iso8601DateFormat,
                 title = "ISO 8601 date format",
                 summary = "Use a date format like 2026-01-01",
             )

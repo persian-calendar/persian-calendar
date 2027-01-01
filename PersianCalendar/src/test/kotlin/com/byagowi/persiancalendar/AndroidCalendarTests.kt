@@ -2,11 +2,15 @@ package com.byagowi.persiancalendar
 
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.WeekDay
-import com.byagowi.persiancalendar.global.initiateMonthNamesForTest
+import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.calculateDatePartsDifference
 import com.byagowi.persiancalendar.utils.formatDate
 import com.byagowi.persiancalendar.utils.toGregorianCalendar
+import com.byagowi.persiancalendar.utils.toLinearDate
+import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.IslamicDate
 import io.github.persiancalendar.calendar.PersianDate
 import java.util.Date
@@ -54,8 +58,16 @@ class AndroidCalendarTests {
     }
 
     @Test
+    fun numericDatesUseTheSelectedOrderWithoutChangingOtherFormatters() {
+        val date = CivilDate(2024, 2, 9)
+        val us = CalendarText(Language.EN_US, Numeral.ARABIC)
+        assertEquals("2024-02-09", us.copy(iso8601DateFormat = true).toLinearDate(date))
+        assertEquals("2/9/2024", us.toLinearDate(date))
+    }
+
+    @Test
     fun historicalDateUsesLocalizedMonthNames() {
-        initiateMonthNamesForTest()
+        val text = CalendarText()
         run {
             // https://commons.wikimedia.org/wiki/File:Moz_4_293.pdf
             // FIXME: Change this to 6 when calendar dependency covers the year
@@ -64,7 +76,7 @@ class AndroidCalendarTests {
             val persianDate = jdn.toPersianDate()
             assertEquals(
                 "۳۲ جوزا ۱۳۰۲",
-                formatDate(persianDate),
+                text.formatDate(persianDate),
             )
         }
     }

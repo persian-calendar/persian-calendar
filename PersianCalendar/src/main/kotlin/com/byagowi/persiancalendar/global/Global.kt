@@ -1,14 +1,9 @@
 package com.byagowi.persiancalendar.global
 
 import android.content.Context
-import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
-import com.byagowi.persiancalendar.DEFAULT_AZERI_ALTERNATIVE_PERSIAN_MONTHS
-import com.byagowi.persiancalendar.DEFAULT_EASTERN_GREGORIAN_ARABIC_MONTHS
-import com.byagowi.persiancalendar.DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS
-import com.byagowi.persiancalendar.DEFAULT_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH
 import com.byagowi.persiancalendar.DEFAULT_HOLIDAY
 import com.byagowi.persiancalendar.DEFAULT_IRAN_TIME
 import com.byagowi.persiancalendar.DEFAULT_ISO8601_DATE_FORMAT
@@ -16,10 +11,6 @@ import com.byagowi.persiancalendar.DEFAULT_NUMERICAL_DATE_PREFERRED
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_IN_24
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
-import com.byagowi.persiancalendar.PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS
-import com.byagowi.persiancalendar.PREF_EASTERN_GREGORIAN_ARABIC_MONTHS
-import com.byagowi.persiancalendar.PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS
-import com.byagowi.persiancalendar.PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH
 import com.byagowi.persiancalendar.PREF_IRAN_TIME
 import com.byagowi.persiancalendar.PREF_ISO8601_DATE_FORMAT
 import com.byagowi.persiancalendar.PREF_NUMERICAL_DATE_PREFERRED
@@ -27,7 +18,6 @@ import com.byagowi.persiancalendar.PREF_SHIFT_WORK_SETTING
 import com.byagowi.persiancalendar.PREF_WIDGET_IN_24
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.calendarApp
-import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.PrayTime
@@ -36,12 +26,13 @@ import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.utils.ShiftWorkSettings
 import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.debugLog
-import com.byagowi.persiancalendar.utils.isOldEra
 import com.byagowi.persiancalendar.utils.localNumeralPreference
+import com.byagowi.persiancalendar.utils.localized
 import com.byagowi.persiancalendar.utils.normalizeShiftTitles
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readAppearance
 import com.byagowi.persiancalendar.utils.readAstronomyPreferences
+import com.byagowi.persiancalendar.utils.readCalendarNames
 import com.byagowi.persiancalendar.utils.readCalendars
 import com.byagowi.persiancalendar.utils.readDeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.readLocation
@@ -49,11 +40,6 @@ import com.byagowi.persiancalendar.utils.readPrayerSettings
 import com.byagowi.persiancalendar.utils.readWeekPreferences
 import com.byagowi.persiancalendar.utils.readWidgetPreferences
 import com.byagowi.persiancalendar.utils.stringResId
-import io.github.persiancalendar.calendar.AbstractDate
-import io.github.persiancalendar.calendar.CivilDate
-import io.github.persiancalendar.calendar.IslamicDate
-import io.github.persiancalendar.calendar.NepaliDate
-import io.github.persiancalendar.calendar.PersianDate
 import java.util.TimeZone
 
 // Using global variable isn't really the best idea.
@@ -65,48 +51,11 @@ import java.util.TimeZone
 // They are all are Compose states so the UI can trace their uses
 // and react on their changes if they are used on the UI.
 
-private val monthNameEmptyList = List(12) { "" }
-private val persianMonths_ = mutableStateOf(monthNameEmptyList)
-private val persianMonths by persianMonths_
-private val oldEraPersianMonths_ = mutableStateOf(monthNameEmptyList)
-private val oldEraPersianMonths by oldEraPersianMonths_
-private val islamicMonths_ = mutableStateOf(monthNameEmptyList)
-private val islamicMonths by islamicMonths_
-private val gregorianMonths_ = mutableStateOf(monthNameEmptyList)
-private val gregorianMonths by gregorianMonths_
-private val nepaliMonths_ = mutableStateOf(monthNameEmptyList)
-private val nepaliMonths by nepaliMonths_
-
-private val weekDaysEmptyList = List(7) { "" }
-private val weekDaysTitles_ = mutableStateOf(weekDaysEmptyList)
-val weekDaysTitles by weekDaysTitles_
-
-private val weekDaysTitlesInitials_ = mutableStateOf(weekDaysEmptyList)
-val weekDaysTitlesInitials by weekDaysTitlesInitials_
-
 private val numeral_ = mutableStateOf(Numeral.PERSIAN)
 val numeral by numeral_
 
 private val language_ = mutableStateOf(Language.FA)
 val language by language_
-
-// Don't use this just to detect dark mode as it's invalid in system default
-private val englishGregorianPersianMonths_ =
-    mutableStateOf(DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS)
-val englishGregorianPersianMonths by englishGregorianPersianMonths_
-
-private val easternGregorianArabicMonths_ = mutableStateOf(DEFAULT_EASTERN_GREGORIAN_ARABIC_MONTHS)
-val easternGregorianArabicMonths by easternGregorianArabicMonths_
-
-private val alternativePersianMonthsInAzeri_ =
-    mutableStateOf(DEFAULT_AZERI_ALTERNATIVE_PERSIAN_MONTHS)
-val alternativePersianMonthsInAzeri by alternativePersianMonthsInAzeri_
-
-private val englishWeekDaysInIranEnglish_ = mutableStateOf(DEFAULT_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH)
-val englishWeekDaysInIranEnglish by englishWeekDaysInIranEnglish_
-
-private val iso8601DateFormat_ = mutableStateOf(DEFAULT_ISO8601_DATE_FORMAT)
-val iso8601DateFormat by iso8601DateFormat_
 
 private val spacedOr_ = mutableStateOf(" یا ")
 val spacedOr by spacedOr_
@@ -122,12 +71,6 @@ private val nothingScheduledString_ = mutableStateOf("")
 val nothingScheduledString by nothingScheduledString_
 private val holidayString_ = mutableStateOf(DEFAULT_HOLIDAY)
 val holidayString by holidayString_
-
-private val numericalDatePreferred_ = mutableStateOf(DEFAULT_NUMERICAL_DATE_PREFERRED)
-val numericalDatePreferred by numericalDatePreferred_
-
-private val calendarsTitlesAbbr_ = mutableStateOf(emptyMap<Calendar, String>())
-val calendarsTitlesAbbr by calendarsTitlesAbbr_
 
 // This should be called before any use of Utils on the activity and services
 fun initGlobal(context: Context) {
@@ -151,50 +94,14 @@ fun configureCalendarsAndLoadEvents(context: Context) {
     context.calendarApp.eventCache.refresh(context, language, numeral, context.appSettings.calendars.enabledCalendars)
 }
 
-// For better or worse it needs the year to function correctly
-fun yearAwareMonthsNames(date: AbstractDate): List<String> {
-    return when (date) {
-        is PersianDate -> if (date.isOldEra) oldEraPersianMonths else persianMonths
-        is CivilDate -> gregorianMonths
-        is IslamicDate -> islamicMonths
-        is NepaliDate -> nepaliMonths
-        else -> monthNameEmptyList
-    }
-}
-
 fun loadLanguageResources(context: Context) {
+    val names = context.appSettings.calendarNames
     val resources = context.resources
     val eventsRepository = context.eventsRepository
     debugLog("Utils: loadLanguageResources is called")
-    persianMonths_.value =
-        language.getPersianMonths(
-            resources,
-            alternativeMonthsInAzeri = alternativePersianMonthsInAzeri,
-            afghanistanHolidaysIsEnable = eventsRepository.afghanistanHolidays && !eventsRepository.iranHolidays,
-        )
-    oldEraPersianMonths_.value =
-        when {
-            language.isPersianOrDari -> Language.persianCalendarMonthsInDariOrPersianOldEra
-            language == Language.EN_IR -> Language.persianCalendarMonthsInDariOrPersianOldEraTransliteration
-            else -> persianMonths
-        }
-    islamicMonths_.value = language.getIslamicMonths(resources)
-    gregorianMonths_.value =
-        language.getGregorianMonths(
-            resources,
-            englishGregorianPersianMonths || easternGregorianArabicMonths,
-        )
-    nepaliMonths_.value = language.getNepaliMonths()
-    weekDaysTitles_.value =
-        if (englishWeekDaysInIranEnglish)
-            Language.EN_US.getWeekDays(resources)
-        else
-            language.getWeekDays(resources)
-    weekDaysTitlesInitials_.value =
-        if (englishWeekDaysInIranEnglish)
-            Language.EN_US.getWeekDaysInitials(resources)
-        else
-            language.getWeekDaysInitials(resources)
+    val calendarNames = names.localized(
+        resources, language, eventsRepository.afghanistanHolidays && !eventsRepository.iranHolidays,
+    )
     context.appSettings.shiftWork = context.appSettings.shiftWork.copy(
         titles = mapOf(
             "d" to resources.getString(R.string.shift_work_morning), // d -> day work, legacy key
@@ -203,18 +110,7 @@ fun loadLanguageResources(context: Context) {
             "n" to resources.getString(R.string.shift_work_night),
         ),
     )
-    calendarsTitlesAbbr_.value =
-        Calendar.entries.associateWith {
-            resources.getString(
-                when (it) {
-                    Calendar.SHAMSI -> R.string.persian_calendar_short
-                    Calendar.ISLAMIC -> R.string.hijri_calendar_short
-                    Calendar.GREGORIAN -> R.string.gregorian_calendar_short
-                    Calendar.NEPALI -> R.string.nepali_calendar_short
-                },
-            )
-        }
-    context.appSettings.calendarText = context.appSettings.calendarText.localized(resources)
+    context.appSettings.calendarText = context.appSettings.calendarText.localized(resources).copy(names = calendarNames)
     holidayString_.value =
         when {
             language.isPersian -> DEFAULT_HOLIDAY
@@ -238,27 +134,7 @@ fun updateStoredPreference(context: Context) {
     language_.value = language
     val appearance = preferences.readAppearance()
     context.appSettings.appearance = appearance
-    englishGregorianPersianMonths_.value = language.isPersian &&
-        preferences.getBoolean(
-            PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS, DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS,
-        )
-    easternGregorianArabicMonths_.value = language.isArabic &&
-        preferences.getBoolean(
-            PREF_EASTERN_GREGORIAN_ARABIC_MONTHS, DEFAULT_EASTERN_GREGORIAN_ARABIC_MONTHS,
-        )
-    alternativePersianMonthsInAzeri_.value = language == Language.AZB &&
-        preferences.getBoolean(
-            PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS, DEFAULT_AZERI_ALTERNATIVE_PERSIAN_MONTHS,
-        )
-    englishWeekDaysInIranEnglish_.value = language == Language.EN_IR &&
-        preferences.getBoolean(
-            PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH, DEFAULT_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH,
-        )
-    iso8601DateFormat_.value = language == Language.EN_US &&
-        preferences.getBoolean(
-            PREF_ISO8601_DATE_FORMAT, DEFAULT_ISO8601_DATE_FORMAT,
-        )
-
+    context.appSettings.calendarNames = preferences.readCalendarNames(language)
     context.appSettings.widgets = preferences.readWidgetPreferences(appearance.theme)
 
     numeral_.value =
@@ -271,6 +147,8 @@ fun updateStoredPreference(context: Context) {
     context.appSettings.calendarText = context.appSettings.calendarText.copy(
         language = language,
         numeral = numeral,
+        iso8601DateFormat = language == Language.EN_US && preferences.getBoolean(PREF_ISO8601_DATE_FORMAT, DEFAULT_ISO8601_DATE_FORMAT),
+        numericalDatePreferred = preferences.getBoolean(PREF_NUMERICAL_DATE_PREFERRED, DEFAULT_NUMERICAL_DATE_PREFERRED),
         clockIn24 = preferences.getBoolean(PREF_WIDGET_IN_24, DEFAULT_WIDGET_IN_24),
     )
     context.appSettings.forceIranTime = language.showIranTimeOption &&
@@ -287,15 +165,8 @@ fun updateStoredPreference(context: Context) {
     context.appSettings.deviceCalendars = preferences.readDeviceCalendarSettings()
 
     context.appSettings.astronomy = preferences.readAstronomyPreferences()
-    numericalDatePreferred_.value =
-        preferences.getBoolean(PREF_NUMERICAL_DATE_PREFERRED, DEFAULT_NUMERICAL_DATE_PREFERRED)
     // TODO: probably can be done in applyAppLanguage itself?
     if (language.language != context.getString(R.string.code)) applyAppLanguage(context)
 
     context.appSettings.shiftWork = ShiftWorkSettings(preferences, context.appSettings.shiftWork.titles)
-}
-
-@VisibleForTesting
-fun initiateMonthNamesForTest() {
-    oldEraPersianMonths_.value = Language.persianCalendarMonthsInDariOrPersianOldEra
 }

@@ -12,12 +12,14 @@ import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.calendar.DeviceEventDays
+import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.ShiftWorkSettings
 import com.byagowi.persiancalendar.utils.WeekPreferences
 import com.byagowi.persiancalendar.utils.monthName
 import io.github.persiancalendar.calendar.AbstractDate
 
 internal fun renderMonthWidget(
+    calendarText: CalendarText,
     shiftWorkSettings: ShiftWorkSettings,
     mainCalendarNumeral: Numeral,
     secondaryCalendar: Calendar?,
@@ -44,7 +46,7 @@ internal fun renderMonthWidget(
     val cellWidth = dayPainter.width
     val cellHeight = dayPainter.height
 
-    val footer = language.my.format(baseDate.monthName, numeral.format(baseDate.year))
+    val footer = language.my.format(baseDate.monthName(calendarText), numeral.format(baseDate.year))
 
     canvas.also {
         repeat(7) { column ->
@@ -56,7 +58,7 @@ internal fun renderMonthWidget(
                     cellWidth * column + xStart,
                 0f,
             ) {
-                val text = (week.start + column).shortTitle
+                val text = (week.start + column).shortTitle(calendarText)
                 setText?.invoke(column, text, false) ?: dayPainter.setInitialOfWeekDay(text)
                 dayPainter.drawDay(this)
             }

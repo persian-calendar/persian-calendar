@@ -13,6 +13,7 @@ import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.ui.utils.isRtl
 import com.byagowi.persiancalendar.utils.calendar
+import com.byagowi.persiancalendar.utils.calendarText
 import com.byagowi.persiancalendar.utils.createMonthEventsList
 import com.byagowi.persiancalendar.utils.getEventsTitle
 import com.byagowi.persiancalendar.utils.getSecondaryCalendarNumeral
@@ -105,14 +106,14 @@ private fun DIV.generateMonthPage(context: Context, date: AbstractDate, deviceEv
         ).filter { it.second }.joinToString(" ") { it.first }
     }
     h1 {
-        +language.my.format(date.monthName, numeral.format(date.year))
-        val title = monthFormatForSecondaryCalendar(date, secondaryCalendar ?: return@h1)
+        +language.my.format(date.monthName(context.calendarText), numeral.format(date.year))
+        val title = context.calendarText.monthFormatForSecondaryCalendar(date, secondaryCalendar ?: return@h1)
         small { +" ($title)" }
     }
     table("calendar") {
         tr {
             if (week.showWeekNumbers) th {}
-            repeat(7) { th { +(week.start + it).title } }
+            repeat(7) { th { +(week.start + it).title(context.calendarText) } }
         }
         val monthStartJdn = Jdn(date)
         val fixedStartingWeekDay = monthStartJdn.weekDay - week.start
@@ -139,7 +140,7 @@ private fun DIV.generateMonthPage(context: Context, date: AbstractDate, deviceEv
                             listOfNotNull(
                                 secondaryCalendar?.let {
                                     val secondaryDateDay = (jdn on it).dayOfMonth
-                                    val numeral = getSecondaryCalendarNumeral(it)
+                                    val numeral = context.calendarText.getSecondaryCalendarNumeral(it)
                                     numeral.format(secondaryDateDay)
                                 },
                                 context.appSettings.shiftWork.workTitle(jdn),

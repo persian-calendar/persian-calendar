@@ -88,7 +88,7 @@ class MapDraw(
         maskFormattedTime =
             when {
                 layer.image == null -> ""
-                mapType.isCrescentVisibility -> formatDate(Jdn(calendar.toCivilDate()) on mainCalendar, forceNonNumerical = true)
+                mapType.isCrescentVisibility -> calendarText.formatDate(Jdn(calendar.toCivilDate()) on mainCalendar, forceNonNumerical = true)
                 else -> calendar.formatDateAndTime(calendarText, mainCalendar)
             }
     }

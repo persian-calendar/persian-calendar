@@ -18,6 +18,7 @@ import com.byagowi.persiancalendar.entities.GregorianCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.utils.AddEventData
+import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.calendarInstancesUri
 import com.byagowi.persiancalendar.utils.parseCalendarIds
 import com.byagowi.persiancalendar.utils.readDeviceCalendarSettings
@@ -65,7 +66,7 @@ class DeviceEventsTest {
 
     @Test
     fun allDayInsertSpansOneUtcDate() {
-        val intent = AddEventData.fromJdn(Jdn(CivilDate(2024, 2, 29)), Calendar.SHAMSI).asIntent()
+        val intent = AddEventData.fromJdn(Jdn(CivilDate(2024, 2, 29)), Calendar.SHAMSI, CalendarText()).asIntent()
         assertTrue(intent.getBooleanExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, false))
         assertEquals(1709164800000L, intent.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0))
         assertEquals(1709251200000L, intent.getLongExtra(CalendarContract.EXTRA_EVENT_END_TIME, 0))

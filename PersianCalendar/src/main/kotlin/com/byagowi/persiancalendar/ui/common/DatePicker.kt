@@ -9,8 +9,9 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.yearAwareMonthsNames
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.utils.performHapticFeedbackVirtualKey
+import com.byagowi.persiancalendar.utils.monthNames
 
 @Composable
 fun DatePicker(
@@ -21,12 +22,13 @@ fun DatePicker(
     modifier: Modifier = Modifier,
     onValueChange: (Jdn) -> Unit,
 ) {
+    val calendarText = LocalCalendarText.current
     val view = LocalView.current
     DatePickerContent(
         numeral = numeral,
-        weekDayTitle = { it.title },
+        weekDayTitle = { it.title(calendarText) },
         monthLabel = { type, month ->
-            val months = yearAwareMonthsNames(value on type)
+            val months = calendarText.monthNames(value on type)
             language.inParentheses.format(months[month - 1], numeral.format(month))
         },
         today = today,

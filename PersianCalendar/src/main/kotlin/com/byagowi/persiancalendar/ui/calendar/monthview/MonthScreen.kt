@@ -15,6 +15,7 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.numeral
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
@@ -43,6 +44,7 @@ fun SharedTransitionScope.MonthScreen(
     commandBringDay: (Jdn) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val calendarText = LocalCalendarText.current
     val calendarSettings = LocalCalendars.current
     val mainCalendar = calendarSettings.mainCalendar
     val mainCalendarNumeral = calendarSettings.mainCalendarNumeral
@@ -59,11 +61,11 @@ fun SharedTransitionScope.MonthScreen(
         mainCalendar = mainCalendar,
         numeral = numeral,
         mainCalendarNumeral = mainCalendarNumeral,
-        monthName = { it.monthName },
+        monthName = { it.monthName(calendarText) },
         weekStart = weekPreferences.start,
         weekEnds = weekPreferences.weekends,
-        weekTitle = { it.title },
-        shortTitle = { it.shortTitle },
+        weekTitle = { it.title(calendarText) },
+        shortTitle = { it.shortTitle(calendarText) },
         isShowWeekOfYearEnabled = weekPreferences.showWeekNumbers,
         monthColors = appMonthColors(),
         todayCircleWidth = todayCircleWidth,

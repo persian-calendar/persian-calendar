@@ -17,6 +17,7 @@ import com.byagowi.persiancalendar.ui.settings.SettingsSectionLayout
 import com.byagowi.persiancalendar.ui.settings.interfacecalendar.WeekOfYearSetting
 import com.byagowi.persiancalendar.ui.settings.locationathan.LocationSettings
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
+import com.byagowi.persiancalendar.utils.calendarText
 import com.byagowi.persiancalendar.utils.create1x1RemoteViews
 import com.byagowi.persiancalendar.utils.create2x2RemoteViews
 import com.byagowi.persiancalendar.utils.create4x1RemoteViews
@@ -51,7 +52,7 @@ class Widget4x1ConfigurationActivity : BaseWidgetConfigurationActivity() {
         val clock = Clock(GregorianCalendar())
         val subtitle = dateStringOfOtherCalendars(jdn, spacedComma)
         val widgetTitle =
-            dayTitleSummary(
+            calendarText.dayTitleSummary(
                 jdn,
                 today,
                 calendarNameInLinear = OTHER_CALENDARS_KEY in appSettings.widgets.contents,
@@ -77,7 +78,7 @@ class Widget2x2ConfigurationActivity : BaseWidgetConfigurationActivity() {
         val prayTimes = appSettings.location.coordinates?.calculatePrayTimes(appSettings.prayerSettings)
         val subtitle = dateStringOfOtherCalendars(jdn, spacedComma)
         val widgetTitle =
-            dayTitleSummary(
+            calendarText.dayTitleSummary(
                 jdn,
                 today,
                 calendarNameInLinear = OTHER_CALENDARS_KEY in appSettings.widgets.contents,

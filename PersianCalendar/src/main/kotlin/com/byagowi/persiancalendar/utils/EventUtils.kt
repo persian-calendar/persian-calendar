@@ -46,13 +46,13 @@ data class AddEventData(
             .also { if (description != null) it.putExtra(CalendarContract.Events.DESCRIPTION, description) }
 
     companion object {
-        fun fromJdn(jdn: Jdn, mainCalendar: Calendar): AddEventData {
+        fun fromJdn(jdn: Jdn, mainCalendar: Calendar, calendarText: CalendarText): AddEventData {
             val utc = SimpleTimeZone(0, "UTC")
             return AddEventData(
                 beginTime = DeviceEventInterval.startOfDay(jdn.toCivilDate(), utc).time,
                 endTime = DeviceEventInterval.startOfDay((jdn + 1).toCivilDate(), utc).time,
                 allDay = true,
-                description = dayTitleSummary(jdn, jdn on mainCalendar),
+                description = calendarText.dayTitleSummary(jdn, jdn on mainCalendar),
             )
         }
 

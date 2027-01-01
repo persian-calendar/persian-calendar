@@ -8,7 +8,6 @@ import androidx.core.content.getSystemService
 import com.byagowi.persiancalendar.AFGHANISTAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.NEPAL_TIMEZONE_ID
-import com.byagowi.persiancalendar.global.iso8601DateFormat
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.listOf12Items
@@ -531,8 +530,7 @@ enum class Language(val code: String, val nativeName: String) {
         }
 
     // https://en.wikipedia.org/wiki/List_of_date_formats_by_country
-    fun allNumericsDateFormat(year: Int, month: Int, dayOfMonth: Int, numeral: Numeral): String {
-        val iso8601DateFormat = iso8601DateFormat
+    fun allNumericsDateFormat(year: Int, month: Int, dayOfMonth: Int, numeral: Numeral, iso8601DateFormat: Boolean): String {
         val sep =
             if (iso8601DateFormat)
                 "-"

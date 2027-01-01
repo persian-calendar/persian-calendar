@@ -47,6 +47,7 @@ import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.daysTable
@@ -78,6 +79,7 @@ fun SharedTransitionScope.WeekScreen(
     now: Long,
     modifier: Modifier = Modifier,
 ) {
+    val calendarText = LocalCalendarText.current
     val calendarSettings = LocalCalendars.current
     val mainCalendar = calendarSettings.mainCalendar
     val secondaryCalendar = calendarSettings.secondaryCalendar
@@ -110,36 +112,36 @@ fun SharedTransitionScope.WeekScreen(
             if (secondaryCalendar == null) {
                 title =
                     if (hasWeeksPager)
-                        date.monthName
+                        date.monthName(calendarText)
                     else
                         language.dm.format(
-                            numeral.format(date.dayOfMonth), date.monthName,
+                            numeral.format(date.dayOfMonth), date.monthName(calendarText),
                         )
                 subtitle = numeral.format(date.year)
             } else {
                 title =
                     if (hasWeeksPager)
                         language.my.format(
-                            date.monthName,
+                            date.monthName(calendarText),
                             numeral.format(date.year),
                         )
                     else
                         language.dmy.format(
                             numeral.format(date.dayOfMonth),
-                            date.monthName,
+                            date.monthName(calendarText),
                             numeral.format(date.year),
                         )
                 val secondaryDate = selectedDay on secondaryCalendar
                 subtitle =
                     if (hasWeeksPager)
                         language.my.format(
-                            secondaryDate.monthName,
+                            secondaryDate.monthName(calendarText),
                             numeral.format(secondaryDate.year),
                         )
                     else
                         language.dmy.format(
                             numeral.format(secondaryDate.dayOfMonth),
-                            secondaryDate.monthName,
+                            secondaryDate.monthName(calendarText),
                             numeral.format(secondaryDate.year),
                         )
             }
@@ -223,6 +225,7 @@ fun DaysView(
     modifier: Modifier = Modifier,
     content: (@Composable ColumnScope.(appointments: List<CalendarEvent<*>>, headerScrollState: ScrollState, onHasContentChange: (Boolean) -> Unit) -> Unit)? = null,
 ) {
+    val calendarText = LocalCalendarText.current
     val mainCalendar = LocalCalendars.current.mainCalendar
     val weekPreferences = LocalWeekPreferences.current
     val isTalkBackEnabled = touchExplorationEnabled()
@@ -277,7 +280,7 @@ fun DaysView(
                 null
             else
                 listOf(
-                    day.weekDay.title, clockCache[row * 60], clockCache[(row + 1) * 60],
+                    day.weekDay.title(calendarText), clockCache[row * 60], clockCache[(row + 1) * 60],
                 ).joinToString(" ")
         },
         timedEvents = timed,
@@ -300,7 +303,7 @@ fun DaysView(
                     endTime = endTime,
                     allDay = false,
                     description =
-                        dayTitleSummary(
+                        calendarText.dayTitleSummary(
                             day,
                             day on mainCalendar,
                         ),
@@ -338,9 +341,9 @@ fun DaysView(
                     Column {
                         if (!hasWeekPager) {
                             val weekDay = weekPreferences.start + dayIndex
-                            val weekDayTitle = weekDay.title
+                            val weekDayTitle = weekDay.title(calendarText)
                             Text(
-                                text = if (isLandscape()) weekDayTitle else weekDay.shortTitle,
+                                text = if (isLandscape()) weekDayTitle else weekDay.shortTitle(calendarText),
                                 maxLines = 1,
                                 textAlign = TextAlign.Center,
                                 style = MaterialTheme.typography.bodySmall,

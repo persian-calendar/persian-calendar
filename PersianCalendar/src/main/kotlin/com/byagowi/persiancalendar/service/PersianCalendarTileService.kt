@@ -14,6 +14,7 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.ui.MainActivity
+import com.byagowi.persiancalendar.utils.calendarText
 import com.byagowi.persiancalendar.utils.getDayIconResource
 import com.byagowi.persiancalendar.utils.launchAppPendingIntent
 import com.byagowi.persiancalendar.utils.logException
@@ -42,16 +43,16 @@ class PersianCalendarTileService : TileService() {
         val jdn = Jdn.today(calendarTimeZone)
         val today = jdn on mainCalendar
         tile.icon = Icon.createWithResource(this, getDayIconResource(today.dayOfMonth))
-        val title = jdn.weekDay.title
+        val title = jdn.weekDay.title(calendarText)
         tile.label = title
         tile.contentDescription = title + spacedComma +
             language.dmy.format(
                 today.dayOfMonth,
-                today.monthName,
+                today.monthName(calendarText),
                 today.year,
             )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            tile.subtitle = language.my.format(today.monthName, numeral.format(today.year))
+            tile.subtitle = language.my.format(today.monthName(calendarText), numeral.format(today.year))
         }
         tile.state = Tile.STATE_ACTIVE
         tile.updateTile()

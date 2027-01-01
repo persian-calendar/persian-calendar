@@ -13,6 +13,9 @@ import com.byagowi.persiancalendar.shared.R
 data class CalendarText(
     val language: Language = Language.FA,
     val numeral: Numeral = Numeral.PERSIAN,
+    val names: CalendarNames = CalendarNames(),
+    val iso8601DateFormat: Boolean = false,
+    val numericalDatePreferred: Boolean = false,
     val clockIn24: Boolean = DEFAULT_WIDGET_IN_24,
     val am: String = DEFAULT_AM,
     val pm: String = DEFAULT_PM,

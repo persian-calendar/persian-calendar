@@ -131,6 +131,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.exempt_from_batter
 import com.byagowi.persiancalendar.shared.generated.resources.more
 import com.byagowi.persiancalendar.shared.generated.resources.yes
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.astronomy.PlanetaryHoursDialog
@@ -206,6 +207,7 @@ fun SharedTransitionScope.CalendarScreen(
     now: Long,
     modifier: Modifier = Modifier,
 ) {
+    val calendarText = LocalCalendarText.current
     val settings = LocalContext.current.appSettings
     val shiftWorkSettings = settings.shiftWork
     val deviceCalendarSettings = settings.deviceCalendars
@@ -456,7 +458,7 @@ fun SharedTransitionScope.CalendarScreen(
                         }
 
                         Key.N -> {
-                            addEvent(AddEventData.fromJdn(selectedDay, mainCalendar))
+                            addEvent(AddEventData.fromJdn(selectedDay, mainCalendar, calendarText))
                         }
                         else -> {
                             return@onKeyEvent false
@@ -575,7 +577,7 @@ fun SharedTransitionScope.CalendarScreen(
                 isGradient = isGradient,
                 onClick = {
                     if (!isButtonsMode || ((isTalkBackEnabled || !deviceCalendarSettings.enabled) && !isAddEventBoxEnabled)) {
-                        addEvent(AddEventData.fromJdn(selectedDay, mainCalendar))
+                        addEvent(AddEventData.fromJdn(selectedDay, mainCalendar, calendarText))
                     } else {
                         addAction()
                     }
@@ -1070,6 +1072,7 @@ private fun SharedTransitionScope.Toolbar(
     toggleCalendarPager: () -> Unit,
     isCalendarPagerVisible: Boolean,
 ) {
+    val calendarText = LocalCalendarText.current
     val calendarSettings = LocalCalendars.current
     val mainCalendar = calendarSettings.mainCalendar
     val secondaryCalendar = calendarSettings.secondaryCalendar
@@ -1120,11 +1123,11 @@ private fun SharedTransitionScope.Toolbar(
                     val selectedDate = selectedDay on mainCalendar
                     title =
                         if (isCalendarPagerVisible) {
-                            selectedMonth.monthName
+                            selectedMonth.monthName(calendarText)
                         } else {
                             language.dm.format(
                                 numeral.format(selectedDate.dayOfMonth),
-                                selectedDate.monthName,
+                                selectedDate.monthName(calendarText),
                             )
                         }
                     subtitle = numeral.format(selectedMonth.year)
@@ -1133,12 +1136,12 @@ private fun SharedTransitionScope.Toolbar(
                     title =
                         if (isCalendarPagerVisible)
                             language.my.format(
-                                selectedMonth.monthName, numeral.format(selectedMonth.year),
+                                selectedMonth.monthName(calendarText), numeral.format(selectedMonth.year),
                             )
                         else
                             language.dmy.format(
                                 numeral.format(selectedDate.dayOfMonth),
-                                selectedDate.monthName,
+                                selectedDate.monthName(calendarText),
                                 numeral.format(selectedDate.year),
                             )
                     val isCurrentMonth =
@@ -1148,17 +1151,17 @@ private fun SharedTransitionScope.Toolbar(
                             val selectedSecondaryDate = selectedDay on secondaryCalendar
                             language.dmy.format(
                                 numeral.format(selectedSecondaryDate.dayOfMonth),
-                                selectedSecondaryDate.monthName,
+                                selectedSecondaryDate.monthName(calendarText),
                                 numeral.format(selectedSecondaryDate.year),
                             )
                         } else if (isHighlighted && isCurrentMonth) {
                             val selectedSecondaryDate = selectedDay on secondaryCalendar
                             language.my.format(
-                                selectedSecondaryDate.monthName,
+                                selectedSecondaryDate.monthName(calendarText),
                                 numeral.format(selectedSecondaryDate.year),
                             )
                         } else {
-                            monthFormatForSecondaryCalendar(selectedMonth, secondaryCalendar)
+                            calendarText.monthFormatForSecondaryCalendar(selectedMonth, secondaryCalendar)
                         }
                 }
             }

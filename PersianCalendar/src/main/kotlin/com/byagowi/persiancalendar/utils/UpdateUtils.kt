@@ -102,10 +102,6 @@ import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.alternativePersianMonthsInAzeri
-import com.byagowi.persiancalendar.global.easternGregorianArabicMonths
-import com.byagowi.persiancalendar.global.englishGregorianPersianMonths
-import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.loadLanguageResources
 import com.byagowi.persiancalendar.global.numeral
@@ -263,9 +259,9 @@ private fun performUpdate(
 
     val shiftWorkTitle = context.appSettings.shiftWork.workTitle(jdn)
     val title =
-        dayTitleSummary(jdn, date) + if (shiftWorkTitle == null) "" else " ($shiftWorkTitle)"
+        context.calendarText.dayTitleSummary(jdn, date) + if (shiftWorkTitle == null) "" else " ($shiftWorkTitle)"
     val widgetTitle =
-        dayTitleSummary(
+        context.calendarText.dayTitleSummary(
             jdn, date, calendarNameInLinear = OTHER_CALENDARS_KEY in widgets.contents,
         ) + if (shiftWorkTitle == null) "" else " ($shiftWorkTitle)"
     val subtitle = context.dateStringOfOtherCalendars(jdn, spacedComma)
@@ -703,17 +699,17 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
     remoteViews.setTextViewText(
         R.id.month_name,
         if (monthStartDate.year == (today on mainCalendar).year)
-            monthStartDate.monthName
+            monthStartDate.monthName(context.calendarText)
         else
             language.my.format(
-                monthStartDate.monthName, numeral.format(monthStartDate.year),
+                monthStartDate.monthName(context.calendarText), numeral.format(monthStartDate.year),
             ),
     )
     remoteViews.setTextViewTextOrHideIfEmpty(
         R.id.month_name_secondary,
         secondaryCalendar
             ?.let {
-                monthFormatForSecondaryCalendar(monthStartDate, it, true)
+                context.calendarText.monthFormatForSecondaryCalendar(monthStartDate, it, true)
             }.orEmpty(),
     )
 
@@ -753,11 +749,11 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
     monthWidgetCells.forEachIndexed { i, id ->
         if (i < 7) {
             val weekDay = week.start + i
-            remoteViews.setTextViewText(id, weekDay.shortTitle)
+            remoteViews.setTextViewText(id, weekDay.shortTitle(context.calendarText))
             val contentDescription =
                 context.getString(
                     com.byagowi.persiancalendar.shared.R.string.week_days_name_column,
-                    weekDay.title,
+                    weekDay.title(context.calendarText),
                 )
             remoteViews.setContentDescription(id, contentDescription)
             return@forEachIndexed
@@ -945,10 +941,11 @@ internal fun scheduleAdapterIntent(context: Context, widthCells: Int, widgetId: 
         it.putExtra("shiftWork", context.appSettings.shiftWork.hashCode())
         it.putExtra("enabledCalendars", context.appSettings.calendars.enabledCalendars.joinToString(",") { calendar -> calendar.name })
         it.putExtra("secondaryCalendar", context.appSettings.calendars.secondaryCalendar?.name)
-        it.putExtra("englishWeekDays", englishWeekDaysInIranEnglish)
-        it.putExtra("englishGregorianMonths", englishGregorianPersianMonths)
-        it.putExtra("easternGregorianMonths", easternGregorianArabicMonths)
-        it.putExtra("alternativePersianMonths", alternativePersianMonthsInAzeri)
+        val names = context.appSettings.calendarNames
+        it.putExtra("englishWeekDays", names.englishWeekDaysInIranEnglish)
+        it.putExtra("englishGregorianMonths", names.englishGregorianPersianMonths)
+        it.putExtra("easternGregorianMonths", names.easternGregorianArabicMonths)
+        it.putExtra("alternativePersianMonths", names.alternativePersianMonthsInAzeri)
         it.putExtra("nextPrayer", context.getNextEnabledTime(getEnabledAlarms(context)).hashCode())
         it.putExtra("events", context.eventsRepository.hashCode())
         it.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
@@ -1061,6 +1058,7 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
             }
     val contentDescription =
         renderMonthWidget(
+            calendarText = context.calendarText,
             shiftWorkSettings = context.appSettings.shiftWork,
             mainCalendarNumeral = mainCalendarNumeral,
             secondaryCalendar = secondaryCalendar.takeIf { OTHER_CALENDARS_KEY in widgets.contents },
@@ -1068,6 +1066,7 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
             dayPainter =
                 DayPainter(
                     context = context,
+                    calendarText = context.calendarText,
                     mainCalendarNumeral = mainCalendarNumeral,
                     showMoonInScorpio = context.appSettings.astronomy.showMoonInScorpio,
                     resources = context.resources,
@@ -1400,7 +1399,7 @@ fun create1x1RemoteViews(
             R.color.widget_accent,
         )
     remoteViews.setTextViewText(R.id.textPlaceholder1_1x1, numeral.format(date.dayOfMonth))
-    remoteViews.setTextViewText(R.id.textPlaceholder2_1x1, date.monthName)
+    remoteViews.setTextViewText(R.id.textPlaceholder2_1x1, date.monthName(context.calendarText))
     remoteViews.setOnClickPendingIntent(R.id.widget_layout1x1, context.launchAppPendingIntent())
     if (scale != DEFAULT_WIDGET_TEXT_SCALE) {
         remoteViews.setTextViewTextSizeDp(R.id.textPlaceholder1_1x1, 38 * scale)
@@ -1422,9 +1421,9 @@ fun create4x1RemoteViews(
 ): RemoteViews {
     val widgets = context.appSettings.widgets
     val scale = preferences.getWidgetTextScale(widgetId)
-    val weekDayName = jdn.weekDay.title
+    val weekDayName = jdn.weekDay.title(context.calendarText)
     val showOtherCalendars = OTHER_CALENDARS_KEY in widgets.contents
-    val mainDateString = formatDate(date, calendarNameInLinear = showOtherCalendars)
+    val mainDateString = context.calendarText.formatDate(date, calendarNameInLinear = showOtherCalendars)
     val remoteViews =
         RemoteViews(
             context.packageName,
@@ -1492,9 +1491,9 @@ fun create2x2RemoteViews(
 ): RemoteViews {
     val widgets = context.appSettings.widgets
     val scale = preferences.getWidgetTextScale(widgetId)
-    val weekDayName = jdn.weekDay.title
+    val weekDayName = jdn.weekDay.title(context.calendarText)
     val showOtherCalendars = OTHER_CALENDARS_KEY in widgets.contents
-    val mainDateString = formatDate(date, calendarNameInLinear = showOtherCalendars)
+    val mainDateString = context.calendarText.formatDate(date, calendarNameInLinear = showOtherCalendars)
     val remoteViews =
         RemoteViews(
             context.packageName,
@@ -1596,7 +1595,7 @@ fun create4x2RemoteViews(
 ): RemoteViews {
     val widgets = context.appSettings.widgets
     val scale = preferences.getWidgetTextScale(widgetId)
-    val weekDayName = jdn.weekDay.title
+    val weekDayName = jdn.weekDay.title(context.calendarText)
     val showOtherCalendars = OTHER_CALENDARS_KEY in widgets.contents
     val remoteViews =
         RemoteViews(
@@ -1647,8 +1646,8 @@ fun create4x2RemoteViews(
     remoteViews.setTextViewText(
         R.id.textPlaceholder1_4x2,
         buildString {
-            if (widgets.clock) append(jdn.weekDay.title + "\n")
-            append(formatDate(date, calendarNameInLinear = showOtherCalendars))
+            if (widgets.clock) append(jdn.weekDay.title(context.calendarText) + "\n")
+            append(context.calendarText.formatDate(date, calendarNameInLinear = showOtherCalendars))
             if (showOtherCalendars) appendLine().append(context.dateStringOfOtherCalendars(jdn, "\n"))
         },
     )
@@ -1801,8 +1800,8 @@ fun createWeekViewRemoteViews(
 
             remoteViews.setTextColor(weekDayNameViewId, weekDayNameColorInt)
         }
-        remoteViews.setContentDescription(weekDayNameViewId, day.weekDay.title)
-        remoteViews.setTextViewText(weekDayNameViewId, day.weekDay.shortTitle)
+        remoteViews.setContentDescription(weekDayNameViewId, day.weekDay.title(context.calendarText))
+        remoteViews.setTextViewText(weekDayNameViewId, day.weekDay.shortTitle(context.calendarText))
 
         val dayOfMonth = (day on mainCalendar).dayOfMonth
         remoteViews.setTextViewText(weekDayNumberViewId, numeral.format(dayOfMonth))
@@ -1817,7 +1816,7 @@ fun createWeekViewRemoteViews(
     }
 
     remoteViews.setTextViewText(
-        R.id.textDate, language.my.format(date.monthName, numeral.format(date.year)),
+        R.id.textDate, language.my.format(date.monthName(context.calendarText), numeral.format(date.year)),
     )
 
     remoteViews.setOnClickPendingIntent(

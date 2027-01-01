@@ -30,7 +30,6 @@ import com.byagowi.persiancalendar.PREF_WIDGET_TRANSPARENCY
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numericalDatePreferred
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.center_align_widgets
 import com.byagowi.persiancalendar.shared.generated.resources.center_align_widgets_summary
@@ -75,7 +74,7 @@ fun WidgetSettings(modifier: Modifier = Modifier) {
         WidgetColoringSettings()
         SettingsSwitch(
             key = PREF_NUMERICAL_DATE_PREFERRED,
-            value = numericalDatePreferred,
+            value = LocalCalendarText.current.numericalDatePreferred,
             title = stringResource(Res.string.prefer_linear_date),
             summary = stringResource(Res.string.prefer_linear_date_summary),
         )

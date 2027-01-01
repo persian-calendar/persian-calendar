@@ -25,6 +25,7 @@ import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.recurs
 import com.byagowi.persiancalendar.shared.generated.resources.remove
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.common.DialogSurface
 import com.byagowi.persiancalendar.ui.theme.appDialogProperties
@@ -64,6 +65,7 @@ fun ShiftWorkDialogContent(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val calendarText = LocalCalendarText.current
     val shiftWorkSettings = LocalContext.current.appSettings.shiftWork
     val mainCalendar = LocalCalendars.current.mainCalendar
     val context = LocalContext.current
@@ -71,7 +73,7 @@ fun ShiftWorkDialogContent(
         selectedJdn, shiftWorkSettings.startingJdn, shiftWorkSettings.records, shiftWorkSettings.recurs,
         shiftWorkSettings.titles.keys.toList() + language.additionalShiftWorkTitles, "d", "r", numeral,
         spacedColon, spacedComma,
-        formatDate = { formatDate(it on mainCalendar) },
+        formatDate = { calendarText.formatDate(it on mainCalendar) },
         shiftWorkKeyToString = { shiftWorkSettings.titles[it] ?: it },
         sanitize = { it.replace("=", "").replace(",", "") },
         onDismissRequest = onDismissRequest,

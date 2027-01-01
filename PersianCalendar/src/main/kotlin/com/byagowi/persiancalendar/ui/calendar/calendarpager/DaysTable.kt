@@ -26,6 +26,7 @@ import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.theme.appMonthColors
@@ -52,6 +53,7 @@ fun daysTable(
     deviceEvents: DeviceCalendarEventsStore, onlyWeek: Int?,
     isHighlighted: Boolean, selectedDay: Jdn,
 ) -> Unit {
+    val calendarText = LocalCalendarText.current
     val showMoonInScorpio = LocalContext.current.appSettings.astronomy.showMoonInScorpio
     val shiftWorkSettings = LocalContext.current.appSettings.shiftWork
     val calendarSettings = LocalCalendars.current
@@ -75,10 +77,11 @@ fun daysTable(
     val baseDayPainter =
         remember(
             cellWidthPx, suggestedHeight, monthColors, resources, fontFile, isBoldFont,
-            secondaryCalendar, isRtl, language, mainCalendarNumeral, numeral, showMoonInScorpio,
+            secondaryCalendar, isRtl, calendarText, mainCalendarNumeral, showMoonInScorpio,
         ) {
             DayPainter(
                 context = context,
+                calendarText = calendarText,
                 mainCalendarNumeral = mainCalendarNumeral,
                 showMoonInScorpio = showMoonInScorpio,
                 resources = resources,
@@ -97,8 +100,8 @@ fun daysTable(
         numeral = numeral,
         weekStart = weekPreferences.start,
         weekEnds = weekPreferences.weekends,
-        weekDayTitle = { it.title },
-        shortTitle = { it.shortTitle },
+        weekDayTitle = { it.title(calendarText) },
+        shortTitle = { it.shortTitle(calendarText) },
         monthColors = monthColors,
         todayCircleWidth = todayCircleWidth,
         useLargeDigits = fontFile == null,
@@ -106,7 +109,7 @@ fun daysTable(
         isShowWeekOfYearEnabled = weekPreferences.showWeekNumbers,
         eventsKey = eventsRepository,
         suggestedPagerSize = suggestedPagerSize,
-        addEvent = { addEvent(AddEventData.fromJdn(it, mainCalendar)) },
+        addEvent = { addEvent(AddEventData.fromJdn(it, mainCalendar, calendarText)) },
         today = today,
         setSelectedDay = setSelectedDay,
         arrowAction = arrowAction,

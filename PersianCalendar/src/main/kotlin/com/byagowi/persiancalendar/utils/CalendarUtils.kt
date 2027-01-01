@@ -20,14 +20,11 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.title
-import com.byagowi.persiancalendar.global.calendarsTitlesAbbr
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.numericalDatePreferred
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.global.spacedOr
-import com.byagowi.persiancalendar.global.yearAwareMonthsNames
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.calendar.createSearchRegex
 import io.github.persiancalendar.calendar.AbstractDate
@@ -40,12 +37,9 @@ import kotlin.math.roundToInt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 
-fun dayTitleSummary(jdn: Jdn, date: AbstractDate, calendarNameInLinear: Boolean = true): String =
-    jdn.weekDay.title + spacedComma + formatDate(date, calendarNameInLinear)
+fun CalendarText.dayTitleSummary(jdn: Jdn, date: AbstractDate, calendarNameInLinear: Boolean = true): String =
+    jdn.weekDay.title(this) + spacedComma + formatDate(date, calendarNameInLinear)
 
-val AbstractDate.monthName get() = yearAwareMonthsNames(this).getOrNull(month - 1).orEmpty()
-
-// Generating text used in TalkBack / Voice Assistant
 fun Context.getA11yDaySummary(
     jdn: Jdn,
     isToday: Boolean,
@@ -63,7 +57,7 @@ fun Context.getA11yDaySummary(
 
         if (withTitle) {
             appendLine()
-            append(dayTitleSummary(jdn, mainDate))
+            append(calendarText.dayTitleSummary(jdn, mainDate))
         }
 
         val shift = appSettings.shiftWork.workTitle(jdn)
@@ -156,10 +150,10 @@ fun GregorianCalendar.formatDateAndTime(
     withSeconds: Boolean = false,
 ): String {
     val jdn = Jdn(this.toCivilDate())
-    val weekDayName = if (withWeekDay) jdn.weekDay.title + spacedComma else ""
+    val weekDayName = if (withWeekDay) jdn.weekDay.title(calendarText) + calendarText.spacedComma else ""
     return calendarText.language.timeAndDateFormat(calendarText.spacedComma).format(
         Clock(this).toFormattedString(calendarText, withSeconds = withSeconds),
-        weekDayName + formatDate(jdn on mainCalendar, forceNonNumerical = true),
+        weekDayName + calendarText.formatDate(jdn on mainCalendar, forceNonNumerical = true),
     )
 }
 
@@ -452,31 +446,31 @@ fun Context.calculateDaysDifference(
     return language.inParentheses.format(daysString, result.joinToString(spacedOr))
 }
 
-fun formatDate(
+fun CalendarText.formatDate(
     date: AbstractDate,
     calendarNameInLinear: Boolean = true,
     forceNonNumerical: Boolean = false,
 ): String {
     return if (numericalDatePreferred && !forceNonNumerical)
         buildString {
-            append(date.toLinearDate())
+            append(toLinearDate(date))
             if (calendarNameInLinear) {
                 append(" ")
-                append(calendarsTitlesAbbr[date.calendar].orEmpty())
+                append(names.abbreviations[date.calendar].orEmpty())
             }
         }.trim()
     else
         language.dmy.format(
             numeral.format(date.dayOfMonth),
-            date.monthName,
+            date.monthName(this),
             numeral.format(date.year),
         )
 }
 
-fun AbstractDate.toLinearDate(numeral: Numeral = com.byagowi.persiancalendar.global.numeral) =
-    language.allNumericsDateFormat(year, month, dayOfMonth, numeral)
+fun CalendarText.toLinearDate(date: AbstractDate) =
+    language.allNumericsDateFormat(date.year, date.month, date.dayOfMonth, numeral, iso8601DateFormat)
 
-fun monthFormatForSecondaryCalendar(
+fun CalendarText.monthFormatForSecondaryCalendar(
     date: AbstractDate,
     secondaryCalendar: Calendar,
     spaced: Boolean = false,
@@ -496,7 +490,7 @@ fun monthFormatForSecondaryCalendar(
     return when {
         from.month == to.month -> {
             language.my.format(
-                from.monthName, numeral.format(from.year),
+                from.monthName(this), numeral.format(from.year),
             )
         }
 
@@ -507,7 +501,7 @@ fun monthFormatForSecondaryCalendar(
             ).joinToString(separator) { [year, months] ->
                 language.my.format(
                     months.joinToString(separator) { month ->
-                        from.calendar.createDate(year, month, 1).monthName
+                        from.calendar.createDate(year, month, 1).monthName(this)
                     },
                     numeral.format(year),
                 )
@@ -517,7 +511,7 @@ fun monthFormatForSecondaryCalendar(
         else -> {
             language.my.format(
                 (from.month..to.month).joinToString(separator) { month ->
-                    from.calendar.createDate(from.year, month, 1).monthName
+                    from.calendar.createDate(from.year, month, 1).monthName(this)
                 },
                 numeral.format(from.year),
             )
@@ -525,7 +519,7 @@ fun monthFormatForSecondaryCalendar(
     }
 }
 
-fun getSecondaryCalendarNumeral(secondaryCalendar: Calendar?) =
+fun CalendarText.getSecondaryCalendarNumeral(secondaryCalendar: Calendar?) =
     when {
         !language.canHaveLocalNumeral -> Numeral.ARABIC
         numeral.isArabic -> Numeral.ARABIC
@@ -536,5 +530,5 @@ fun Context.dateStringOfOtherCalendars(jdn: Jdn, separator: String): String? {
     return appSettings.calendars.enabledCalendars
         .drop(1)
         .takeIf { it.isNotEmpty() }
-        ?.joinToString(separator) { formatDate(jdn on it) }
+        ?.joinToString(separator) { calendarText.formatDate(jdn on it) }
 }

@@ -76,6 +76,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.events_summary
 import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events_summary
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.about.EnableInDeviceCalendar
@@ -113,6 +114,7 @@ fun CalendarSettings(
     deviceEventsCache: DeviceCalendarEventsCache,
     modifier: Modifier = Modifier,
 ) {
+    val calendarText = LocalCalendarText.current
     val astronomy = LocalContext.current.appSettings.astronomy
     val deviceCalendarSettings = LocalContext.current.appSettings.deviceCalendars
     val enabledCalendars = LocalCalendars.current.enabledCalendars
@@ -220,7 +222,7 @@ fun CalendarSettings(
             }
         }
         WeekSettings(
-            weekPreferences.start, weekPreferences.weekends, title = { it.title },
+            weekPreferences.start, weekPreferences.weekends, title = { it.title(calendarText) },
             onStartChange = { day ->
                 context.preferences.edit { putString(PREF_WEEK_START, day.ordinal.toString()) }
             },

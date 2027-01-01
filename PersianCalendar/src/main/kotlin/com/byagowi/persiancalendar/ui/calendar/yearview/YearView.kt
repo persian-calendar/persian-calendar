@@ -16,6 +16,7 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
@@ -46,6 +47,7 @@ fun YearView(
     modifier: Modifier = Modifier,
     selectMonth: (calendar: Calendar, monthsDistance: Int) -> Unit,
 ) {
+    val calendarText = LocalCalendarText.current
     val showMoonInScorpio = LocalContext.current.appSettings.astronomy.showMoonInScorpio
     val shiftWorkSettings = LocalContext.current.appSettings.shiftWork
     val calendarSettings = LocalCalendars.current
@@ -68,7 +70,7 @@ fun YearView(
         calendar, enabledCalendarsWithDefault, enabledCalendars, onYearViewCalendarChange,
         today, selectedMonthOffset, lazyListState, scale, maxWidth, maxHeight, bottomPadding,
         isLandscape, numeral,
-        monthTitle = { language.my.format(it.monthName, numeral.format(it.year)) },
+        monthTitle = { language.my.format(it.monthName(calendarText), numeral.format(it.year)) },
         selectMonth = {
             closeYearView()
             selectMonth(calendar, it)
@@ -78,7 +80,7 @@ fun YearView(
     ) { monthDate, yearDeviceEventDays ->
         YearMonth(
             calendar, monthDate, today, selectedDay, weekPreferences.start, weekPreferences.weekends, weekPreferences.showWeekNumbers,
-            mainCalendarNumeral, appMonthColors(), weekday = { it.shortTitle },
+            mainCalendarNumeral, appMonthColors(), weekday = { it.shortTitle(calendarText) },
             useLargeDigits = useLargeDigits,
         ) { day ->
             val events = eventsRepository.getEvents(day, emptyDeviceEvents)
@@ -88,7 +90,7 @@ fun YearView(
                 appointment = day in yearDeviceEventDays.days,
                 header =
                     listOfNotNull(
-                        secondary?.let { getSecondaryCalendarNumeral(it).format((day on it).dayOfMonth) },
+                        secondary?.let { calendarText.getSecondaryCalendarNumeral(it).format((day on it).dayOfMonth) },
                         shiftWorkSettings.workTitle(day, true),
                         Zodiac.SCORPIO.symbol.takeIf { showMoonInScorpio && isMoonInScorpio(day) },
                     ).joinToString(" "),

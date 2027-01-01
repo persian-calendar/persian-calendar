@@ -34,6 +34,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.print
 import com.byagowi.persiancalendar.shared.generated.resources.schedule
 import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.calendar.reports.monthHtmlReport
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
@@ -68,6 +69,7 @@ fun SharedTransitionScope.ScheduleScreen(
     today: Jdn,
     modifier: Modifier = Modifier,
 ) {
+    val calendarText = LocalCalendarText.current
     val calendarSettings = LocalCalendars.current
     val mainCalendar = calendarSettings.mainCalendar
     val currentMainCalendar = rememberUpdatedState(mainCalendar)
@@ -110,9 +112,9 @@ fun SharedTransitionScope.ScheduleScreen(
         today = today,
         calendar = mainCalendar,
         numeral = numeral,
-        monthName = { it.monthName },
-        newYearTitle = { language.my.format(it.monthName, numeral.format(it.year)) },
-        dayDescription = { if (isTalkBackEnabled) formatDate(it on mainCalendar, forceNonNumerical = true) else null },
+        monthName = { it.monthName(calendarText) },
+        newYearTitle = { language.my.format(it.monthName(calendarText), numeral.format(it.year)) },
+        dayDescription = { if (isTalkBackEnabled) calendarText.formatDate(it on mainCalendar, forceNonNumerical = true) else null },
         select = {
             commandBringDay(it)
             navigateUp()

@@ -20,6 +20,7 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.utils.dp
+import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.getSecondaryCalendarNumeral
 import com.byagowi.persiancalendar.utils.isMoonInScorpio
 import java.io.File
@@ -33,6 +34,7 @@ class DayPainter private constructor(
 ) {
     constructor(
         context: Context,
+        calendarText: CalendarText,
         mainCalendarNumeral: Numeral,
         showMoonInScorpio: Boolean,
         resources: Resources,
@@ -49,7 +51,7 @@ class DayPainter private constructor(
     ) : this(
         paints =
             Paints(
-                mainCalendarNumeral, showMoonInScorpio,
+                calendarText, mainCalendarNumeral, showMoonInScorpio,
                 resources, secondaryCalendar, min(width, height), colors, isWidget, isYearView,
                 holidayCircleColor,
                 typeface =
@@ -211,7 +213,7 @@ class DayPainter private constructor(
                 if (secondaryCalendar == null || jdn == null)
                     null
                 else
-                    getSecondaryCalendarNumeral(secondaryCalendar).format(
+                    paints.calendarText.getSecondaryCalendarNumeral(secondaryCalendar).format(
                         (jdn on secondaryCalendar).dayOfMonth,
                     ),
                 header,
@@ -244,6 +246,7 @@ class DayPainter private constructor(
 }
 
 private class Paints(
+    val calendarText: CalendarText,
     mainCalendarNumeral: Numeral,
     val showMoonInScorpio: Boolean,
     resources: Resources,
@@ -320,7 +323,7 @@ private class Paints(
             diameter * 3f / 40
 
     private val secondaryCalendarNumeralIsArabicIndicVariants =
-        getSecondaryCalendarNumeral(secondaryCalendar).isArabicIndicVariants
+        calendarText.getSecondaryCalendarNumeral(secondaryCalendar).isArabicIndicVariants
     private val headerTextSize =
         diameter / 40 * (if (secondaryCalendarNumeralIsArabicIndicVariants) 15 else 11)
     private val zodiacHeaderTextSize = diameter / 40 * 10
