@@ -1,30 +1,20 @@
 package com.byagowi.persiancalendar.app
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
@@ -36,7 +26,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.asr
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority_summary
-import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.coordinates
 import com.byagowi.persiancalendar.shared.generated.resources.dhuhr
 import com.byagowi.persiancalendar.shared.generated.resources.enable_native_digits
@@ -46,22 +35,16 @@ import com.byagowi.persiancalendar.shared.generated.resources.events
 import com.byagowi.persiancalendar.shared.generated.resources.events_summary
 import com.byagowi.persiancalendar.shared.generated.resources.fajr
 import com.byagowi.persiancalendar.shared.generated.resources.gps_failed
-import com.byagowi.persiancalendar.shared.generated.resources.gps_location
-import com.byagowi.persiancalendar.shared.generated.resources.gps_location_help
-import com.byagowi.persiancalendar.shared.generated.resources.hide_prayer_times
 import com.byagowi.persiancalendar.shared.generated.resources.hour_note
 import com.byagowi.persiancalendar.shared.generated.resources.isha
 import com.byagowi.persiancalendar.shared.generated.resources.language
 import com.byagowi.persiancalendar.shared.generated.resources.latitude
 import com.byagowi.persiancalendar.shared.generated.resources.location
-import com.byagowi.persiancalendar.shared.generated.resources.location_help
 import com.byagowi.persiancalendar.shared.generated.resources.longitude
 import com.byagowi.persiancalendar.shared.generated.resources.maghrib
-import com.byagowi.persiancalendar.shared.generated.resources.map_only
 import com.byagowi.persiancalendar.shared.generated.resources.midnight
 import com.byagowi.persiancalendar.shared.generated.resources.native_digits
 import com.byagowi.persiancalendar.shared.generated.resources.prayer_athan
-import com.byagowi.persiancalendar.shared.generated.resources.save_location
 import com.byagowi.persiancalendar.shared.generated.resources.search_city
 import com.byagowi.persiancalendar.shared.generated.resources.select_skin
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
@@ -76,13 +59,14 @@ import com.byagowi.persiancalendar.shared.generated.resources.week_number
 import com.byagowi.persiancalendar.shared.generated.resources.week_number_summary
 import com.byagowi.persiancalendar.ui.settings.AstronomySettings
 import com.byagowi.persiancalendar.ui.settings.CityPicker
+import com.byagowi.persiancalendar.ui.settings.CoordinateEditor
 import com.byagowi.persiancalendar.ui.settings.HijriOffsetChoice
+import com.byagowi.persiancalendar.ui.settings.LocationPreferences
 import com.byagowi.persiancalendar.ui.settings.PrayerPreferences
 import com.byagowi.persiancalendar.ui.settings.SettingsCategories
 import com.byagowi.persiancalendar.ui.settings.SettingsCategory
 import com.byagowi.persiancalendar.ui.settings.SettingsChoice
 import com.byagowi.persiancalendar.ui.settings.SettingsClickable
-import com.byagowi.persiancalendar.ui.settings.SettingsLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsMultiChoice
 import com.byagowi.persiancalendar.ui.settings.SettingsPage
 import com.byagowi.persiancalendar.ui.settings.SettingsSplitLayout
@@ -249,61 +233,45 @@ private fun CalendarSettings(state: CalendarState) {
 
 @Composable
 private fun LocationSettings(state: CalendarState) {
-    var picking by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<List<Double>?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    if (supportsLocation) {
-        var locating by remember { mutableStateOf(false) }
-        SettingsLayout(
-            stringResource(Res.string.gps_location), stringResource(Res.string.gps_location_help),
-            Modifier.clickable(enabled = !locating) {
-                locating = true
-                locate({ lat, lon ->
-                    locating = false
-                    editing = listOf(lat, lon, state.location[2])
-                }, {
-                    locating = false
+    LocationPreferences(
+        summary = state.cityName ?: state.savedLocation?.take(2)?.joinToString(spacedComma) { it.num() },
+        hasLocation = state.savedLocation != null,
+        gps = if (!supportsLocation) null else { close ->
+            var editing by remember { mutableStateOf<List<Double>?>(null) }
+            var failed by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                locate({ lat, lon -> editing = listOf(lat, lon, state.location[2]) }, {
                     failed = true
                     editing = state.location
                 })
-            },
-        )
-    }
-    SettingsLayout(
-        stringResource(Res.string.location), stringResource(Res.string.location_help),
-        Modifier.clickable { picking = true },
-    )
-    SettingsLayout(
-        stringResource(Res.string.coordinates),
-        state.cityName ?: state.savedLocation?.take(2)?.joinToString(spacedComma) { it.num() },
-        Modifier.clickable { editing = state.location },
-    )
-    if (state.savedLocation != null) {
-        SettingsLayout(stringResource(Res.string.hide_prayer_times), null, Modifier.clickable {
+            }
+            editing?.let { LocationDialog(state, it, failed, close) }
+        },
+        city = { close ->
+            CityPicker(
+                cities = remember { citiesStore.values.filter { it.key != "CUSTOM" } },
+                cityName = { it.localizedName(state.language) },
+                countryName = {
+                    when (state.language) {
+                        "fa" -> it.countryFa
+                        "ar" -> it.countryAr
+                        "ckb" -> it.countryCkb
+                        else -> it.countryEn
+                    }.ifBlank { it.countryEn }
+                },
+                close = close,
+                searchLabel = stringResource(Res.string.search_city),
+            ) { city ->
+                val zone = if (city.countryCode.equals("ir", ignoreCase = true)) 3.5 else state.location[2]
+                state.saveLocation(listOf(city.coordinates.latitude, city.coordinates.longitude, zone))
+            }
+        },
+        edit = { LocationDialog(state, state.location, false, it) },
+        hide = {
             keys.forEach(::removeItem)
             state.savedLocation = null
-        })
-    }
-    if (picking) CityPicker(
-        cities = remember { citiesStore.values.filter { it.key != "CUSTOM" } },
-        cityName = { it.localizedName(state.language) },
-        countryName = {
-            when (state.language) {
-                "fa" -> it.countryFa
-                "ar" -> it.countryAr
-                "ckb" -> it.countryCkb
-                else -> it.countryEn
-            }.ifBlank { it.countryEn }
         },
-        close = { picking = false },
-        searchLabel = stringResource(Res.string.search_city),
-    ) { city ->
-        val zone = if (city.countryCode.equals("ir", ignoreCase = true)) 3.5 else state.location[2]
-        state.saveLocation(listOf(city.coordinates.latitude, city.coordinates.longitude, zone))
-    }
-    editing?.let { location ->
-        LocationDialog(state, location, failed, close = { editing = null; failed = false })
-    }
+    )
 }
 
 @Composable
@@ -345,51 +313,18 @@ internal fun LocationDialog(
     close: () -> Unit,
     mark: ((Double, Double) -> Unit)? = null,
 ) {
-    AlertDialog(
+    var save by rememberSaveable { mutableStateOf(mark == null) }
+    CoordinateEditor(
+        initial = location,
+        numeral = numeral,
         onDismissRequest = close,
-        title = { Text(stringResource(if (mark == null) Res.string.coordinates else Res.string.location)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (gpsFailed) Text(stringResource(Res.string.gps_failed))
-                val fields = remember(location) { location.map { it.toString() }.toMutableStateList() }
-                LocationFields(state, fields, close, mark)
-            }
+        saveCoordinates = save,
+        toggleSaveCoordinates = if (mark == null) null else { value -> save = value },
+        utcOffsetLabel = stringResource(Res.string.utc_offset),
+        hint = if (gpsFailed) stringResource(Res.string.gps_failed) else null,
+        submit = { values, _, _ ->
+            if (save) state.saveLocation(values)
+            mark?.invoke(values[0], values[1])
         },
-        confirmButton = { TextButton(close) { Text(stringResource(Res.string.cancel)) } },
     )
-}
-
-@Composable
-private fun LocationFields(
-    state: CalendarState,
-    fields: MutableList<String>,
-    close: () -> Unit,
-    mark: ((Double, Double) -> Unit)?,
-) {
-    val values = fields.mapIndexed { i, text ->
-        numeral.parseDouble(text)?.takeIf { it in -limits[i]..limits[i] }
-    }
-    listOf(
-        stringResource(Res.string.latitude), stringResource(Res.string.longitude), stringResource(Res.string.utc_offset),
-    ).forEachIndexed { index, label ->
-        OutlinedTextField(fields[index], { fields[index] = it }, Modifier.fillMaxWidth(),
-            label = { Text(label) }, isError = values[index] == null, singleLine = true)
-    }
-    Button(onClick = {
-        state.saveLocation(values.filterNotNull())
-        mark?.invoke(state.location[0], state.location[1])
-        close()
-    }, enabled = null !in values) { Text(stringResource(Res.string.save_location)) }
-    if (mark != null) {
-        val lat = values[0]
-        val lon = values[1]
-        TextButton({
-            if (lat != null && lon != null) {
-                mark(lat, lon)
-                close()
-            }
-        }, enabled = lat != null && lon != null) {
-            Text(stringResource(Res.string.map_only))
-        }
-    }
 }
