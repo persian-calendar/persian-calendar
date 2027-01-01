@@ -29,7 +29,6 @@ import com.byagowi.persiancalendar.DEFAULT_HOLIDAY
 import com.byagowi.persiancalendar.DEFAULT_IRAN_TIME
 import com.byagowi.persiancalendar.DEFAULT_ISO8601_DATE_FORMAT
 import com.byagowi.persiancalendar.DEFAULT_LARGE_ICON_ON_NOTIFICATION
-import com.byagowi.persiancalendar.DEFAULT_LOCAL_NUMERAL
 import com.byagowi.persiancalendar.DEFAULT_NOTIFY_DATE
 import com.byagowi.persiancalendar.DEFAULT_NOTIFY_DATE_LOCK_SCREEN
 import com.byagowi.persiancalendar.DEFAULT_NUMERICAL_DATE_PREFERRED
@@ -70,7 +69,6 @@ import com.byagowi.persiancalendar.PREF_IRAN_TIME
 import com.byagowi.persiancalendar.PREF_ISO8601_DATE_FORMAT
 import com.byagowi.persiancalendar.PREF_LARGE_DAY_NUMBER_ON_NOTIFICATION
 import com.byagowi.persiancalendar.PREF_LATITUDE
-import com.byagowi.persiancalendar.PREF_LOCAL_NUMERAL
 import com.byagowi.persiancalendar.PREF_LONGITUDE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
@@ -124,6 +122,7 @@ import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.isHighLatitude
 import com.byagowi.persiancalendar.utils.isOldEra
+import com.byagowi.persiancalendar.utils.localNumeralPreference
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.normalizeShiftTitles
 import com.byagowi.persiancalendar.utils.preferences
@@ -175,9 +174,6 @@ val weekDaysTitlesInitials by weekDaysTitlesInitials_
 
 private val numeral_ = mutableStateOf(Numeral.PERSIAN)
 val numeral by numeral_
-
-private val localNumeralPreference_ = mutableStateOf(DEFAULT_LOCAL_NUMERAL)
-val localNumeralPreference by localNumeralPreference_
 
 private val clockIn24_ = mutableStateOf(DEFAULT_WIDGET_IN_24)
 val clockIn24 by clockIn24_
@@ -553,13 +549,9 @@ fun updateStoredPreference(context: Context) {
         true,
     )
 
-    localNumeralPreference_.value =
-        preferences.getBoolean(PREF_LOCAL_NUMERAL, DEFAULT_LOCAL_NUMERAL)
-    numeral_.value = when {
-        !language.canHaveLocalNumeral -> Numeral.ARABIC
-        !localNumeralPreference -> Numeral.ARABIC
-        else -> language.preferredNumeral
-    }
+    numeral_.value = if (language.canHaveLocalNumeral && preferences.localNumeralPreference) {
+        language.preferredNumeral
+    } else Numeral.ARABIC
 
     clockIn24_.value = preferences.getBoolean(PREF_WIDGET_IN_24, DEFAULT_WIDGET_IN_24)
     isForcedIranTimeEnabled_.value = language.showIranTimeOption && preferences.getBoolean(

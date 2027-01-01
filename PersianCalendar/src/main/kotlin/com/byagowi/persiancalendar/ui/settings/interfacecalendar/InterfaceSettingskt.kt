@@ -23,12 +23,13 @@ import com.byagowi.persiancalendar.global.englishGregorianPersianMonths
 import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
 import com.byagowi.persiancalendar.global.iso8601DateFormat
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.localNumeralPreference
+import com.byagowi.persiancalendar.ui.preferencesUpdateToken
 import com.byagowi.persiancalendar.ui.settings.InterfacePreferences
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitch
 import com.byagowi.persiancalendar.ui.theme.Theme
 import com.byagowi.persiancalendar.ui.theme.appSwitchColors
 import com.byagowi.persiancalendar.ui.utils.performLongPress
+import com.byagowi.persiancalendar.utils.localNumeralPreference
 import com.byagowi.persiancalendar.utils.preferences
 import org.jetbrains.compose.resources.stringResource
 
@@ -50,7 +51,7 @@ fun InterfaceSettings(
         languageName = language.nativeName,
         persian = language.isPersian,
         englishMonths = englishGregorianPersianMonths,
-        nativeDigits = localNumeralPreference,
+        nativeDigits = preferencesUpdateToken.let { preferences.localNumeralPreference },
         themeDialog = { ThemeDialog(onDismissRequest = it) },
         languageDialog = { LanguageDialog(onDismissRequest = it) },
         changeMonths = { change(PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS, it) },

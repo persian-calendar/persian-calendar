@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.DEFAULT_CITY
 import com.byagowi.persiancalendar.DEFAULT_HIJRI_OFFSET
+import com.byagowi.persiancalendar.DEFAULT_LOCAL_NUMERAL
 import com.byagowi.persiancalendar.PREF_ALTITUDE
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_ASR_HANAFI_JURISTIC
@@ -49,6 +50,9 @@ fun SharedPreferences.Editor.putJdn(key: String, jdn: Jdn) {
 
 fun SharedPreferences.getJdnOrNull(key: String): Jdn? =
     getLong(key, -1).takeIf { it != -1L }?.let(::Jdn)
+
+internal val SharedPreferences.localNumeralPreference
+    get() = getBoolean(PREF_LOCAL_NUMERAL, DEFAULT_LOCAL_NUMERAL)
 
 internal fun SharedPreferences.isIslamicOffsetExpired(today: Jdn) =
     getJdnOrNull(PREF_HIJRI_OFFSET_SET_DATE)?.let { today - it > 30 } != false
