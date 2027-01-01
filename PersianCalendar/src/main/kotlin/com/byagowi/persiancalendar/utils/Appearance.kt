@@ -31,7 +31,7 @@ internal data class Appearance(
 )
 
 // Layout previews use a host application.
-internal val Context.appearance get() = (applicationContext as? MainApplication)?.settings?.appearance ?: Appearance()
+internal val Context.appearance get() = (applicationContext as? MainApplication)?.settings?.activeAppearance ?: Appearance()
 
 internal fun SharedPreferences.readAppearance(): Appearance {
     fun theme(key: String, fallback: Theme): Theme {

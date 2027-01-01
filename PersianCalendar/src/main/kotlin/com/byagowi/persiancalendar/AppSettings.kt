@@ -43,7 +43,7 @@ internal class AppSettings {
         private set
     var prayerSettings by mutableStateOf(PrayerSettings())
         private set
-    var appearance by mutableStateOf(Appearance())
+    var activeAppearance by mutableStateOf(Appearance())
         private set
     var widgets by mutableStateOf(WidgetPreferences())
         private set
@@ -59,7 +59,7 @@ internal class AppSettings {
         private set
     var calendarNames by mutableStateOf(CalendarNamePreferences())
         private set
-    var calendarText by mutableStateOf(CalendarText())
+    var localizedText by mutableStateOf(CalendarText())
         private set
 
     fun normalizeShiftWork(context: Context) {
@@ -76,19 +76,19 @@ internal class AppSettings {
         val resources = context.resources
         val events = context.eventsRepository
         val names = calendarNames.localized(
-            resources, calendarText.language, events.afghanistanHolidays && !events.iranHolidays,
+            resources, localizedText.language, events.afghanistanHolidays && !events.iranHolidays,
         )
         shiftWork = shiftWork.localized(resources)
-        calendarText = calendarText.localized(resources).copy(names = names)
+        localizedText = localizedText.localized(resources).copy(names = names)
     }
 
     fun reloadPreferences(context: Context) {
         val preferences = context.preferences
-        calendarText = calendarText.withPreferences(context)
-        val [language, numeral] = calendarText
-        appearance = preferences.readAppearance()
+        localizedText = localizedText.withPreferences(context)
+        val [language, numeral] = localizedText
+        activeAppearance = preferences.readAppearance()
         calendarNames = preferences.readCalendarNames(language)
-        widgets = preferences.readWidgetPreferences(appearance.theme)
+        widgets = preferences.readWidgetPreferences(activeAppearance.theme)
         forceIranTime = language.showIranTimeOption && preferences.getBoolean(PREF_IRAN_TIME, DEFAULT_IRAN_TIME) &&
             TimeZone.getDefault().id != IRAN_TIMEZONE_ID
         location = preferences.readLocation(language)

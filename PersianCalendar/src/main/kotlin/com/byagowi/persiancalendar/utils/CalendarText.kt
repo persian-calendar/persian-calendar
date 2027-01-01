@@ -74,4 +74,4 @@ data class CalendarText(
     )
 }
 
-internal val Context.calendarText get() = (applicationContext as? MainApplication)?.settings?.calendarText ?: CalendarText()
+internal val Context.calendarText get() = (applicationContext as? MainApplication)?.settings?.localizedText ?: CalendarText()

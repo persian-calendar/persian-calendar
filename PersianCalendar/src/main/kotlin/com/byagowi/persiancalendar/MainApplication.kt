@@ -16,7 +16,7 @@ import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.update
 import java.util.TimeZone
 
-internal val Context.calendarApp get() = applicationContext as MainApplication
+internal val Context.calendarApp get() = checkNotNull(applicationContext as? MainApplication)
 
 internal val Context.calendarTimeZone: TimeZone
     get() = if (appSettings.forceIranTime) TimeZone.getTimeZone(IRAN_TIMEZONE_ID) else TimeZone.getDefault()
@@ -55,7 +55,7 @@ class MainApplication : Application() {
     }
 
     internal fun refreshEvents(context: Context) {
-        eventCache.refresh(context, settings.calendarText.language, settings.calendarText.numeral, settings.calendars.enabledCalendars)
+        eventCache.refresh(context, settings.localizedText.language, settings.localizedText.numeral, settings.calendars.enabledCalendars)
     }
 
     private val receiver = BroadcastReceivers()
