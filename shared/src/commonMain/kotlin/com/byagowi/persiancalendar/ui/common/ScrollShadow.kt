@@ -10,20 +10,26 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.byagowi.persiancalendar.ui.theme.scrollShadowColor
 import kotlin.math.abs
+
+val LocalScrollShadowColor = staticCompositionLocalOf<@Composable () -> Color> {
+    { Color(if (MaterialTheme.colorScheme.surface.luminance() < .5f) 0x38FFFFFF else 0x38000000) }
+}
 
 @Composable
 fun BoxScope.ScrollShadow(scrollState: ScrollState, skipTop: Boolean = false) {
@@ -68,7 +74,7 @@ private fun BoxScope.ScrollShadowImpl(listState: LazyListState, top: Boolean) {
 
 @Composable
 private fun BoxScope.ScrollShadowBar(top: Boolean, height: () -> Dp) {
-    val color = scrollShadowColor()
+    val color = LocalScrollShadowColor.current()
     val colors = if (top) listOf(color, Color.Transparent) else listOf(Color.Transparent, color)
     Box(
         Modifier

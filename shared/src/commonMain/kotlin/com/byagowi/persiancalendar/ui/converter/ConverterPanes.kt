@@ -1,7 +1,6 @@
 package com.byagowi.persiancalendar.ui.converter
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.ui.common.AppModesDropDown
+import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.theme.animateColor
 import org.jetbrains.compose.resources.stringResource
 
@@ -63,7 +63,6 @@ fun ConverterContent(
     timeZones: @Composable (active: Boolean) -> Unit,
     dates: @Composable (active: Boolean) -> Unit,
     bottomInset: Dp = 0.dp,
-    scrollShadow: @Composable (ScrollState) -> Unit = {},
 ) {
     val scroll = rememberScrollState()
     BoxWithConstraints {
@@ -109,7 +108,7 @@ fun ConverterContent(
             }
             Spacer(Modifier.height(bottom))
         }
-        scrollShadow(scroll)
+        ScrollShadow(scroll)
     }
 }
 

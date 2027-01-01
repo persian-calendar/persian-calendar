@@ -81,7 +81,10 @@ import com.byagowi.persiancalendar.global.systemLightTheme
 import com.byagowi.persiancalendar.global.userSetTheme
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.MonthColors
 import com.byagowi.persiancalendar.ui.calendar.times.SunViewColors
+import com.byagowi.persiancalendar.ui.common.LocalDialogProperties
+import com.byagowi.persiancalendar.ui.common.LocalDialogSurfaceColor
 import com.byagowi.persiancalendar.ui.common.LocalNumberEditEffects
+import com.byagowi.persiancalendar.ui.common.LocalScrollShadowColor
 import com.byagowi.persiancalendar.ui.common.NumberEditEffects
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.ui.utils.getResourcesColor
@@ -106,6 +109,9 @@ fun AppTheme(content: @Composable () -> Unit) {
         val context = LocalContext.current
         CompositionLocalProvider(
             LocalContentColor provides contentColor,
+            LocalDialogProperties provides { appDialogProperties(it) },
+            LocalDialogSurfaceColor provides { appDialogSurfaceColor() },
+            LocalScrollShadowColor provides { scrollShadowColor() },
             LocalNumberEditEffects provides { error, clear -> NumberEditEffects(error, clear) },
             LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
             LocalUriHandler provides remember {

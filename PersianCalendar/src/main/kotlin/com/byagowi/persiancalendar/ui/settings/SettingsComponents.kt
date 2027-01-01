@@ -13,14 +13,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -48,9 +45,7 @@ import com.byagowi.persiancalendar.DEFAULT_SELECTED_WIDGET_TEXT_COLOR
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
-import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.icons.material.filled.helpIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.settingsBackupRestoreIcon
 import com.byagowi.persiancalendar.ui.preferencesUpdateToken
@@ -60,7 +55,6 @@ import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.appSliderColor
 import com.byagowi.persiancalendar.ui.theme.appSwitchColors
-import com.byagowi.persiancalendar.ui.utils.highlightItem
 import com.byagowi.persiancalendar.ui.utils.performLongPress
 import com.byagowi.persiancalendar.utils.preferences
 import kotlinx.coroutines.launch
@@ -91,26 +85,6 @@ fun LazyListScope.settingsSection(
         ) { SettingsSectionLayout(title = title, subtitle = subtitle()) }
     }
     item { SettingsGroup(content) }
-}
-
-@Suppress("ComposableLambdaParameterNaming")
-@Composable
-fun SettingsClickable(
-    title: String,
-    modifier: Modifier = Modifier,
-    summary: String? = null,
-    defaultOpen: Boolean = false,
-    dialog: @Composable (onDismissRequest: () -> Unit) -> Unit,
-) {
-    var showDialog by rememberSaveable { mutableStateOf(defaultOpen) }
-    SettingsLayout(
-        modifier = modifier
-            .clickable { showDialog = true }
-            .highlightItem(defaultOpen, showDialog),
-        title = title,
-        summary = summary,
-    )
-    if (showDialog) dialog { showDialog = false }
 }
 
 // 52dp is switch's width, widget is what was called in androidx.preference
@@ -172,32 +146,11 @@ fun SettingsSingleSelect(
     summaryResId: StringResource? = null,
 ) {
     val context = LocalContext.current
-    SettingsClickable(
-        modifier = modifier,
-        title = title,
-        summary = summaryResId?.let { stringResource(it) } ?: entries[
-            entryValues.indexOf(
-                persistedValue,
-            ),
-        ],
-    ) { onDismissRequest ->
-        AppDialog(
-            title = { Text(stringResource(dialogTitleResId)) },
-            dismissButton = {
-                TextButton(onClick = onDismissRequest) { Text(stringResource(Res.string.cancel)) }
-            },
-            onDismissRequest = onDismissRequest,
-        ) {
-            Column(Modifier.selectableGroup()) {
-                entries.zip(entryValues) { entry, entryValue ->
-                    SettingsChoiceRow(entry, entryValue == persistedValue, multiple = false) {
-                        context.preferences.edit { putString(key, entryValue) }
-                        onDismissRequest()
-                    }
-                }.let {}
-            }
-        }
-    }
+    val options = entryValues.zip(entries).toMap()
+    SettingsChoice(
+        title, persistedValue, options, modifier, stringResource(dialogTitleResId),
+        summary = summaryResId?.let { stringResource(it) } ?: options[persistedValue],
+    ) { context.preferences.edit { putString(key, it) } }
 }
 
 @Composable
@@ -212,38 +165,15 @@ fun SettingsMultiSelect(
     summary: String? = null,
 ) {
     val context = LocalContext.current
-    SettingsClickable(
-        modifier = modifier,
+    val options = entryValues.zip(entries).toMap()
+    SettingsMultiChoice(
         title = title,
-        summary = summary ?: persistedSet.map(entryValues::indexOf).sorted()
-            .joinToString(spacedComma) { entries[it] },
-    ) { onDismissRequest ->
-        val result = rememberSaveable {
-            (context.preferences.getStringSet(key, null) ?: persistedSet).toList()
-                .toMutableStateList()
-        }
-        AppDialog(
-            title = { Text(stringResource(dialogTitleRes)) },
-            onDismissRequest = onDismissRequest,
-            dismissButton = {
-                TextButton(onClick = onDismissRequest) { Text(stringResource(Res.string.cancel)) }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDismissRequest()
-                        context.preferences.edit { putStringSet(key, result.toSet()) }
-                    },
-                ) { Text(stringResource(Res.string.accept)) }
-            },
-        ) {
-            entries.zip(entryValues) { entry, entryValue ->
-                SettingsChoiceRow(entry, entryValue in result, multiple = true) {
-                    if (entryValue in result) result -= entryValue else result += entryValue
-                }
-            }.let {}
-        }
-    }
+        summary = summary ?: options.filterKeys { it in persistedSet }.values.joinToString(spacedComma),
+        value = context.preferences.getStringSet(key, null) ?: persistedSet,
+        options = options,
+        modifier = modifier,
+        dialogTitle = stringResource(dialogTitleRes),
+    ) { context.preferences.edit { putStringSet(key, it) } }
 }
 
 @Suppress("ComposableLambdaParameterNaming", "ComposableLambdaParameterPosition")

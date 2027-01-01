@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -35,7 +34,6 @@ import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.asr
 import com.byagowi.persiancalendar.shared.generated.resources.asr_hanafi_juristic
 import com.byagowi.persiancalendar.shared.generated.resources.astronomical_info_summary
@@ -90,7 +88,8 @@ import com.byagowi.persiancalendar.shared.generated.resources.week_number_summar
 import com.byagowi.persiancalendar.shared.generated.resources.week_start
 import com.byagowi.persiancalendar.ui.settings.SettingsCategories
 import com.byagowi.persiancalendar.ui.settings.SettingsCategory
-import com.byagowi.persiancalendar.ui.settings.SettingsChoiceRow
+import com.byagowi.persiancalendar.ui.settings.SettingsChoice
+import com.byagowi.persiancalendar.ui.settings.SettingsMultiChoice
 import com.byagowi.persiancalendar.ui.settings.SettingsGroup
 import com.byagowi.persiancalendar.ui.settings.SettingsLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsSectionLayout
@@ -141,51 +140,6 @@ fun prayerTimes(state: CalendarState): String = with(state.timesAt(state.selecte
 }
 
 @Composable
-private fun <T> Choice(title: String, value: T, options: Map<T, String>, change: (T) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    SettingsLayout(title, options[value], Modifier.clickable { open = true })
-    if (open) AlertDialog(
-        onDismissRequest = { open = false },
-        title = { Text(title) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
-                options.forEach { (key, label) ->
-                    SettingsChoiceRow(label, key == value, multiple = false) {
-                        change(key)
-                        open = false
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton({ open = false }) { Text(stringResource(Res.string.cancel)) } },
-    )
-}
-
-@Composable
-private fun <T> MultiChoice(title: String, summary: String, value: Set<T>, options: Map<T, String>, change: (Set<T>) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    SettingsLayout(title, summary, Modifier.clickable { open = true })
-    if (!open) return
-    var pending by remember { mutableStateOf(value) }
-    AlertDialog(
-        onDismissRequest = { open = false },
-        title = { Text(title) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                options.forEach { (key, label) ->
-                    val checked = key in pending
-                    SettingsChoiceRow(label, checked, multiple = true) {
-                        pending = if (checked) pending - key else pending + key
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton({ change(pending); open = false }) { Text(stringResource(Res.string.accept)) } },
-        dismissButton = { TextButton({ open = false }) { Text(stringResource(Res.string.cancel)) } },
-    )
-}
-
-@Composable
 private fun Option(title: String, summary: String?, checked: Boolean, change: (Boolean) -> Unit) {
     SettingsSwitchRow(title, summary, checked, onChange = change)
 }
@@ -218,12 +172,12 @@ fun Settings(state: CalendarState) {
 private fun InterfaceSettings(state: CalendarState) {
     SettingsSectionLayout(Res.string.pref_ui)
     SettingsGroup {
-        Choice(stringResource(Res.string.select_skin), state.theme, mapOf(
+        SettingsChoice(stringResource(Res.string.select_skin), state.theme, mapOf(
             "system" to stringResource(Res.string.theme_default),
             "dark" to stringResource(Res.string.theme_dark),
             "light" to stringResource(Res.string.theme_light),
-        ), state::setAppearance)
-        Choice(stringResource(Res.string.language), state.language, languages, state::selectLanguage)
+        ), change = state::setAppearance)
+        SettingsChoice(stringResource(Res.string.language), state.language, languages, change = state::selectLanguage)
         if (state.language == "fa") Option(
             stringResource(Res.string.english_months), stringResource(Res.string.english_month_examples), englishMonths,
         ) {
@@ -237,7 +191,7 @@ private fun InterfaceSettings(state: CalendarState) {
     }
     SettingsSectionLayout(Res.string.calendar)
     SettingsGroup {
-        MultiChoice(stringResource(Res.string.events), stringResource(Res.string.events_summary),
+        SettingsMultiChoice(stringResource(Res.string.events), stringResource(Res.string.events_summary),
             state.eventGroups, EventGroup.entries.associateWith { stringResource(it.title) }) { groups ->
             state.eventGroups = groups
             state.updateIslamicCalendar()
@@ -247,7 +201,7 @@ private fun InterfaceSettings(state: CalendarState) {
             state.showNotes = it
             setItem("showNotes", it.toString())
         }
-        Choice(stringResource(Res.string.calendars_priority), state.calendarOrder,
+        SettingsChoice(stringResource(Res.string.calendars_priority), state.calendarOrder,
             calendars.flatMap { first ->
                 val rest = calendars - first
                 listOf(listOf(first) + rest, listOf(first) + rest.reversed())
@@ -266,16 +220,16 @@ private fun InterfaceSettings(state: CalendarState) {
             state.scorpio = it
             setItem("scorpio", it.toString())
         }
-        Choice(stringResource(Res.string.hijri_offset), state.hijriOffset, (-2..2).associateWith { it.num() }) {
+        SettingsChoice(stringResource(Res.string.hijri_offset), state.hijriOffset, (-2..2).associateWith { it.num() }) {
             state.hijriOffset = it
             IslamicDate.islamicOffset = it
             setItem("hijri", it.toString())
         }
-        Choice(stringResource(Res.string.week_start), state.weekStart, WeekDay.entries.associateWith { weekdays[it.ordinal] }) {
+        SettingsChoice(stringResource(Res.string.week_start), state.weekStart, WeekDay.entries.associateWith { weekdays[it.ordinal] }) {
             state.weekStart = it
             setItem("weekStart", it.name)
         }
-        MultiChoice(stringResource(Res.string.week_ends), WeekDay.entries.filter { it in state.weekends }
+        SettingsMultiChoice(stringResource(Res.string.week_ends), WeekDay.entries.filter { it in state.weekends }
             .joinToString(spacedComma) { weekdays[it.ordinal] }, state.weekends, WeekDay.entries.associateWith { weekdays[it.ordinal] }) { days ->
             state.weekends = days
             setItem("weekends", days.joinToString(",") { it.name })
@@ -363,7 +317,7 @@ private fun LocationSettings(state: CalendarState) {
     }
     SettingsSectionLayout(Res.string.athan)
     SettingsGroup {
-        Choice(stringResource(Res.string.pray_methods), state.method, CalculationMethod.entries.associateWith {
+        SettingsChoice(stringResource(Res.string.pray_methods), state.method, CalculationMethod.entries.associateWith {
             stringResource(it.titleStringRes)
         }) {
             state.method = it
@@ -371,7 +325,7 @@ private fun LocationSettings(state: CalendarState) {
             setItem("method", it.name)
             removeItem("midnight")
         }
-        Choice(stringResource(Res.string.high_latitudes_method), state.highLatitudes, HighLatitudesMethod.entries.associateWith {
+        SettingsChoice(stringResource(Res.string.high_latitudes_method), state.highLatitudes, HighLatitudesMethod.entries.associateWith {
             stringResource(it.titleStringRes)
         }) {
             state.highLatitudes = it
@@ -385,7 +339,7 @@ private fun LocationSettings(state: CalendarState) {
         val sunrise = stringResource(Res.string.sunrise)
         val maghrib = stringResource(Res.string.maghrib)
         val fajr = stringResource(Res.string.prayer_athan, stringResource(Res.string.fajr))
-        Choice(stringResource(Res.string.midnight), state.midnight, mapOf(
+        SettingsChoice(stringResource(Res.string.midnight), state.midnight, mapOf(
             MidnightMethod.MidSunsetToSunrise to "$sunset – $sunrise",
             MidnightMethod.MidSunsetToFajr to "$sunset – $fajr",
             MidnightMethod.MidMaghribToSunrise to "$maghrib – $sunrise",

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +35,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.days
 import com.byagowi.persiancalendar.shared.generated.resources.n_hours_minutes
+import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.common.CalendarPickerContent
 import com.byagowi.persiancalendar.ui.common.DatePickerContent
 import com.byagowi.persiancalendar.ui.converter.ConverterContent
@@ -78,10 +78,9 @@ fun DateDialog(
     select: (Jdn) -> Unit = { state.selected = it },
 ) {
     var day by remember { mutableStateOf(initial) }
-    AlertDialog(
+    AppDialog(
         onDismissRequest = close,
         title = { Text(day.label(state.mainCalendar)) },
-        text = { DateWheels(state, state.mainCalendar, day) { day = it } },
         confirmButton = {
             val focusManager = LocalFocusManager.current
             TextButton({
@@ -91,7 +90,11 @@ fun DateDialog(
             }) { Text(stringResource(Res.string.accept)) }
         },
         dismissButton = { TextButton(close) { Text(stringResource(Res.string.cancel)) } },
-    )
+    ) {
+        Column(Modifier.padding(horizontal = 24.dp)) {
+            DateWheels(state, state.mainCalendar, day) { day = it }
+        }
+    }
 }
 
 @Composable

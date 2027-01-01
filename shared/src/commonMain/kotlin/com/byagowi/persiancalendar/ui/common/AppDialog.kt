@@ -22,10 +22,15 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.byagowi.persiancalendar.ui.theme.appDialogProperties
+import androidx.compose.ui.window.DialogProperties
 import com.byagowi.persiancalendar.ui.utils.SettingsHorizontalPaddingItem
+
+val LocalDialogProperties = staticCompositionLocalOf<@Composable (Boolean) -> DialogProperties> {
+    { DialogProperties(usePlatformDefaultWidth = it) }
+}
 
 @Composable
 fun BaseAppDialog(
@@ -41,7 +46,7 @@ fun BaseAppDialog(
     BasicAlertDialog(
         modifier = modifier,
         onDismissRequest = onDismissRequest,
-        properties = appDialogProperties(usePlatformDefaultWidth = usePlatformDefaultWidth),
+        properties = LocalDialogProperties.current(usePlatformDefaultWidth),
     ) {
         DialogSurface {
             Column {

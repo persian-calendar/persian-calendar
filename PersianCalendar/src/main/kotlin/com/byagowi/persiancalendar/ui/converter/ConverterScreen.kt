@@ -55,7 +55,6 @@ import com.byagowi.persiancalendar.ui.common.DatePicker
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.NavigationOpenNavigationRailIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
-import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.common.ShareActionButton
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.backspaceIcon
@@ -150,7 +149,6 @@ fun SharedTransitionScope.ConverterScreen(
                 onResetButtonVisibilityChange = { resetButtonVisibility = it },
                 onCapacityChange = { qrInputFits = it },
                 bottomInset = paddingValues.calculateBottomPadding(),
-                scrollShadow = { ScrollShadow(it) },
                 timeZones = { active ->
                     TimeZones(
                         pendingConfirms = pendingConfirms,

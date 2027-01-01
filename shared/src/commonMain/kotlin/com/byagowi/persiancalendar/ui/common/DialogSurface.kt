@@ -4,8 +4,13 @@ import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import com.byagowi.persiancalendar.ui.theme.appDialogSurfaceColor
+import androidx.compose.ui.graphics.Color
+
+val LocalDialogSurfaceColor = staticCompositionLocalOf<@Composable () -> Color> {
+    { AlertDialogDefaults.containerColor }
+}
 
 @Composable
 fun DialogSurface(
@@ -14,7 +19,7 @@ fun DialogSurface(
 ) {
     Surface(
         shape = AlertDialogDefaults.shape,
-        color = appDialogSurfaceColor(),
+        color = LocalDialogSurfaceColor.current(),
         contentColor = contentColorFor(AlertDialogDefaults.containerColor),
         tonalElevation = AlertDialogDefaults.TonalElevation,
         content = content,
