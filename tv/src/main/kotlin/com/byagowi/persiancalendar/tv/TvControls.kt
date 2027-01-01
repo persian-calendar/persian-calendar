@@ -108,27 +108,32 @@ internal fun TvAction(
         enabled = enabled,
         shape = ClickableSurfaceDefaults.shape(shape),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-        border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(BorderStroke(2.dp, colors.onSurface), shape = shape),
-        ),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) colors.primaryContainer else colors.onSurface.copy(alpha = .09f),
-            contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
-            focusedContainerColor = colors.primary,
-            focusedContentColor = colors.onPrimary,
-        ),
+        border =
+            ClickableSurfaceDefaults.border(
+                focusedBorder = Border(BorderStroke(2.dp, colors.onSurface), shape = shape),
+            ),
+        colors =
+            ClickableSurfaceDefaults.colors(
+                containerColor = if (selected) colors.primaryContainer else colors.onSurface.copy(alpha = .09f),
+                contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
+                focusedContainerColor = colors.primary,
+                focusedContentColor = colors.onPrimary,
+            ),
     ) {
-        if (icon != null) Icon(
-            icon, contentDescription = text, modifier = Modifier.align(Alignment.Center).padding(8.dp),
-        ) else Text(
-            text,
-            Modifier.align(Alignment.Center).padding(horizontal = 12.dp, vertical = 7.dp),
-            fontSize = 15.sp,
-            lineHeight = 22.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (icon != null)
+            Icon(
+                icon, contentDescription = text, modifier = Modifier.align(Alignment.Center).padding(8.dp),
+            )
+        else
+            Text(
+                text,
+                Modifier.align(Alignment.Center).padding(horizontal = 12.dp, vertical = 7.dp),
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
     }
 }
 
@@ -156,16 +161,18 @@ internal fun TvListItem(
     val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().saveTvFocus().semantics {
-            if (checked != null) toggleableState = ToggleableState(checked)
-        },
+        modifier =
+            modifier.fillMaxWidth().saveTvFocus().semantics {
+                if (checked != null) toggleableState = ToggleableState(checked)
+            },
         enabled = enabled,
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.Transparent, contentColor = colors.onSurface,
-            focusedContainerColor = colors.primary, focusedContentColor = colors.onPrimary,
-        ),
+        colors =
+            ClickableSurfaceDefaults.colors(
+                containerColor = Color.Transparent, contentColor = colors.onSurface,
+                focusedContainerColor = colors.primary, focusedContentColor = colors.onPrimary,
+            ),
     ) {
         Row(
             Modifier.heightIn(min = 44.dp).padding(horizontal = 14.dp, vertical = 6.dp),
@@ -175,12 +182,14 @@ internal fun TvListItem(
                 TvText(title)
                 if (summary != null) TvText(summary, muted = true)
             }
-            if (checked != null) Switch(
-                checked, onCheckedChange = null,
-                colors = SwitchDefaults.colors(
-                    checkedTrackColor = colors.primaryContainer, checkedThumbColor = colors.onPrimaryContainer,
-                ),
-            )
+            if (checked != null)
+                Switch(
+                    checked, onCheckedChange = null,
+                    colors =
+                        SwitchDefaults.colors(
+                            checkedTrackColor = colors.primaryContainer, checkedThumbColor = colors.onPrimaryContainer,
+                        ),
+                )
         }
     }
 }
@@ -203,6 +212,7 @@ internal fun TvInput(
     val button = remember { FocusRequester() }
     val field = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+
     fun finish() {
         keyboard?.hide()
         editing = false
@@ -213,44 +223,50 @@ internal fun TvInput(
         onClick = { editing = true },
         modifier = modifier.saveTvFocus().focusRequester(button).onFocusChanged { if (!it.hasFocus) editing = false },
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = .12f),
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            focusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            focusedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
+        colors =
+            ClickableSurfaceDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = .12f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                focusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                focusedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f),
-        border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary)),
-        ),
+        border =
+            ClickableSurfaceDefaults.border(
+                focusedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary)),
+            ),
     ) {
         if (editing) {
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    focusedLabelColor = MaterialTheme.colorScheme.primary,
-                    cursorColor = MaterialTheme.colorScheme.primary,
-                ),
+                colors =
+                    OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        cursorColor = MaterialTheme.colorScheme.primary,
+                    ),
                 label = { androidx.compose.material3.Text(label) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { finish() }),
-                modifier = Modifier.fillMaxWidth().focusRequester(field).onPreviewKeyEvent {
-                    if (it.key != Key.Back && it.key != Key.Escape) return@onPreviewKeyEvent false
-                    if (it.type == KeyEventType.KeyUp) finish()
-                    true
-                },
+                modifier =
+                    Modifier.fillMaxWidth().focusRequester(field).onPreviewKeyEvent {
+                        if (it.key != Key.Back && it.key != Key.Escape) return@onPreviewKeyEvent false
+                        if (it.type == KeyEventType.KeyUp) finish()
+                        true
+                    },
             )
             LaunchedEffect(Unit) {
                 field.requestFocus()
                 keyboard?.show()
             }
-        } else Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp)) {
-            TvText(label, muted = value.isNotBlank())
-            if (value.isNotBlank()) Text(value, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        } else {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp)) {
+                TvText(label, muted = value.isNotBlank())
+                if (value.isNotBlank()) Text(value, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }
@@ -262,8 +278,13 @@ internal fun TvDialog(title: String, onDismiss: () -> Unit, content: @Composable
         TvPanel(Modifier.padding(24.dp).widthIn(max = 600.dp).fillMaxWidth()) {
             TvTitle(title)
             Column(
-                Modifier.weight(1f, fill = false).fillMaxWidth().focusRequester(focus).focusGroup()
-                    .verticalScroll(rememberScrollState()).padding(4.dp),
+                Modifier
+                    .weight(1f, fill = false)
+                    .fillMaxWidth()
+                    .focusRequester(focus)
+                    .focusGroup()
+                    .verticalScroll(rememberScrollState())
+                    .padding(4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 CompositionLocalProvider(LocalTvFocus provides null) {

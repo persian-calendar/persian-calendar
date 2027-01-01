@@ -74,15 +74,20 @@ internal fun CalendarScreen(state: TvState, focusRequester: FocusRequester) {
     val selected = state.selected
     val date = selected on state.calendar
     val week = view == View.Week
-    val first = if (week) selected - (selected.weekDay - state.weekStart)
-    else Jdn(state.calendar, date.year, date.month, 1)
+    val first =
+        if (week)
+            selected - (selected.weekDay - state.weekStart)
+        else
+            Jdn(state.calendar, date.year, date.month, 1)
     val last = if (week) first + 6 else monthStart(first, state.calendar, 1) - 1
     val entries = calendarEntries(state, first, last)
     val events = remember(entries) { entries.groupBy { it.day } }
     val today = stringResource(SharedR.string.today)
+
     fun page(offset: Int) {
         state.selected = if (week) selected + 7 * offset else moveDate(selected, state.calendar, offset)
     }
+
     fun details() {
         popup = Popup.Events
     }
@@ -128,9 +133,11 @@ internal fun CalendarScreen(state: TvState, focusRequester: FocusRequester) {
             }
             if (view != View.Month) {
                 key(first) {
-                    val days = (first..last).filter {
-                        week || it in events || shifts?.shift(it) != null
-                    }.toList()
+                    val days =
+                        (first..last)
+                            .filter {
+                                week || it in events || shifts?.shift(it) != null
+                            }.toList()
                     Agenda(state, days, events, shifts, Modifier.weight(1f)) {
                         state.selected = it
                         details()
@@ -173,11 +180,13 @@ internal fun CalendarScreen(state: TvState, focusRequester: FocusRequester) {
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = .16f))
                 val items = events[selected].orEmpty()
-                if (items.isEmpty()) TvText(stringResource(SharedR.string.no_event), muted = true)
-                else Text(
-                    items.take(5).joinToString("\n") { it.label(state) },
-                    Modifier.weight(1f), overflow = TextOverflow.Ellipsis, fontSize = 16.sp,
-                )
+                if (items.isEmpty())
+                    TvText(stringResource(SharedR.string.no_event), muted = true)
+                else
+                    Text(
+                        items.take(5).joinToString("\n") { it.label(state) },
+                        Modifier.weight(1f), overflow = TextOverflow.Ellipsis, fontSize = 16.sp,
+                    )
                 AddEventAction(selected, Modifier.fillMaxWidth())
             }
         }
@@ -185,12 +194,18 @@ internal fun CalendarScreen(state: TvState, focusRequester: FocusRequester) {
 
     val close = { popup = null }
     when (popup) {
-        Popup.Events -> EventDetails(
-            state, events[selected].orEmpty(), shifts?.shift(selected), close,
-        )
-        Popup.Search -> EventSearch(state, close)
-        Popup.Shifts -> ShiftDialog(state, shifts, types, close) { shifts = it }
-        null -> Unit
+        Popup.Events -> {
+            EventDetails(
+                state, events[selected].orEmpty(), shifts?.shift(selected), close,
+            )
+        }
+        Popup.Search -> {
+            EventSearch(state, close)
+        }
+        Popup.Shifts -> {
+            ShiftDialog(state, shifts, types, close) { shifts = it }
+        }
+        null -> {}
     }
 }
 
@@ -213,11 +228,12 @@ private fun Agenda(
     ) {
         items(days, key = { it.value }) { day ->
             val entries = events[day].orEmpty()
-            val summary = listOfNotNull(
-                state.weekday(day) + " " + state.format((day on state.calendar).dayOfMonth),
-                shifts?.shift(day), entries.firstOrNull()?.label(state),
-                if (entries.size > 1) state.format("+${entries.size - 1}") else null,
-            ).joinToString("  ·  ")
+            val summary =
+                listOfNotNull(
+                    state.weekday(day) + " " + state.format((day on state.calendar).dayOfMonth),
+                    shifts?.shift(day), entries.firstOrNull()?.label(state),
+                    if (entries.size > 1) state.format("+${entries.size - 1}") else null,
+                ).joinToString("  ·  ")
             TvAction(summary, Modifier.fillMaxWidth(), selected = state.selected == day) { open(day) }
         }
     }
@@ -239,23 +255,25 @@ private fun CalendarGrid(
     val offset = first.weekDay - state.weekStart
     val rows = (last - first + offset) / 7 + 1
     val colors = MaterialTheme.colorScheme
-    val description = listOfNotNull(
-        state.weekday(selected), state.date(selected), shifts?.shift(selected),
-        events[selected]?.firstOrNull()?.label(state),
-    ).joinToString(", ")
+    val description =
+        listOfNotNull(
+            state.weekday(selected), state.date(selected), shifts?.shift(selected),
+            events[selected]?.firstOrNull()?.label(state),
+        ).joinToString(", ")
     Column(
-        modifier.fillMaxWidth().saveTvFocus().onFocusChanged { focused = it.isFocused }
+        modifier
+            .fillMaxWidth()
+            .saveTvFocus()
+            .onFocusChanged { focused = it.isFocused }
             .onPreviewKeyEvent {
                 if (it.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 state.selected = gridDay(it.key, rtl, selected, first, last)
                     ?: return@onPreviewKeyEvent false
                 true
-            }
-            .clickable(
+            }.clickable(
                 interactionSource = remember { MutableInteractionSource() }, indication = null,
                 onClickLabel = stringResource(SharedR.string.events), onClick = open,
-            )
-            .clearAndSetSemantics { contentDescription = description },
+            ).clearAndSetSemantics { contentDescription = description },
     ) {
         Row {
             repeat(7) {
@@ -273,43 +291,57 @@ private fun CalendarGrid(
                     val active = day == selected
                     val highlight = active && focused
                     val items = events[day].orEmpty()
-                    val color = when {
-                        highlight -> colors.onPrimary
-                        items.any { it.holiday } -> colors.primary
-                        else -> colors.onSurface
-                    }
-                    val background = when {
-                        highlight -> colors.primary
-                        active || items.any { it.holiday } -> colors.primary.copy(alpha = .15f)
-                        else -> Color.Transparent
-                    }
-                    val outline = if (day == state.today && day >= first && day <= last) {
-                        Modifier.border(2.dp, colors.primary, CircleShape)
-                    } else Modifier
+                    val color =
+                        when {
+                            highlight -> colors.onPrimary
+                            items.any { it.holiday } -> colors.primary
+                            else -> colors.onSurface
+                        }
+                    val background =
+                        when {
+                            highlight -> colors.primary
+                            active || items.any { it.holiday } -> colors.primary.copy(alpha = .15f)
+                            else -> Color.Transparent
+                        }
+                    val outline =
+                        if (day == state.today && day >= first && day <= last) {
+                            Modifier.border(2.dp, colors.primary, CircleShape)
+                        } else {
+                            Modifier
+                        }
                     Box(
                         Modifier.weight(1f).fillMaxHeight(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (day >= first && day <= last) Box(
-                            Modifier.padding(2.dp).aspectRatio(1f).background(background, CircleShape).then(outline),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                state.format((day on state.calendar).dayOfMonth),
-                                color = color, fontSize = 22.sp,
-                            )
-                            if (items.isNotEmpty()) Box(
-                                Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp)
-                                    .size(4.dp).background(color, CircleShape),
-                            )
-                            shifts?.shift(day)?.let {
+                        if (day >= first && day <= last)
+                            Box(
+                                Modifier
+                                    .padding(2.dp)
+                                    .aspectRatio(1f)
+                                    .background(background, CircleShape)
+                                    .then(outline),
+                                contentAlignment = Alignment.Center,
+                            ) {
                                 Text(
-                                    it.take(1),
-                                    Modifier.align(Alignment.TopEnd).padding(horizontal = 3.dp),
-                                    fontSize = 12.sp, color = color,
+                                    state.format((day on state.calendar).dayOfMonth),
+                                    color = color, fontSize = 22.sp,
                                 )
+                                if (items.isNotEmpty())
+                                    Box(
+                                        Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .padding(bottom = 3.dp)
+                                            .size(4.dp)
+                                            .background(color, CircleShape),
+                                    )
+                                shifts?.shift(day)?.let {
+                                    Text(
+                                        it.take(1),
+                                        Modifier.align(Alignment.TopEnd).padding(horizontal = 3.dp),
+                                        fontSize = 12.sp, color = color,
+                                    )
+                                }
                             }
-                        }
                     }
                 }
             }
@@ -317,11 +349,12 @@ private fun CalendarGrid(
     }
 }
 
-private fun CalendarEntry.label(state: TvState) = when {
-    time != null -> "${state.time(time)}  $title"
-    holiday -> "◆  $title"
-    else -> title
-}
+private fun CalendarEntry.label(state: TvState) =
+    when {
+        time != null -> "${state.time(time)}  $title"
+        holiday -> "◆  $title"
+        else -> title
+    }
 
 @Composable
 private fun EventDetails(
@@ -335,13 +368,24 @@ private fun EventDetails(
         if (events.isEmpty()) TvText(stringResource(SharedR.string.no_event))
         events.forEach { event ->
             var focused by remember { mutableStateOf(false) }
-            val border = if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary)
-            else Modifier
-            val text = if (event.holiday) stringResource(SharedR.string.holiday_title, event.title)
-            else event.label(state)
+            val border =
+                if (focused)
+                    Modifier.border(2.dp, MaterialTheme.colorScheme.primary)
+                else
+                    Modifier
+            val text =
+                if (event.holiday)
+                    stringResource(SharedR.string.holiday_title, event.title)
+                else
+                    event.label(state)
             TvText(
-                text, Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }
-                    .focusable().then(border).padding(8.dp),
+                text,
+                Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { focused = it.isFocused }
+                    .focusable()
+                    .then(border)
+                    .padding(8.dp),
             )
         }
     }

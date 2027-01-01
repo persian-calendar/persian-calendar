@@ -21,6 +21,7 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 
 internal fun hasCompass(context: Context) = context.sensors(level = false).isNotEmpty()
+
 internal fun hasLevel(context: Context) = context.sensors(level = true).isNotEmpty()
 
 private fun Context.sensors(level: Boolean): List<Sensor> {
@@ -58,14 +59,17 @@ internal fun sensorReading(level: Boolean, paused: Boolean): SkyReading {
     LifecycleResumeEffect(sensors, paused, rotation, level) {
         val manager = context.getSystemService(SensorManager::class.java)
         val listener = SkyListener(level, rotation) { reading = it }
+
         fun unregister() {
             runCatching { manager?.unregisterListener(listener) }
                 .onFailure { Log.w("TV sensors", "Could not unregister", it) }
         }
         if (!paused) {
-            val registered = manager != null && sensors.isNotEmpty() && runCatching {
-                sensors.all { manager.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI) }
-            }.onFailure { Log.w("TV sensors", "Registration failed", it) }.getOrDefault(false)
+            val registered =
+                manager != null && sensors.isNotEmpty() &&
+                    runCatching {
+                        sensors.all { manager.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI) }
+                    }.onFailure { Log.w("TV sensors", "Registration failed", it) }.getOrDefault(false)
             if (!registered) unregister()
             reading = SkyReading(unavailable = !registered)
         }
@@ -83,12 +87,13 @@ private class SkyListener(
     private val magnetic = FloatArray(3)
     private val matrix = FloatArray(9)
     private val screen = FloatArray(9)
-    private val axes = when (rotation) {
-        Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
-        Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
-        Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
-        else -> SensorManager.AXIS_X to SensorManager.AXIS_Y
-    }
+    private val axes =
+        when (rotation) {
+            Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
+            Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
+            Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
+            else -> SensorManager.AXIS_X to SensorManager.AXIS_Y
+        }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
@@ -96,8 +101,9 @@ private class SkyListener(
         val values = event.values
         if (values.size < 3 || values.any { !it.isFinite() }) return
         when (event.sensor.type) {
-            Sensor.TYPE_ROTATION_VECTOR, Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR ->
+            Sensor.TYPE_ROTATION_VECTOR, Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR -> {
                 SensorManager.getRotationMatrixFromVector(matrix, values)
+            }
             else -> {
                 if (level) {
                     update(SkyReading(tilt = screenTilt(values[0], values[1], values[2], rotation)))
@@ -119,12 +125,14 @@ private class SkyListener(
 }
 
 internal fun screenTilt(x: Float, y: Float, z: Float, rotation: Int): Offset {
-    val gravity = when (rotation) {
-        Surface.ROTATION_90 -> Offset(y, -x)
-        Surface.ROTATION_180 -> Offset(-x, -y)
-        Surface.ROTATION_270 -> Offset(-y, x)
-        else -> Offset(x, y)
-    }
+    val gravity =
+        when (rotation) {
+            Surface.ROTATION_90 -> Offset(y, -x)
+            Surface.ROTATION_180 -> Offset(-x, -y)
+            Surface.ROTATION_270 -> Offset(-y, x)
+            else -> Offset(x, y)
+        }
+
     fun degrees(a: Float, b: Float) = Math.toDegrees(atan2(a, b).toDouble()).toFloat()
     // A wall-mounted display measures its tilt against the nearest edge.
     return when {

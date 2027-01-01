@@ -63,9 +63,9 @@ import androidx.tv.material3.Text
 import androidx.tv.material3.darkColorScheme
 import androidx.tv.material3.lightColorScheme
 import com.byagowi.persiancalendar.entities.Jdn
-import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Locale
 import com.byagowi.persiancalendar.shared.R as SharedR
 
 class TvActivity : ComponentActivity() {
@@ -105,26 +105,29 @@ class TvActivity : ComponentActivity() {
     }
 }
 
-private val night = darkColorScheme(
-    background = Color(0xff25262b), onBackground = Color(0xffe4e2e8),
-    surface = Color(0xff121318), onSurface = Color(0xffe4e2e8),
-    primary = Color(0xffb2c5ff), onPrimary = Color(0xff182e60),
-    primaryContainer = Color(0xff404659), onPrimaryContainer = Color(0xffe0e5ff),
-)
-private val day = lightColorScheme(
-    background = Color(0xffe1e2eb), onBackground = Color(0xff171f32),
-    surface = Color(0xfffbf8ff), onSurface = Color(0xff171f32),
-    primary = Color(0xff215492), onPrimary = Color.White,
-    primaryContainer = Color(0xffcddefb), onPrimaryContainer = Color(0xff102f61),
-)
+private val night =
+    darkColorScheme(
+        background = Color(0xff25262b), onBackground = Color(0xffe4e2e8),
+        surface = Color(0xff121318), onSurface = Color(0xffe4e2e8),
+        primary = Color(0xffb2c5ff), onPrimary = Color(0xff182e60),
+        primaryContainer = Color(0xff404659), onPrimaryContainer = Color(0xffe0e5ff),
+    )
+private val day =
+    lightColorScheme(
+        background = Color(0xffe1e2eb), onBackground = Color(0xff171f32),
+        surface = Color(0xfffbf8ff), onSurface = Color(0xff171f32),
+        primary = Color(0xff215492), onPrimary = Color.White,
+        primaryContainer = Color(0xffcddefb), onPrimaryContainer = Color(0xff102f61),
+    )
 
 @Composable
 private fun TvHome(state: TvState) {
     val context = LocalContext.current
     val compass = remember { hasCompass(context) }
-    val sections = remember {
-        Destination.entries.filter { it != Destination.Compass || compass || hasLevel(context) }
-    }
+    val sections =
+        remember {
+            Destination.entries.filter { it != Destination.Compass || compass || hasLevel(context) }
+        }
     val current = state.destination.takeIf { it in sections } ?: Destination.Calendar
     val rail = remember { FocusRequester() }
     val entry = remember(current) { FocusRequester() }
@@ -146,9 +149,14 @@ private fun TvHome(state: TvState) {
                     ),
                 ) {
                     Column(
-                        Modifier.width(96.dp).fillMaxHeight().background(colors.surface)
-                            .onFocusChanged { inRail = it.hasFocus }.focusGroup()
-                            .verticalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 12.dp),
+                        Modifier
+                            .width(96.dp)
+                            .fillMaxHeight()
+                            .background(colors.surface)
+                            .onFocusChanged { inRail = it.hasFocus }
+                            .focusGroup()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 6.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -158,23 +166,26 @@ private fun TvHome(state: TvState) {
                             val active = screen == current
                             Surface(
                                 onClick = { if (active) body.requestFocus() else state.select(screen) },
-                                modifier = (if (active) Modifier.focusRequester(rail) else Modifier)
-                                    .semantics { selected = active },
+                                modifier =
+                                    (if (active) Modifier.focusRequester(rail) else Modifier)
+                                        .semantics { selected = active },
                                 shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
                                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-                                colors = ClickableSurfaceDefaults.colors(
-                                    containerColor = Color.Transparent, contentColor = colors.onSurface,
-                                    focusedContainerColor = colors.primary, focusedContentColor = colors.onPrimary,
-                                ),
+                                colors =
+                                    ClickableSurfaceDefaults.colors(
+                                        containerColor = Color.Transparent, contentColor = colors.onSurface,
+                                        focusedContainerColor = colors.primary, focusedContentColor = colors.onPrimary,
+                                    ),
                             ) {
                                 Column(
                                     Modifier.fillMaxWidth().padding(vertical = 3.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
                                     Box(
-                                        Modifier.background(
-                                            if (active) colors.primaryContainer else Color.Transparent, CircleShape,
-                                        ).padding(horizontal = 16.dp, vertical = 4.dp),
+                                        Modifier
+                                            .background(
+                                                if (active) colors.primaryContainer else Color.Transparent, CircleShape,
+                                            ).padding(horizontal = 16.dp, vertical = 4.dp),
                                     ) {
                                         Icon(
                                             screen.icon, null, Modifier.size(21.dp),
@@ -190,14 +201,21 @@ private fun TvHome(state: TvState) {
                         }
                     }
                     Box(
-                        Modifier.weight(1f).fillMaxHeight().padding(14.dp).onFocusChanged { inBody = it.hasFocus }
-                            .focusRequester(body).focusRestorer().focusGroup(),
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(14.dp)
+                            .onFocusChanged { inBody = it.hasFocus }
+                            .focusRequester(body)
+                            .focusRestorer()
+                            .focusGroup(),
                     ) {
                         holder.SaveableStateProvider(current.name) {
                             val last = rememberSaveable { mutableStateOf<Long?>(null) }
-                            val restore = remember {
-                                if (current == Destination.Settings && state.enteringLocationSettings) null else last
-                            }
+                            val restore =
+                                remember {
+                                    if (current == Destination.Settings && state.enteringLocationSettings) null else last
+                                }
                             LaunchedEffect(current) {
                                 // Lazy items request their saved focus during the first layout.
                                 if (restore?.value != null) withFrameNanos {}

@@ -71,9 +71,11 @@ class CalendarTest {
     @Test
     fun generatedEventsRespectGroupsAliasesAndOneTimeRules() {
         assertTrue(iranEvents(nowruz, nowruz, false, false, true).isEmpty())
-        assertTrue(iranEvents(nowruz, nowruz, true, false, true).any {
-            it.holiday && "نوروز" in it.title
-        })
+        assertTrue(
+            iranEvents(nowruz, nowruz, true, false, true).any {
+                it.holiday && "نوروز" in it.title
+            }
+        )
         val mother = Jdn(Calendar.ISLAMIC, 1447, 6, 20)
         assertTrue(iranEvents(mother, mother, true, false, false).matching("روز مادر").isNotEmpty())
         val eclipse = Jdn(Calendar.SHAMSI, 1401, 8, 3)

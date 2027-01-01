@@ -21,23 +21,25 @@ import io.github.persiancalendar.calculator.eval
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal fun calculate(expression: String): String? = runCatching {
-    val normalized = buildString {
-        for (c in expression) {
-            append(
-                when (c) {
-                    '×' -> '*'
-                    '÷' -> '/'
-                    '−' -> '-'
-                    '٫' -> '.'
-                    '٪' -> '%'
-                    else -> c.digitToIntOrNull()?.digitToChar() ?: c
-                },
-            )
-        }
-    }
-    eval(normalized)
-}.getOrNull()
+internal fun calculate(expression: String): String? =
+    runCatching {
+        val normalized =
+            buildString {
+                for (c in expression) {
+                    append(
+                        when (c) {
+                            '×' -> '*'
+                            '÷' -> '/'
+                            '−' -> '-'
+                            '٫' -> '.'
+                            '٪' -> '%'
+                            else -> c.digitToIntOrNull()?.digitToChar() ?: c
+                        },
+                    )
+                }
+            }
+        eval(normalized)
+    }.getOrNull()
 
 @Composable
 internal fun Calculator(state: TvState) {
@@ -50,8 +52,11 @@ internal fun Calculator(state: TvState) {
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 TvText(
-                    if (expression.isBlank()) "0" else result?.let(state::format)
-                        ?: stringResource(R.string.tools_invalid_expression),
+                    if (expression.isBlank())
+                        "0"
+                    else
+                        result?.let(state::format)
+                            ?: stringResource(R.string.tools_invalid_expression),
                 )
             }
         }

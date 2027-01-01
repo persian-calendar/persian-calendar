@@ -51,7 +51,13 @@ import com.byagowi.persiancalendar.shared.R as SharedR
 @Composable
 internal fun AboutScreen(state: TvState, focusRequester: FocusRequester) {
     val context = LocalContext.current
-    val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+    val version =
+        remember {
+            context.packageManager
+                .getPackageInfo(context.packageName, 0)
+                .versionName
+                .orEmpty()
+        }
     val sections = remember { credits.replace("\r\n", "\n").split("\n----\n").map(String::trim) }
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -113,12 +119,15 @@ private fun Modifier.remoteScroll(): Modifier {
         .onFocusChanged { focused = it.hasFocus }
         .onPreviewKeyEvent { key ->
             if (key.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-            val direction = when {
-                key.key == Key.DirectionUp && scroll.canScrollBackward -> -1
-                key.key == Key.DirectionDown && scroll.canScrollForward -> 1
-                else -> return@onPreviewKeyEvent false
-            }
+            val direction =
+                when {
+                    key.key == Key.DirectionUp && scroll.canScrollBackward -> -1
+                    key.key == Key.DirectionDown && scroll.canScrollForward -> 1
+                    else -> return@onPreviewKeyEvent false
+                }
             scope.launch { scroll.animateScrollBy(scroll.viewportSize * .7f * direction) }
             true
-        }.focusable(enabled = scroll.maxValue > 0).padding(10.dp).verticalScroll(scroll)
+        }.focusable(enabled = scroll.maxValue > 0)
+        .padding(10.dp)
+        .verticalScroll(scroll)
 }

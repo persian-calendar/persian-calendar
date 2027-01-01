@@ -63,7 +63,9 @@ internal fun CompassScreen(state: TvState, focusRequester: FocusRequester) {
         TvPanel(Modifier.fillMaxSize()) {
             val canvas = Modifier.weight(1f).fillMaxWidth()
             when {
-                reading.unavailable -> TvText(stringResource(R.string.sky_no_sensor))
+                reading.unavailable -> {
+                    TvText(stringResource(R.string.sky_no_sensor))
+                }
                 reading.tilt != null -> {
                     BubbleLevel(reading.tilt, canvas)
                     val x = state.format((reading.tilt.x * 10).roundToInt() / 10.0)
@@ -72,14 +74,19 @@ internal fun CompassScreen(state: TvState, focusRequester: FocusRequester) {
                 }
                 reading.heading != null -> {
                     val location = state.coordinates
-                    val qibla = remember(location) {
-                        location?.toEarthPosition()?.toEarthHeading(kaabaLocation)
-                    }
-                    val correction = remember(location, state.today) {
-                        if (location == null) 0f else GeomagneticField(
-                            location.latitude.toFloat(), location.longitude.toFloat(), location.elevation.toFloat(), state.now,
-                        ).declination
-                    }
+                    val qibla =
+                        remember(location) {
+                            location?.toEarthPosition()?.toEarthHeading(kaabaLocation)
+                        }
+                    val correction =
+                        remember(location, state.today) {
+                            if (location == null)
+                                0f
+                            else
+                                GeomagneticField(
+                                    location.latitude.toFloat(), location.longitude.toFloat(), location.elevation.toFloat(), state.now,
+                                ).declination
+                        }
                     val heading = (reading.heading + correction).mod(360f)
                     CompassFace(state, heading, qibla?.heading, canvas)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -95,7 +102,9 @@ internal fun CompassScreen(state: TvState, focusRequester: FocusRequester) {
                         }
                     }
                 }
-                else -> TvText(stringResource(R.string.sky_loading))
+                else -> {
+                    TvText(stringResource(R.string.sky_loading))
+                }
             }
         }
     }

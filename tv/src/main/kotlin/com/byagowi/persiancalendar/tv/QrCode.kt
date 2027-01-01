@@ -65,9 +65,10 @@ private fun QrPreview(text: String) {
         val module = Size(cell.toFloat(), cell.toFloat())
         repeat(qr.size) { y ->
             repeat(qr.size) { x ->
-                if (qr[x, y]) drawRect(
-                    Color.Black, Offset((left + x * cell).toFloat(), (top + y * cell).toFloat()), module,
-                )
+                if (qr[x, y])
+                    drawRect(
+                        Color.Black, Offset((left + x * cell).toFloat(), (top + y * cell).toFloat()), module,
+                    )
             }
         }
     }

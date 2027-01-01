@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.ui.common.CalendarProgress
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
-import kotlin.math.abs
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
 import androidx.tv.material3.MaterialTheme as TvTheme
 import com.byagowi.persiancalendar.shared.R as SharedR
 
@@ -44,8 +44,10 @@ internal fun ConverterScreen(state: TvState, focusRequester: FocusRequester) {
             ConverterScreenMode.entries.forEach { item ->
                 TvAction(
                     stringResource(item.titleRes),
-                    if (mode == item) Modifier.weight(1f).focusRequester(focusRequester)
-                    else Modifier.weight(1f),
+                    if (mode == item)
+                        Modifier.weight(1f).focusRequester(focusRequester)
+                    else
+                        Modifier.weight(1f),
                     selected = item == mode,
                 ) { mode = item }
             }

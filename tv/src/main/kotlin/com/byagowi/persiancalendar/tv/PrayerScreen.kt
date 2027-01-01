@@ -86,7 +86,8 @@ internal fun PrayerScreen(state: TvState, focusRequester: FocusRequester) {
                 }
                 if (context.getSystemService<AlarmManager>() != null &&
                     context.getSystemService<NotificationManager>() != null
-                ) PrayerAlerts(state)
+                )
+                    PrayerAlerts(state)
             }
         }
     }
@@ -101,9 +102,12 @@ private fun PrayerAlerts(state: TvState) {
     var pending by rememberSaveable { mutableStateOf<Prayer?>(null) }
     var error by remember { mutableStateOf<Int?>(null) }
     val title = stringResource(R.string.tools_alerts)
-    val message = error ?: if (enabled.isNotEmpty() && !context.canShowPrayerAlerts()) {
-        R.string.tools_alert_blocked
-    } else R.string.tools_alert_timing
+    val message =
+        error ?: if (enabled.isNotEmpty() && !context.canShowPrayerAlerts()) {
+            R.string.tools_alert_blocked
+        } else {
+            R.string.tools_alert_timing
+        }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -118,40 +122,47 @@ private fun PrayerAlerts(state: TvState) {
         prefs.edit { putStringSet(PRAYER_ALERTS, updated) }
         if (!schedulePrayerAlerts(context) && turningOn) {
             prefs.edit { putStringSet(PRAYER_ALERTS, enabled) }
-            error = if (context.canShowPrayerAlerts()) R.string.tools_alert_failed
-            else R.string.tools_alert_blocked
+            error =
+                if (context.canShowPrayerAlerts())
+                    R.string.tools_alert_failed
+                else
+                    R.string.tools_alert_blocked
         } else {
             enabled = updated
             error = null
         }
     }
 
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
-        if (allowed) pending?.let(::toggle) else error = R.string.tools_alert_blocked
-        pending = null
-    }
-    if (open) TvDialog(title, onDismiss = { open = false }) {
-        TvText(stringResource(message))
-        Prayer.entries.filter { it.canAlert }.forEach { prayer ->
-            val selected = prayer.name in enabled
-            TvAction(
-                stringResource(prayer.label) + if (selected) "  ✓" else "",
-                Modifier.fillMaxWidth(),
-                selected = selected,
-            ) {
-                if (!selected && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                    context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-                    PackageManager.PERMISSION_GRANTED
+    val permission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+            if (allowed) pending?.let(::toggle) else error = R.string.tools_alert_blocked
+            pending = null
+        }
+    if (open)
+        TvDialog(title, onDismiss = { open = false }) {
+            TvText(stringResource(message))
+            Prayer.entries.filter { it.canAlert }.forEach { prayer ->
+                val selected = prayer.name in enabled
+                TvAction(
+                    stringResource(prayer.label) + if (selected) "  ✓" else "",
+                    Modifier.fillMaxWidth(),
+                    selected = selected,
                 ) {
-                    pending = prayer
-                    runCatching { permission.launch(Manifest.permission.POST_NOTIFICATIONS) }
-                        .onFailure {
-                            Log.w("PrayerScreen", "Cannot request notification access", it)
-                            pending = null
-                            error = R.string.tools_alert_blocked
-                        }
-                } else toggle(prayer)
+                    if (!selected && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                        PackageManager.PERMISSION_GRANTED
+                    ) {
+                        pending = prayer
+                        runCatching { permission.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                            .onFailure {
+                                Log.w("PrayerScreen", "Cannot request notification access", it)
+                                pending = null
+                                error = R.string.tools_alert_blocked
+                            }
+                    } else {
+                        toggle(prayer)
+                    }
+                }
             }
         }
-    }
 }

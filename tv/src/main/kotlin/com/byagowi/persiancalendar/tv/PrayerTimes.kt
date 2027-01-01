@@ -34,9 +34,10 @@ internal enum class Prayer(
 }
 
 internal data class PrayerMoment(val prayers: List<Prayer>, val millis: Long) {
-    fun names(context: Context) = prayers.joinToString(context.getString(SharedR.string.spaced_comma)) {
-        context.getString(it.label)
-    }
+    fun names(context: Context) =
+        prayers.joinToString(context.getString(SharedR.string.spaced_comma)) {
+            context.getString(it.label)
+        }
 }
 
 // PrayTimes uses the noon offset for the whole date, even on days with a DST change.
@@ -49,13 +50,17 @@ internal fun nextPrayer(
     after: Long,
     enabled: Set<String>,
     days: Sequence<Pair<Long, PrayTimes>>,
-): PrayerMoment? = days.flatMap { (noon, times) ->
-    Prayer.entries.mapNotNull { prayer ->
-        if (!prayer.canAlert || prayer.name !in enabled) return@mapNotNull null
-        val time = prayerMillis(noon, prayer.time(times)) ?: return@mapNotNull null
-        if (time > after) time to prayer else null
-    }
-}.groupBy({ it.first }, { it.second }).minByOrNull { it.key }?.let { PrayerMoment(it.value, it.key) }
+): PrayerMoment? =
+    days
+        .flatMap { (noon, times) ->
+            Prayer.entries.mapNotNull { prayer ->
+                if (!prayer.canAlert || prayer.name !in enabled) return@mapNotNull null
+                val time = prayerMillis(noon, prayer.time(times)) ?: return@mapNotNull null
+                if (time > after) time to prayer else null
+            }
+        }.groupBy({ it.first }, { it.second })
+        .minByOrNull { it.key }
+        ?.let { PrayerMoment(it.value, it.key) }
 
 internal fun PrayerSettings.nextPrayer(
     coordinates: Coordinates,
@@ -63,9 +68,11 @@ internal fun PrayerSettings.nextPrayer(
     enabled: Set<String>,
 ): PrayerMoment? {
     val date = dayInZone(after, zone)
-    return nextPrayer(after, enabled, (-1..1).asSequence().map {
-        val day = date + it
-        val noon = millis(day)
-        noon to prayTimes(day, coordinates, noon)
-    })
+    return nextPrayer(after, enabled,
+        (-1..1).asSequence().map {
+            val day = date + it
+            val noon = millis(day)
+            noon to prayTimes(day, coordinates, noon)
+        }
+    )
 }

@@ -11,13 +11,14 @@ import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
 
 // Horizontal movement wraps into neighboring months. Vertical edges let focus leave the grid.
-internal fun gridDay(key: Key, rtl: Boolean, day: Jdn, first: Jdn, last: Jdn): Jdn? = when (key) {
-    Key.DirectionLeft -> day + if (rtl) 1 else -1
-    Key.DirectionRight -> day + if (rtl) -1 else 1
-    Key.DirectionUp -> (day - 7).takeIf { it >= first }
-    Key.DirectionDown -> (day + 7).takeIf { it <= last }
-    else -> null
-}
+internal fun gridDay(key: Key, rtl: Boolean, day: Jdn, first: Jdn, last: Jdn): Jdn? =
+    when (key) {
+        Key.DirectionLeft -> day + if (rtl) 1 else -1
+        Key.DirectionRight -> day + if (rtl) -1 else 1
+        Key.DirectionUp -> (day - 7).takeIf { it >= first }
+        Key.DirectionDown -> (day + 7).takeIf { it <= last }
+        else -> null
+    }
 
 internal data class CalendarEntry(
     val day: Jdn,
@@ -44,26 +45,28 @@ internal fun iranEvents(
     holidays: Boolean,
     other: Boolean,
     inIran: Boolean,
-): List<CalendarEntry> = buildList {
-    if (!holidays && !other) return@buildList
-    for (calendar in eventCalendars) {
-        for (year in (first on calendar).year..(last on calendar).year) {
-            if (year == 0) continue
-            fun include(record: CalendarRecord) {
-                val iran = record.source == EventSource.Iran
-                if (!iran && record.source != EventSource.IranFormer) return
-                val always = record.metadata["alwaysDisplayed"] == true
-                val holiday = holidays && record.isHoliday
-                if (!other && !holiday && !always) return
-                if (!inIran && calendar == Calendar.ISLAMIC && !always && !holiday) return
-                val day = record.dateIn(calendar, year) ?: return
-                if (day < first || day > last) return
-                add(CalendarEntry(day, record.title, holiday, record.metadata["alias"] as? String))
-            }
-            calendar.eventRecords.forEach(::include)
-            calendar.forEachRecurringEvent(year, { source, _ -> source == EventSource.Iran }) { record, _ ->
-                include(record)
+): List<CalendarEntry> =
+    buildList {
+        if (!holidays && !other) return@buildList
+        for (calendar in eventCalendars) {
+            for (year in (first on calendar).year..(last on calendar).year) {
+                if (year == 0) continue
+
+                fun include(record: CalendarRecord) {
+                    val iran = record.source == EventSource.Iran
+                    if (!iran && record.source != EventSource.IranFormer) return
+                    val always = record.metadata["alwaysDisplayed"] == true
+                    val holiday = holidays && record.isHoliday
+                    if (!other && !holiday && !always) return
+                    if (!inIran && calendar == Calendar.ISLAMIC && !always && !holiday) return
+                    val day = record.dateIn(calendar, year) ?: return
+                    if (day < first || day > last) return
+                    add(CalendarEntry(day, record.title, holiday, record.metadata["alias"] as? String))
+                }
+                calendar.eventRecords.forEach(::include)
+                calendar.forEachRecurringEvent(year, { source, _ -> source == EventSource.Iran }) { record, _ ->
+                    include(record)
+                }
             }
         }
     }
-}

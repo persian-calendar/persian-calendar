@@ -66,8 +66,10 @@ internal fun SettingsScreen(state: TvState, focusRequester: FocusRequester) {
             TvPanel(Modifier.weight(3f).fillMaxHeight()) {
                 key(location) {
                     Column(
-                        Modifier.focusProperties { start = category }
-                            .verticalScroll(rememberScrollState()).padding(4.dp),
+                        Modifier
+                            .focusProperties { start = category }
+                            .verticalScroll(rememberScrollState())
+                            .padding(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         val first = Modifier.focusRequester(focusRequester)
@@ -157,26 +159,30 @@ private fun <T> Choice(
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     TvListItem(title, modifier, summary = label(current)) { open = true }
-    if (open) TvDialog(title, { open = false }) {
-        items.forEach { option ->
-            TvAction(label(option), Modifier.fillMaxWidth(), selected = current == option) {
-                open = false
-                choose(option)
+    if (open)
+        TvDialog(title, { open = false }) {
+            items.forEach { option ->
+                TvAction(label(option), Modifier.fillMaxWidth(), selected = current == option) {
+                    open = false
+                    choose(option)
+                }
             }
         }
-    }
 }
 
 @Composable
 private fun DeviceCalendarSwitch(state: TvState) {
     var denied by rememberSaveable { mutableStateOf(false) }
-    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
-        state.enableDeviceEvents(allowed)
-        denied = !state.deviceEvents
-    }
+    val request =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+            state.enableDeviceEvents(allowed)
+            denied = !state.deviceEvents
+        }
     Toggle(stringResource(R.string.tv_calendar_access), state.deviceEvents) { enable ->
-        if (!enable) state.enableDeviceEvents(false)
-        else runCatching { request.launch(Manifest.permission.READ_CALENDAR) }.onFailure { denied = true }
+        if (!enable)
+            state.enableDeviceEvents(false)
+        else
+            runCatching { request.launch(Manifest.permission.READ_CALENDAR) }.onFailure { denied = true }
     }
     if (denied) TvText(stringResource(R.string.tv_no_access))
 }

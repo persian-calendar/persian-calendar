@@ -51,12 +51,12 @@ import com.byagowi.persiancalendar.ui.map.drawWorldMap
 import com.byagowi.persiancalendar.ui.map.mapPoint
 import com.byagowi.persiancalendar.ui.map.worldMapWidth
 import com.byagowi.persiancalendar.utils.toEarthPosition
-import kotlin.math.round
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.round
+import kotlin.math.roundToInt
 import com.byagowi.persiancalendar.shared.R as Shared
 
 internal fun EarthPosition.move(key: Key, zoom: Int): EarthPosition? {
@@ -133,18 +133,21 @@ internal fun MapScreen(state: TvState, focusRequester: FocusRequester) {
                 fun degrees(value: Double) = state.format((value * 1000).roundToInt() / 1000.0) + "°"
                 TvText(stringResource(Shared.string.latitude) + " " + degrees(center.latitude))
                 TvText(stringResource(Shared.string.longitude) + " " + degrees(center.longitude))
-                TvText(stringResource(Shared.string.qibla) + "  " + state.format(heading.heading.roundToInt() % 360) +
-                    "°  ·  " + state.numeral.formatLongNumber(heading.km) + " " + stringResource(Shared.string.kilometer))
+                TvText(
+                    stringResource(Shared.string.qibla) + "  " + state.format(heading.heading.roundToInt() % 360) +
+                        "°  ·  " + state.numeral.formatLongNumber(heading.km) + " " + stringResource(Shared.string.kilometer)
+                )
             }
             Row(horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically) {
                 TvDateAction(state, day) { state.selected = it }
-                val status = when {
-                    moving -> stringResource(R.string.sky_move_hint)
-                    map == null -> stringResource(R.string.sky_loading)
-                    map?.type != type -> stringResource(R.string.sky_layer_error)
-                    type == MapType.NONE -> stringResource(R.string.sky_north_up)
-                    else -> stringResource(type.title) + if (live) "  ·  " + state.time(millis) else ""
-                }
+                val status =
+                    when {
+                        moving -> stringResource(R.string.sky_move_hint)
+                        map == null -> stringResource(R.string.sky_loading)
+                        map?.type != type -> stringResource(R.string.sky_layer_error)
+                        type == MapType.NONE -> stringResource(R.string.sky_north_up)
+                        else -> stringResource(type.title) + if (live) "  ·  " + state.time(millis) else ""
+                    }
                 TvText(status, Modifier.weight(1f), muted = true)
                 if (location == null) {
                     TvAction(stringResource(Shared.string.set_location)) { state.goTo(Destination.Settings) }

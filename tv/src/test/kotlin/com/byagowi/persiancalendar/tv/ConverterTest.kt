@@ -21,10 +21,12 @@ class ConverterTest {
     @Test
     fun dateChangePreservesLocalClockAcrossDaylightSaving() {
         val zone = TimeZone.getTimeZone("America/New_York")
-        val start = GregorianCalendar(zone).apply {
-            clear()
-            set(2024, Calendar.MARCH, 9, 8, 45)
-        }.timeInMillis
+        val start =
+            GregorianCalendar(zone)
+                .apply {
+                    clear()
+                    set(2024, Calendar.MARCH, 9, 8, 45)
+                }.timeInMillis
         val day = Jdn(CivilDate(2024, 3, 10))
         val next = changeZoneDate(start, zone, day)
         assertEquals(23 * 3_600_000L, next - start)

@@ -23,11 +23,12 @@ internal fun monthStart(day: Jdn, calendar: Calendar, months: Int): Jdn {
     val next = calendar.getMonthStartFromMonthsDistance(day, months)
     // Month arithmetic counts year zero, but Persian and Islamic dates skip it.
     val year = (day on calendar).year
-    val target = when {
-        year > 0 && next.year <= 0 -> next.year - 1
-        year < 0 && next.year >= 0 -> next.year + 1
-        else -> next.year
-    }
+    val target =
+        when {
+            year > 0 && next.year <= 0 -> next.year - 1
+            year < 0 && next.year >= 0 -> next.year + 1
+            else -> next.year
+        }
     return Jdn(calendar, target, next.month, 1)
 }
 
@@ -72,6 +73,7 @@ internal fun TvDateAction(
 @Composable
 internal fun DateSteps(state: TvState, chosen: Jdn, calendar: Calendar, select: (Jdn) -> Unit) {
     val date = chosen on calendar
+
     @Composable
     fun step(unit: String, label: String, delta: (Int) -> Jdn) {
         Row(

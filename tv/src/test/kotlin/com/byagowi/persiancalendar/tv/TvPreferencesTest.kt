@@ -25,6 +25,7 @@ import kotlin.test.assertTrue
 @Config(sdk = [24, 35])
 class TvPreferencesTest {
     private val app get() = RuntimeEnvironment.getApplication()
+
     private fun state() = TvState(localizedContext(app))
 
     @Test
@@ -84,12 +85,14 @@ class TvPreferencesTest {
     fun deviceEventsRequireProviderPermissionAndOptIn() {
         val state = state()
         assertFalse(state.hasProvider)
-        shadowOf(app.packageManager).addOrUpdateProvider(ProviderInfo().apply {
-            name = "TestCalendar"
-            packageName = app.packageName
-            authority = CalendarContract.AUTHORITY
-            exported = true
-        })
+        shadowOf(app.packageManager).addOrUpdateProvider(
+            ProviderInfo().apply {
+                name = "TestCalendar"
+                packageName = app.packageName
+                authority = CalendarContract.AUTHORITY
+                exported = true
+            }
+        )
         assertTrue(state.hasProvider)
         shadowOf(app).denyPermissions(Manifest.permission.READ_CALENDAR)
         state.enableDeviceEvents(true)

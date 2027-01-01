@@ -50,15 +50,17 @@ private suspend fun Context.deviceEntries(
     val uri = calendarInstancesUri(first.utcStart(), (last + 1).utcStart()) ?: return emptyList()
     val columns = arrayOf(Instances.TITLE, Instances.BEGIN, Instances.END, Instances.ALL_DAY)
     val context = currentCoroutineContext()
-    val cursor = contentResolver.query(
-        uri, columns, "${Instances.VISIBLE} = 1", null, Instances.BEGIN, signal,
-    ) ?: return emptyList()
+    val cursor =
+        contentResolver.query(
+            uri, columns, "${Instances.VISIBLE} = 1", null, Instances.BEGIN, signal,
+        ) ?: return emptyList()
     return cursor.use {
         buildList {
             while (cursor.moveToNext()) {
                 context.ensureActive()
-                val title = cursor.getString(0)?.takeIf(String::isNotBlank)
-                    ?: getString(R.string.cal_untitled)
+                val title =
+                    cursor.getString(0)?.takeIf(String::isNotBlank)
+                        ?: getString(R.string.cal_untitled)
                 val begin = cursor.getLong(1)
                 val end = cursor.getLong(2)
                 val allDay = cursor.getInt(3) != 0
@@ -91,23 +93,26 @@ internal fun calendarEntries(
         val signal = remember { if (device) CancellationSignal() else null }
         DisposableEffect(Unit) { onDispose { signal?.cancel() } }
         val entries by produceState(emptyList<CalendarEntry>()) {
-            val builtIn = withContext(Dispatchers.Default) {
-                iranEvents(first, last, holidays, other, zone.id == "Asia/Tehran")
-                    .sortedWith(eventOrder)
-            }
+            val builtIn =
+                withContext(Dispatchers.Default) {
+                    iranEvents(first, last, holidays, other, zone.id == "Asia/Tehran")
+                        .sortedWith(eventOrder)
+                }
             value = builtIn
             if (signal == null) return@produceState
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                value = withContext(Dispatchers.IO) {
-                    val personal = runCatching {
-                        context.deviceEntries(first, last, zone, signal)
-                    }.getOrElse {
-                        currentCoroutineContext().ensureActive()
-                        if (!signal.isCanceled) Log.w("Calendar", "Could not read device events", it)
-                        emptyList()
+                value =
+                    withContext(Dispatchers.IO) {
+                        val personal =
+                            runCatching {
+                                context.deviceEntries(first, last, zone, signal)
+                            }.getOrElse {
+                                currentCoroutineContext().ensureActive()
+                                if (!signal.isCanceled) Log.w("Calendar", "Could not read device events", it)
+                                emptyList()
+                            }
+                        if (personal.isEmpty()) builtIn else (builtIn + personal).sortedWith(eventOrder)
                     }
-                    if (personal.isEmpty()) builtIn else (builtIn + personal).sortedWith(eventOrder)
-                }
             }
         }
         entries
@@ -118,13 +123,14 @@ internal fun calendarEntries(
 internal fun AddEventAction(day: Jdn, modifier: Modifier) {
     val context = LocalContext.current
     val intent by produceState<Intent?>(null, context) {
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI).takeIf {
-                    it.resolveActivity(context.packageManager) != null
-                }
-            }.getOrNull()
-        }
+        value =
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI).takeIf {
+                        it.resolveActivity(context.packageManager) != null
+                    }
+                }.getOrNull()
+            }
     }
     val insert = intent ?: return
     TvAction(stringResource(SharedR.string.add_event), modifier) {

@@ -45,11 +45,11 @@ import com.byagowi.persiancalendar.utils.titleStringRes
 import com.byagowi.persiancalendar.utils.toObserver
 import io.github.cosinekitty.astronomy.Body
 import io.github.cosinekitty.astronomy.KM_PER_AU
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import java.util.Calendar
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import com.byagowi.persiancalendar.shared.R as Shared
 
 @Composable
@@ -57,9 +57,10 @@ internal fun AstronomyScreen(state: TvState, focusRequester: FocusRequester) {
     val day = state.selected
     val millis = if (day == state.today) state.now else state.millis(day)
     val location = state.coordinates
-    val sky = remember(millis, location) {
-        AstronomyState(millis, location?.toObserver())
-    }
+    val sky =
+        remember(millis, location) {
+            AstronomyState(millis, location?.toObserver())
+        }
     val age = LunarAge.fromDegrees(sky.phase)
     var showMoon by rememberSaveable { mutableStateOf(false) }
     var tropical by rememberSaveable { mutableStateOf(true) }
@@ -111,16 +112,18 @@ internal fun AstronomyScreen(state: TvState, focusRequester: FocusRequester) {
                     } else {
                         TvAction(stringResource(Shared.string.planetary_hours), Modifier.fillMaxWidth()) { hoursOpen = true }
                         if (hoursOpen) {
-                            val hour = remember(millis, state.zone) {
-                                Calendar.getInstance(state.zone).apply { timeInMillis = millis }.run {
-                                    get(Calendar.HOUR_OF_DAY) + get(Calendar.MINUTE) / 60.0
+                            val hour =
+                                remember(millis, state.zone) {
+                                    Calendar.getInstance(state.zone).apply { timeInMillis = millis }.run {
+                                        get(Calendar.HOUR_OF_DAY) + get(Calendar.MINUTE) / 60.0
+                                    }
                                 }
-                            }
                             val today = day == state.today
-                            val rows = remember(day, hour, location, state.zone, today) {
-                                planetaryHours(day, hour, today) { state.prayers.prayTimes(it, location) }
-                                    .withOvernightSunset(hour, today)
-                            }
+                            val rows =
+                                remember(day, hour, location, state.zone, today) {
+                                    planetaryHours(day, hour, today) { state.prayers.prayTimes(it, location) }
+                                        .withOvernightSunset(hour, today)
+                                }
                             PlanetaryHoursDialog(state, rows, hour) { hoursOpen = false }
                         }
                     }
@@ -136,19 +139,24 @@ internal fun AstronomyScreen(state: TvState, focusRequester: FocusRequester) {
                     }
                     val moon = rememberMoonRenderer()
                     val chart = Modifier.weight(1f).aspectRatio(1f)
-                    if (showMoon) Canvas(chart) {
-                        moon.draw(this, sky.phase, angle = sky.moonTilt, altitude = sky.moonAltitude)
-                    } else ZodiacChart(sky, tropical, chart)
+                    if (showMoon)
+                        Canvas(chart) {
+                            moon.draw(this, sky.phase, angle = sky.moonTilt, altitude = sky.moonAltitude)
+                        }
+                    else
+                        ZodiacChart(sky, tropical, chart)
                     val phase = stringResource(age.toPhase().title)
                     TvTitle("$phase  " + state.format((age.absolutePhaseValue * 100).roundToInt()) + "%")
                     val distance = state.numeral.formatLongNumber((sky.moon.dist * KM_PER_AU).roundToLong())
                     TvText("$distance " + stringResource(Shared.string.kilometer), muted = true)
                     if (location != null) {
-                        TvText(stringResource(
-                            R.string.sky_altitudes,
-                            state.format(sky.sunAltitude?.roundToInt() ?: 0),
-                            state.format(sky.moonAltitude?.roundToInt() ?: 0),
-                        ))
+                        TvText(
+                            stringResource(
+                                R.string.sky_altitudes,
+                                state.format(sky.sunAltitude?.roundToInt() ?: 0),
+                                state.format(sky.moonAltitude?.roundToInt() ?: 0),
+                            )
+                        )
                     }
                 }
             }
