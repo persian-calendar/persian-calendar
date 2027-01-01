@@ -41,7 +41,8 @@ enum class Orientation(val reverse: Int, val rotation: Int) {
     }
 }
 
-class LevelTilt(pitch: Double, roll: Double, balance: Double) {
+// Identical accelerometer samples must not invalidate Compose state.
+data class LevelTilt(private val pitch: Double, private val roll: Double, private val balance: Double) {
     val orientation = when {
         pitch in -135.0..-45.0 -> Orientation.TOP
         pitch in 45.0..135.0 -> Orientation.BOTTOM
