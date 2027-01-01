@@ -6,12 +6,16 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
+import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.ui.astronomy.zodiacAngleDelta
 import com.byagowi.persiancalendar.ui.map.drawWrappedBody
 import com.byagowi.persiancalendar.ui.map.forEachNightPixel
 import com.byagowi.persiancalendar.ui.map.globePitch
 import com.byagowi.persiancalendar.ui.map.worldMapWidth
 import com.byagowi.persiancalendar.utils.prayerHourLabel
+import com.byagowi.persiancalendar.utils.upcomingEclipses
+import io.github.cosinekitty.astronomy.EclipseKind
+import io.github.cosinekitty.astronomy.Time
 import kotlin.math.PI
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,6 +23,23 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun solarEclipseDependsOnTheSavedObserver() {
+        val state = CalendarState()
+        val start = Time(2027, 1, 1, 1, 30, 0.0)
+        fun solar() = upcomingEclipses(start, state.astronomyObserver()).single { it.first }
+        state.savedLocation = null
+        val global = solar()
+        assertEquals(EclipseKind.Annular, global.second)
+        assertEquals(Jdn(Calendar.GREGORIAN, 2027, 2, 6), Jdn.fromUtcMillis(global.third.toMillisecondsSince1970()))
+        val tehran = citiesStore.getValue("TEHRAN").coordinates
+        state.savedLocation = listOf(tehran.latitude, tehran.longitude, 3.5)
+        val local = solar()
+        assertEquals(EclipseKind.Partial, local.second)
+        assertEquals(Jdn(Calendar.GREGORIAN, 2027, 8, 2), Jdn.fromUtcMillis(local.third.toMillisecondsSince1970()))
+        assertEquals(tehran.elevation, state.astronomyObserver()?.height)
+    }
+
     @Test
     fun chineseCycleFollowsLunarNewYear() {
         assertEquals(43, Jdn(Calendar.GREGORIAN, 2027, 1, 1).chineseCycleYear())

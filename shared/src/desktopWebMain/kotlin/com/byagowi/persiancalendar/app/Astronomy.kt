@@ -85,6 +85,7 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIc
 import com.byagowi.persiancalendar.ui.icons.material.filled.mapIcon
 import com.byagowi.persiancalendar.utils.symbol
 import com.byagowi.persiancalendar.utils.titleStringRes
+import com.byagowi.persiancalendar.utils.toObserver
 import com.byagowi.persiancalendar.utils.upcomingEclipses
 import io.github.cosinekitty.astronomy.Observer
 import io.github.cosinekitty.astronomy.Time
@@ -143,6 +144,9 @@ internal class AstronomyTime(
     override fun component2(): (Long) -> Unit = { longValue = it }
 }
 
+internal fun CalendarState.astronomyObserver() =
+    savedCity?.coordinates?.toObserver() ?: savedLocation?.let { Observer(it[0], it[1], 0.0) }
+
 @Composable
 fun Astronomy(state: CalendarState) {
     val mode = state.astronomyMode
@@ -161,9 +165,7 @@ fun Astronomy(state: CalendarState) {
         WorldMap(state, millis, offset)
         return
     }
-    val observer = remember(state.savedLocation) {
-        if (state.savedLocation != null) Observer(state.location[0], state.location[1], 0.0) else null
-    }
+    val observer = remember(state.savedLocation) { state.astronomyObserver() }
     val sky = remember(millis, observer) { AstronomyState(millis, observer) }
     state.astronomyAction?.let { action ->
         SkyDialog(action, state, millis, offset) { state.astronomyAction = null }
@@ -174,7 +176,7 @@ fun Astronomy(state: CalendarState) {
     val size = LocalWindowInfo.current.containerDpSize
     val details: @Composable (Modifier) -> Unit = { modifier ->
         val eclipses = remember(day, observer) {
-            upcomingEclipses(Time.fromMillisecondsSince1970(day.utcStart() - offset), observer)
+            upcomingEclipses(Time.fromMillisecondsSince1970(millis), observer)
         }
         val persian = day.toPersianDate()
         val isPersian = state.language == "fa"

@@ -262,13 +262,14 @@ class CalendarState {
     var locationSettings by mutableStateOf(false)
     var savedLocation by mutableStateOf(readLocation())
     val location get() = savedLocation ?: defaultLocation
-    val cityName by derivedStateOf {
+    val savedCity by derivedStateOf {
         savedLocation?.let { values ->
             citiesStore.values.firstOrNull {
                 it.key != "CUSTOM" && it.coordinates.latitude == values[0] && it.coordinates.longitude == values[1]
-            }?.localizedName(language)
+            }
         }
     }
+    val cityName get() = savedCity?.localizedName(language)
 
     fun toggleTheme() {
         setAppearance(if (dark) "light" else "dark")
