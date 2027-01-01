@@ -48,7 +48,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -102,7 +101,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.lerp
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -198,7 +196,6 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowDownIco
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowUpIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.searchIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
-import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.utils.FoldPanes
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
 import com.byagowi.persiancalendar.ui.utils.expandedSearchTopGradient
@@ -332,13 +329,9 @@ fun SharedTransitionScope.CalendarScreen(
         }).takeIf { enabledCalendars.size > 1 },
         (DetailsTab.Events to @Composable { appointments: List<CalendarEvent<*>>, isLoading: Boolean ->
             Column {
-                SelectedDayEvents(
-                    jdn = selectedDay,
-                    events = appointments,
-                    isLoading = isLoading,
-                    navigateToHolidaysSettings = navigateToHolidaysSettings,
-                    viewEvent = viewEvent,
-                )
+                SelectedDayEvents(selectedDay, appointments.isEmpty(), isLoading) { modifier ->
+                    DayEvents(appointments, navigateToHolidaysSettings, viewEvent, modifier, compact = false)
+                }
 
 //        if (PREF_HOLIDAY_TYPES !in context.preferences && language.isIranExclusive) {
 //            Spacer(Modifier.height(16.dp))
@@ -924,14 +917,7 @@ private fun Details(
         ) { selectedTab ->
             if (selectedTab == DetailsTab.Events) {
                 Spacer(Modifier.height(16.dp))
-                val shiftWorkTitle = shiftWorkSettings.workTitle(selectedDay)
-                AnimatedVisibility(visible = shiftWorkTitle != null) {
-                    Spacer(Modifier.height(4.dp))
-                }
-                ShiftWorkView(shiftWorkTitle, today, selectedDay)
-                AnimatedVisibility(visible = shiftWorkTitle != null) {
-                    Spacer(Modifier.height(4.dp))
-                }
+                ShiftSummary(today, selectedDay, numeral, shiftWorkSettings::workTitle)
             }
             (tabs[selectedTab] ?: return@CalendarDetailPager)(
                 readEventsWithEquinox(
@@ -989,54 +975,10 @@ private fun Details(
                 tabsModifier = gestures.align(Alignment.CenterHorizontally),
             ) {
                 if (it == DetailsTab.Events) {
-                    AnimatedVisibility(visible = shiftWorkTitle != null) {
-                        Spacer(Modifier.height(4.dp))
-                    }
-                    ShiftWorkView(shiftWorkTitle, today, selectedDay)
-                    AnimatedVisibility(visible = shiftWorkTitle != null) {
-                        Spacer(Modifier.height(4.dp))
-                    }
+                    ShiftSummary(today, selectedDay, numeral, shiftWorkSettings::workTitle)
                 }
                 val content = tabs[it]
                 if (content != null) content(appointments, isDayEventsLoading)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShiftWorkView(shiftWorkTitle: String?, today: Jdn, selectedDay: Jdn) {
-    Column {
-        AnimatedVisibility(visible = shiftWorkTitle != null) {
-            AnimatedContent(
-                targetState = shiftWorkTitle.orEmpty(),
-                transitionSpec = appCrossfadeSpec,
-            ) { state ->
-                SelectionContainer {
-                    Text(
-                        text = state,
-                        style = MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        }
-        val shiftWorkInDaysDistance =
-            shiftWorkSettings.getShiftWorksInDaysDistance(today, selectedDay)
-        AnimatedVisibility(visible = shiftWorkInDaysDistance != null) {
-            AnimatedContent(
-                targetState = shiftWorkInDaysDistance.orEmpty(),
-                transitionSpec = appCrossfadeSpec,
-            ) { state ->
-                SelectionContainer {
-                    Text(
-                        text = state,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
             }
         }
     }

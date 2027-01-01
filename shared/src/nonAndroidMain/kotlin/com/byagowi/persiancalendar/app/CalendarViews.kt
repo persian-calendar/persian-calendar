@@ -4,7 +4,6 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -71,7 +70,7 @@ import com.byagowi.persiancalendar.ui.calendar.CalendarEventCard
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventSource
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventsRow
 import com.byagowi.persiancalendar.ui.calendar.CalendarHeading
-import com.byagowi.persiancalendar.ui.calendar.EventTransition
+import com.byagowi.persiancalendar.ui.calendar.DayEventList
 import com.byagowi.persiancalendar.ui.calendar.ScheduleScreenContent
 import com.byagowi.persiancalendar.ui.calendar.WeekScreenContent
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
@@ -219,12 +218,13 @@ internal data class Entry(
 }
 
 @Composable
-internal fun CalendarState.entries(day: Jdn, includeNotes: Boolean): List<Entry> {
+internal fun CalendarState.entries(day: Jdn, includeNotes: Boolean, includeShift: Boolean = true): List<Entry> {
     val notes = if (includeNotes) notes[day].orEmpty() else emptyList()
     val personal = deviceEvents[day].orEmpty()
-    return remember(day, eventGroups, hijriOffset, numeral, calendarOptions.shifts, notes, personal) {
+    val shifts = if (includeShift) calendarOptions.shifts else null
+    return remember(day, eventGroups, hijriOffset, numeral, shifts, notes, personal) {
         buildList {
-            calendarOptions.shifts?.title(day)?.let { add(Entry(it)) }
+            shifts?.title(day)?.let { add(Entry(it)) }
             day.events(eventGroups).forEach { add(Entry(it.title, it.isHoliday, it.source)) }
             personal.forEach { event ->
                 val prefix = event.minutes?.let { hourLabel(it / 60.0) + " " }.orEmpty()
@@ -241,52 +241,48 @@ internal fun CalendarState.entries(day: Jdn, includeNotes: Boolean): List<Entry>
 @Composable
 internal fun CalendarState.EventCards(day: Jdn, events: List<Entry>, modifier: Modifier, compact: Boolean) {
     val scope = rememberCoroutineScope()
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)) {
-        events.forEach { event ->
-            EventTransition(event.title, event.color) { label, background ->
-                val tooltip = key(day, event.title) { rememberTooltipState(isPersistent = true) }
-                CalendarEventCard(label, background, compact, onClick = {
-                    when {
-                        event.device != null -> event.device.open()
-                        event.hour != null -> {
-                            selected = day
-                            noteHour = event.hour
-                        }
-                        event.source != null -> scope.launch {
-                            if (tooltip.isVisible) tooltip.dismiss() else tooltip.show()
-                        }
-                        compact -> {
-                            selected = day
-                            closePage()
-                        }
-                        else -> calendarOptions.dialog = CalendarView.Shifts
-                    }
-                }) { _, shape ->
-                    val source = event.source
-                    if (source != null) TooltipBox(
-                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                        state = tooltip,
-                        enableUserInput = false,
-                        tooltip = {
-                            val uri = LocalUriHandler.current
-                            RichTooltip(
-                                modifier = Modifier.clickable { tooltip.dismiss() },
-                                action = {
-                                    if (source.link.startsWith("https://")) TextButton({ uri.openUri(source.link) }) {
-                                        Text(stringResource(Res.string.view_source))
-                                    }
-                                },
-                            ) {
-                                val title = event.title.removeSurrounding(
-                                    holidayTitle.substringBefore("%1\$s"), holidayTitle.substringAfter("%1\$s"),
-                                )
-                                Text(source.description(title) ?: title, textAlign = TextAlign.Center)
+    DayEventList(events, compact, { it.title }, { it.color }, modifier) { event, label, background ->
+        val tooltip = key(day, event.title) { rememberTooltipState(isPersistent = true) }
+        CalendarEventCard(label, background, compact, onClick = {
+            when {
+                event.device != null -> event.device.open()
+                event.hour != null -> {
+                    selected = day
+                    noteHour = event.hour
+                }
+                event.source != null -> scope.launch {
+                    if (tooltip.isVisible) tooltip.dismiss() else tooltip.show()
+                }
+                compact -> {
+                    selected = day
+                    closePage()
+                }
+                else -> calendarOptions.dialog = CalendarView.Shifts
+            }
+        }) { _, shape ->
+            val source = event.source
+            if (source != null) TooltipBox(
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                state = tooltip,
+                enableUserInput = false,
+                tooltip = {
+                    val uri = LocalUriHandler.current
+                    RichTooltip(
+                        modifier = Modifier.clickable { tooltip.dismiss() },
+                        action = {
+                            if (source.link.startsWith("https://")) TextButton({ uri.openUri(source.link) }) {
+                                Text(stringResource(Res.string.view_source))
                             }
                         },
-                    ) { CalendarEventSource(source, event.holiday, false, shape) }
-                    else if (event.hour != null || event.device != null) CalendarEventSource(null, false, true, shape)
-                }
-            }
+                    ) {
+                        val title = event.title.removeSurrounding(
+                            holidayTitle.substringBefore("%1\$s"), holidayTitle.substringAfter("%1\$s"),
+                        )
+                        Text(source.description(title) ?: title, textAlign = TextAlign.Center)
+                    }
+                },
+            ) { CalendarEventSource(source, event.holiday, false, shape) }
+            else if (event.hour != null || event.device != null) CalendarEventSource(null, false, true, shape)
         }
     }
 }

@@ -165,35 +165,31 @@ fun DayEvents(
     compact: Boolean = true,
 ) {
     val coroutineScope = rememberCoroutineScope()
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy((if (compact) 4 else 8).dp),
-    ) {
-        events.forEach { event ->
-            EventTransition(
-                title = event.title.let { title ->
-                    (event as? CalendarEvent.DeviceCalendarEvent)?.time?.let { "$title\n$it" } ?: title
-                },
-                color = eventColor(event),
-                animateTitle = event !is CalendarEvent.EquinoxCalendarEvent,
-            ) { title, backgroundColor ->
-                val titleDirection = title.directionality ?: LocalLayoutDirection.current
-                val originalLayoutDirection = LocalLayoutDirection.current
-                CompositionLocalProvider(LocalLayoutDirection provides titleDirection) {
-                    DayEventContent(
-                        navigateToHolidaysSettings = navigateToHolidaysSettings,
-                        backgroundColor = backgroundColor,
-                        event = event,
-                        title = title,
-                        compact = compact,
-                        viewEvent = viewEvent,
-                        language = language,
-                        numeral = numeral,
-                        coroutineScope = coroutineScope,
-                        originalLayoutDirection = originalLayoutDirection,
-                    )
-                }
-            }
+    DayEventList(
+        events, compact,
+        title = { event ->
+            val time = (event as? CalendarEvent.DeviceCalendarEvent)?.time
+            if (time == null) event.title else "${event.title}\n$time"
+        },
+        color = { eventColor(it) },
+        modifier = modifier,
+        animateTitle = { it !is CalendarEvent.EquinoxCalendarEvent },
+    ) { event, title, backgroundColor ->
+        val titleDirection = title.directionality ?: LocalLayoutDirection.current
+        val originalLayoutDirection = LocalLayoutDirection.current
+        CompositionLocalProvider(LocalLayoutDirection provides titleDirection) {
+            DayEventContent(
+                navigateToHolidaysSettings = navigateToHolidaysSettings,
+                backgroundColor = backgroundColor,
+                event = event,
+                title = title,
+                compact = compact,
+                viewEvent = viewEvent,
+                language = language,
+                numeral = numeral,
+                coroutineScope = coroutineScope,
+                originalLayoutDirection = originalLayoutDirection,
+            )
         }
     }
 }

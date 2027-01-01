@@ -67,7 +67,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.calendar
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.date_details
 import com.byagowi.persiancalendar.shared.generated.resources.hour_note
-import com.byagowi.persiancalendar.shared.generated.resources.no_event
 import com.byagowi.persiancalendar.shared.generated.resources.save
 import com.byagowi.persiancalendar.ui.RailDestination
 import com.byagowi.persiancalendar.ui.astronomy.CalendarMoon
@@ -77,6 +76,8 @@ import com.byagowi.persiancalendar.ui.calendar.CalendarDetails
 import com.byagowi.persiancalendar.ui.calendar.CalendarPanes
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.calendar.HourGrid
+import com.byagowi.persiancalendar.ui.calendar.SelectedDayEvents
+import com.byagowi.persiancalendar.ui.calendar.ShiftSummary
 import com.byagowi.persiancalendar.ui.calendar.WeekPage
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.CalendarMonthPager
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.DayDecoration
@@ -308,10 +309,12 @@ private fun Agenda(state: CalendarState, modifier: Modifier, wide: Boolean) {
                     DetailsTab.Calendar -> DateDetails(state)
                     DetailsTab.Times -> if (hasTimes) CalendarTimes(state)
                     DetailsTab.Events -> {
-                        val events = state.entries(day, includeNotes = true)
-                        if (events.isNotEmpty()) state.EventCards(
-                            day, events, Modifier.padding(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 8.dp), compact = false,
-                        ) else Text(stringResource(Res.string.no_event), Modifier.padding(8.dp))
+                        if (!wide) Spacer(Modifier.height(16.dp))
+                        ShiftSummary(state.current, day, numeral) { state.calendarOptions.shifts?.title(it) }
+                        val events = state.entries(day, includeNotes = true, includeShift = false)
+                        SelectedDayEvents(day, events.isEmpty(), state.eventsLoading) {
+                            state.EventCards(day, events, it, compact = false)
+                        }
                         Spacer(Modifier.height(80.dp))
                     }
                     null -> Unit

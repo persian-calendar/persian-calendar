@@ -231,6 +231,7 @@ class CalendarState {
     }
 
     internal var visibleEventsDay by mutableStateOf<Jdn?>(null)
+    internal var eventsLoading by mutableStateOf(false)
     internal var deviceEvents by mutableStateOf<Map<Jdn, List<DeviceEvent>>>(emptyMap())
     var showNotes by mutableStateOf(getItem("showNotes") != "false")
     var expanded by mutableStateOf(false)

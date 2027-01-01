@@ -1,7 +1,6 @@
 package com.byagowi.persiancalendar.utils
 
 import android.content.SharedPreferences
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_RECURS
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_SETTING
@@ -10,15 +9,7 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.entities.abbreviatedShiftTitle
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.shiftWorkTitles
-import com.byagowi.persiancalendar.global.spacedColon
-import com.byagowi.persiancalendar.global.spacedComma
-import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.days
-import com.byagowi.persiancalendar.shared.generated.resources.days_distance
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 
 // Older editors stored translated menu labels. Leave custom and ambiguous names intact.
 internal fun normalizeShiftTitles(records: String, titles: Map<String, String>): String =
@@ -53,19 +44,6 @@ data class ShiftWorkSettings(
 
         val title = shiftWorkTitles[type] ?: type
         return if (abbreviated) title.abbreviatedShiftTitle() else title
-    }
-
-    @Composable
-    fun getShiftWorksInDaysDistance(today: Jdn, jdn: Jdn): String? {
-        if (records.isEmpty()) return null
-        if ((jdn - today) !in 1..365) return null
-        val shiftWorksInDaysDistance = (today + 1..jdn).groupBy(::workTitle)
-        if (shiftWorksInDaysDistance.size < 2 || null in shiftWorksInDaysDistance) return null
-        @Suppress("SimplifiableCallChain") return stringResource(Res.string.days_distance) + spacedColon + shiftWorksInDaysDistance.entries.map { [title, days] ->
-            pluralStringResource(
-                Res.plurals.days, days.size, numeral.format(days.size),
-            ) + " " + title
-        }.joinToString(spacedComma)
     }
 
     companion object {

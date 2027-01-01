@@ -144,6 +144,10 @@ internal fun DeviceCalendar(state: CalendarState) {
     ) { Text(stringResource(Res.string.phone_calendar_required)) }
     if (!state.showDeviceEvents) return
     val month = (state.visibleEventsDay ?: state.selected).value.floorDiv(30L)
+    DisposableEffect(month, refresh) {
+        state.eventsLoading = true
+        onDispose { state.eventsLoading = false }
+    }
     LaunchedEffect(month, refresh) {
         val anchor = Jdn(month * 30)
         val events = withContext(Dispatchers.Default) {
@@ -158,6 +162,7 @@ internal fun DeviceCalendar(state: CalendarState) {
             }
         }
         if (state.showDeviceEvents && hasAccess()) state.deviceEvents = events
+        state.eventsLoading = false
     }
 }
 
