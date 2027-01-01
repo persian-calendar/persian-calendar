@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.rows
@@ -41,6 +40,7 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -77,7 +77,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.month_pray_times
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.print
-import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.view_source
 import com.byagowi.persiancalendar.shared.generated.resources.week
 import com.byagowi.persiancalendar.shared.generated.resources.week_view
@@ -86,8 +85,10 @@ import com.byagowi.persiancalendar.ui.calendar.AddEventButton
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventCard
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventSource
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventsRow
+import com.byagowi.persiancalendar.ui.calendar.ScheduleScreenContent
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
 import com.byagowi.persiancalendar.ui.calendar.description
+import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreenContent
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.AppModesDropDown
@@ -110,8 +111,11 @@ private const val middle = 5000
 @Composable
 internal fun CalendarViews(state: CalendarState) {
     val view = state.calendarPage ?: return
+    val close = state::closePage
+    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = close)
+    if (view == CalendarView.Schedule) return Schedule(state)
     val isWeek = view == CalendarView.WeekView
-    val isMonth = view == CalendarView.MonthView
+    if (view == CalendarView.MonthView) return Month(state)
     val isYear = view == CalendarView.YearView
     var singleDay by remember { mutableStateOf(false) }
     var calendar by remember { mutableStateOf(state.mainCalendar) }
@@ -119,19 +123,12 @@ internal fun CalendarViews(state: CalendarState) {
     val list = rememberLazyListState(middle)
     val scope = rememberCoroutineScope()
     val index = list.firstVisibleItemIndex
-    val monthStart = Jdn(calendar.getMonthStartFromMonthsDistance(origin, 0))
-    val first = monthStart - (monthStart.weekDay - state.weekStart)
     val focus = when {
-        isMonth -> if (index == middle) monthStart else first + (index - middle) * 7 + 3
         isYear -> Jdn(calendar, (origin on calendar).year + index - middle, 1, 1)
-        isWeek -> state.selected
-        else -> origin + (index - middle)
+        else -> state.selected
     }
     val date = focus on calendar
     val tall = LocalWindowInfo.current.containerDpSize.height > 600.dp
-    val print = calendarPrinter()
-    val close = state::closePage
-    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = close)
     fun select(day: Jdn) {
         state.selected = day
         close()
@@ -139,12 +136,10 @@ internal fun CalendarViews(state: CalendarState) {
     fun jump(to: Int) {
         scope.launch { list.animateScrollToItem(to.coerceIn(0, middle * 2 - 1)) }
     }
-    var picking by remember { mutableStateOf(false) }
     fun reset(day: Jdn) {
         origin = day
         scope.launch { list.scrollToItem(middle) }
     }
-    if (picking) DateDialog(state, focus, { picking = false }, ::reset)
     AppTopBar(
         navigationIcon = { AppIconButton(arrowBackIcon, stringResource(Res.string.close), onClick = close) },
         title = {
@@ -156,7 +151,7 @@ internal fun CalendarViews(state: CalendarState) {
                     items = state.calendarOrder.associateWith { stringResource(it.title) },
                 )
             } else Column(Modifier.fillMaxWidth().semantics { contentDescription = title }.clickable {
-                if (isWeek && singleDay) singleDay = false else if (isWeek) close() else picking = true
+                if (singleDay) singleDay = false else close()
             }) {
                 Text(date.monthName(), style = MaterialTheme.typography.titleLarge)
                 Text(date.year.num(), style = MaterialTheme.typography.titleMedium)
@@ -165,19 +160,16 @@ internal fun CalendarViews(state: CalendarState) {
         actions = {
             val showToday = when {
                 isYear -> date.year != (state.current on calendar).year
-                isMonth -> index != middle
                 else -> focus != state.current
             }
             TodayActionButton(showToday) {
                 when {
                     isWeek -> state.selected = state.current
-                    isMonth -> jump(middle)
                     else -> reset(state.current)
                 }
             }
             val unit = stringResource(when {
                 isYear -> Res.string.year
-                isMonth -> Res.string.month
                 singleDay -> Res.string.day
                 else -> Res.string.week
             })
@@ -192,24 +184,11 @@ internal fun CalendarViews(state: CalendarState) {
                         stringResource(if (singleDay) Res.string.week_view else Res.string.day_view),
                     ) { singleDay = !singleDay }
                 }
-                isMonth || isYear -> {
+                isYear -> {
                     AppIconButton(keyboardArrowDownIcon, stringResource(Res.string.next_x, unit)) { jump(index + 1) }
                     AppIconButton(keyboardArrowUpIcon, stringResource(Res.string.previous_x, unit)) { jump(index - 1) }
                 }
-                else -> OverflowMenu { dismiss ->
-                    AppDropdownMenuItem({ Text(stringResource(Res.string.select_date)) }) {
-                        dismiss()
-                        picking = true
-                    }
-                    if (print != null) AppDropdownMenuItem({ Text(stringResource(Res.string.print)) }) {
-                        dismiss()
-                        scope.launch {
-                            // Let the menu close before capturing the calendar.
-                            delay(250)
-                            print()
-                        }
-                    }
-                }
+
             }
         },
     )
@@ -237,29 +216,6 @@ internal fun CalendarViews(state: CalendarState) {
                     }
                     Spacer(Modifier.height(24.dp))
                 }
-            }
-        }
-        isMonth -> Column(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().height(31.dp).alpha(.7f), verticalAlignment = Alignment.CenterVertically) {
-                if (state.weekNumbers) Spacer(Modifier.weight(.625f))
-                repeat(7) { column ->
-                    val weekday = shortWeekdays[(state.weekStart + column).ordinal]
-                    Text(weekday, Modifier.weight(1f), textAlign = TextAlign.Center)
-                }
-            }
-            Box(Modifier.fillMaxSize()) {
-                val snackbar = remember { SnackbarHostState() }
-                LazyColumn(state = list) {
-                    items(middle * 2) { week ->
-                        WeekEvents(state, first + (week - middle) * 7, 7, snackbar, month = date.month)
-                    }
-                }
-                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
-            }
-        }
-        else -> Panel(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.fillMaxWidth(), state = list) {
-                items(middle * 2) { row -> ScheduleDay(state, origin + (row - middle), ::select) }
             }
         }
     }
@@ -381,34 +337,48 @@ internal fun CalendarState.EventCards(day: Jdn, events: List<Entry>, modifier: M
 }
 
 @Composable
-private fun ScheduleDay(state: CalendarState, day: Jdn, select: (Jdn) -> Unit) {
-    val date = day on state.mainCalendar
-    val events = state.entries(day, includeNotes = true)
-    if (events.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 20.dp)) {
-        val today = day == state.current
-        val colors = MaterialTheme.colorScheme
-        Surface(
-            modifier = Modifier.clickable { select(day) }.semantics { contentDescription = day.label(state.mainCalendar) },
-            shape = CircleShape,
-            contentColor = if (today) colors.onPrimary else colors.onPrimaryContainer,
-            color = when {
-                today -> colors.primary
-                day < state.current -> colors.primaryContainer.copy(alpha = .6f)
-                else -> colors.primaryContainer
-            },
-        ) {
-            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-                Text(date.dayOfMonth.num(), style = MaterialTheme.typography.titleLarge)
+private fun VisibleEvents(state: CalendarState, day: Jdn) {
+    if (!state.showDeviceEvents) return
+    DisposableEffect(state, day) {
+        state.visibleEventsDay = day
+        onDispose { state.visibleEventsDay = null }
+    }
+}
+
+@Composable
+private fun Schedule(state: CalendarState) {
+    val print = calendarPrinter()
+    val scope = rememberCoroutineScope()
+    ScheduleScreenContent(
+        initiallySelectedDay = state.selected,
+        today = state.current,
+        calendar = state.mainCalendar,
+        numeral = numeral,
+        monthName = { it.monthName() },
+        newYearTitle = { it.monthName() + " " + it.year.num() },
+        dayDescription = { it.label(state.mainCalendar) },
+        select = {
+            state.selected = it
+            state.closePage()
+        },
+        preload = { start, count -> VisibleEvents(state, start + count / 2) },
+        eventsFor = { state.entries(it, includeNotes = true) },
+        eventCards = { day, events, padding -> state.EventCards(day, events, padding, compact = true) },
+        navigationIcon = { AppIconButton(arrowBackIcon, stringResource(Res.string.close), onClick = state::closePage) },
+        menu = { OverflowMenu(content = it) },
+        datePicker = { day, close, select -> DateDialog(state, day, close, select) },
+        surface = { padding, content -> Panel(padding.fillMaxSize()) { Box(Modifier.fillMaxSize(), content = content) } },
+        printItem = { _, dismiss ->
+            if (print != null) AppDropdownMenuItem({ Text(stringResource(Res.string.print)) }) {
+                dismiss()
+                scope.launch {
+                    // Let the menu close before capturing the calendar.
+                    delay(250)
+                    print()
+                }
             }
-        }
-        state.EventCards(day, events, Modifier.padding(start = 8.dp), compact = true)
-    }
-    if (date.dayOfMonth == state.mainCalendar.getMonthLength(date.year, date.month)) {
-        val next = (day + 1) on state.mainCalendar
-        Text(next.monthName() + if (next.month == 1) " " + next.year.num() else "",
-            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp).clickable { select(day + 1) },
-            style = MaterialTheme.typography.headlineSmall)
-    }
+        },
+    )
 }
 
 @Composable
@@ -417,80 +387,78 @@ private fun WeekEvents(
     start: Jdn,
     days: Int,
     snackbar: SnackbarHostState,
-    month: Int? = null,
     showDayNames: Boolean = false,
 ) {
-    val calendar = state.mainCalendar
-    val inMonth = month != null
-    val events = List(days) { state.entries(start + it, includeNotes = inMonth) }
-    val scope = rememberCoroutineScope()
-    val style = if (inMonth) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodySmall
-    val height = with(LocalDensity.current) { (if (inMonth) 20.sp else 24.sp).toDp() }
+    val events = List(days) { state.entries(start + it, includeNotes = false) }
+    val click = eventClick(state)
+    val height = with(LocalDensity.current) { 24.sp.toDp() }
     CalendarEventsRow(
         events = events,
         numeral = numeral,
         eventTitle = { it.title },
         eventColor = { it.color },
-        onEventClick = { column, entry ->
-            if (entry.device != null) entry.device.open()
-            else if (entry.hour != null) {
-                state.selected = start + column
-                state.noteHour = entry.hour
-            } else scope.launch {
-                snackbar.currentSnackbarData?.dismiss()
-                snackbar.showSnackbar(entry.title)
-            }
-        },
+        onEventClick = { column, entry -> click(start + column, entry, snackbar) },
         defaultWidthReduction = 2.dp,
-        horizontalPadding = if (inMonth) 0.dp else pagerArrowSizeAndPadding.dp,
-        itemsTextStyle = style.copy(textDirection = TextDirection.Content),
+        horizontalPadding = pagerArrowSizeAndPadding.dp,
+        itemsTextStyle = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
         itemHeight = height,
-        defaultItems = if (inMonth) 7 else 3,
-        shape = if (inMonth) MaterialTheme.shapes.extraSmall else MaterialTheme.shapes.small,
-        header = {
-            if (inMonth && state.weekNumbers) {
-                val week = start.getWeekOfYear(Jdn(calendar, (start on calendar).year, 1, 1), state.weekStart)
-                Text(week.num(), Modifier.weight(.625f).padding(top = 6.dp), textAlign = TextAlign.Center)
-            }
-        },
+        defaultItems = 3,
+        shape = MaterialTheme.shapes.small,
     ) { column, content ->
         val day = start + column
-        if (!inMonth) {
-            if (showDayNames) Text(weekdays[day.weekDay.ordinal], Modifier.fillMaxWidth(),
-                maxLines = 1, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
-            content()
-        } else {
-            val date = day on calendar
-            val holiday = day.weekDay in state.weekends || events[column].any { it.holiday }
-            val selected = day == state.selected && day != state.current
-            Column(
-                Modifier.fillMaxWidth().heightIn(min = 33.dp + height * 3)
-                    .clickable {
-                        state.selected = day
-                        state.closePage()
-                    }
-                    .semantics { contentDescription = day.label(calendar) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                val primary = darkColors.primary
-                val indicator = when {
-                    day == state.current -> Modifier.border(2.dp, primary, CircleShape)
-                    selected -> Modifier.background(if (holiday) primary else LocalContentColor.current, CircleShape)
-                    holiday -> Modifier.background(primary.copy(alpha = .1f), CircleShape)
-                    else -> Modifier
-                }
-                Box(Modifier.size(31.dp).alpha(if (date.month == month) 1f else .45f).then(indicator),
-                    contentAlignment = Alignment.Center) {
-                    Text(date.dayOfMonth.num(), style = MaterialTheme.typography.titleLarge, color = when {
-                        selected -> MaterialTheme.colorScheme.surface
-                        holiday -> primary
-                        else -> LocalContentColor.current
-                    })
-                }
-                content()
-            }
+        if (showDayNames) Text(weekdays[day.weekDay.ordinal], Modifier.fillMaxWidth(),
+            maxLines = 1, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
+        content()
+    }
+}
+
+@Composable
+private fun eventClick(state: CalendarState): (Jdn, Entry, SnackbarHostState) -> Unit {
+    val scope = rememberCoroutineScope()
+    return { day, entry, snackbar ->
+        if (entry.device != null) entry.device.open()
+        else if (entry.hour != null) {
+            state.selected = day
+            state.noteHour = entry.hour
+        } else scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(entry.title)
         }
     }
+}
+
+@Composable
+private fun Month(state: CalendarState) {
+    val size = LocalWindowInfo.current.containerDpSize
+    MonthScreenContent(
+        initiallySelectedDay = state.selected,
+        today = state.current,
+        mainCalendar = state.mainCalendar,
+        numeral = numeral,
+        mainCalendarNumeral = numeral,
+        monthName = { it.monthName() },
+        weekStart = state.weekStart,
+        weekEnds = state.weekends,
+        weekTitle = { weekdays[it.ordinal] },
+        shortTitle = { shortWeekdays[it.ordinal] },
+        isShowWeekOfYearEnabled = state.weekNumbers,
+        monthColors = calendarMonthColors(state),
+        todayCircleWidth = 2.dp,
+        isLandscape = size.width > size.height,
+        navigationIcon = { AppIconButton(arrowBackIcon, stringResource(Res.string.close), onClick = state::closePage) },
+        select = {
+            state.selected = it
+            state.closePage()
+        },
+        dayDescription = { it.label(state.mainCalendar) },
+        preload = { VisibleEvents(state, it) },
+        weekEvents = { start -> List(7) { state.entries(start + it, includeNotes = true) } },
+        eventTitle = { it.title },
+        eventColor = { it.color },
+        holiday = { it.holiday },
+        onEventClick = eventClick(state),
+        datePicker = { day, close, select -> DateDialog(state, day, close, select) },
+    )
 }
 
 @Composable

@@ -9,8 +9,10 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -19,11 +21,14 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
+import com.byagowi.persiancalendar.global.mainCalendar
+import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.ui.calendar.CalendarDetailPager
 import com.byagowi.persiancalendar.ui.calendar.CalendarScreen
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimesPanel
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.skipZeroWidthPager
+import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreen
 import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenu
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuGroup
@@ -39,6 +44,31 @@ class CalendarScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
     private val today = Jdn.today()
+
+    @Test
+    fun monthDayReturnsToCalendar() {
+        val start = Jdn(mainCalendar.getMonthStartFromMonthsDistance(today, 0))
+        var selected: Jdn? = null
+        var closed = false
+        composeTestRule.setContent {
+            NavigationMock {
+                MonthScreen(
+                    navigateUp = { closed = true },
+                    initiallySelectedDay = start,
+                    today = today,
+                    deviceCalendarEventsCache = rememberDeviceCalendarEventsCache(),
+                    commandBringDay = { selected = it },
+                )
+            }
+        }
+        // Tall windows can also show the same day of the following month.
+        composeTestRule.onAllNodesWithText(mainCalendarNumeral.format(2), useUnmergedTree = true)[0]
+            .performTouchInput { click() }
+        composeTestRule.runOnIdle {
+            assertEquals(start + 1, selected)
+            assertEquals(true, closed)
+        }
+    }
 
     @Test
     fun calendarPagerFollowsTapsExternalSelectionsAndRemovedTabs() {

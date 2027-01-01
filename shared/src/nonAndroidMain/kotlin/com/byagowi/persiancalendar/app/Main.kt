@@ -230,6 +230,7 @@ class CalendarState {
         else noteHour = hour ?: 9
     }
 
+    internal var visibleEventsDay by mutableStateOf<Jdn?>(null)
     internal var deviceEvents by mutableStateOf<Map<Jdn, List<DeviceEvent>>>(emptyMap())
     var showNotes by mutableStateOf(getItem("showNotes") != "false")
     var expanded by mutableStateOf(false)

@@ -120,6 +120,19 @@ fun CalendarScreen(state: CalendarState) {
 }
 
 @Composable
+internal fun calendarMonthColors(state: CalendarState): MonthColors {
+    val primary = darkColors.primary
+    return MonthColors(
+        contentColor = LocalContentColor.current,
+        appointments = primary,
+        holidays = primary,
+        todayOutline = if (state.dark) primary else androidx.compose.ui.graphics.Color(0xff7a90c8),
+        indicatorFill = LocalContentColor.current.copy(alpha = if (state.dark) .75f else 1f),
+        holidaysFill = primary.copy(alpha = if (state.dark) .1f else .125f),
+    )
+}
+
+@Composable
 internal fun CalendarGrid(
     state: CalendarState,
     modifier: Modifier,
@@ -175,14 +188,7 @@ internal fun CalendarGrid(
             weekEnds = state.weekends,
             weekDayTitle = { weekdays[it.ordinal] },
             shortTitle = { shortWeekdays[it.ordinal] },
-            monthColors = MonthColors(
-                contentColor = LocalContentColor.current,
-                appointments = primary,
-                holidays = primary,
-                todayOutline = if (state.dark) primary else androidx.compose.ui.graphics.Color(0xff7a90c8),
-                indicatorFill = LocalContentColor.current.copy(alpha = if (state.dark) .75f else 1f),
-                holidaysFill = primary.copy(alpha = if (state.dark) .1f else .125f),
-            ),
+            monthColors = calendarMonthColors(state),
             todayCircleWidth = 2.dp,
             useLargeDigits = true,
             isArabicScript = state.rtl,

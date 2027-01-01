@@ -15,6 +15,35 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class CalendarLayoutTest {
+    @Test
+    fun scheduleDayReturnsToCalendar() = checkDaySelection(CalendarView.Schedule)
+
+    @Test
+    fun monthDayReturnsToCalendar() = checkDaySelection(CalendarView.MonthView)
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    private fun checkDaySelection(view: CalendarView) {
+        val state = CalendarState()
+        state.selected -= (state.selected on state.mainCalendar).dayOfMonth - 1
+        val day = state.selected + 1
+        state.showDeviceEvents = true
+        state.deviceEvents = mapOf(day to listOf(DeviceEvent("Meeting", null) {}))
+        state.openCalendarView(view)
+        ImageComposeScene(540, 600) { CalendarApp(state) }.use { scene ->
+            repeat(20) { scene.render(it * 16_000_000L).close() }
+            assertTrue(state.visibleEventsDay != null)
+            val target = scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(mergingEnabled = false) }
+                .first { day.label(state.mainCalendar) in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+            val point = target.boundsInRoot.center
+            scene.sendPointerEvent(PointerEventType.Press, point, timeMillis = 320L, type = PointerType.Touch)
+            scene.sendPointerEvent(PointerEventType.Release, point, timeMillis = 336L, type = PointerType.Touch)
+            repeat(20) { scene.render((it + 22) * 16_000_000L).close() }
+            assertEquals(day, state.selected)
+            assertEquals(null, state.visibleEventsDay)
+            assertEquals(null, state.calendarPage)
+        }
+    }
+
     @OptIn(ExperimentalComposeUiApi::class)
     @Test
     fun shortCalendarScrollsWithoutTriggeringTheGridShortcut() {

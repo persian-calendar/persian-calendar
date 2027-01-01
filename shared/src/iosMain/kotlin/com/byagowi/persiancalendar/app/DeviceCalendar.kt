@@ -143,7 +143,7 @@ internal fun DeviceCalendar(state: CalendarState) {
         confirmButton = { TextButton({ denied = false }) { Text(stringResource(Res.string.accept)) } },
     ) { Text(stringResource(Res.string.phone_calendar_required)) }
     if (!state.showDeviceEvents) return
-    val month = state.selected.value.floorDiv(30L)
+    val month = (state.visibleEventsDay ?: state.selected).value.floorDiv(30L)
     LaunchedEffect(month, refresh) {
         val anchor = Jdn(month * 30)
         val events = withContext(Dispatchers.Default) {
