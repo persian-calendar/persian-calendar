@@ -8,6 +8,7 @@ import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.entities.isHolidayFor
+import com.byagowi.persiancalendar.entities.yearForAnnualEvent
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.generated.citiesStore
@@ -34,6 +35,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun annualEventsRollOverOnlyAfterTheirMonth() {
+        val selected = Calendar.SHAMSI.createDate(1403, 6, 20)
+        assertEquals(1404, selected.yearForAnnualEvent(5))
+        assertEquals(1403, selected.yearForAnnualEvent(6))
+        assertEquals(1403, selected.yearForAnnualEvent(7))
+    }
+
     @Test
     fun holidaySelectionsAreIndependent() {
         fun holiday(source: EventSource, isHoliday: Boolean = true) =

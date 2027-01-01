@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.dateIn
 import com.byagowi.persiancalendar.entities.eventsByDay
+import com.byagowi.persiancalendar.entities.yearForAnnualEvent
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.calendar.EventSearchContent
@@ -29,7 +30,7 @@ private fun CalendarState.searchableEvents(): List<SearchResult> = buildList {
         for (day in days.values) {
             for (record in day) {
                 val event = record.forGroups(calendar, groups) ?: continue
-                include(event, if (event.month < start.month) start.year + 1 else start.year)
+                include(event, start.yearForAnnualEvent(event.month))
             }
         }
         for (year in start.year..start.year + 1) {

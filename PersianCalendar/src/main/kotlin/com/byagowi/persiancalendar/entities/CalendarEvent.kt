@@ -54,7 +54,7 @@ sealed class CalendarEvent<T : AbstractDate>(
         if (date.year != -1) return Jdn(date)
         val calendar = date.calendar
         val selectedMonth = calendar.getMonthStartFromMonthsDistance(today, selectedMonthOffset)
-        val year = if (date.month < selectedMonth.month) selectedMonth.year + 1 else selectedMonth.year
+        val year = selectedMonth.yearForAnnualEvent(date.month)
         return Jdn(calendar, year, date.month, date.dayOfMonth)
     }
 

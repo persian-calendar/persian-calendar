@@ -27,6 +27,8 @@ val eventCalendars = listOf(Calendar.SHAMSI, Calendar.ISLAMIC, Calendar.GREGORIA
 
 private fun eventDayKey(month: Int, day: Int) = month * 100 + day
 
+fun AbstractDate.yearForAnnualEvent(eventMonth: Int) = if (eventMonth < month) year + 1 else year
+
 val AbstractDate.eventDayKey get() = eventDayKey(month, dayOfMonth)
 
 fun List<CalendarRecord>.indexByDay() = groupBy { eventDayKey(it.month, it.day) }
