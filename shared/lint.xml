@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <lint>
+    <!-- On non-Android targets Compose aliases public FontScaling to the restricted
+         FontScalingLinear interface. JVM lint reports its implementation for Density calls. -->
+    <issue id="RestrictedApi">
+        <ignore regexp="FontScalingLinear\.(getFontScale|toDp-|toSp-).*org\.jetbrains\.compose\.ui" />
+    </issue>
     <!-- Resources are used from commonMain through the generated Compose accessors, which the
          unused resource analysis in consuming modules cannot see. -->
     <issue id="UnusedResources" severity="ignore" />
