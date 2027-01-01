@@ -285,23 +285,45 @@ private fun WeekHours(state: CalendarState, singleDay: Boolean, tall: Boolean) {
     }
 }
 
+internal class DeviceEvent(val title: String, val minutes: Int?, val open: () -> Unit)
+
+internal fun MutableMap<Jdn, MutableList<DeviceEvent>>.addOccurrence(
+    first: Jdn, last: Jdn, start: Long, end: Long, allDay: Boolean,
+    title: String, localMillis: (Long) -> Long, open: () -> Unit,
+) {
+    val localStart = localMillis(start)
+    val day = Jdn.fromUtcMillis(localStart)
+    // Convert the final occupied instant separately so both midnight and DST transitions work.
+    val finalDay = if (end <= start) day else Jdn.fromUtcMillis(localMillis(end - 1))
+    for (value in maxOf(day.value, first.value)..minOf(finalDay.value, last.value)) {
+        val minutes = if (allDay || value != day.value) null else (localStart.mod(Jdn.dayMillis) / 60_000).toInt()
+        getOrPut(Jdn(value)) { mutableListOf() }.add(DeviceEvent(title, minutes, open))
+    }
+}
+
 internal data class Entry(
     val title: String,
     val holiday: Boolean = false,
     val source: EventSource? = null,
     val hour: Int? = null,
+    val device: DeviceEvent? = null,
 ) {
     val color @Composable get() =
-        if (holiday || hour != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+        if (holiday || hour != null || device != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
 }
 
 @Composable
 internal fun CalendarState.entries(day: Jdn, includeNotes: Boolean): List<Entry> {
     val notes = if (includeNotes) notes[day].orEmpty() else emptyList()
-    return remember(day, eventGroups, hijriOffset, numeral, calendarOptions.shifts, notes) {
+    val personal = deviceEvents[day].orEmpty()
+    return remember(day, eventGroups, hijriOffset, numeral, calendarOptions.shifts, notes, personal) {
         buildList {
             calendarOptions.shifts?.title(day)?.let { add(Entry(it)) }
             day.events(eventGroups).forEach { add(Entry(it.title, it.isHoliday, it.source)) }
+            personal.forEach { event ->
+                val prefix = event.minutes?.let { hourLabel(it / 60.0) + " " }.orEmpty()
+                add(Entry(prefix + event.title, device = event))
+            }
             notes.forEachIndexed { hour, text ->
                 if (text.isNotBlank()) add(Entry(hourLabel(hour.toDouble()) + " " + text, hour = hour))
             }
@@ -319,6 +341,7 @@ internal fun CalendarState.EventCards(day: Jdn, events: List<Entry>, modifier: M
                 val tooltip = rememberTooltipState(isPersistent = true)
                 CalendarEventCard(event.title, event.color, compact, onClick = {
                     when {
+                        event.device != null -> event.device.open()
                         event.hour != null -> {
                             selected = day
                             noteHour = event.hour
@@ -355,7 +378,7 @@ internal fun CalendarState.EventCards(day: Jdn, events: List<Entry>, modifier: M
                             }
                         },
                     ) { CalendarEventSource(source, event.holiday, false, shape) }
-                    else if (event.hour != null) CalendarEventSource(null, false, true, shape)
+                    else if (event.hour != null || event.device != null) CalendarEventSource(null, false, true, shape)
                 }
             }
         }

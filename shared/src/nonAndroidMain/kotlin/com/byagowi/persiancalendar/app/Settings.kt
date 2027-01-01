@@ -55,6 +55,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.gps_location
 import com.byagowi.persiancalendar.shared.generated.resources.gps_location_help
 import com.byagowi.persiancalendar.shared.generated.resources.hide_prayer_times
 import com.byagowi.persiancalendar.shared.generated.resources.high_latitudes_method
+import com.byagowi.persiancalendar.shared.generated.resources.hour_note
 import com.byagowi.persiancalendar.shared.generated.resources.hijri_offset
 import com.byagowi.persiancalendar.shared.generated.resources.isha
 import com.byagowi.persiancalendar.shared.generated.resources.language
@@ -197,7 +198,14 @@ private fun InterfaceSettings(state: CalendarState) {
             state.updateIslamicCalendar()
             setItem("eventGroups", groups.joinToString(",") { it.name })
         }
-        Option(stringResource(Res.string.show_device_calendar_events), stringResource(Res.string.show_device_calendar_events_summary), state.showNotes) {
+        val access = state.calendarAccess
+        val personal = stringResource(Res.string.show_device_calendar_events)
+        val summary = stringResource(Res.string.show_device_calendar_events_summary)
+        if (access != null) Option(personal, summary, state.showDeviceEvents, access)
+        Option(
+            if (access == null) personal else stringResource(Res.string.hour_note),
+            if (access == null) summary else null, state.showNotes,
+        ) {
             state.showNotes = it
             setItem("showNotes", it.toString())
         }

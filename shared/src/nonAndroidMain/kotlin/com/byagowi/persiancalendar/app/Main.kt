@@ -219,6 +219,9 @@ class CalendarState {
             else -> if (inIran) setOf(EventGroup.Holidays) else emptySet()
         },
     )
+    internal var calendarAccess by mutableStateOf<((Boolean) -> Unit)?>(null)
+    internal var showDeviceEvents by mutableStateOf(false)
+    internal var deviceEvents by mutableStateOf<Map<Jdn, List<DeviceEvent>>>(emptyMap())
     var showNotes by mutableStateOf(getItem("showNotes") != "false")
     var expanded by mutableStateOf(false)
     var detailTab by mutableStateOf<DetailsTab?>(DetailsTab.Calendar)

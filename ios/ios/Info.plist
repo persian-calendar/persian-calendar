@@ -20,6 +20,10 @@
     <string>1.0</string>
     <key>CFBundleVersion</key>
     <string>1</string>
+    <key>NSCalendarsUsageDescription</key>
+    <string>Show events from your calendars alongside holidays when you enable personal events.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Read events from your calendars to display and search them in Persian Calendar.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>Use your location to set prayer times and show your position on the map.</string>
     <key>NSMotionUsageDescription</key>

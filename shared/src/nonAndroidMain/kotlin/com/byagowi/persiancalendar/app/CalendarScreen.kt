@@ -173,7 +173,7 @@ internal fun CalendarGrid(state: CalendarState, modifier: Modifier, wide: Boolea
             eventsKey = state.eventGroups,
             dayDecoration = { day, _ ->
                 val events = remember(day, state.eventGroups, state.hijriOffset) { day.events(state.eventGroups) }
-                val hasNote = day in state.notes
+                val hasNote = day in state.notes || day in state.deviceEvents
                 val header = listOfNotNull(
                     secondary?.let { digits.format((day on it).dayOfMonth) },
                     options.shifts?.title(day, abbreviated = true),

@@ -31,7 +31,9 @@ import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import org.jetbrains.compose.resources.stringResource
 
-private class SearchResult(val title: String, val date: Jdn, val alias: String? = null, val hour: Int? = null)
+private class SearchResult(
+    val title: String, val date: Jdn, val alias: String? = null, val hour: Int? = null, val personal: Boolean = false,
+)
 
 private fun CalendarState.searchableEvents(): List<SearchResult> = buildList {
     val groups = eventGroups
@@ -58,6 +60,9 @@ private fun CalendarState.searchableEvents(): List<SearchResult> = buildList {
 }
 
 private fun CalendarState.searchableNotes() = buildList<SearchResult> {
+    deviceEvents.forEach { (day, events) ->
+        events.forEach { add(SearchResult(it.title, day, personal = true)) }
+    }
     notes.forEach { (day, hours) ->
         if (day - current in -366..366) hours.forEachIndexed { hour, text ->
             if (text.isNotBlank()) add(SearchResult(text, day, hour = hour))
@@ -73,7 +78,7 @@ internal fun EventSearch(state: CalendarState, requestFocus: Boolean) {
     val events = remember(state.selected, state.eventGroups, state.hijriOffset, numeral) {
         state.searchableEvents()
     }
-    val notes = remember(state.current, state.notes) { state.searchableNotes() }
+    val notes = remember(state.current, state.notes, state.deviceEvents) { state.searchableNotes() }
     val matches = remember(query, events, notes) {
         if (query.isBlank()) return@remember emptyList()
         val regex = Regex("\\b" + Regex.escape(query.trim()), RegexOption.IGNORE_CASE)
@@ -96,7 +101,7 @@ internal fun EventSearch(state: CalendarState, requestFocus: Boolean) {
                         if (result.hour != null) {
                             state.detailTab = DetailsTab.Calendar
                             state.noteHour = result.hour
-                        }
+                        } else if (result.personal) state.detailTab = DetailsTab.Events
                     }.padding(horizontal = 24.dp, vertical = 20.dp)) {
                         AnimatedContent(result.title, transitionSpec = appCrossfadeSpec) { title ->
                             Text(
