@@ -68,7 +68,7 @@ inline fun DrawScope.drawZodiac(
     }
     val circleInsetStart = radius * .05f
     val circleInsetEnd = radius * 1.95f
-    drawCircle(Color(0x08808080), radius = circleInsetStart)
+    drawCircle(Color(0x08808080), radius = radius - circleInsetStart)
     run {
         val arcTopLeft = Offset(circleInsetStart, circleInsetStart)
         val arcSize = Size(circleInsetEnd - circleInsetStart, circleInsetEnd - circleInsetStart)
