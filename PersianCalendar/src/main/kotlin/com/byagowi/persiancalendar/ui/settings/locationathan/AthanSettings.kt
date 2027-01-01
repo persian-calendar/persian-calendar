@@ -28,9 +28,6 @@ import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.appSettings
-import com.byagowi.persiancalendar.global.asrMethod
-import com.byagowi.persiancalendar.global.calculationMethod
-import com.byagowi.persiancalendar.global.highLatitudesMethod
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.service.invalidateAthanChannel
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -70,6 +67,7 @@ fun AthanSettings(
     destination: String?,
     modifier: Modifier = Modifier,
 ) {
+    val settings = LocalContext.current.appSettings.prayerSettings
     val coordinates = LocalContext.current.appSettings.location.coordinates
     Column(modifier = modifier) {
         val context = LocalContext.current
@@ -78,8 +76,8 @@ fun AthanSettings(
         val saved = context.preferences.getString(PREF_MIDNIGHT_METHOD, null)
         var midnight by remember(saved) { mutableStateOf(MidnightMethod.entries.find { it.name == saved }) }
         PrayerPreferences(
-            isLocationSet, coordinates?.isHighLatitude == true, calculationMethod, highLatitudesMethod,
-            asrMethod == AsrMethod.Hanafi, midnight,
+            isLocationSet, coordinates?.isHighLatitude == true, settings.method, settings.highLatitudes,
+            settings.asr == AsrMethod.Hanafi, midnight,
             onMethod = { context.preferences.edit { putString(PREF_PRAY_TIME_METHOD, it.name) } },
             onHighLatitudes = { context.preferences.edit { putString(PREF_HIGH_LATITUDES_METHOD, it.name) } },
             onHanafi = {

@@ -38,6 +38,7 @@ import com.byagowi.persiancalendar.ui.calendar.rememberDaylightAnimation
 import com.byagowi.persiancalendar.ui.common.SolarDraw
 import com.byagowi.persiancalendar.ui.theme.appSunViewColors
 import com.byagowi.persiancalendar.ui.utils.dp
+import com.byagowi.persiancalendar.utils.PrayerSettings
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
 import io.github.cosinekitty.astronomy.Time
 import io.github.cosinekitty.astronomy.eclipticGeoMoon
@@ -266,7 +267,7 @@ fun SunView(
 @Composable
 internal fun SunViewPreview() =
     SunView(
-        prayTimes = Coordinates(35.0, 55.0, 0.0).calculatePrayTimes(),
+        prayTimes = Coordinates(35.0, 55.0, 0.0).calculatePrayTimes(PrayerSettings()),
         sunViewColors = appSunViewColors(),
         now = GregorianCalendar(2000, 1, 1, 15, 0).timeInMillis,
         typeface = null,

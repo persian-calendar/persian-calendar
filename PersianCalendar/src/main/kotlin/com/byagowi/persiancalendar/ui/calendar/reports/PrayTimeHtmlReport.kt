@@ -9,7 +9,6 @@ import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
-import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
@@ -24,6 +23,7 @@ import com.byagowi.persiancalendar.utils.monthName
 import com.byagowi.persiancalendar.utils.stringResId
 import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.persiancalendar.calendar.AbstractDate
+import io.github.persiancalendar.praytimes.CalculationMethod
 import kotlinx.coroutines.launch
 import kotlinx.html.body
 import kotlinx.html.h1
@@ -46,6 +46,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MonthPrayerTimes(date: AbstractDate, close: () -> Unit, select: (Jdn) -> Unit) {
+    val settings = LocalContext.current.appSettings.prayerSettings
     val [coordinates, cityName] = LocalContext.current.appSettings.location
     val location = coordinates ?: return
     val resources = LocalResources.current
@@ -53,8 +54,8 @@ fun MonthPrayerTimes(date: AbstractDate, close: () -> Unit, select: (Jdn) -> Uni
     val share = ShareFacilitator.create(stringResource(Res.string.calendar))
     val report =
         MonthlyPrayerReport(
-            mainCalendar, date, calculationMethod.isJafari, numeral,
-            calculate = { location.calculatePrayTimes(it.toGregorianCalendar()) },
+            mainCalendar, date, settings.method.isJafari, numeral,
+            calculate = { location.calculatePrayTimes(settings, it.toGregorianCalendar()) },
             format = { Clock(it).toBasicFormatString() },
         )
     val title =
@@ -62,11 +63,13 @@ fun MonthPrayerTimes(date: AbstractDate, close: () -> Unit, select: (Jdn) -> Uni
             cityName, language.my.format(date.monthName, numeral.format(date.year)),
         ).joinToString(spacedComma)
     PrayerReportDialog(report, title, close, printReport = {
-        scope.launch { share.openHtmlInBrowser(prayTimeHtmlReport(resources, title, report)) }
+        scope.launch { share.openHtmlInBrowser(prayTimeHtmlReport(resources, title, report, settings.method)) }
     }, select = select)
 }
 
-private suspend fun prayTimeHtmlReport(resources: Resources, title: String, report: MonthlyPrayerReport): String {
+private suspend fun prayTimeHtmlReport(
+    resources: Resources, title: String, report: MonthlyPrayerReport, calculationMethod: CalculationMethod,
+): String {
     val calculationMethodString =
         if (calculationMethod != language.preferredCalculationMethod) {
             getString(calculationMethod.titleStringRes)

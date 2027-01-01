@@ -5,7 +5,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.byagowi.persiancalendar.entities.Clock
-import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimeGrid
 import com.byagowi.persiancalendar.ui.theme.nextTimeColor
@@ -21,6 +20,7 @@ fun Times(
     prayTimes: PrayTimes,
     now: Long,
     isToday: Boolean,
+    isJafari: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -28,7 +28,7 @@ fun Times(
     PrayerTimeGrid(
         expanded = isExpanded,
         times = prayTimes,
-        isJafari = calculationMethod.isJafari,
+        isJafari = isJafari,
         currentHour = if (isToday) Clock(Date(now).toGregorianCalendar(forceLocalTime = true)).value else null,
         landscape = isLandscape(),
         showAthan = (anyAthanEnabled || isExpanded) && language.isPersian,

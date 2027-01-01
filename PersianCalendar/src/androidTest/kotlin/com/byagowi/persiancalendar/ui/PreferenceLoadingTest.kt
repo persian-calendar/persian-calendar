@@ -14,6 +14,8 @@ import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
 import com.byagowi.persiancalendar.PREF_LATITUDE
 import com.byagowi.persiancalendar.PREF_LONGITUDE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
+import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
+import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_SWIPE_DOWN_ACTION
@@ -23,12 +25,12 @@ import com.byagowi.persiancalendar.PREF_WALLPAPER_AUTOMATIC
 import com.byagowi.persiancalendar.PREF_WALLPAPER_DARK
 import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.WeekDay
-import com.byagowi.persiancalendar.global.highLatitudesMethod
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
@@ -37,6 +39,7 @@ import com.byagowi.persiancalendar.utils.dreamNoise
 import com.byagowi.persiancalendar.utils.dynamicIconEnabled
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readLocation
+import com.byagowi.persiancalendar.utils.readPrayerSettings
 import com.byagowi.persiancalendar.utils.readWallpaperPreferences
 import com.byagowi.persiancalendar.utils.readWeekPreferences
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
@@ -134,16 +137,27 @@ class PreferenceLoadingTest {
     }
 
     @Test
+    fun unknownPrayerMethodsUseTheLanguageDefaults() {
+        val preferences = context.preferences
+        val defaults = preferences.readPrayerSettings(Language.EN_US, null)
+        preferences.edit {
+            putString(PREF_PRAY_TIME_METHOD, "unknown")
+            putString(PREF_MIDNIGHT_METHOD, "unknown")
+        }
+        assertEquals(defaults, preferences.readPrayerSettings(Language.EN_US, null))
+    }
+
+    @Test
     fun highLatitudeMethodUsesTheNewLocationImmediately() {
         context.preferences.edit {
             putString(PREF_HIGH_LATITUDES_METHOD, HighLatitudesMethod.AngleBased.name)
             putString(PREF_LATITUDE, "60")
         }
         updateStoredPreference(context)
-        assertEquals(HighLatitudesMethod.AngleBased, highLatitudesMethod)
+        assertEquals(HighLatitudesMethod.AngleBased, context.appSettings.prayerSettings.highLatitudes)
         context.preferences.edit { putString(PREF_LATITUDE, "35") }
         updateStoredPreference(context)
-        assertEquals(HighLatitudesMethod.NightMiddle, highLatitudesMethod)
+        assertEquals(HighLatitudesMethod.NightMiddle, context.appSettings.prayerSettings.highLatitudes)
     }
 
     @Test

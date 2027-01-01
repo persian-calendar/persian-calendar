@@ -35,18 +35,10 @@ import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.asrMethod
-import com.byagowi.persiancalendar.global.calculationMethod
-import com.byagowi.persiancalendar.global.highLatitudesMethod
-import com.byagowi.persiancalendar.global.midnightMethod
 import com.byagowi.persiancalendar.service.AlarmWorker
 import com.byagowi.persiancalendar.service.BroadcastReceivers
 import com.byagowi.persiancalendar.service.startAthanNotification
-import io.github.persiancalendar.praytimes.AsrMethod
-import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.Coordinates
-import io.github.persiancalendar.praytimes.HighLatitudesMethod
-import io.github.persiancalendar.praytimes.MidnightMethod
 import java.util.GregorianCalendar
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
@@ -87,7 +79,7 @@ fun startAthan(context: Context, prayTime: PrayTime, intendedTime: Long?, prayer
 
     // Cancellation can race with an alarm or worker already dispatched at the old location.
     if (prayerDay != null) {
-        val times = context.appSettings.location.coordinates?.calculatePrayTimes(prayerDay.toGregorianCalendar()) ?: return
+        val times = context.appSettings.location.coordinates?.calculatePrayTimes(context.appSettings.prayerSettings, prayerDay.toGregorianCalendar()) ?: return
         if (!times[prayTime].value.isFinite()) return
     }
 
@@ -138,10 +130,7 @@ internal data class PrayerSchedule(
     val location: Coordinates?,
     val prayers: Set<PrayTime>,
     val gapMillis: Long,
-    val method: CalculationMethod,
-    val asr: AsrMethod,
-    val highLatitudes: HighLatitudesMethod,
-    val midnight: MidnightMethod,
+    val settings: PrayerSettings,
     val exactAccess: Boolean,
 ) {
     // The deadline belongs to the installed alarms, not the inputs used for equality.
@@ -168,8 +157,7 @@ fun scheduleAlarms(context: Context, force: Boolean = false) {
     val schedule =
         PrayerSchedule(
             Jdn(now.toCivilDate()), now.timeZone.id, now.prayTimeOffsetMillis(),
-            location, enabledAlarms, athanGap, calculationMethod, asrMethod,
-            highLatitudesMethod, midnightMethod, enabledAlarms.isNotEmpty() && canScheduleExactAlarms(context),
+            location, enabledAlarms, athanGap, context.appSettings.prayerSettings, enabledAlarms.isNotEmpty() && canScheduleExactAlarms(context),
         )
     val nowMillis = now.timeInMillis
     if (!schedule.needsRefresh(lastSchedule, nowMillis, force)) return
@@ -192,7 +180,7 @@ fun scheduleAlarms(context: Context, force: Boolean = false) {
         if (nextTriggers.size == enabledAlarms.size || location == null) break
         val times =
             location.calculatePrayTimes(
-                date, schedule.method, schedule.asr, schedule.highLatitudes, schedule.midnight,
+                schedule.settings, date,
             )
         val offset = date.prayTimeOffsetMillis()
         val day = Jdn(date.toCivilDate())

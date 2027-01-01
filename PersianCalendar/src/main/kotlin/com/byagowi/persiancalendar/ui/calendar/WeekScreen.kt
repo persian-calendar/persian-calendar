@@ -238,6 +238,7 @@ fun DaysView(
             dayEvents.filter { it !is CalendarEvent.DeviceCalendarEvent || it.isAllDay }
         }
     val context = LocalContext.current
+    val settings = context.appSettings
     val clockCache =
         remember {
             lruCache(
@@ -251,11 +252,11 @@ fun DaysView(
     val time = GregorianCalendar().also { it.timeInMillis = now }
     val markers =
         buildList<HourMarker> {
-            val location = context.appSettings.location.coordinates ?: return@buildList
+            val location = settings.location.coordinates ?: return@buildList
             val enabledTimes = getEnabledAlarms(context)
             if (enabledTimes.isEmpty()) return@buildList
             repeat(days) { index ->
-                val times = location.calculatePrayTimes((startingDay + index).toGregorianCalendar())
+                val times = location.calculatePrayTimes(settings.prayerSettings, (startingDay + index).toGregorianCalendar())
                 enabledTimes.forEach { alarm ->
                     val hour = times[alarm].value.takeUnless { it.isNaN() } ?: 0.0
                     add(HourMarker(index, hour.toFloat(), alarm.tint, alarm.imageVector))

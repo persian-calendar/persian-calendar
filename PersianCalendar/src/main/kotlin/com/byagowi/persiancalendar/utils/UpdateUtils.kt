@@ -106,7 +106,6 @@ import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.alternativePersianMonthsInAzeri
-import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.clockIn24
 import com.byagowi.persiancalendar.global.customFontName
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
@@ -300,7 +299,7 @@ private fun performUpdate(
 
     // region upcoming pray time text
     val clock = Clock(Date().toGregorianCalendar(forceLocalTime = true))
-    val prayTimes = context.appSettings.location.coordinates?.calculatePrayTimes()
+    val prayTimes = context.appSettings.location.coordinates?.calculatePrayTimes(context.appSettings.prayerSettings)
     // endregion
 
     selectedWidgetTextColor = getWidgetTextColor(preferences)
@@ -378,7 +377,7 @@ fun getOwghat(
     clock: Clock,
 ): String {
     val times =
-        if (calculationMethod.isJafari)
+        if (context.appSettings.prayerSettings.method.isJafari)
             PrayTime.jafariImportantTimes
         else
             PrayTime.nonJafariImportantTimes
@@ -456,6 +455,7 @@ private fun updateLauncherIcon(date: AbstractDate, context: Context) {
 
 private fun Context.tomorrowPrayTimes() =
     appSettings.location.coordinates?.calculatePrayTimes(
+        appSettings.prayerSettings,
         GregorianCalendar().apply { add(GregorianCalendar.DAY_OF_MONTH, 1) },
     )
 
@@ -596,7 +596,7 @@ fun createSunViewRemoteViews(
     size: DpSize?,
     now: Long,
 ): RemoteViews {
-    val prayTimes = context.appSettings.location.coordinates?.calculatePrayTimes()
+    val prayTimes = context.appSettings.location.coordinates?.calculatePrayTimes(context.appSettings.prayerSettings)
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_sun_view)
     val color =
         androidx.compose.ui.graphics.Color(
@@ -1667,7 +1667,7 @@ fun create4x2RemoteViews(
 
     if (prayTimes != null && OWGHAT_KEY in whatToShowOnWidgets) {
         // Set text of owghats
-        val times = timesToShow(clock, prayTimes)
+        val times = context.timesToShow(clock, prayTimes)
         val next = prayTimes.upcomingPrayer(times, clock, context::tomorrowPrayTimes)
         widget4x2TimesViewsIds.zip(times).forEach { [viewId, prayTime] ->
             val timeClock = prayTimes[prayTime]
@@ -1839,8 +1839,8 @@ fun createWeekViewRemoteViews(
 private fun SharedPreferences.getWidgetTextScale(widgetId: Int): Float =
     getFloat(PREF_WIDGET_TEXT_SCALE + widgetId, DEFAULT_WIDGET_TEXT_SCALE)
 
-private fun timesToShow(clock: Clock, prayTimes: PrayTimes): List<PrayTime> {
-    return if (calculationMethod.isJafari) {
+private fun Context.timesToShow(clock: Clock, prayTimes: PrayTimes): List<PrayTime> {
+    return if (appSettings.prayerSettings.method.isJafari) {
         if (clock.value in prayTimes.dhuhr..prayTimes.isha) {
             PrayTime.timesBetweenDhuhrAndIshaForJafari
         } else {
@@ -1909,7 +1909,7 @@ private fun updateNotification(
                     PrayTime.FAJR, PrayTime.DHUHR, PrayTime.MAGHRIB,
                 )
             else
-                timesToShow(clock, prayTimes)
+                context.timesToShow(clock, prayTimes)
         } else {
             null
         }

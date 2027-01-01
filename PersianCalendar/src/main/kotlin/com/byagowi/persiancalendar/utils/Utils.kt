@@ -3,10 +3,6 @@ package com.byagowi.persiancalendar.utils
 import android.content.Context
 import android.widget.Toast
 import com.byagowi.persiancalendar.entities.PrayTime
-import com.byagowi.persiancalendar.global.asrMethod
-import com.byagowi.persiancalendar.global.calculationMethod
-import com.byagowi.persiancalendar.global.highLatitudesMethod
-import com.byagowi.persiancalendar.global.midnightMethod
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.empty
@@ -28,14 +24,10 @@ import kotlin.time.Duration.Companion.milliseconds
 // for our use so this filter any non-empty string after split, its name rhymes with .filterNotNull
 fun String.splitFilterNotEmpty(delim: String) = this.split(delim).filter { it.isNotEmpty() }
 
-fun Coordinates.calculatePrayTimes(calendar: GregorianCalendar = GregorianCalendar()): PrayTimes =
-    calculatePrayTimes(
-        calendar = calendar,
-        calculationMethod = calculationMethod,
-        asrMethod = asrMethod,
-        highLatitudesMethod = highLatitudesMethod,
-        midnightMethod = midnightMethod,
-    )
+internal fun Coordinates.calculatePrayTimes(
+    settings: PrayerSettings,
+    calendar: GregorianCalendar = GregorianCalendar(),
+): PrayTimes = calculatePrayTimes(calendar, settings.method, settings.asr, settings.highLatitudes, settings.midnight)
 
 internal fun Coordinates.calculatePrayTimes(
     calendar: GregorianCalendar,

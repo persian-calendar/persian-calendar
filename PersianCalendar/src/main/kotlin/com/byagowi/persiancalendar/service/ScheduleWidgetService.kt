@@ -389,7 +389,7 @@ internal fun Context.getNextEnabledTime(enabledAlarms: Set<PrayTime>): NextTime?
     val date = GregorianCalendar()
     val now = date.timeInMillis
     repeat(2) {
-        val times = location.calculatePrayTimes(date)
+        val times = location.calculatePrayTimes(appSettings.prayerSettings, date)
         val offset = date.prayTimeOffsetMillis()
         val next =
             enabledAlarms

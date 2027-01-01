@@ -22,6 +22,7 @@ fun PlanetaryHoursDialog(
     isToday: Boolean = true,
     onDismissRequest: () -> Unit,
 ) {
+    val settings = LocalContext.current.appSettings.prayerSettings
     val cityName = LocalContext.current.appSettings.location.cityName
     val date = GregorianCalendar().also { it.timeInMillis = now }
     val day = Jdn(date.toCivilDate())
@@ -29,6 +30,7 @@ fun PlanetaryHoursDialog(
         planetaryHours(day, Clock(date).value, isToday) { target ->
             // Use the selected time of day for the zone offset on DST transition days.
             coordinates.calculatePrayTimes(
+                settings,
                 GregorianCalendar().apply {
                     timeInMillis = now
                     add(GregorianCalendar.DAY_OF_MONTH, target - day)

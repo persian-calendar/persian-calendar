@@ -390,6 +390,7 @@ fun SharedTransitionScope.CalendarScreen(
                 if (coordinates != null)
                     TimesTab(
                         cityName = cityName,
+                        settings = settings.prayerSettings,
                         navigateToSettingsLocationTab = navigateToSettingsLocationTab,
                         navigateToAstronomy = navigateToAstronomy,
                         coordinates = coordinates,

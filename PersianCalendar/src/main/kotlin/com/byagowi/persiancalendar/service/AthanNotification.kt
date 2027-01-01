@@ -22,7 +22,6 @@ import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.get
-import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.ui.icons.material.filled.brightness4Icon
@@ -124,8 +123,9 @@ fun startAthanNotification(context: Context, prayTime: PrayTime) {
                 )
             }"
 
-    val prayTimes = coordinates?.calculatePrayTimes()
-    val isJafari = calculationMethod.isJafari
+    val settings = context.appSettings.prayerSettings
+    val prayTimes = coordinates?.calculatePrayTimes(settings)
+    val isJafari = settings.method.isJafari
     val subtitle =
         prayTime.upcomingTimes(isJafari).joinToString(" - ") {
             "${context.getString(it.stringResId)}: ${prayTimes?.get(it)?.toFormattedString().orEmpty()}"

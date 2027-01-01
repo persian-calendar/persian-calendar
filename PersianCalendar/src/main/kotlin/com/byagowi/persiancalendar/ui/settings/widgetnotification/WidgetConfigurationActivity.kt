@@ -76,7 +76,7 @@ class Widget2x2ConfigurationActivity : BaseWidgetConfigurationActivity() {
         val jdn = Jdn.today()
         val today = jdn on mainCalendar
         val clock = Clock(GregorianCalendar())
-        val prayTimes = appSettings.location.coordinates?.calculatePrayTimes()
+        val prayTimes = appSettings.location.coordinates?.calculatePrayTimes(appSettings.prayerSettings)
         val subtitle = dateStringOfOtherCalendars(jdn, spacedComma)
         val widgetTitle =
             dayTitleSummary(
@@ -108,7 +108,7 @@ class Widget4x2ConfigurationActivity : BaseWidgetConfigurationActivity() {
             Jdn.today(),
             date,
             clock,
-            appSettings.location.coordinates?.calculatePrayTimes(),
+            appSettings.location.coordinates?.calculatePrayTimes(appSettings.prayerSettings),
             preferences,
             appWidgetId,
         )
