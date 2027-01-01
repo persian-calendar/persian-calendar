@@ -10,6 +10,7 @@ import com.byagowi.persiancalendar.ui.map.drawWrappedBody
 import com.byagowi.persiancalendar.ui.map.forEachNightPixel
 import com.byagowi.persiancalendar.ui.map.globePitch
 import com.byagowi.persiancalendar.ui.map.worldMapWidth
+import com.byagowi.persiancalendar.utils.prayerHourLabel
 import kotlin.math.PI
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,6 +18,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun prayerHoursRoundAndWrapAtMidnight() {
+        assertEquals("—", prayerHourLabel(Double.NaN))
+        assertEquals("0:00", prayerHourLabel(23.999))
+        assertEquals("23:45", prayerHourLabel(-0.25))
+        assertEquals("5:03", prayerHourLabel(5.05))
+    }
+
     @Test
     fun shiftsKeepTheirAbbreviationsAndStopAfterTheLastDay() {
         val start = Jdn(Calendar.SHAMSI, 1405, 1, 1)

@@ -93,15 +93,15 @@ import com.byagowi.persiancalendar.ui.settings.SettingsSplitLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitchRow
 import com.byagowi.persiancalendar.ui.settings.SettingsTabs
 import com.byagowi.persiancalendar.ui.settings.useSettingsPanes
+import com.byagowi.persiancalendar.utils.prayerHourLabel
+import com.byagowi.persiancalendar.utils.prayerTimesAt
 import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.persiancalendar.calendar.IslamicDate
-import io.github.persiancalendar.praytimes.AsrMethod
 import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.Coordinates
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import io.github.persiancalendar.praytimes.MidnightMethod
 import io.github.persiancalendar.praytimes.PrayTimes
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
 private val keys = listOf("lat", "lon", "zone")
@@ -115,17 +115,11 @@ internal fun readLocation(): List<Double>? {
 }
 
 fun CalendarState.timesAt(date: Jdn): PrayTimes {
-    val (year, month, day) = date.toCivilDate()
     val (lat, lon, zone) = location
-    return PrayTimes(method, year, month, day, zone, Coordinates(lat, lon, 0.0),
-        if (hanafi && !method.isJafari) AsrMethod.Hanafi else AsrMethod.Standard, highLatitudes, midnight)
+    return date.prayerTimesAt(method, zone, Coordinates(lat, lon, 0.0), hanafi, highLatitudes, midnight)
 }
 
-fun hourLabel(hour: Double): String {
-    if (!hour.isFinite()) return "—"
-    val minutes = (hour * 60).roundToInt().mod(1440)
-    return "${minutes / 60}:${(minutes % 60).toString().padStart(2, '0')}".num()
-}
+fun hourLabel(hour: Double): String = prayerHourLabel(hour).num()
 
 @Composable
 internal fun prayerLabels() = listOf(

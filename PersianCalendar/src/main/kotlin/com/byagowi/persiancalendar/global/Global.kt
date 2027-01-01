@@ -135,6 +135,7 @@ import com.byagowi.persiancalendar.utils.isOldEra
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.normalizeShiftTitles
 import com.byagowi.persiancalendar.utils.preferences
+import com.byagowi.persiancalendar.utils.resolveAsr
 import com.byagowi.persiancalendar.utils.splitFilterNotEmpty
 import com.byagowi.persiancalendar.utils.stringResId
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
@@ -610,10 +611,9 @@ fun updateStoredPreference(context: Context) {
     calculationMethod_.value = CalculationMethod.valueOf(
         preferences.getString(PREF_PRAY_TIME_METHOD, null) ?: DEFAULT_PRAY_TIME_METHOD,
     )
-    asrMethod_.value = if (calculationMethod.isJafari || !preferences.getBoolean(
-            PREF_ASR_HANAFI_JURISTIC, language.isHanafiMajority,
-        )
-    ) AsrMethod.Standard else AsrMethod.Hanafi
+    asrMethod_.value = calculationMethod.resolveAsr(
+        preferences.getBoolean(PREF_ASR_HANAFI_JURISTIC, language.isHanafiMajority),
+    )
     hijriCalendarOffset_.intValue = getIslamicCalendarOffset(preferences)
     midnightMethod_.value =
         preferences.getString(PREF_MIDNIGHT_METHOD, null)?.let(MidnightMethod::valueOf)
