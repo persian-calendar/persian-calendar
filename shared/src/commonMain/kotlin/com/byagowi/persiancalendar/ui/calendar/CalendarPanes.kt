@@ -195,7 +195,9 @@ fun CalendarDetails(
     content: @Composable ColumnScope.(DetailsTab?) -> Unit,
 ) {
     if (tabs.isNotEmpty()) CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-        CalendarDetailTabs(tabs, selectedTab, onSelectedTabChange, tabsModifier)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            CalendarDetailTabs(tabs, selectedTab, onSelectedTabChange, tabsModifier)
+        }
     }
     AnimatedContent(
         targetState = selectedTab,

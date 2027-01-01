@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar.app
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
@@ -8,10 +9,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.use
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
@@ -21,6 +24,8 @@ import com.byagowi.persiancalendar.shared.generated.resources.day_view
 import com.byagowi.persiancalendar.shared.generated.resources.location
 import com.byagowi.persiancalendar.shared.generated.resources.spaced_and
 import com.byagowi.persiancalendar.shared.generated.resources.week_view
+import com.byagowi.persiancalendar.ui.calendar.CalendarDetails
+import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimeGrid
 import com.byagowi.persiancalendar.ui.common.CalendarProgress
 import kotlin.test.Test
@@ -29,6 +34,27 @@ import kotlin.test.assertTrue
 import org.jetbrains.compose.resources.stringResource
 
 class CalendarLayoutTest {
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
+    fun detailTabsStayCenteredInBothLayoutDirections() {
+        val width = 504
+        for (direction in LayoutDirection.entries) {
+            ImageComposeScene(width, 160) {
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    Column { CalendarDetails(DetailsTab.entries, DetailsTab.Calendar, {}) {} }
+                }
+            }.use { scene ->
+                scene.render().close()
+                val tabs = scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(true) }
+                    .filter { SemanticsProperties.Selected in it.config }
+                assertEquals(3, tabs.size)
+                val left = tabs.minOf { it.boundsInRoot.left }
+                val right = tabs.maxOf { it.boundsInRoot.right }
+                assertEquals(left, width - right, 1f, direction.name)
+            }
+        }
+    }
+
     @OptIn(ExperimentalComposeUiApi::class)
     @Test
     fun historicalDateFollowsExpansionAndAncientEvents() {
