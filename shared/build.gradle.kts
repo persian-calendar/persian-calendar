@@ -16,7 +16,11 @@ plugins {
     id("com.android.lint")
 }
 
-val generatedAppSrcDir = layout.buildDirectory.dir("generated/source/appsrc/main").get().asFile
+val generatedAppSrcDir =
+    layout.buildDirectory
+        .dir("generated/source/appsrc/main")
+        .get()
+        .asFile
 
 kotlin {
     jvmToolchain(21)
@@ -117,52 +121,57 @@ fun Lint.applyProjectLintOptions() {
     checkDependencies = true
     checkTestSources = true
     checkGeneratedSources = true
-    disable += listOf(
-        "IconLocation",
-        "DuplicateStrings",
-        // Makes the CI fail in unrelated changes
-        "GradleDependency",
-        "AndroidGradlePluginVersion",
-        // Useless complain we don't care about
-        "SyntheticAccessor",
-    )
+    disable +=
+        listOf(
+            "IconLocation",
+            "DuplicateStrings",
+            // Makes the CI fail in unrelated changes
+            "GradleDependency",
+            "AndroidGradlePluginVersion",
+            // Useless complain we don't care about
+            "SyntheticAccessor",
+        )
 }
 
 lint { applyProjectLintOptions() }
 
 // Browsers canonicalize Android's Indonesian and Northern Kurdish codes to id and ku.
-val composeResources = tasks.register<Sync>("prepareSharedComposeResources") {
-    into(layout.buildDirectory.dir("generated/sharedComposeResources"))
-    from("src/androidMain/res")
-    from("src/androidMain/res/values-in") { into("values-id") }
-    from("src/androidMain/res/values-kmr") { into("values-ku") }
-}
+val composeResources =
+    tasks.register<Sync>("prepareSharedComposeResources") {
+        into(layout.buildDirectory.dir("generated/sharedComposeResources"))
+        from("src/androidMain/res")
+        from("src/androidMain/res/values-in") { into("values-id") }
+        from("src/androidMain/res/values-kmr") { into("values-ku") }
+    }
 
-val nonAndroidResources = tasks.register<Sync>("prepareNonAndroidResources") {
-    into(layout.buildDirectory.dir("generated/nonAndroidResources"))
-    from("src/nonAndroidMain/composeResources")
-    // Read the same version as the Android release without depending on an APK build.
-    from("../PersianCalendar/build.gradle.kts") {
-        into("values")
-        rename { "version.xml" }
-        val version = Regex("""versionName\s*=\s*"([^"]+)"""")
-        filter { line ->
-            version.matchEntire(line.trim())?.let {
-                """<resources><string name="app_version">${it.groupValues[1]}</string></resources>"""
+val nonAndroidResources =
+    tasks.register<Sync>("prepareNonAndroidResources") {
+        into(layout.buildDirectory.dir("generated/nonAndroidResources"))
+        from("src/nonAndroidMain/composeResources")
+        // Read the same version as the Android release without depending on an APK build.
+        from("../PersianCalendar/build.gradle.kts") {
+            into("values")
+            rename { "version.xml" }
+            val version = Regex("""versionName\s*=\s*"([^"]+)"""")
+            filter { line ->
+                version.matchEntire(line.trim())?.let {
+                    """<resources><string name="app_version">${it.groupValues[1]}</string></resources>"""
+                }
             }
         }
+        // Compose vector resources require literal colors.
+        val styles = layout.projectDirectory.file("../PersianCalendar/src/main/res/values/styles.xml")
+        inputs.file(styles)
+        val colors =
+            Regex("""<color name="(splash_icon_color_\w+)">([^<]+)</color>""")
+                .findAll(styles.asFile.readText())
+                .associate { it.groupValues[1] to it.groupValues[2] }
+        from("../PersianCalendar/src/main/res/drawable") {
+            include("splash_icon.xml", "kaaba.xml")
+            into("drawable")
+            filter { line -> colors.entries.fold(line) { text, (name, value) -> text.replace("@color/$name", value) } }
+        }
     }
-    // Compose vector resources require literal colors.
-    val styles = layout.projectDirectory.file("../PersianCalendar/src/main/res/values/styles.xml")
-    inputs.file(styles)
-    val colors = Regex("""<color name="(splash_icon_color_\w+)">([^<]+)</color>""")
-        .findAll(styles.asFile.readText()).associate { it.groupValues[1] to it.groupValues[2] }
-    from("../PersianCalendar/src/main/res/drawable") {
-        include("splash_icon.xml", "kaaba.xml")
-        into("drawable")
-        filter { line -> colors.entries.fold(line) { text, (name, value) -> text.replace("@color/$name", value) } }
-    }
-}
 
 compose.resources {
     customDirectory(

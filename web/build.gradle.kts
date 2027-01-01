@@ -1,12 +1,12 @@
 @file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
 
+import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenPlugin
 import java.awt.Image
 import java.awt.image.BufferedImage
 import java.security.MessageDigest
 import java.util.Base64
 import javax.imageio.ImageIO
-import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec
-import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenPlugin
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -43,12 +43,16 @@ kotlin {
 }
 
 val launcherIcon = rootProject.file("fastlane/metadata/android/en-US/images/icon.png")
-val webCommit = providers.environmentVariable("GITHUB_SHA").orElse(
-    providers.exec {
-        commandLine("git", "rev-parse", "HEAD")
-        isIgnoreExitValue = true
-    }.standardOutput.asText,
-).map { it.trim().take(12) }
+val webCommit =
+    providers
+        .environmentVariable("GITHUB_SHA")
+        .orElse(
+            providers
+                .exec {
+                    commandLine("git", "rev-parse", "HEAD")
+                    isIgnoreExitValue = true
+                }.standardOutput.asText,
+        ).map { it.trim().take(12) }
 
 tasks.named<Copy>("wasmJsProcessResources") {
     inputs.property("webCommit", webCommit)
@@ -76,17 +80,26 @@ tasks.named("wasmJsBrowserDistribution") {
         val dir = distribution.get().asFile
         val index = dir.resolve("index.html")
         // Keep development builds free of service workers.
-        index.writeText(index.readText().replace("<!-- offline -->", """
-            <script>
-              if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error)
-            </script>
-        """.trimIndent()))
+        index.writeText(
+            index.readText().replace("<!-- offline -->",
+                """
+                <script>
+                  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error)
+                </script>
+                """.trimIndent()
+            )
+        )
         val digest = MessageDigest.getInstance("SHA-256")
-        val assets = dir.walkTopDown().filter { it.isFile && it.extension !in listOf("map", "txt") }
-            .map { it.relativeTo(dir).invariantSeparatorsPath }.filter { it != "sw.js" }.sorted()
-            .associateWith { path ->
-                Base64.getEncoder().encodeToString(digest.digest(dir.resolve(path).readBytes()))
-            }
+        val assets =
+            dir
+                .walkTopDown()
+                .filter { it.isFile && it.extension !in listOf("map", "txt") }
+                .map { it.relativeTo(dir).invariantSeparatorsPath }
+                .filter { it != "sw.js" }
+                .sorted()
+                .associateWith { path ->
+                    Base64.getEncoder().encodeToString(digest.digest(dir.resolve(path).readBytes()))
+                }
         val manifest = groovy.json.JsonOutput.toJson(assets)
         // Keep the active cache intact until the new worker and its assets are ready.
         digest.update(worker.readBytes())
