@@ -42,16 +42,18 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 
 class PlatformTypeCheckers(session: FirSession) : FirAdditionalCheckersExtension(session) {
-    override val expressionCheckers: ExpressionCheckers = object : ExpressionCheckers() {
-        override val functionCallCheckers = setOf(PlatformTypeFunctionCallChecker)
-        override val propertyAccessExpressionCheckers = setOf(PlatformTypePropertyAccessChecker)
-        override val variableAssignmentCheckers = setOf(PlatformTypeAssignmentChecker)
-        override val returnExpressionCheckers = setOf(PlatformTypeReturnChecker)
-    }
+    override val expressionCheckers: ExpressionCheckers =
+        object : ExpressionCheckers() {
+            override val functionCallCheckers = setOf(PlatformTypeFunctionCallChecker)
+            override val propertyAccessExpressionCheckers = setOf(PlatformTypePropertyAccessChecker)
+            override val variableAssignmentCheckers = setOf(PlatformTypeAssignmentChecker)
+            override val returnExpressionCheckers = setOf(PlatformTypeReturnChecker)
+        }
 
-    override val declarationCheckers: DeclarationCheckers = object : DeclarationCheckers() {
-        override val propertyCheckers = setOf(PlatformTypePropertyChecker)
-    }
+    override val declarationCheckers: DeclarationCheckers =
+        object : DeclarationCheckers() {
+            override val propertyCheckers = setOf(PlatformTypePropertyChecker)
+        }
 }
 
 private object PlatformTypeFunctionCallChecker :
@@ -128,11 +130,12 @@ private fun reportPlatformArguments(
         val named = argument as? FirNamedArgumentExpression
         if (named?.isSpread == true) continue
         val value = named?.expression ?: argument
-        val parameter: FirValueParameterSymbol = if (named != null) {
-            parameters.firstOrNull { it.name == named.name } ?: continue
-        } else {
-            parameters.getOrNull(positionalIndex++) ?: continue
-        }
+        val parameter: FirValueParameterSymbol =
+            if (named != null) {
+                parameters.firstOrNull { it.name == named.name } ?: continue
+            } else {
+                parameters.getOrNull(positionalIndex++) ?: continue
+            }
         val parameterType = parameter.resolvedReturnType
         if (parameterType.isMarkedNullable || parameterType is ConeFlexibleType) continue
         reportPlatformValue(
@@ -195,11 +198,12 @@ private fun FirExpression.callableSymbol(session: FirSession): FirCallableSymbol
     return symbol
 }
 
-private val NON_NULL_ANNOTATIONS = setOf(
-    ClassId.topLevel(FqName("android.annotation.NonNull")),
-    ClassId.topLevel(FqName("androidx.annotation.NonNull")),
-    ClassId.topLevel(FqName("android.support.annotation.NonNull")),
-)
+private val NON_NULL_ANNOTATIONS =
+    setOf(
+        ClassId.topLevel(FqName("android.annotation.NonNull")),
+        ClassId.topLevel(FqName("androidx.annotation.NonNull")),
+        ClassId.topLevel(FqName("android.support.annotation.NonNull")),
+    )
 
 private object PlatformTypeDiagnostic {
     @Suppress("UNCHECKED_CAST")
@@ -209,21 +213,24 @@ private object PlatformTypeDiagnostic {
             .apply { isAccessible = true }
             .newInstance("PlatformType") as KtDiagnosticFactoryToRendererMap
 
-    private val renderer = object : BaseDiagnosticRendererFactory() {
-        override val MAP: KtDiagnosticFactoryToRendererMap get() = rendererMap
-    }
+    private val renderer =
+        object : BaseDiagnosticRendererFactory() {
+            override val MAP: KtDiagnosticFactoryToRendererMap get() = rendererMap
+        }
 
-    private val stringRenderer = object : DiagnosticParameterRenderer<String> {
-        override fun render(obj: String, renderingContext: RenderingContext): String = obj
-    }
+    private val stringRenderer =
+        object : DiagnosticParameterRenderer<String> {
+            override fun render(obj: String, renderingContext: RenderingContext): String = obj
+        }
 
-    val factory: KtDiagnosticFactory1<String> = KtDiagnosticFactory1(
-        "JAVA_PLATFORM_TYPE",
-        Severity.ERROR,
-        SourceElementPositioningStrategies.DEFAULT,
-        PsiElement::class,
-        renderer,
-    )
+    val factory: KtDiagnosticFactory1<String> =
+        KtDiagnosticFactory1(
+            "JAVA_PLATFORM_TYPE",
+            Severity.ERROR,
+            SourceElementPositioningStrategies.DEFAULT,
+            PsiElement::class,
+            renderer,
+        )
 
     init {
         rendererMap.put(factory, "{0}", stringRenderer)
@@ -232,15 +239,16 @@ private object PlatformTypeDiagnostic {
 
 // These Java APIs are documented/guaranteed to return a non-null value even though the
 // platform stubs do not carry that information.
-private val ALWAYS_NON_NULL = setOf(
-    "java.lang.Class.forName",
-    "java.lang.Class.getDeclaredField",
-    "java.lang.Class.getDeclaredMethod",
-    "java.lang.Class.getMethod",
-    "java.util.Locale.forLanguageTag",
-    "android.content.Context.getSharedPreferences",
-    "java.nio.ByteBuffer.allocateDirect",
-    "java.nio.ByteBuffer.asFloatBuffer",
-    "java.nio.ByteBuffer.order",
-    "java.util.Locale.getDefault",
-)
+private val ALWAYS_NON_NULL =
+    setOf(
+        "java.lang.Class.forName",
+        "java.lang.Class.getDeclaredField",
+        "java.lang.Class.getDeclaredMethod",
+        "java.lang.Class.getMethod",
+        "java.util.Locale.forLanguageTag",
+        "android.content.Context.getSharedPreferences",
+        "java.nio.ByteBuffer.allocateDirect",
+        "java.nio.ByteBuffer.asFloatBuffer",
+        "java.nio.ByteBuffer.order",
+        "java.util.Locale.getDefault",
+    )

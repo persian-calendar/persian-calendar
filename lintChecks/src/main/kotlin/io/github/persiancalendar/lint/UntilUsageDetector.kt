@@ -14,48 +14,51 @@ import org.jetbrains.uast.UCallExpression
 
 /** Prefer Kotlin's `..<` range operator over the equivalent `until` infix function. */
 class UntilUsageDetector : Detector(), SourceCodeScanner {
+    override fun getApplicableUastTypes() =
+        listOf(
+            UBinaryExpression::class.java,
+            UCallExpression::class.java,
+        )
 
-    override fun getApplicableUastTypes() = listOf(
-        UBinaryExpression::class.java,
-        UCallExpression::class.java,
-    )
+    override fun createUastHandler(context: JavaContext) =
+        object : UElementHandler() {
+            override fun visitBinaryExpression(node: UBinaryExpression) {
+                if (context.isVendoredSource()) return
+                if (node.operatorIdentifier?.name != "until") return
+                context.report(
+                    issue = ISSUE,
+                    location = context.getLocation(node),
+                    message = "Use the `..<` range operator instead of `until`.",
+                )
+            }
 
-    override fun createUastHandler(context: JavaContext) = object : UElementHandler() {
-        override fun visitBinaryExpression(node: UBinaryExpression) {
-            if (context.isVendoredSource()) return
-            if (node.operatorIdentifier?.name != "until") return
-            context.report(
-                issue = ISSUE,
-                location = context.getLocation(node),
-                message = "Use the `..<` range operator instead of `until`.",
-            )
+            override fun visitCallExpression(node: UCallExpression) {
+                if (context.isVendoredSource()) return
+                if (node.methodName != "until") return
+                val containingClass = node.resolve()?.containingClass?.qualifiedName ?: return
+                if (!containingClass.startsWith("kotlin.ranges.")) return
+                context.report(
+                    issue = ISSUE,
+                    location = context.getLocation(node),
+                    message = "Use the `..<` range operator instead of `until`.",
+                )
+            }
         }
-
-        override fun visitCallExpression(node: UCallExpression) {
-            if (context.isVendoredSource()) return
-            if (node.methodName != "until") return
-            val containingClass = node.resolve()?.containingClass?.qualifiedName ?: return
-            if (!containingClass.startsWith("kotlin.ranges.")) return
-            context.report(
-                issue = ISSUE,
-                location = context.getLocation(node),
-                message = "Use the `..<` range operator instead of `until`.",
-            )
-        }
-    }
 
     companion object {
-        val ISSUE = Issue.create(
-            id = "UntilUsage",
-            briefDescription = "`until` range operator usage",
-            explanation = "Prefer `..<` over `until` for the same half-open range; it is clearer and idiomatic Kotlin.",
-            category = Category.CORRECTNESS,
-            priority = 6,
-            severity = Severity.WARNING,
-            implementation = Implementation(
-                UntilUsageDetector::class.java,
-                Scope.JAVA_FILE_SCOPE,
-            ),
-        )
+        val ISSUE =
+            Issue.create(
+                id = "UntilUsage",
+                briefDescription = "`until` range operator usage",
+                explanation = "Prefer `..<` over `until` for the same half-open range; it is clearer and idiomatic Kotlin.",
+                category = Category.CORRECTNESS,
+                priority = 6,
+                severity = Severity.WARNING,
+                implementation =
+                    Implementation(
+                        UntilUsageDetector::class.java,
+                        Scope.JAVA_FILE_SCOPE,
+                    ),
+            )
     }
 }

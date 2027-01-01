@@ -15,13 +15,14 @@ internal data class GitResult(val output: String, val exitCode: Int, val diagnos
 internal fun ExecOperations.gitResult(dir: File?, vararg args: String): GitResult {
     val out = ByteArrayOutputStream()
     val errors = ByteArrayOutputStream()
-    val result = this.exec {
-        if (dir != null) it.workingDir(dir)
-        it.commandLine(listOf("git") + args)
-        it.standardOutput = out
-        it.errorOutput = errors
-        it.isIgnoreExitValue = true
-    }
+    val result =
+        this.exec {
+            if (dir != null) it.workingDir(dir)
+            it.commandLine(listOf("git") + args)
+            it.standardOutput = out
+            it.errorOutput = errors
+            it.isIgnoreExitValue = true
+        }
     return GitResult(out.toString().trimEnd(), result.exitValue, errors.toString().trimEnd())
 }
 

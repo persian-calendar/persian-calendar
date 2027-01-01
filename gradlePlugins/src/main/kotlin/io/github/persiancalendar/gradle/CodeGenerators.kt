@@ -30,7 +30,6 @@ import java.io.File
 import javax.inject.Inject
 
 abstract class CodeGenerators : DefaultTask() {
-
     private val packageName = "com.byagowi.persiancalendar.generated"
 
     private val calendarRecordName = "CalendarRecord"
@@ -103,7 +102,8 @@ abstract class CodeGenerators : DefaultTask() {
             add(projectDir.resolve("shaders/sandbox.frag") to "sandboxFragmentShader")
         }.forEach { (textFile, fieldName) ->
             builder.addProperty(
-                PropertySpec.builder(fieldName, String::class, KModifier.CONST)
+                PropertySpec
+                    .builder(fieldName, String::class, KModifier.CONST)
                     .initializer(buildCodeBlock { addStatement("%S", textFile.readText()) })
                     .build(),
             )
@@ -114,7 +114,8 @@ abstract class CodeGenerators : DefaultTask() {
             "tectonicplates" to "data/tectonicplates.txt",
         ).forEach { (fieldName, path) ->
             builder.addProperty(
-                PropertySpec.builder(fieldName, String::class)
+                PropertySpec
+                    .builder(fieldName, String::class)
                     .initializer(
                         buildCodeBlock {
                             addStatement(
@@ -122,8 +123,7 @@ abstract class CodeGenerators : DefaultTask() {
                                 projectDir.resolve(path).readText(),
                             )
                         },
-                    )
-                    .build(),
+                    ).build(),
             )
         }
         builder.build().writeTo(generatedAppSrcDir)
@@ -146,79 +146,83 @@ abstract class CodeGenerators : DefaultTask() {
         @OptIn(ExperimentalSerializationApi::class)
         val events = Json.decodeFromStream<EventStore>(eventsJson.inputStream())
         builder.addType(
-            TypeSpec.enumBuilder(eventSourceName)
+            TypeSpec
+                .enumBuilder(eventSourceName)
                 .primaryConstructor(
-                    FunSpec.constructorBuilder()
+                    FunSpec
+                        .constructorBuilder()
                         .addParameter("link", String::class)
                         .build(),
-                )
-                .addProperty(
-                    PropertySpec.builder("link", String::class)
+                ).addProperty(
+                    PropertySpec
+                        .builder("link", String::class)
                         .initializer("link")
                         .build(),
-                )
-                .also {
+                ).also {
                     events.source.forEach { (name, source) ->
                         it.addEnumConstant(
                             name,
-                            TypeSpec.anonymousClassBuilder()
+                            TypeSpec
+                                .anonymousClassBuilder()
                                 .addSuperclassConstructorParameter("%S", source)
                                 .build(),
                         )
                     }
-                }
-                .build(),
+                }.build(),
         )
-        val calendarRecordFields = listOf(
-            "title" to typeNameOf<String>(),
-            "source" to eventSource,
-            "isHoliday" to typeNameOf<Boolean>(),
-            "month" to typeNameOf<Int>(),
-            "day" to typeNameOf<Int>(),
-            "metadata" to typeNameOf<Map<String, Any>>(),
-        )
+        val calendarRecordFields =
+            listOf(
+                "title" to typeNameOf<String>(),
+                "source" to eventSource,
+                "isHoliday" to typeNameOf<Boolean>(),
+                "month" to typeNameOf<Int>(),
+                "day" to typeNameOf<Int>(),
+                "metadata" to typeNameOf<Map<String, Any>>(),
+            )
         builder.addType(
-            TypeSpec.classBuilder(calendarRecordName)
+            TypeSpec
+                .classBuilder(calendarRecordName)
                 .primaryConstructor(
-                    FunSpec.constructorBuilder()
+                    FunSpec
+                        .constructorBuilder()
                         .also {
                             calendarRecordFields.forEach { (name, type) ->
                                 it.addParameter(name, type)
                             }
-                        }
-                        .build(),
-                )
-                .also {
+                        }.build(),
+                ).also {
                     calendarRecordFields.forEach { (name, type) ->
                         it.addProperty(
-                            PropertySpec.builder(name, type)
+                            PropertySpec
+                                .builder(name, type)
                                 .initializer(name)
                                 .build(),
                         )
                     }
-                }
-                .build(),
+                }.build(),
         )
         events.data.forEach {
             val calendars = listOf("Persian", "Hijri", "Gregorian", "Nepali")
             assert(it["calendar"]?.jsonPrimitive?.content in calendars)
         }
-        val simpleEvents = events.data.filter {
-            it["rule"]?.jsonPrimitive?.content == "simple"
-        }.map { element ->
-            listOf("holiday", "month", "day", "type", "title", "calendar").forEach {
-                assert(it in element.keys)
-            }
-            Event(
-                holiday = element["holiday"]?.jsonPrimitive?.boolean ?: false,
-                month = element["month"]?.jsonPrimitive?.int ?: 0,
-                day = element["day"]?.jsonPrimitive?.int ?: 0,
-                type = element["type"]?.jsonPrimitive?.content.orEmpty(),
-                title = element["title"]?.jsonPrimitive?.content.orEmpty(),
-                calendar = element["calendar"]?.jsonPrimitive?.content.orEmpty(),
-                metadata = element["metadata"]?.jsonObject?.toMap() ?: emptyMap(),
-            )
-        }
+        val simpleEvents =
+            events.data
+                .filter {
+                    it["rule"]?.jsonPrimitive?.content == "simple"
+                }.map { element ->
+                    listOf("holiday", "month", "day", "type", "title", "calendar").forEach {
+                        assert(it in element.keys)
+                    }
+                    Event(
+                        holiday = element["holiday"]?.jsonPrimitive?.boolean ?: false,
+                        month = element["month"]?.jsonPrimitive?.int ?: 0,
+                        day = element["day"]?.jsonPrimitive?.int ?: 0,
+                        type = element["type"]?.jsonPrimitive?.content.orEmpty(),
+                        title = element["title"]?.jsonPrimitive?.content.orEmpty(),
+                        calendar = element["calendar"]?.jsonPrimitive?.content.orEmpty(),
+                        metadata = element["metadata"]?.jsonObject?.toMap() ?: emptyMap(),
+                    )
+                }
         listOf(
             simpleEvents.filter { it.calendar == "Persian" } to "persianEvents",
             simpleEvents.filter { it.calendar == "Hijri" } to "islamicEvents",
@@ -241,7 +245,9 @@ abstract class CodeGenerators : DefaultTask() {
                                         add("month = %L, ", it.month)
                                         addStatement("day = %L, ", it.day)
                                         add("metadata = ")
-                                        if (it.metadata.isEmpty()) add("emptyMap()") else {
+                                        if (it.metadata.isEmpty()) {
+                                            add("emptyMap()")
+                                        } else {
                                             withIndent {
                                                 addStatement("mapOf(")
                                                 it.metadata.forEach { (k, v) ->
@@ -257,8 +263,7 @@ abstract class CodeGenerators : DefaultTask() {
                             }
                             add(")")
                         },
-                    )
-                    .build(),
+                    ).build(),
             )
         }
         builder.addProperty(
@@ -267,23 +272,23 @@ abstract class CodeGenerators : DefaultTask() {
                 .initializer(
                     buildCodeBlock {
                         addStatement("listOf(")
-                        events.data.filter {
-                            val rule = it["rule"]?.jsonPrimitive?.content
-                            assert(rule != null)
-                            rule != "simple"
-                        }.forEach {
-                            withIndent {
-                                addStatement("mapOf(")
-                                it.forEach { (k, v) ->
-                                    withIndent { addStatement("%S to %L,", k, v) }
+                        events.data
+                            .filter {
+                                val rule = it["rule"]?.jsonPrimitive?.content
+                                assert(rule != null)
+                                rule != "simple"
+                            }.forEach {
+                                withIndent {
+                                    addStatement("mapOf(")
+                                    it.forEach { (k, v) ->
+                                        withIndent { addStatement("%S to %L,", k, v) }
+                                    }
+                                    addStatement("),")
                                 }
-                                addStatement("),")
                             }
-                        }
                         add(")")
                     },
-                )
-                .build(),
+                ).build(),
         )
     }
 
@@ -308,50 +313,50 @@ abstract class CodeGenerators : DefaultTask() {
             PropertySpec
                 .builder(
                     "citiesStore",
-                    Map::class.asClassName()
+                    Map::class
+                        .asClassName()
                         .parameterizedBy(String::class.asClassName(), cityItemType),
-                )
-                .initializer(
+                ).initializer(
                     buildCodeBlock {
                         addStatement("mapOf(")
-                        Json.decodeFromStream<Map<String, Country>>(
-                            citiesJson.inputStream(),
-                        ).forEach { countryEntry ->
-                            val countryCode = countryEntry.key
-                            val country = countryEntry.value
-                            country.cities.forEach { cityEntry ->
-                                val key = cityEntry.key
-                                val city = cityEntry.value
-                                val latitude = city.latitude
-                                val longitude = city.longitude
-                                // Elevation really degrades quality of calculations
-                                val elevation = .0
-                                withIndent {
-                                    addStatement("%S to %L(", key, cityItemName)
+                        Json
+                            .decodeFromStream<Map<String, Country>>(
+                                citiesJson.inputStream(),
+                            ).forEach { countryEntry ->
+                                val countryCode = countryEntry.key
+                                val country = countryEntry.value
+                                country.cities.forEach { cityEntry ->
+                                    val key = cityEntry.key
+                                    val city = cityEntry.value
+                                    val latitude = city.latitude
+                                    val longitude = city.longitude
+                                    // Elevation really degrades quality of calculations
+                                    val elevation = .0
                                     withIndent {
-                                        addStatement("key = %S,", key)
-                                        add("en = %S, ", city.en)
-                                        add("fa = %S, ", city.fa)
-                                        add("ckb = %S, ", city.ckb)
-                                        addStatement("ar = %S,", city.ar)
-                                        addStatement("countryCode = %S,", countryCode)
-                                        add("countryEn = %S, ", country.en)
-                                        add("countryFa = %S, ", country.fa)
-                                        add("countryCkb = %S, ", country.ckb)
-                                        addStatement("countryAr = %S,", country.ar)
-                                        addStatement(
-                                            "coordinates = %L(%L, %L, %L)",
-                                            coordinatesName, latitude, longitude, elevation,
-                                        )
+                                        addStatement("%S to %L(", key, cityItemName)
+                                        withIndent {
+                                            addStatement("key = %S,", key)
+                                            add("en = %S, ", city.en)
+                                            add("fa = %S, ", city.fa)
+                                            add("ckb = %S, ", city.ckb)
+                                            addStatement("ar = %S,", city.ar)
+                                            addStatement("countryCode = %S,", countryCode)
+                                            add("countryEn = %S, ", country.en)
+                                            add("countryFa = %S, ", country.fa)
+                                            add("countryCkb = %S, ", country.ckb)
+                                            addStatement("countryAr = %S,", country.ar)
+                                            addStatement(
+                                                "coordinates = %L(%L, %L, %L)",
+                                                coordinatesName, latitude, longitude, elevation,
+                                            )
+                                        }
+                                        addStatement("),")
                                     }
-                                    addStatement("),")
                                 }
                             }
-                        }
                         add(")")
                     },
-                )
-                .build(),
+                ).build(),
         )
     }
 
@@ -364,39 +369,42 @@ abstract class CodeGenerators : DefaultTask() {
     private fun generateDistrictsCode(districtsJson: File, builder: FileSpec.Builder) {
         @OptIn(ExperimentalSerializationApi::class)
         builder.addProperty(
-            PropertySpec.builder("districtsStore", typeNameOf<Map<String, List<String>>>())
+            PropertySpec
+                .builder("districtsStore", typeNameOf<Map<String, List<String>>>())
                 .initializer(
                     buildCodeBlock {
                         addStatement("mapOf(")
-                        Json.decodeFromStream<Map<String, Map<String, Map<String, Coordinates>>>>(
-                            districtsJson.inputStream(),
-                        ).forEach { province ->
-                            val provinceName = province.key
-                            withIndent {
-                                addStatement("%S to listOf(", provinceName)
-                                province.value.forEach { county ->
-                                    val key = county.key
-                                    withIndent {
-                                        addStatement(
-                                            "%S,",
-                                            "$key;" + county.value.map { district ->
-                                                val coordinates = district.value
-                                                val latitude = coordinates.latitude
-                                                val longitude = coordinates.longitude
-                                                // Remove what is in the parenthesis
-                                                val name = district.key.split("(")[0]
-                                                "$name:$latitude:$longitude"
-                                            }.joinToString(";"),
-                                        )
+                        Json
+                            .decodeFromStream<Map<String, Map<String, Map<String, Coordinates>>>>(
+                                districtsJson.inputStream(),
+                            ).forEach { province ->
+                                val provinceName = province.key
+                                withIndent {
+                                    addStatement("%S to listOf(", provinceName)
+                                    province.value.forEach { county ->
+                                        val key = county.key
+                                        withIndent {
+                                            addStatement(
+                                                "%S,",
+                                                "$key;" +
+                                                    county.value
+                                                        .map { district ->
+                                                            val coordinates = district.value
+                                                            val latitude = coordinates.latitude
+                                                            val longitude = coordinates.longitude
+                                                            // Remove what is in the parenthesis
+                                                            val name = district.key.split("(")[0]
+                                                            "$name:$latitude:$longitude"
+                                                        }.joinToString(";"),
+                                            )
+                                        }
                                     }
+                                    addStatement("),")
                                 }
-                                addStatement("),")
                             }
-                        }
                         add(")")
                     },
-                )
-                .build(),
+                ).build(),
         )
     }
 }
