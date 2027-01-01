@@ -598,6 +598,24 @@ fun updateStoredPreference(context: Context) {
     isCenterAlignWidgets_.value =
         preferences.getBoolean(PREF_CENTER_ALIGN_WIDGETS, DEFAULT_CENTER_ALIGN_WIDGETS)
 
+    val storedCity =
+        preferences
+            .getString(PREF_SELECTED_LOCATION, null)
+            ?.takeIf { it.isNotEmpty() && it != DEFAULT_CITY }
+            ?.let { citiesStore[it] }
+    coordinates_.value = storedCity?.coordinates ?: run {
+        listOf(PREF_LATITUDE, PREF_LONGITUDE, PREF_ALTITUDE)
+            .map {
+                preferences.getString(it, null)?.toDoubleOrNull() ?: .0
+            }.takeIf { coords -> coords.any { it != .0 } } // if all were zero preference isn't set yet
+            ?.let { [lat, lng, alt] -> Coordinates(lat, lng, alt) }
+    }
+    cityName_.value = storedCity?.let(language::getCityName) ?: preferences
+        .getString(
+            PREF_GEOCODED_CITYNAME,
+            null,
+        )?.takeIf { it.isNotEmpty() }
+
     // We were using "Jafari" method but later found out Tehran is nearer to time.ir and others
     // so switched to "Tehran" method as default calculation algorithm
     calculationMethod_.value =
@@ -636,24 +654,6 @@ fun updateStoredPreference(context: Context) {
     preferredSwipeDownAction_.value = SwipeDownAction.entries.firstOrNull {
         it.name == preferences.getString(PREF_SWIPE_DOWN_ACTION, null)
     } ?: SwipeDownAction.entries[0]
-
-    val storedCity =
-        preferences
-            .getString(PREF_SELECTED_LOCATION, null)
-            ?.takeIf { it.isNotEmpty() && it != DEFAULT_CITY }
-            ?.let { citiesStore[it] }
-    coordinates_.value = storedCity?.coordinates ?: run {
-        listOf(PREF_LATITUDE, PREF_LONGITUDE, PREF_ALTITUDE)
-            .map {
-                preferences.getString(it, null)?.toDoubleOrNull() ?: .0
-            }.takeIf { coords -> coords.any { it != .0 } } // if all were zero preference isn't set yet
-            ?.let { [lat, lng, alt] -> Coordinates(lat, lng, alt) }
-    }
-    cityName_.value = storedCity?.let(language::getCityName) ?: preferences
-        .getString(
-            PREF_GEOCODED_CITYNAME,
-            null,
-        )?.takeIf { it.isNotEmpty() }
 
     widgetTransparency_.floatValue =
         preferences.getFloat(PREF_WIDGET_TRANSPARENCY, DEFAULT_WIDGET_TRANSPARENCY)

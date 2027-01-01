@@ -8,14 +8,18 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SdkSuppress
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
+import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
+import com.byagowi.persiancalendar.PREF_LATITUDE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.global.highLatitudesMethod
 import com.byagowi.persiancalendar.global.isDynamicIconEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
+import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -38,6 +42,19 @@ class PreferenceLoadingTest {
 
     @After
     fun restore() = updateStoredPreference(app)
+
+    @Test
+    fun highLatitudeMethodUsesTheNewLocationImmediately() {
+        context.preferences.edit {
+            putString(PREF_HIGH_LATITUDES_METHOD, HighLatitudesMethod.AngleBased.name)
+            putString(PREF_LATITUDE, "60")
+        }
+        updateStoredPreference(context)
+        assertEquals(HighLatitudesMethod.AngleBased, highLatitudesMethod)
+        context.preferences.edit { putString(PREF_LATITUDE, "35") }
+        updateStoredPreference(context)
+        assertEquals(HighLatitudesMethod.NightMiddle, highLatitudesMethod)
+    }
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.O)
