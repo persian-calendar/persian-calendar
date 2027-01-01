@@ -126,6 +126,7 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.eventsRepository
@@ -674,6 +675,8 @@ fun SharedTransitionScope.CalendarScreen(
                         fabPlaceholderHeight = fabPlaceholderHeight,
                         deviceCalendarEventsCache = deviceCalendarEventsCache,
                         navigateToHolidaysSettings = navigateToHolidaysSettings,
+                        numeral = numeral,
+                        workTitle = shiftWorkSettings::workTitle,
                         onSwipe = ::swipe,
                         modifier = detailsModifier,
                         isButtonsMode = isButtonsMode,
@@ -807,6 +810,8 @@ private fun Details(
     isTablet: Boolean,
     tabs: Map<DetailsTab, @Composable (List<CalendarEvent<*>>, Boolean) -> Unit>,
     navigateToHolidaysSettings: (item: String?) -> Unit,
+    numeral: Numeral,
+    workTitle: (Jdn) -> String?,
     onSwipe: (Boolean) -> Unit,
     selectedTab: DetailsTab?,
     onSelectedTabChange: (DetailsTab?) -> Unit,
@@ -850,7 +855,7 @@ private fun Details(
         val tabList = tabs.keys.toList()
         if (!isButtonsMode) CalendarAgenda(
             tabList, selectedTab, onSelectedTabChange, selectedDay, today, numeral,
-            shiftWorkSettings::workTitle, fabPlaceholderHeight ?: 0.dp,
+            workTitle, fabPlaceholderHeight ?: 0.dp,
             onSwipe = onSwipe,
         ) { tab ->
             tabs[tab]?.invoke(readEventsWithEquinox(selectedDay, dayDeviceEvents), isDayEventsLoading)
@@ -880,12 +885,12 @@ private fun Details(
             scrollableModifier = Modifier.calendarEdgeSwipe(scrollState, onSwipe),
             numeral = numeral,
         ) { appointments, headerScrollState, onHasContentChange ->
-            val shiftWorkTitle = shiftWorkSettings.workTitle(selectedDay)
+            val shiftWorkTitle = workTitle(selectedDay)
             onHasContentChange(tabs.isNotEmpty() || !shiftWorkTitle.isNullOrEmpty())
 
             CalendarAgenda(
                 tabList, selectedTab, onSelectedTabChange, selectedDay, today, numeral,
-                shiftWorkSettings::workTitle, fabPlaceholderHeight ?: 0.dp, headerScrollState,
+                workTitle, fabPlaceholderHeight ?: 0.dp, headerScrollState,
                 onSwipe = onSwipe,
             ) { tab -> tabs[tab]?.invoke(appointments, isDayEventsLoading) }
         }
