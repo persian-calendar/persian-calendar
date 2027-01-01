@@ -66,6 +66,7 @@ import com.byagowi.persiancalendar.NON_HOLIDAYS_EVENTS_KEY
 import com.byagowi.persiancalendar.OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.OWGHAT_KEY
 import com.byagowi.persiancalendar.OWGHAT_LOCATION_KEY
+import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
 import com.byagowi.persiancalendar.PREF_SELECTED_DATE_AGE_WIDGET
 import com.byagowi.persiancalendar.PREF_SELECTED_DATE_AGE_WIDGET_START
 import com.byagowi.persiancalendar.PREF_SELECTED_WIDGET_BACKGROUND_COLOR
@@ -110,8 +111,6 @@ import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
 import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isBoldFont
 import com.byagowi.persiancalendar.global.isCenterAlignWidgets
-import com.byagowi.persiancalendar.global.isDynamicIconEnabled
-import com.byagowi.persiancalendar.global.isDynamicIconEverEnabled
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.isHighTextContrastEnabled
 import com.byagowi.persiancalendar.global.isLargeDayNumberOnNotification
@@ -410,11 +409,16 @@ fun supportsDynamicIcon(calendar: Calendar, language: Language): Boolean {
     return calendar == Calendar.SHAMSI
 }
 
+// An unset preference leaves launcher aliases untouched. Explicitly disabling restores the main activity.
+internal fun SharedPreferences.dynamicIconEnabled(calendar: Calendar, language: Language): Boolean? {
+    if (PREF_DYNAMIC_ICON_ENABLED !in this) return null
+    return getBoolean(PREF_DYNAMIC_ICON_ENABLED, false) && supportsDynamicIcon(calendar, language)
+}
+
 private const val dynamicIconActivityNamePrefix = "com.byagowi.persiancalendar.Day"
 
 private fun updateLauncherIcon(date: AbstractDate, context: Context) {
-    if (!isDynamicIconEverEnabled) return
-    val isDynamicIconEnabled = isDynamicIconEnabled && supportsDynamicIcon(date.calendar, language)
+    val isDynamicIconEnabled = context.preferences.dynamicIconEnabled(date.calendar, language) ?: return
     val dayOfMonth = date.dayOfMonth
     val actions =
         buildList {
@@ -2227,7 +2231,7 @@ fun Context.launchAppPendingIntent(
     isMutable: Boolean = false,
 ): PendingIntent? {
     val activityIntent =
-        if (isDynamicIconEnabled) {
+        if (preferences.dynamicIconEnabled(mainCalendar, language) == true) {
             val [_, _, dayOfMonth] = Jdn.today() on mainCalendar
             Intent.makeMainActivity(
                 ComponentName(this, "$dynamicIconActivityNamePrefix$dayOfMonth"),

@@ -57,13 +57,13 @@ import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.LOG_TAG
+import com.byagowi.persiancalendar.DEFAULT_DYNAMIC_ICON_ENABLED
 import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
 import com.byagowi.persiancalendar.PREF_THEME_CYBERPUNK
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.customImageName
 import com.byagowi.persiancalendar.global.isCyberpunk
-import com.byagowi.persiancalendar.global.isDynamicIconEnabled
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
@@ -113,6 +113,7 @@ import com.byagowi.persiancalendar.ui.utils.rememberSeparatingFold
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.logException
+import com.byagowi.persiancalendar.ui.preferencesUpdateToken
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.showUnsupportedActionToast
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
@@ -280,7 +281,9 @@ private fun MenuItems(
     if (supportsDynamicIcon(mainCalendar, language))
         AppDropdownMenuCheckableItem(
             text = { Text(stringResource(Res.string.dynamic_icon)) },
-            isChecked = isDynamicIconEnabled,
+            isChecked = preferencesUpdateToken.let {
+                context.preferences.getBoolean(PREF_DYNAMIC_ICON_ENABLED, DEFAULT_DYNAMIC_ICON_ENABLED)
+            },
         ) {
             context.preferences.edit { putBoolean(PREF_DYNAMIC_ICON_ENABLED, it) }
             closeMenu()

@@ -18,9 +18,10 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.global.highLatitudesMethod
-import com.byagowi.persiancalendar.global.isDynamicIconEnabled
+import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.updateStoredPreference
+import com.byagowi.persiancalendar.utils.dynamicIconEnabled
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readWeekPreferences
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
@@ -81,11 +82,14 @@ class PreferenceLoadingTest {
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.O)
     fun iconEligibilityUsesTheNewCalendarImmediately() {
+        assertEquals(null, context.preferences.dynamicIconEnabled(Calendar.SHAMSI, language))
+        context.preferences.edit { putBoolean(PREF_DYNAMIC_ICON_ENABLED, false) }
+        assertEquals(false, context.preferences.dynamicIconEnabled(Calendar.SHAMSI, language))
         context.preferences.edit { putBoolean(PREF_DYNAMIC_ICON_ENABLED, true) }
         for (calendar in listOf(Calendar.NEPALI, Calendar.SHAMSI)) {
             context.preferences.edit { putString(PREF_MAIN_CALENDAR_KEY, calendar.name) }
             updateStoredPreference(context)
-            assertEquals(calendar == Calendar.SHAMSI, isDynamicIconEnabled)
+            assertEquals(calendar == Calendar.SHAMSI, context.preferences.dynamicIconEnabled(mainCalendar, language))
         }
         assertEquals(false, supportsDynamicIcon(Calendar.GREGORIAN, Language.EN_US))
     }
