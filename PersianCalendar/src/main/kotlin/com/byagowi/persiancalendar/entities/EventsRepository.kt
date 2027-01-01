@@ -61,13 +61,6 @@ class EventsRepository(
         }
     }
 
-    // Don't mark holidays as holiday if holiday isn't enabled explicitly
-    internal fun determineIsHoliday(source: EventSource?, holiday: Boolean) = when (source) {
-        EventSource.Iran if !iranHolidays -> false
-        EventSource.Afghanistan if !afghanistanHolidays -> false
-        else -> holiday
-    }
-
     init {
         // It is vital to configure calendar before loading of the events
         IslamicDate.useUmmAlQura =
@@ -154,7 +147,7 @@ class EventsRepository(
         calendar: Calendar, resources: Resources?,
     ): List<T> = calendar.eventRecords.mapNotNull { record ->
         if (skipEvent(record, calendar)) return@mapNotNull null
-        val isHoliday = determineIsHoliday(record.source, record.isHoliday)
+        val isHoliday = record.isHolidayFor(iranHolidays, afghanistanHolidays)
         val originalTitle = record.title
         val title = when {
             !record.isHoliday -> originalTitle

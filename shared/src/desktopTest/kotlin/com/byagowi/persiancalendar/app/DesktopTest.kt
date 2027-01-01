@@ -7,6 +7,9 @@ import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
+import com.byagowi.persiancalendar.entities.isHolidayFor
+import com.byagowi.persiancalendar.generated.CalendarRecord
+import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.ui.astronomy.zodiacAngleDelta
 import com.byagowi.persiancalendar.ui.calendar.daylightProgress
@@ -31,6 +34,19 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun holidaySelectionsAreIndependent() {
+        fun holiday(source: EventSource, isHoliday: Boolean = true) =
+            CalendarRecord("", source, isHoliday, 1, 1, emptyMap())
+
+        assertTrue(holiday(EventSource.Iran).isHolidayFor(true, false))
+        assertFalse(holiday(EventSource.Afghanistan).isHolidayFor(true, false))
+        assertFalse(holiday(EventSource.Iran).isHolidayFor(false, true))
+        assertTrue(holiday(EventSource.Afghanistan).isHolidayFor(false, true))
+        assertTrue(holiday(EventSource.Nepal).isHolidayFor(false, false))
+        assertFalse(holiday(EventSource.Iran, false).isHolidayFor(true, true))
+    }
+
     @Test
     fun monthlyReportUsesTheSameDateForTheLabelAndCalculation() {
         val state = CalendarState()

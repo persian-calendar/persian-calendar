@@ -10,6 +10,7 @@ import com.byagowi.persiancalendar.entities.eventDayKey
 import com.byagowi.persiancalendar.entities.eventsByDay
 import com.byagowi.persiancalendar.entities.forEachRecurringEvent
 import com.byagowi.persiancalendar.entities.indexByDay
+import com.byagowi.persiancalendar.entities.isHolidayFor
 import com.byagowi.persiancalendar.entities.occursInPersianYear
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
@@ -198,11 +199,10 @@ internal fun CalendarRecord.forGroups(
         EventSource.Nepal -> false
     }
     if (!enabled) return null
-    val holiday = isHoliday && when (source) {
-        EventSource.Iran -> EventGroup.Holidays in groups
-        EventSource.Afghanistan -> EventGroup.AfghanHolidays in groups
-        else -> true
-    }
+    val holiday = isHolidayFor(
+        iranHolidays = EventGroup.Holidays in groups,
+        afghanistanHolidays = EventGroup.AfghanHolidays in groups,
+    )
     if (!always && !holiday && calendar == Calendar.ISLAMIC && source == EventSource.Iran && !inIran) return null
     // The title describes the official holiday even when its highlighting is disabled.
     if (!isHoliday && !recurring) return this

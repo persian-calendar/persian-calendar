@@ -1,11 +1,19 @@
 package com.byagowi.persiancalendar.entities
 
 import com.byagowi.persiancalendar.generated.CalendarRecord
+import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.generated.gregorianEvents
 import com.byagowi.persiancalendar.generated.islamicEvents
 import com.byagowi.persiancalendar.generated.nepaliEvents
 import com.byagowi.persiancalendar.generated.persianEvents
 import io.github.persiancalendar.calendar.AbstractDate
+
+fun CalendarRecord.isHolidayFor(iranHolidays: Boolean, afghanistanHolidays: Boolean) =
+    isHoliday && when (source) {
+        EventSource.Iran -> iranHolidays
+        EventSource.Afghanistan -> afghanistanHolidays
+        else -> true
+    }
 
 val Calendar.eventRecords: List<CalendarRecord>
     get() = when (this) {

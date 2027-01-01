@@ -46,7 +46,7 @@ class IrregularCalendarEventsStore(private val eventsRepository: EventsRepositor
         type.forEachRecurringEvent(year, ::enabled) { record, date ->
             val title = "${record.title} (${numeral.format(year)})"
             val source = record.source
-            val isHoliday = eventsRepository.determineIsHoliday(source, record.isHoliday)
+            val isHoliday = record.isHolidayFor(eventsRepository.iranHolidays, eventsRepository.afghanistanHolidays)
             val metadata = record.metadata + (EventsRepository.ORIGINAL_TITLE to record.title)
             when (date) {
                 is PersianDate -> {
