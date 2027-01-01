@@ -25,7 +25,6 @@ import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
-import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
@@ -66,9 +65,6 @@ fun Context.getA11yDaySummary(
     withWeekOfYear: Boolean = isShowWeekOfYearEnabled,
 ): String =
     buildString {
-        // It has some expensive calculations, lets not do that when not needed
-        if (!isTalkBackEnabled) return@buildString
-
         if (isToday) appendLine(resources.getString(R.string.today))
 
         val mainDate = jdn on mainCalendar

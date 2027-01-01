@@ -26,7 +26,6 @@ import com.byagowi.persiancalendar.entities.DeviceEventInterval
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.customFontName
-import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.mainCalendarNumeral
@@ -42,6 +41,7 @@ import com.byagowi.persiancalendar.ui.common.DatePickerDialog
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
+import com.byagowi.persiancalendar.ui.touchExplorationEnabled
 import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.utils.calendar
 import com.byagowi.persiancalendar.utils.deviceCalendarQuerySettings
@@ -68,6 +68,7 @@ fun SharedTransitionScope.ScheduleScreen(
     today: Jdn,
     modifier: Modifier = Modifier,
 ) {
+    val isTalkBackEnabled = touchExplorationEnabled()
     val coroutineScope = rememberCoroutineScope()
     var printJob by remember { mutableStateOf<Job?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle

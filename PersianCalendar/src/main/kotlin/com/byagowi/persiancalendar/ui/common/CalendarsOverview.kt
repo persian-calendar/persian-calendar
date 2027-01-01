@@ -40,7 +40,6 @@ import com.byagowi.persiancalendar.entities.toAstronomyTime
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
-import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.showMoonInScorpio
@@ -59,6 +58,7 @@ import com.byagowi.persiancalendar.ui.astronomy.LunarAge
 import com.byagowi.persiancalendar.ui.astronomy.Tithi
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.calendar.TabEditButton
+import com.byagowi.persiancalendar.ui.touchExplorationEnabled
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import com.byagowi.persiancalendar.utils.MoonInScorpioState
 import com.byagowi.persiancalendar.utils.calculateDaysDifference
@@ -90,6 +90,7 @@ fun SharedTransitionScope.CalendarsOverview(
     navigateToAstronomy: (Jdn) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isTalkBackEnabled = touchExplorationEnabled()
     val context = LocalContext.current
     val isToday = today == jdn
     val clipboard = LocalClipboard.current

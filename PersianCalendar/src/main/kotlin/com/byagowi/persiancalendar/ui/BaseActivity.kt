@@ -9,6 +9,8 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.CallSuper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import androidx.lifecycle.Lifecycle
@@ -33,7 +35,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.configureCalendarsAndLoadEvents
 import com.byagowi.persiancalendar.global.loadLanguageResources
-import com.byagowi.persiancalendar.global.updateAccessibilityFlows
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.applyLanguageToConfiguration
@@ -45,10 +46,21 @@ import com.byagowi.persiancalendar.utils.updateAfterWidgetScaleChange
 
 abstract class BaseActivity : ComponentActivity(),
     SharedPreferences.OnSharedPreferenceChangeListener {
+    internal var touchExploration by mutableStateOf(false)
+        private set
+    internal var highTextContrast by mutableStateOf(false)
+        private set
+
+    private fun refreshAccessibility() {
+        touchExploration = touchExplorationEnabled
+        highTextContrast = highTextContrastEnabled
+    }
+
     @CallSuper
     override fun onCreate(savedInstanceState: Bundle?) {
         applyAppLanguage(this)
         super.onCreate(savedInstanceState)
+        refreshAccessibility()
         preferences.registerOnSharedPreferenceChangeListener(this)
     }
 
@@ -117,6 +129,7 @@ abstract class BaseActivity : ComponentActivity(),
     @CallSuper
     override fun onResume() {
         super.onResume()
+        refreshAccessibility()
         applyAppLanguage(this)
         val accessibilityService = getSystemService<AccessibilityManager>()
         accessibilityService?.addTouchExplorationStateChangeListener(
@@ -127,14 +140,14 @@ abstract class BaseActivity : ComponentActivity(),
             runCatching {
                 val listener =
                     AccessibilityManager.HighContrastTextStateChangeListener {
-                        accessibilityService.updateAccessibilityFlows()
+                        refreshAccessibility()
                     }
                 accessibilityService.addHighContrastTextStateChangeListener(mainExecutor, listener)
                 removeHighContrastListener = {
                     accessibilityService.removeHighContrastTextStateChangeListener(listener)
                 }
             }.onFailure(logException).getOrElse {
-                accessibilityService.updateAccessibilityFlows()
+                refreshAccessibility()
             }
         }
     }
@@ -152,7 +165,7 @@ abstract class BaseActivity : ComponentActivity(),
 
     private val touchExplorationStateChangeListener =
         AccessibilityManager.TouchExplorationStateChangeListener {
-            getSystemService<AccessibilityManager>()?.updateAccessibilityFlows()
+            refreshAccessibility()
             update(this, true)
         }
     private var removeHighContrastListener: (() -> Unit)? = null

@@ -2,7 +2,6 @@ package com.byagowi.persiancalendar.global
 
 import android.content.Context
 import android.os.Build
-import android.view.accessibility.AccessibilityManager
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.MutableState
@@ -10,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
-import androidx.core.content.getSystemService
 import com.byagowi.persiancalendar.DEFAULT_AM
 import com.byagowi.persiancalendar.DEFAULT_ASTRONOMICAL_FEATURES
 import com.byagowi.persiancalendar.DEFAULT_ATHAN_VIBRATION
@@ -290,12 +288,6 @@ val isAstronomicalExtraFeaturesEnabled by isAstronomicalExtraFeaturesEnabled_
 
 private val showMoonInScorpio_ = mutableStateOf(DEFAULT_SHOW_MOON_IN_SCORPIO)
 val showMoonInScorpio by showMoonInScorpio_
-
-private val isTalkBackEnabled_ = mutableStateOf(false)
-val isTalkBackEnabled by isTalkBackEnabled_
-
-private val isHighTextContrastEnabled_ = mutableStateOf(false)
-val isHighTextContrastEnabled by isHighTextContrastEnabled_
 
 private val shiftWorkTitles_ = mutableStateOf(emptyMap<String, String>())
 val shiftWorkTitles by shiftWorkTitles_
@@ -628,24 +620,6 @@ fun updateStoredPreference(context: Context) {
     if (language.language != context.getString(R.string.code)) applyAppLanguage(context)
 
     shiftWorkSettings_.value = ShiftWorkSettings(preferences)
-
-    context.getSystemService<AccessibilityManager>()?.updateAccessibilityFlows()
-}
-
-fun AccessibilityManager.updateAccessibilityFlows() {
-    isTalkBackEnabled_.value = isEnabled && isTouchExplorationEnabled
-
-    // https://stackoverflow.com/a/61599809
-    isHighTextContrastEnabled_.value = runCatching {
-        if (Build.VERSION.SDK_INT >= 36) {
-            isHighContrastTextEnabled
-        } else {
-            this@updateAccessibilityFlows
-                .javaClass
-                .getMethod("isHighTextContrastEnabled")
-                .invoke(this) as? Boolean
-        }
-    }.onFailure(logException).getOrNull() == true
 }
 
 @VisibleForTesting

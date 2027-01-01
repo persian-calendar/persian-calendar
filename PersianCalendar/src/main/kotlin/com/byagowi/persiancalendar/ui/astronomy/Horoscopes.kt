@@ -8,13 +8,13 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.coordinates
-import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.kabulCoordinates
 import com.byagowi.persiancalendar.tehranCoordinates
+import com.byagowi.persiancalendar.ui.touchExplorationEnabled
 import com.byagowi.persiancalendar.utils.dateStringOfOtherCalendars
 import com.byagowi.persiancalendar.utils.formatDateAndTime
 import com.byagowi.persiancalendar.utils.toCivilDate
@@ -50,6 +50,7 @@ fun YearHoroscopeDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val isTalkBackEnabled = touchExplorationEnabled()
     val isUserLocatedInIranOrAfghanistan =
         when (TimeZone.getDefault()?.id) {
             IRAN_TIMEZONE_ID, AFGHANISTAN_TIMEZONE_ID -> true

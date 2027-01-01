@@ -12,6 +12,7 @@ import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.core.content.edit
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SdkSuppress
@@ -157,6 +158,18 @@ class WidgetPreviewTest {
         }
         updateStoredPreference(context)
         outcome.getOrThrow()
+    }
+
+    @Test
+    fun accessibilityFollowsActivityResume() {
+        launch(WidgetWeekViewConfigurationActivity::class.java).use { scenario ->
+            scenario.moveToState(Lifecycle.State.CREATED)
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            scenario.onActivity {
+                assertEquals(it.touchExplorationEnabled, it.touchExploration)
+                assertEquals(it.highTextContrastEnabled, it.highTextContrast)
+            }
+        }
     }
 
     private fun launch(type: Class<out BaseWidgetConfigurationActivity>) =

@@ -65,7 +65,6 @@ import com.byagowi.persiancalendar.global.customImageName
 import com.byagowi.persiancalendar.global.isBoldFont
 import com.byagowi.persiancalendar.global.isCyberpunk
 import com.byagowi.persiancalendar.global.isGradient
-import com.byagowi.persiancalendar.global.isHighTextContrastEnabled
 import com.byagowi.persiancalendar.global.isRedHolidays
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.systemDarkTheme
@@ -78,6 +77,7 @@ import com.byagowi.persiancalendar.ui.common.LocalDialogSurfaceColor
 import com.byagowi.persiancalendar.ui.common.LocalNumberEditEffects
 import com.byagowi.persiancalendar.ui.common.LocalScrollShadowColor
 import com.byagowi.persiancalendar.ui.common.NumberEditEffects
+import com.byagowi.persiancalendar.ui.highTextContrastEnabled
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.ui.utils.getResourcesColor
 import com.byagowi.persiancalendar.ui.utils.isDynamicGrayscale
@@ -377,6 +377,7 @@ fun appSliderColor(): SliderColors {
 @Composable
 @ReadOnlyComposable
 fun appMonthColors(): MonthColors {
+    val isHighTextContrastEnabled = highTextContrastEnabled()
     val theme = effectiveTheme()
     val colorAppointments =
         if (theme.isDynamicColors)

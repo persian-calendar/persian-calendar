@@ -15,7 +15,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
-import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.global.numeral
@@ -30,6 +29,7 @@ import com.byagowi.persiancalendar.ui.calendar.rememberSwipePreferences
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.theme.appMonthColors
+import com.byagowi.persiancalendar.ui.touchExplorationEnabled
 import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.utils.getA11yDaySummary
 import com.byagowi.persiancalendar.utils.monthName
@@ -46,6 +46,7 @@ fun SharedTransitionScope.MonthScreen(
     commandBringDay: (Jdn) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isTalkBackEnabled = touchExplorationEnabled()
     val context = LocalContext.current
     val viewEvent = viewEvent(deviceCalendarEventsCache::refresh)
     val swipes by rememberSwipePreferences()

@@ -122,7 +122,6 @@ import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.isNotifyDate
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
-import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
@@ -162,6 +161,7 @@ import com.byagowi.persiancalendar.ui.common.NavigationMenuArrow
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
+import com.byagowi.persiancalendar.ui.touchExplorationEnabled
 import com.byagowi.persiancalendar.ui.utils.FoldPanes
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
 import com.byagowi.persiancalendar.ui.utils.expandedSearchTopGradient
@@ -210,6 +210,7 @@ fun SharedTransitionScope.CalendarScreen(
     now: Long,
     modifier: Modifier = Modifier,
 ) {
+    val isTalkBackEnabled = touchExplorationEnabled()
     var selectedDay by rememberSaveable { mutableStateOf(today) }
     var isHighlighted by rememberSaveable { mutableStateOf(false) }
 
@@ -1058,6 +1059,7 @@ private fun SharedTransitionScope.Toolbar(
     toggleCalendarPager: () -> Unit,
     isCalendarPagerVisible: Boolean,
 ) {
+    val isTalkBackEnabled = touchExplorationEnabled()
     val coroutineScope = rememberCoroutineScope()
     val selectedMonth =
         mainCalendar.getMonthStartFromMonthsDistance(

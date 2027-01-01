@@ -31,7 +31,6 @@ import androidx.compose.ui.layout.ContentScale
 import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.Calendar
-import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
@@ -46,6 +45,7 @@ import com.byagowi.persiancalendar.ui.common.NavigationOpenNavigationRailIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.icons.material.outlined.mobileInfoOutlinedIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
+import com.byagowi.persiancalendar.ui.touchExplorationEnabled
 import com.byagowi.persiancalendar.ui.utils.materialCornerExtraLargeTop
 import com.byagowi.persiancalendar.utils.supportedYearOfIranCalendar
 import org.jetbrains.compose.resources.stringResource
@@ -58,6 +58,7 @@ fun SharedTransitionScope.AboutScreen(
     navigateToLicenses: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isTalkBackEnabled = touchExplorationEnabled()
     Scaffold(
         modifier = modifier,
         containerColor = Color.Transparent,

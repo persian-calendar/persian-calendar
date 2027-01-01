@@ -112,12 +112,10 @@ import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
 import com.byagowi.persiancalendar.global.isBoldFont
 import com.byagowi.persiancalendar.global.isCenterAlignWidgets
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
-import com.byagowi.persiancalendar.global.isHighTextContrastEnabled
 import com.byagowi.persiancalendar.global.isLargeDayNumberOnNotification
 import com.byagowi.persiancalendar.global.isNotifyDate
 import com.byagowi.persiancalendar.global.isNotifyDateOnLockScreen
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
-import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.isWidgetClock
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.loadLanguageResources
@@ -147,11 +145,13 @@ import com.byagowi.persiancalendar.ui.calendar.eventTextColor
 import com.byagowi.persiancalendar.ui.calendar.times.SunViewColors
 import com.byagowi.persiancalendar.ui.calendar.times.SunViewDraw
 import com.byagowi.persiancalendar.ui.common.SolarDraw
+import com.byagowi.persiancalendar.ui.highTextContrastEnabled
 import com.byagowi.persiancalendar.ui.map.MapDraw
 import com.byagowi.persiancalendar.ui.map.MapType
 import com.byagowi.persiancalendar.ui.resumeToken
 import com.byagowi.persiancalendar.ui.settings.agewidget.WidgetAgeConfigureActivity
 import com.byagowi.persiancalendar.ui.theme.resolveCustomFontPath
+import com.byagowi.persiancalendar.ui.touchExplorationEnabled
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.ui.utils.dp
 import com.byagowi.persiancalendar.ui.utils.getDrawableOrFallback
@@ -1032,6 +1032,7 @@ private fun createScheduleRemoteViews(
 }
 
 fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): RemoteViews {
+    val isTalkBackEnabled = context.touchExplorationEnabled
     val width = size?.width?.roundToPx(context.resources) ?: 250
     val height = size?.height?.roundToPx(context.resources) ?: 250
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_month_view)
@@ -1859,10 +1860,10 @@ private fun Context.setEventsInWidget(
             holiday = true,
             showDeviceCalendarEvents = true,
             insertRLM = resources.isRtl,
-            addIsHoliday = isHighTextContrastEnabled,
+            addIsHoliday = highTextContrastEnabled,
         )
     remoteViews.setTextViewTextOrHideIfEmpty(holidaysId, holidays)
-    if (isTalkBackEnabled) remoteViews.setContentDescription(holidaysId, holidays)
+    if (touchExplorationEnabled) remoteViews.setContentDescription(holidaysId, holidays)
 
     val nonHolidays =
         if (NON_HOLIDAYS_EVENTS_KEY in whatToShowOnWidgets)
@@ -1923,8 +1924,8 @@ private fun updateNotification(
             timesToShow = timesToShow,
             isRtl = context.resources.isRtl,
             events = context.eventsRepository.getEvents(jdn, deviceCalendarEvents),
-            isTalkBackEnabled = isTalkBackEnabled,
-            isHighTextContrastEnabled = isHighTextContrastEnabled,
+            isTalkBackEnabled = context.touchExplorationEnabled,
+            isHighTextContrastEnabled = context.highTextContrastEnabled,
             isNotifyDateOnLockScreen = isNotifyDateOnLockScreen,
             isLargeDayNumberOnNotification = isLargeDayNumberOnNotification,
             deviceOccurrences = deviceCalendarEvents.occurrenceKeys(),
