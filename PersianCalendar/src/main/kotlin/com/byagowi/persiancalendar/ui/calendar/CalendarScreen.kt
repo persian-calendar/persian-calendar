@@ -22,8 +22,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -69,7 +67,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -81,10 +78,6 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.changedToUp
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
@@ -258,8 +251,6 @@ fun SharedTransitionScope.CalendarScreen(
     }
 
     var isInSearch by rememberSaveable { mutableStateOf(false) }
-    var searchInputBounds by remember { mutableStateOf<Rect?>(null) }
-    var screenCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var yearViewCalendar by rememberSaveable { mutableStateOf<Calendar?>(null) }
     var isYearView by rememberSaveable { mutableStateOf(false) }
     var isCalendarPagerVisible by remember(usePanes) { mutableStateOf(true) }
@@ -406,44 +397,6 @@ fun SharedTransitionScope.CalendarScreen(
         if (isButtonsMode) null else tabs.keys.firstOrNull()
     }
 
-    val calendarModifier = modifier
-        .onGloballyPositioned { screenCoordinates = it }
-        .pointerInput(isInSearch) {
-            if (isInSearch) return@pointerInput
-            awaitEachGesture {
-                val down = awaitFirstDown(
-                    pass = PointerEventPass.Initial,
-                )
-                val bounds = searchInputBounds ?: return@awaitEachGesture
-                val coordinates =
-                    screenCoordinates?.takeIf { it.isAttached } ?: return@awaitEachGesture
-                if (coordinates.localToWindow(down.position) in bounds) return@awaitEachGesture
-                var isTap = true
-                do {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    val change = event.changes.firstOrNull { it.id == down.id }
-                    if (event.changes.size != 1 || change == null || change.isConsumed) {
-                        return@awaitEachGesture
-                    }
-                    // A cancellation is already consumed on Initial; child clicks consume on Main.
-                    val released = change.changedToUp()
-                    awaitPointerEvent(PointerEventPass.Final)
-                    if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
-                        isTap = false
-                    }
-                    if (released) {
-                        if (isTap && isInSearch && change.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis && coordinates.isAttached && searchInputBounds?.contains(
-                                coordinates.localToWindow(change.position),
-                            ) == false
-                        ) {
-                            isInSearch = false
-                        }
-                        return@awaitEachGesture
-                    }
-                } while (change.pressed)
-            }
-        }
-
     val keyboardFocus = remember { FocusRequester() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var keyboardSearch by remember { mutableStateOf(false) }
@@ -452,7 +405,7 @@ fun SharedTransitionScope.CalendarScreen(
         LaunchedEffect(Unit) { keyboardFocus.requestFocus() }
     }
     Scaffold(
-        modifier = calendarModifier.onKeyEvent { event ->
+        modifier = modifier.onKeyEvent { event ->
             if (event.type != KeyEventType.KeyDown || event.nativeKeyEvent.repeatCount > 0 || isYearView || isAddEventBoxEnabled ||
                 event.isAltPressed || event.isMetaPressed || event.isShiftPressed
             ) return@onKeyEvent false
