@@ -4,10 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,14 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -48,11 +43,9 @@ import com.byagowi.persiancalendar.shared.generated.resources.hours
 import com.byagowi.persiancalendar.shared.generated.resources.length_of_day
 import com.byagowi.persiancalendar.shared.generated.resources.midday_sun_view
 import com.byagowi.persiancalendar.shared.generated.resources.minutes
-import com.byagowi.persiancalendar.shared.generated.resources.more
 import com.byagowi.persiancalendar.shared.generated.resources.n_hours_minutes
 import com.byagowi.persiancalendar.shared.generated.resources.pm
 import com.byagowi.persiancalendar.shared.generated.resources.remaining_daylight
-import com.byagowi.persiancalendar.shared.generated.resources.set_location
 import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.shared.generated.resources.sunrise_sun_view
 import com.byagowi.persiancalendar.shared.generated.resources.sunset_sun_view
@@ -62,9 +55,9 @@ import com.byagowi.persiancalendar.ui.astronomy.CalendarMoon
 import com.byagowi.persiancalendar.ui.astronomy.rememberMoonRenderer
 import com.byagowi.persiancalendar.ui.calendar.DaylightGraph
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimeGrid
+import com.byagowi.persiancalendar.ui.calendar.PrayerTimesPanel
 import com.byagowi.persiancalendar.ui.calendar.daylightProgress
 import com.byagowi.persiancalendar.ui.common.AppIconButton
-import com.byagowi.persiancalendar.ui.common.ExpandArrow
 import com.byagowi.persiancalendar.ui.icons.material.filled.settingsIcon
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.utils.titleStringRes
@@ -73,10 +66,10 @@ import io.github.cosinekitty.astronomy.eclipticGeoMoon
 import io.github.cosinekitty.astronomy.sunPosition
 import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.PrayTimes
+import kotlin.math.sqrt
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.sqrt
 
 @Composable
 internal fun CalendarTimes(state: CalendarState) {
@@ -96,48 +89,37 @@ internal fun CalendarTimes(state: CalendarState) {
     val today = state.selected == state.current
     val jafari = state.method.isJafari
     val window = LocalWindowInfo.current.containerDpSize
-    val more = stringResource(Res.string.more)
     Box {
-        Column(
-            Modifier.fillMaxWidth().clickable(onClickLabel = more, onClick = ::toggle).padding(vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            val time = remember(now, state.selected) {
-                Time.fromMillisecondsSince1970(now + (state.selected - state.current) * dayMillis)
-            }
-            if (today && hour.isFinite() && times.sunrise in 0.0..24.0 && times.sunset in 0.0..24.0 &&
-                times.sunrise < times.sunset
-            ) {
-                Daylight(times, hour, time, state.dark)
-            } else CalendarMoon(time, state.location[0] < 0, Modifier.padding(vertical = 15.dp).size(70.dp)
-                .clickable { state.navigate(RailDestination.Astronomy) })
-            PrayerTimeGrid(
-                expanded = expanded,
-                times = times,
-                isJafari = jafari,
-                currentHour = if (today) hour else null,
-                landscape = window.width > window.height,
-                showAthan = expanded && state.language == "fa",
-                nextColor = MaterialTheme.colorScheme.primary,
-                format = { prayerTime(it) },
-                modifier = Modifier.padding(vertical = 4.dp),
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (city != null) Text(city, Modifier.combinedClickable(
-                    onClickLabel = more, onClick = ::toggle,
-                    onLongClickLabel = stringResource(Res.string.set_location), onLongClick = ::settings,
-                ))
-                ExpandArrow(expanded, Modifier.size(20.dp), MaterialTheme.colorScheme.primary)
-            }
-            if (state.method != CalculationMethod.Tehran) {
-                Text(
-                    stringResource(state.method.titleStringRes),
-                    Modifier.combinedClickable(onClick = ::toggle, onLongClick = ::settings),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = LocalContentColor.current.copy(alpha = AppBlendAlpha),
+        PrayerTimesPanel(
+            expanded = expanded,
+            city = city,
+            methodLabel = if (state.method != CalculationMethod.Tehran) stringResource(state.method.titleStringRes) else null,
+            toggle = ::toggle,
+            openSettings = ::settings,
+            overview = {
+                val time = remember(now, state.selected) {
+                    Time.fromMillisecondsSince1970(now + (state.selected - state.current) * dayMillis)
+                }
+                if (today && hour.isFinite() && times.sunrise in 0.0..24.0 && times.sunset in 0.0..24.0 &&
+                    times.sunrise < times.sunset
+                ) {
+                    Daylight(times, hour, time, state.dark)
+                } else CalendarMoon(time, state.location[0] < 0, Modifier.padding(vertical = 15.dp).size(70.dp)
+                    .clickable { state.navigate(RailDestination.Astronomy) })
+            },
+            times = {
+                PrayerTimeGrid(
+                    expanded = expanded,
+                    times = times,
+                    isJafari = jafari,
+                    currentHour = if (today) hour else null,
+                    landscape = window.width > window.height,
+                    showAthan = expanded && state.language == "fa",
+                    nextColor = MaterialTheme.colorScheme.primary,
+                    format = { prayerTime(it) },
                 )
-            }
-        }
+            },
+        )
         if (expanded) AppIconButton(settingsIcon, stringResource(Res.string.settings), onClick = ::settings)
     }
 }

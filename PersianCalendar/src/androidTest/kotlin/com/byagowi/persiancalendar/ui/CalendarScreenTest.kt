@@ -9,14 +9,17 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.ui.calendar.CalendarScreen
+import com.byagowi.persiancalendar.ui.calendar.PrayerTimesPanel
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.skipZeroWidthPager
 import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenu
@@ -32,6 +35,28 @@ class CalendarScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
     private val today = Jdn.today()
+
+    @Test
+    fun prayerLocationDistinguishesTapFromLongPress() {
+        val expanded = mutableStateOf(false)
+        var settings = 0
+        composeTestRule.setContent {
+            PrayerTimesPanel(
+                expanded = expanded.value,
+                city = "Tehran",
+                methodLabel = "Method",
+                toggle = { expanded.value = !expanded.value },
+                openSettings = { settings++ },
+                overview = {},
+                times = { if (expanded.value) Text("Expanded") },
+            )
+        }
+        composeTestRule.onNodeWithText("Tehran").performClick()
+        composeTestRule.onNodeWithText("Expanded").assertExists()
+        composeTestRule.onNodeWithText("Method").performTouchInput { longClick() }
+        composeTestRule.runOnIdle { assertEquals(1, settings) }
+        composeTestRule.onNodeWithText("Expanded").assertExists()
+    }
 
     @Test
     fun longGroupedMenuCanScrollToAndSelectLastOption() {
