@@ -255,10 +255,10 @@ private fun EventsSettingsDialog(
 ) {
     val context = LocalContext.current
     val idsToExclude = remember {
-        buildList { eventCalendarsIdsToExclude.forEach { add(it) } }.toMutableStateList()
+        eventCalendarsIdsToExclude.toMutableStateList()
     }
     val holidaysIds = remember {
-        buildList { eventCalendarsIdsAsHoliday.forEach { add(it) } }.toMutableStateList()
+        eventCalendarsIdsAsHoliday.toMutableStateList()
     }
     var showHolidaysToggles by rememberSaveable { mutableStateOf(holidaysIds.isNotEmpty()) }
     val calendars = resolveDeviceCalendars(deviceEventsCache) {

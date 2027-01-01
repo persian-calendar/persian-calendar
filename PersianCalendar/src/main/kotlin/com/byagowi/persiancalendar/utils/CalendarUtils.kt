@@ -320,8 +320,8 @@ internal data class DeviceCalendarQuerySettings(
 internal fun deviceCalendarQuerySettings() = DeviceCalendarQuerySettings(
     enabled = isShowDeviceCalendarEvents,
     timeZone = if (isForcedIranTimeEnabled) TimeZone.getTimeZone(IRAN_TIMEZONE_ID) else TimeZone.getDefault(),
-    excludedIds = buildSet { eventCalendarsIdsToExclude.forEach { add(it) } },
-    holidayIds = buildSet { eventCalendarsIdsAsHoliday.forEach { add(it) } },
+    excludedIds = eventCalendarsIdsToExclude,
+    holidayIds = eventCalendarsIdsAsHoliday,
     numeral = numeral,
 )
 

@@ -61,6 +61,10 @@ fun SharedPreferences.dismissAlarmPrompt(needsExactAlarmAccess: Boolean) = edit 
     putInt(key, getInt(key, 0) + 1)
 }
 
+internal fun String?.parseCalendarIds(): Set<Long> = buildSet {
+    this@parseCalendarIds?.split(',')?.mapNotNullTo(this, String::toLongOrNull)
+}
+
 fun SharedPreferences.saveSecondaryCalendar(calendar: Calendar?, enabledCalendars: List<Calendar>) = edit {
     if (calendar == null) {
         remove(PREF_SECONDARY_CALENDAR_IN_TABLE)

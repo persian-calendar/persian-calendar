@@ -7,8 +7,6 @@ import android.os.Build
 import android.view.accessibility.AccessibilityManager
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.VisibleForTesting
-import androidx.collection.emptyLongSet
-import androidx.collection.longSetOf
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -134,6 +132,7 @@ import com.byagowi.persiancalendar.utils.isIslamicOffsetExpired
 import com.byagowi.persiancalendar.utils.isOldEra
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.normalizeShiftTitles
+import com.byagowi.persiancalendar.utils.parseCalendarIds
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.resolveAsr
 import com.byagowi.persiancalendar.utils.splitFilterNotEmpty
@@ -347,10 +346,10 @@ val preferredSwipeDownAction by preferredSwipeDownAction_
 private val isShowDeviceCalendarEvents_ = mutableStateOf(false)
 val isShowDeviceCalendarEvents by isShowDeviceCalendarEvents_
 
-private val eventCalendarsIdsToExclude_ = mutableStateOf(emptyLongSet())
+private val eventCalendarsIdsToExclude_ = mutableStateOf(emptySet<Long>())
 val eventCalendarsIdsToExclude by eventCalendarsIdsToExclude_
 
-private val eventCalendarsIdsAsHoliday_ = mutableStateOf(emptyLongSet())
+private val eventCalendarsIdsAsHoliday_ = mutableStateOf(emptySet<Long>())
 val eventCalendarsIdsAsHoliday by eventCalendarsIdsAsHoliday_
 
 private val whatToShowOnWidgets_ = mutableStateOf(emptySet<String>())
@@ -691,16 +690,12 @@ fun updateStoredPreference(context: Context) {
 
     isShowDeviceCalendarEvents_.value =
         preferences.getBoolean(PREF_SHOW_DEVICE_CALENDAR_EVENTS, false)
-    eventCalendarsIdsToExclude_.value = if (isShowDeviceCalendarEvents_.value) longSetOf(
-        *(preferences.getString(PREF_CALENDARS_IDS_TO_EXCLUDE, null).orEmpty()).splitFilterNotEmpty(
-            ",",
-        ).mapNotNull { it.toLongOrNull() }.toLongArray(),
-    ) else emptyLongSet()
-    eventCalendarsIdsAsHoliday_.value = if (isShowDeviceCalendarEvents_.value) longSetOf(
-        *(preferences.getString(PREF_CALENDARS_IDS_AS_HOLIDAY, null).orEmpty()).splitFilterNotEmpty(
-            ",",
-        ).mapNotNull { it.toLongOrNull() }.toLongArray(),
-    ) else emptyLongSet()
+    eventCalendarsIdsToExclude_.value = if (isShowDeviceCalendarEvents) {
+        preferences.getString(PREF_CALENDARS_IDS_TO_EXCLUDE, null).parseCalendarIds()
+    } else emptySet()
+    eventCalendarsIdsAsHoliday_.value = if (isShowDeviceCalendarEvents) {
+        preferences.getString(PREF_CALENDARS_IDS_AS_HOLIDAY, null).parseCalendarIds()
+    } else emptySet()
 
     whatToShowOnWidgets_.value =
         preferences.getStringSet(PREF_WHAT_TO_SHOW_WIDGETS, null) ?: DEFAULT_WIDGET_CUSTOMIZATIONS

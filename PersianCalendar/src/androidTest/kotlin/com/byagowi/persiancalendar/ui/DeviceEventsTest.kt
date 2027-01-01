@@ -12,6 +12,7 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.utils.AddEventData
 import com.byagowi.persiancalendar.utils.calendarInstancesUri
+import com.byagowi.persiancalendar.utils.parseCalendarIds
 import com.byagowi.persiancalendar.utils.withOccurrence
 import io.github.persiancalendar.calendar.CivilDate
 import org.junit.Assert.assertEquals
@@ -23,6 +24,12 @@ import java.util.TimeZone
 
 @RunWith(AndroidJUnit4::class)
 class DeviceEventsTest {
+    @Test
+    fun calendarIdsIgnoreDuplicatesAndInvalidEntries() {
+        assertEquals(emptySet<Long>(), null.parseCalendarIds())
+        assertEquals(setOf(4L, 5000000000L), "4,,bad,4,5000000000,".parseCalendarIds())
+    }
+
     @Test
     fun instanceQueryIncludesOneDayOnEachSide() {
         val uri = calendarInstancesUri(0L, 86_400_000L)
