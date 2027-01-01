@@ -5,8 +5,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import com.byagowi.persiancalendar.OTHER_CALENDARS_KEY
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.EventsRepository
@@ -23,7 +25,6 @@ import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.global.weekEnds
 import com.byagowi.persiancalendar.global.weekStart
-import com.byagowi.persiancalendar.global.whatToShowOnWidgets
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.theme.appMonthColors
@@ -52,13 +53,14 @@ fun YearView(
     modifier: Modifier = Modifier,
     selectMonth: (calendar: Calendar, monthsDistance: Int) -> Unit,
 ) {
+    val contents = LocalContext.current.appSettings.widgets.contents
     if (yearViewCalendar == null) onYearViewCalendarChange(mainCalendar)
     val calendar = yearViewCalendar ?: mainCalendar
 
     val isLandscape = isLandscape()
 
     val useLargeDigits = resolveFontFile() == null
-    val secondary = secondaryCalendar?.takeIf { OTHER_CALENDARS_KEY in whatToShowOnWidgets }
+    val secondary = secondaryCalendar?.takeIf { OTHER_CALENDARS_KEY in contents }
     val emptyDeviceEvents = remember { DeviceCalendarEventsStore.empty() }
 
     YearScreenContent(

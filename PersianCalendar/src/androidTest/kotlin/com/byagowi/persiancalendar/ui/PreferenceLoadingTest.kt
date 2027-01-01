@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SdkSuppress
+import com.byagowi.persiancalendar.DEFAULT_SELECTED_WIDGET_TEXT_COLOR
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_DREAM_NOISE
 import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
@@ -17,6 +18,7 @@ import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
+import com.byagowi.persiancalendar.PREF_SELECTED_WIDGET_TEXT_COLOR
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_SWIPE_DOWN_ACTION
 import com.byagowi.persiancalendar.PREF_SWIPE_UP_ACTION
@@ -28,6 +30,8 @@ import com.byagowi.persiancalendar.PREF_WALLPAPER_AUTOMATIC
 import com.byagowi.persiancalendar.PREF_WALLPAPER_DARK
 import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
+import com.byagowi.persiancalendar.PREF_WHAT_TO_SHOW_WIDGETS
+import com.byagowi.persiancalendar.PREF_WIDGETS_PREFER_SYSTEM_COLORS
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Language
@@ -47,6 +51,7 @@ import com.byagowi.persiancalendar.utils.readLocation
 import com.byagowi.persiancalendar.utils.readPrayerSettings
 import com.byagowi.persiancalendar.utils.readWallpaperPreferences
 import com.byagowi.persiancalendar.utils.readWeekPreferences
+import com.byagowi.persiancalendar.utils.readWidgetPreferences
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import org.junit.After
@@ -139,6 +144,19 @@ class PreferenceLoadingTest {
         assertEquals(51.4, location.coordinates?.longitude)
         preferences.edit { putString(PREF_LONGITUDE, "0") }
         assertEquals(null, preferences.readLocation(Language.EN_US).coordinates)
+    }
+
+    @Test
+    fun widgetsKeepEmptySelectionsAndRecoverFromInvalidColors() {
+        context.preferences.edit {
+            putBoolean(PREF_WIDGETS_PREFER_SYSTEM_COLORS, false)
+            putStringSet(PREF_WHAT_TO_SHOW_WIDGETS, emptySet())
+            putString(PREF_SELECTED_WIDGET_TEXT_COLOR, "not a color")
+        }
+        val widgets = context.preferences.readWidgetPreferences(Theme.LIGHT)
+        assertEquals(emptySet<String>(), widgets.contents)
+        assertEquals(DEFAULT_SELECTED_WIDGET_TEXT_COLOR, widgets.textColor)
+        assertEquals(false, widgets.dynamicColors)
     }
 
     @Test

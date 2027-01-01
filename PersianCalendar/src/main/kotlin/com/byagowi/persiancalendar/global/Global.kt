@@ -1,18 +1,14 @@
 package com.byagowi.persiancalendar.global
 
 import android.content.Context
-import android.os.Build
-import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.DEFAULT_AM
 import com.byagowi.persiancalendar.DEFAULT_ASTRONOMICAL_FEATURES
 import com.byagowi.persiancalendar.DEFAULT_AZERI_ALTERNATIVE_PERSIAN_MONTHS
-import com.byagowi.persiancalendar.DEFAULT_CENTER_ALIGN_WIDGETS
 import com.byagowi.persiancalendar.DEFAULT_EASTERN_GREGORIAN_ARABIC_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH
@@ -23,15 +19,11 @@ import com.byagowi.persiancalendar.DEFAULT_NUMERICAL_DATE_PREFERRED
 import com.byagowi.persiancalendar.DEFAULT_PM
 import com.byagowi.persiancalendar.DEFAULT_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.DEFAULT_SHOW_MOON_IN_SCORPIO
-import com.byagowi.persiancalendar.DEFAULT_WIDGET_CLOCK
-import com.byagowi.persiancalendar.DEFAULT_WIDGET_CUSTOMIZATIONS
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_IN_24
-import com.byagowi.persiancalendar.DEFAULT_WIDGET_TRANSPARENCY
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_ASTRONOMICAL_FEATURES
 import com.byagowi.persiancalendar.PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS
-import com.byagowi.persiancalendar.PREF_CENTER_ALIGN_WIDGETS
 import com.byagowi.persiancalendar.PREF_EASTERN_GREGORIAN_ARABIC_MONTHS
 import com.byagowi.persiancalendar.PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH
@@ -43,11 +35,7 @@ import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_SETTING
 import com.byagowi.persiancalendar.PREF_SHOW_MOON_IN_SCORPIO
-import com.byagowi.persiancalendar.PREF_WHAT_TO_SHOW_WIDGETS
-import com.byagowi.persiancalendar.PREF_WIDGETS_PREFER_SYSTEM_COLORS
-import com.byagowi.persiancalendar.PREF_WIDGET_CLOCK
 import com.byagowi.persiancalendar.PREF_WIDGET_IN_24
-import com.byagowi.persiancalendar.PREF_WIDGET_TRANSPARENCY
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.calendarApp
 import com.byagowi.persiancalendar.entities.Calendar
@@ -73,6 +61,7 @@ import com.byagowi.persiancalendar.utils.readDeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.readLocation
 import com.byagowi.persiancalendar.utils.readPrayerSettings
 import com.byagowi.persiancalendar.utils.readWeekPreferences
+import com.byagowi.persiancalendar.utils.readWidgetPreferences
 import com.byagowi.persiancalendar.utils.splitFilterNotEmpty
 import com.byagowi.persiancalendar.utils.stringResId
 import io.github.persiancalendar.calendar.AbstractDate
@@ -119,14 +108,6 @@ val clockIn24 by clockIn24_
 private val isForcedIranTimeEnabled_ = mutableStateOf(DEFAULT_IRAN_TIME)
 val isForcedIranTimeEnabled by isForcedIranTimeEnabled_
 
-private val prefersWidgetsDynamicColors_ = mutableStateOf(false)
-
-@delegate:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
-val prefersWidgetsDynamicColors by prefersWidgetsDynamicColors_
-
-private val isWidgetClock_ = mutableStateOf(DEFAULT_WIDGET_CLOCK)
-val isWidgetClock by isWidgetClock_
-
 private val language_ = mutableStateOf(Language.FA)
 val language by language_
 
@@ -148,9 +129,6 @@ val englishWeekDaysInIranEnglish by englishWeekDaysInIranEnglish_
 private val iso8601DateFormat_ = mutableStateOf(DEFAULT_ISO8601_DATE_FORMAT)
 val iso8601DateFormat by iso8601DateFormat_
 
-private val widgetTransparency_ = mutableFloatStateOf(DEFAULT_WIDGET_TRANSPARENCY)
-val widgetTransparency by widgetTransparency_
-
 private val enabledCalendars_: MutableState<List<Calendar>> =
     mutableStateOf(listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC))
 val enabledCalendars by enabledCalendars_
@@ -166,9 +144,6 @@ val mainCalendarNumeral
 val secondaryCalendar
     get() = if (secondaryCalendarEnabled) enabledCalendars.getOrNull(1) else null
 
-private val isCenterAlignWidgets_ = mutableStateOf(DEFAULT_CENTER_ALIGN_WIDGETS)
-val isCenterAlignWidgets by isCenterAlignWidgets_
-
 private val weekPreferences = mutableStateOf(WeekPreferences(Language.FA.defaultWeekStart, emptySet(), false))
 val weekStart get() = weekPreferences.value.start
 val weekEnds get() = weekPreferences.value.weekends
@@ -176,9 +151,6 @@ val isShowWeekOfYearEnabled get() = weekPreferences.value.showWeekNumbers
 
 private val deviceCalendarSettings_ = mutableStateOf(DeviceCalendarSettings())
 internal val deviceCalendarSettings by deviceCalendarSettings_
-
-private val whatToShowOnWidgets_ = mutableStateOf(emptySet<String>())
-val whatToShowOnWidgets by whatToShowOnWidgets_
 
 private val isAstronomicalExtraFeaturesEnabled_ = mutableStateOf(DEFAULT_ASTRONOMICAL_FEATURES)
 val isAstronomicalExtraFeaturesEnabled by isAstronomicalExtraFeaturesEnabled_
@@ -366,11 +338,7 @@ fun updateStoredPreference(context: Context) {
             PREF_ISO8601_DATE_FORMAT, DEFAULT_ISO8601_DATE_FORMAT,
         )
 
-    prefersWidgetsDynamicColors_.value = appearance.theme.isDynamicColors &&
-        preferences.getBoolean(
-            PREF_WIDGETS_PREFER_SYSTEM_COLORS,
-            true,
-        )
+    context.appSettings.widgets = preferences.readWidgetPreferences(appearance.theme)
 
     numeral_.value =
         if (language.canHaveLocalNumeral && preferences.localNumeralPreference) {
@@ -384,17 +352,10 @@ fun updateStoredPreference(context: Context) {
         preferences.getBoolean(
             PREF_IRAN_TIME, DEFAULT_IRAN_TIME,
         ) && TimeZone.getDefault()?.id != IRAN_TIMEZONE_ID
-    isWidgetClock_.value = preferences.getBoolean(PREF_WIDGET_CLOCK, DEFAULT_WIDGET_CLOCK)
-    isCenterAlignWidgets_.value =
-        preferences.getBoolean(PREF_CENTER_ALIGN_WIDGETS, DEFAULT_CENTER_ALIGN_WIDGETS)
-
     val location = preferences.readLocation(language)
     context.appSettings.location = location
 
     context.appSettings.prayerSettings = preferences.readPrayerSettings(language, location.coordinates)
-
-    widgetTransparency_.floatValue =
-        preferences.getFloat(PREF_WIDGET_TRANSPARENCY, DEFAULT_WIDGET_TRANSPARENCY)
 
     runCatching {
         val mainCalendar =
@@ -428,9 +389,6 @@ fun updateStoredPreference(context: Context) {
 
     weekPreferences.value = preferences.readWeekPreferences(language)
     deviceCalendarSettings_.value = preferences.readDeviceCalendarSettings()
-
-    whatToShowOnWidgets_.value =
-        preferences.getStringSet(PREF_WHAT_TO_SHOW_WIDGETS, null) ?: DEFAULT_WIDGET_CUSTOMIZATIONS
 
     isAstronomicalExtraFeaturesEnabled_.value =
         preferences.getBoolean(PREF_ASTRONOMICAL_FEATURES, DEFAULT_ASTRONOMICAL_FEATURES)

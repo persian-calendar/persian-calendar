@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import com.byagowi.persiancalendar.utils.Appearance
 import com.byagowi.persiancalendar.utils.LocationPreferences
 import com.byagowi.persiancalendar.utils.PrayerSettings
+import com.byagowi.persiancalendar.utils.WidgetPreferences
 
 internal val Context.appSettings get() = calendarApp.settings
 
@@ -14,4 +15,5 @@ internal class AppSettings {
     var location by mutableStateOf(LocationPreferences())
     var prayerSettings by mutableStateOf(PrayerSettings())
     var appearance by mutableStateOf(Appearance())
+    var widgets by mutableStateOf(WidgetPreferences())
 }

@@ -10,9 +10,7 @@ import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.mainCalendar
-import com.byagowi.persiancalendar.global.prefersWidgetsDynamicColors
 import com.byagowi.persiancalendar.global.spacedComma
-import com.byagowi.persiancalendar.global.whatToShowOnWidgets
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.location
 import com.byagowi.persiancalendar.ui.settings.SettingsSectionLayout
@@ -56,7 +54,7 @@ class Widget4x1ConfigurationActivity : BaseWidgetConfigurationActivity() {
             dayTitleSummary(
                 jdn,
                 today,
-                calendarNameInLinear = OTHER_CALENDARS_KEY in whatToShowOnWidgets,
+                calendarNameInLinear = OTHER_CALENDARS_KEY in appSettings.widgets.contents,
             )
         return create4x1RemoteViews(
             this, size, jdn, today, widgetTitle, subtitle, clock,
@@ -82,7 +80,7 @@ class Widget2x2ConfigurationActivity : BaseWidgetConfigurationActivity() {
             dayTitleSummary(
                 jdn,
                 today,
-                calendarNameInLinear = OTHER_CALENDARS_KEY in whatToShowOnWidgets,
+                calendarNameInLinear = OTHER_CALENDARS_KEY in appSettings.widgets.contents,
             )
         return create2x2RemoteViews(
             this, size, jdn, today, widgetTitle, subtitle, prayTimes,
@@ -155,7 +153,7 @@ class WidgetMapConfigurationActivity : BaseWidgetConfigurationActivity() {
 
     @Composable
     override fun ColumnScope.Settings() {
-        WidgetDynamicColorsGlobalSettings(prefersWidgetsDynamicColors)
+        WidgetDynamicColorsGlobalSettings(appSettings.widgets.dynamicColors)
     }
 }
 

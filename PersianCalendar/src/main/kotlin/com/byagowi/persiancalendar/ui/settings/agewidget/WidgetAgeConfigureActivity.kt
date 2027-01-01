@@ -25,9 +25,9 @@ import com.byagowi.persiancalendar.PREF_SELECTED_DATE_AGE_WIDGET_START
 import com.byagowi.persiancalendar.PREF_SELECTED_WIDGET_BACKGROUND_COLOR
 import com.byagowi.persiancalendar.PREF_SELECTED_WIDGET_TEXT_COLOR
 import com.byagowi.persiancalendar.PREF_TITLE_AGE_WIDGET
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.prefersWidgetsDynamicColors
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.age_widget_title
 import com.byagowi.persiancalendar.shared.generated.resources.select_date
@@ -136,8 +136,8 @@ class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
 
         TextScaleSettings()
 
-        WidgetDynamicColorsGlobalSettings(prefersWidgetsDynamicColors)
-        AnimatedVisibility(!prefersWidgetsDynamicColors) {
+        WidgetDynamicColorsGlobalSettings(appSettings.widgets.dynamicColors)
+        AnimatedVisibility(!appSettings.widgets.dynamicColors) {
             SettingsColor(
                 title = stringResource(Res.string.widget_text_color),
                 summary = stringResource(Res.string.select_widgets_text_color),
@@ -145,7 +145,7 @@ class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
                 key = PREF_SELECTED_WIDGET_TEXT_COLOR + appWidgetId,
             )
         }
-        AnimatedVisibility(!prefersWidgetsDynamicColors) {
+        AnimatedVisibility(!appSettings.widgets.dynamicColors) {
             SettingsColor(
                 title = stringResource(Res.string.widget_background_color),
                 summary = stringResource(Res.string.select_widgets_background_color),

@@ -27,17 +27,13 @@ import com.byagowi.persiancalendar.PREF_WIDGETS_PREFER_SYSTEM_COLORS
 import com.byagowi.persiancalendar.PREF_WIDGET_CLOCK
 import com.byagowi.persiancalendar.PREF_WIDGET_IN_24
 import com.byagowi.persiancalendar.PREF_WIDGET_TRANSPARENCY
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.global.clockIn24
-import com.byagowi.persiancalendar.global.isCenterAlignWidgets
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
-import com.byagowi.persiancalendar.global.isWidgetClock
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numericalDatePreferred
-import com.byagowi.persiancalendar.global.prefersWidgetsDynamicColors
-import com.byagowi.persiancalendar.global.whatToShowOnWidgets
-import com.byagowi.persiancalendar.global.widgetTransparency
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.center_align_widgets
 import com.byagowi.persiancalendar.shared.generated.resources.center_align_widgets_summary
@@ -74,6 +70,7 @@ import java.util.TimeZone
 // Consider that it is used both in MainActivity and WidgetConfigurationActivity
 @Composable
 fun WidgetSettings(modifier: Modifier = Modifier) {
+    val widgets = LocalContext.current.appSettings.widgets
     Column(modifier) {
         WidgetColoringSettings()
         SettingsSwitch(
@@ -84,7 +81,7 @@ fun WidgetSettings(modifier: Modifier = Modifier) {
         )
         SettingsSwitch(
             key = PREF_WIDGET_CLOCK,
-            value = isWidgetClock,
+            value = widgets.clock,
             title = stringResource(Res.string.clock_on_widget),
             summary = stringResource(Res.string.showing_clock_on_widget),
         )
@@ -96,7 +93,7 @@ fun WidgetSettings(modifier: Modifier = Modifier) {
         )
         SettingsSwitch(
             key = PREF_CENTER_ALIGN_WIDGETS,
-            value = isCenterAlignWidgets,
+            value = widgets.center,
             title = stringResource(Res.string.center_align_widgets),
             summary = stringResource(Res.string.center_align_widgets_summary),
         )
@@ -124,7 +121,7 @@ fun WidgetSettings(modifier: Modifier = Modifier) {
             key = PREF_WHAT_TO_SHOW_WIDGETS,
             entries = widgetCustomizations.values.map { stringResource(it) },
             entryValues = remember { widgetCustomizations.keys.toList() },
-            persistedSet = whatToShowOnWidgets,
+            persistedSet = widgets.contents,
             dialogTitleRes = Res.string.which_one_to_show,
             title = stringResource(Res.string.customize_widget),
             summary = stringResource(Res.string.customize_widget_summary),
@@ -134,6 +131,7 @@ fun WidgetSettings(modifier: Modifier = Modifier) {
 
 @Composable
 fun WidgetColoringSettings(modifier: Modifier = Modifier) {
+    val prefersWidgetsDynamicColors = LocalContext.current.appSettings.widgets.dynamicColors
     Column(modifier = modifier) {
         WidgetDynamicColorsGlobalSettings(prefersWidgetsDynamicColors)
         AnimatedVisibility(!prefersWidgetsDynamicColors) {
@@ -178,7 +176,7 @@ fun WidgetDynamicColorsGlobalSettings(
             val context = LocalContext.current
             SettingsSlider(
                 title = stringResource(Res.string.widget_background_transparency),
-                value = widgetTransparency,
+                value = LocalContext.current.appSettings.widgets.transparency,
                 defaultValue = DEFAULT_WIDGET_TRANSPARENCY,
                 onValueChange = { context.preferences.edit { putFloat(key, it) } },
             )

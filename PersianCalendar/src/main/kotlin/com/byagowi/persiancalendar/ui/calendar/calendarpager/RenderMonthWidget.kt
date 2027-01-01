@@ -2,7 +2,6 @@ package com.byagowi.persiancalendar.ui.calendar.calendarpager
 
 import android.graphics.Canvas
 import androidx.core.graphics.withTranslation
-import com.byagowi.persiancalendar.OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
@@ -12,16 +11,15 @@ import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.weekEnds
 import com.byagowi.persiancalendar.global.weekStart
-import com.byagowi.persiancalendar.global.whatToShowOnWidgets
 import com.byagowi.persiancalendar.ui.calendar.DeviceEventDays
 import com.byagowi.persiancalendar.utils.monthName
 import io.github.persiancalendar.calendar.AbstractDate
 
 fun renderMonthWidget(
+    secondaryCalendar: Calendar?,
     eventsRepository: EventsRepository,
     dayPainter: DayPainter,
     width: Float,
@@ -64,8 +62,6 @@ fun renderMonthWidget(
         }
         val monthRange = 0..<monthLength
         val rowsCount = 7
-        val secondaryCalendar =
-            if (OTHER_CALENDARS_KEY in whatToShowOnWidgets) secondaryCalendar else null
         repeat(rowsCount - 1) { row ->
             repeat(7) cell@{ column ->
                 val dayOffset = (column + row * 7) - (startingWeekDay - weekStart)
