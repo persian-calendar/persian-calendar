@@ -186,7 +186,7 @@ internal fun readDeviceEvents(
     duration: Duration,
     limit: Int,
     searchTerm: String? = null,
-    settings: DeviceCalendarQuerySettings = deviceCalendarQuerySettings(),
+    settings: DeviceCalendarQuerySettings,
     cancellationSignal: CancellationSignal? = null,
     searchNowMillis: Long = System.currentTimeMillis(),
 ): List<CalendarEvent.DeviceCalendarEvent> {
@@ -331,14 +331,13 @@ fun Context.readDaysDeviceEvents(
     limit: Int = 100,
 ) = DeviceCalendarEventsStore(
     runCatching {
+        val settings = deviceCalendarQuerySettings()
         readDeviceEvents(
             this,
-            DeviceEventInterval.startOfDay(
-                jdn.toCivilDate(),
-                if (isForcedIranTimeEnabled) TimeZone.getTimeZone(IRAN_TIMEZONE_ID) else TimeZone.getDefault(),
-            ),
+            DeviceEventInterval.startOfDay(jdn.toCivilDate(), settings.timeZone),
             duration,
             limit = limit,
+            settings = settings,
         )
     }.onFailure(logException).getOrDefault(emptyList()),
 )
