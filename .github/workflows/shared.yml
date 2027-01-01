@@ -1,0 +1,49 @@
+name: Shared tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Desktop
+            runner: ubuntu-latest
+            tasks: :shared:desktopTest
+          - platform: Web
+            runner: ubuntu-latest
+            tasks: :shared:wasmJsBrowserTest
+          - platform: iOS
+            runner: macos-latest
+            tasks: :shared:compileTestKotlinIosArm64 :shared:iosSimulatorArm64Test
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6.3.0
+        with:
+          java-version: 21
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v6.5.0
+
+      - run: ./gradlew ${{ matrix.tasks }} --stacktrace
+
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: shared-${{ matrix.platform }}-results
+          path: shared/build/test-results/**/*.xml
+          if-no-files-found: error

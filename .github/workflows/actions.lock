@@ -19,6 +19,11 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
     '.github/workflows/notify-build-status.yml': []
+    '.github/workflows/shared.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-java@v6.3.0'
+        - 'actions/upload-artifact@v7.0.2'
+        - 'gradle/actions@v6.5.0'
     '.github/workflows/telegram-notify.yml':
         - 'actions/upload-artifact@v7.0.2'
     '.github/workflows/update-dependencies-report.yml':
