@@ -152,7 +152,6 @@ import com.byagowi.persiancalendar.global.preferredSwipeDownAction
 import com.byagowi.persiancalendar.global.preferredSwipeUpAction
 import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.shiftWorkSettings
-import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.ask_calendar_permission
 import com.byagowi.persiancalendar.shared.generated.resources.ask_user_to_set_location
@@ -178,7 +177,7 @@ import com.byagowi.persiancalendar.ui.calendar.calendarpager.applyOffset
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarPagerState
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.homeCalendarPagerSize
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pageForMonthsDistance
-import com.byagowi.persiancalendar.ui.calendar.reports.prayTimeHtmlReport
+import com.byagowi.persiancalendar.ui.calendar.reports.MonthPrayerTimes
 import com.byagowi.persiancalendar.ui.calendar.shiftwork.ShiftWorkDialog
 import com.byagowi.persiancalendar.ui.calendar.times.TimesTab
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearView
@@ -1481,7 +1480,6 @@ private fun SharedTransitionScope.Menu(
     now: Long,
 ) {
     val context = LocalContext.current
-    val resources = LocalResources.current
 
     var showDatePickerDialog by rememberSaveable { mutableStateOf(false) }
     if (showDatePickerDialog) DatePickerDialog(
@@ -1506,23 +1504,21 @@ private fun SharedTransitionScope.Menu(
         ) { showPlanetaryHoursDialog = false }
     }
 
-    val coroutineScope = rememberCoroutineScope()
+    var showMonthPrayers by rememberSaveable { mutableStateOf(false) }
+    if (showMonthPrayers) MonthPrayerTimes(
+        mainCalendar.getMonthStartFromMonthsDistance(today, selectedMonthOffset),
+        close = { showMonthPrayers = false },
+    ) {
+        showMonthPrayers = false
+        bringDay(it, true, false)
+    }
 
     ThreeDotsDropdownMenu(grouped = true) { closeMenu ->
-        val shareFacilitator = ShareFacilitator.create(stringResource(Res.string.calendar))
         CalendarMenuItems(
             close = closeMenu,
             selectDate = { showDatePickerDialog = true },
             shiftWork = { showShiftWorkDialog = true },
-            monthPrayers = if (coordinates == null) null else ({
-                val selectedMonth = mainCalendar.getMonthStartFromMonthsDistance(
-                    baseJdn = today,
-                    monthsDistance = selectedMonthOffset,
-                )
-                coroutineScope.launch {
-                    shareFacilitator.openHtmlInBrowser(prayTimeHtmlReport(resources, selectedMonth))
-                }
-            }),
+            monthPrayers = if (coordinates == null) null else ({ showMonthPrayers = true }),
             planetaryHours = if (coordinates != null && isAstronomicalExtraFeaturesEnabled) {
                 { showPlanetaryHoursDialog = true }
             } else null,

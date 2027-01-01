@@ -4,7 +4,6 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,15 +19,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.rows
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TooltipAnchorPosition
@@ -54,8 +50,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -67,7 +61,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.day
 import com.byagowi.persiancalendar.shared.generated.resources.month
-import com.byagowi.persiancalendar.shared.generated.resources.month_pray_times
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.print
@@ -84,6 +77,8 @@ import com.byagowi.persiancalendar.ui.calendar.WeekScreenContent
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
 import com.byagowi.persiancalendar.ui.calendar.description
 import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreenContent
+import com.byagowi.persiancalendar.ui.calendar.reports.MonthlyPrayerReport
+import com.byagowi.persiancalendar.ui.calendar.reports.PrayerReportDialog
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearScreenContent
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearViewCommand
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewLazyListState
@@ -94,7 +89,6 @@ import com.byagowi.persiancalendar.ui.common.AppModesDropDown
 import com.byagowi.persiancalendar.ui.common.NavigationArrow
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
-import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowDownIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowUpIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
@@ -480,46 +474,11 @@ private fun MiniMonth(state: CalendarState, calendar: Calendar, start: Jdn) {
 @Composable
 internal fun PrayerDialog(state: CalendarState, close: () -> Unit) {
     val date = state.selected on state.mainCalendar
-    val first = Jdn(state.mainCalendar, date.year, date.month, 1)
-    Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppIconButton(arrowBackIcon, stringResource(Res.string.close), onClick = close)
-                    Text(stringResource(Res.string.month_pray_times) + " " + date.monthName() + " " + date.year.num())
-                }
-                PrayerTable(state, first) {
-                    state.selected = it
-                    close()
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PrayerTable(state: CalendarState, first: Jdn, select: (Jdn) -> Unit) {
-    val date = first on state.mainCalendar
-    val labels = listOf(stringResource(Res.string.day)) + prayerLabels()
-
-    @Composable
-    fun TimesRow(values: List<String>, modifier: Modifier = Modifier) {
-        Row(modifier.padding(vertical = 6.dp)) {
-            values.forEach { Text(it, Modifier.width(84.dp), textAlign = TextAlign.Center) }
-        }
-    }
-    Column(Modifier.horizontalScroll(rememberScrollState())) {
-        TimesRow(labels)
-        LazyColumn {
-            items(state.mainCalendar.getMonthLength(date.year, date.month)) { i ->
-                val day = first + i
-                val values = remember(day) {
-                    with(state.timesAt(day)) {
-                        listOf((i + 1).num()) + listOf(fajr, sunrise, dhuhr, asr, sunset, maghrib, isha, midnight).map(::hourLabel)
-                    }
-                }
-                TimesRow(values, Modifier.clickable { select(day) })
-            }
-        }
+    val report = MonthlyPrayerReport(
+        state.mainCalendar, date, state.method.isJafari, numeral, state::timesAt, ::hourLabel,
+    )
+    PrayerReportDialog(report, date.monthName() + " " + date.year.num(), close) {
+        state.selected = it
+        close()
     }
 }

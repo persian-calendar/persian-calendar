@@ -10,6 +10,7 @@ import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.ui.astronomy.zodiacAngleDelta
 import com.byagowi.persiancalendar.ui.calendar.daylightProgress
+import com.byagowi.persiancalendar.ui.calendar.reports.MonthlyPrayerReport
 import com.byagowi.persiancalendar.ui.converter.timeZoneLabel
 import com.byagowi.persiancalendar.ui.converter.timeZonesNeedReset
 import com.byagowi.persiancalendar.ui.level.LevelFeedback
@@ -30,6 +31,27 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun monthlyReportUsesTheSameDateForTheLabelAndCalculation() {
+        val state = CalendarState()
+        val calendar = state.mainCalendar
+        val date = state.selected on calendar
+        val queried = mutableListOf<Jdn>()
+        for (jafari in listOf(false, true)) {
+            val report = MonthlyPrayerReport(calendar, date, jafari, numeral, {
+                queried.add(it)
+                state.timesAt(it)
+            }, ::hourLabel)
+            assertEquals(PrayTime.IMSAK, report.columns.first())
+            assertEquals(jafari, PrayTime.SUNSET in report.columns)
+            val last = calendar.getMonthLength(date.year, date.month)
+            assertEquals(1.num(), report.row(0).first())
+            assertEquals(last.num(), report.row(last - 1).first())
+            assertEquals(listOf(1, last), queried.map { (it on calendar).dayOfMonth })
+            queried.clear()
+        }
+    }
+
     @Test
     fun calendarEditorOnlyReceivesNewEventsWhenEnabled() {
         val state = CalendarState()
