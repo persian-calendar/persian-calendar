@@ -20,6 +20,17 @@ import kotlin.test.assertTrue
 
 class DesktopTest {
     @Test
+    fun chineseCycleFollowsLunarNewYear() {
+        assertEquals(43, Jdn(Calendar.GREGORIAN, 2027, 1, 1).chineseCycleYear())
+        assertEquals(43, Jdn(Calendar.GREGORIAN, 2027, 2, 6).chineseCycleYear())
+        assertEquals(44, Jdn(Calendar.GREGORIAN, 2027, 2, 7).chineseCycleYear())
+        assertEquals(60, Jdn(Calendar.GREGORIAN, 1984, 2, 1).chineseCycleYear())
+        assertEquals(1, Jdn(Calendar.GREGORIAN, 1984, 2, 2).chineseCycleYear())
+        assertEquals(50, Jdn(Calendar.GREGORIAN, 2034, 2, 18).chineseCycleYear())
+        assertEquals(51, Jdn(Calendar.GREGORIAN, 2034, 2, 19).chineseCycleYear())
+    }
+
+    @Test
     fun dateSelectionPreservesWallTimeAcrossDaylightSaving() {
         val state = CalendarState()
         val day = Jdn(Calendar.GREGORIAN, 2026, 3, 7)

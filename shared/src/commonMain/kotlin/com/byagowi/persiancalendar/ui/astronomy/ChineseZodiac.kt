@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar.ui.astronomy
 
 import androidx.compose.runtime.Composable
+import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_dog
 import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_dragon
@@ -14,11 +15,14 @@ import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_r
 import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_rooster
 import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_snake
 import com.byagowi.persiancalendar.shared.generated.resources.animal_year_name_tiger
+import com.byagowi.persiancalendar.shared.generated.resources.chinese
 import com.byagowi.persiancalendar.shared.generated.resources.compatibility_best
 import com.byagowi.persiancalendar.shared.generated.resources.compatibility_better
 import com.byagowi.persiancalendar.shared.generated.resources.compatibility_neutral
 import com.byagowi.persiancalendar.shared.generated.resources.compatibility_worse
 import com.byagowi.persiancalendar.shared.generated.resources.compatibility_worst
+import com.byagowi.persiancalendar.shared.generated.resources.persian_calendar_short
+import com.byagowi.persiancalendar.shared.generated.resources.year_name
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac.FixedElement.EARTH
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac.FixedElement.FIRE
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac.FixedElement.METAL
@@ -129,4 +133,29 @@ enum class ChineseZodiac(
         fun fromChineseCalendar(chineseYear: Int): ChineseZodiac =
             entries[(chineseYear - 1) % 12]
     }
+}
+
+@Composable
+fun zodiacYearName(
+    persianDate: PersianDate,
+    chineseYear: Int,
+    numeral: Numeral,
+    spacedColon: String,
+    spacedComma: String,
+    isPersian: Boolean,
+    persianFirst: Boolean,
+    withEmoji: Boolean,
+    withOldEraName: Boolean,
+    inParentheses: (String, String) -> String,
+): String {
+    val persian = inParentheses(
+        ChineseZodiac.fromPersianCalendar(persianDate).format(withEmoji, isPersian, withOldEraName),
+        stringResource(Res.string.persian_calendar_short),
+    )
+    val chinese = inParentheses(
+        ChineseZodiac.fromChineseCalendar(chineseYear).format(withEmoji, isPersian = false),
+        stringResource(Res.string.chinese) + spacedComma + numeral.format(chineseYear),
+    )
+    val names = if (persianFirst) "$persian $chinese" else "$chinese $persian"
+    return stringResource(Res.string.year_name) + spacedColon + names
 }

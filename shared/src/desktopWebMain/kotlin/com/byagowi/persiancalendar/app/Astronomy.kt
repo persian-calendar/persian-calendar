@@ -60,7 +60,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.spaced_colon
 import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.sun
-import com.byagowi.persiancalendar.shared.generated.resources.year_name
 import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyDetails
@@ -69,7 +68,6 @@ import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyModes
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyState
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyTimeBar
-import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.astronomy.MoonDisplay
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.astronomy.drawGeocentricLabels
@@ -80,6 +78,7 @@ import com.byagowi.persiancalendar.ui.astronomy.geocentricPlanetsList
 import com.byagowi.persiancalendar.ui.astronomy.rememberMoonRenderer
 import com.byagowi.persiancalendar.ui.astronomy.zodiacDrag
 import com.byagowi.persiancalendar.ui.astronomy.zodiacRanges
+import com.byagowi.persiancalendar.ui.astronomy.zodiacYearName
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.mapIcon
@@ -180,22 +179,33 @@ fun Astronomy(state: CalendarState) {
         }
         val persian = day.toPersianDate()
         val isPersian = state.language == "fa"
-        val animal = ChineseZodiac.fromPersianCalendar(persian).format(false, isPersian, isPersian)
         val instants = remember(persian.year) {
             val year = Jdn(PersianDate(persian.year, 1, 1)).toCivilDate().year
             val current = seasons(year)
             listOf(current.juneSolstice, current.septemberEquinox, current.decemberSolstice, seasons(year + 1).marchEquinox)
         }
+        val chineseYear = remember(day) { day.chineseCycleYear() }
         AstronomyDetails(
             astronomyState = sky,
             mode = mode,
             isTropical = state.tropical,
             eclipses = eclipses,
-            yearName = stringResource(Res.string.year_name) + stringResource(Res.string.spaced_colon) + animal,
             equinoxes = instants.map {
                 val instant = it.toMillisecondsSince1970()
                 instant to (instant + offset).labelWithTime(withSeconds = true)
             formatEclipse = { time.local(it).labelWithTime(calendar = state.mainCalendar) },
+            yearName = zodiacYearName(
+                persian, chineseYear, numeral, stringResource(Res.string.spaced_colon), spacedComma,
+                isPersian = isPersian,
+                persianFirst = isPersian || state.language == "azb" || state.language == "glk",
+                withEmoji = true,
+                withOldEraName = isPersian,
+            ) { name, label ->
+                when (state.language) {
+                    "ja", "zh-CN", "zh-TW" -> "$name（$label）"
+                    else -> "$name ($label)"
+                }
+            },
             },
             southernHemisphere = state.location[0] < 0,
             spacedColon = stringResource(Res.string.spaced_colon),
