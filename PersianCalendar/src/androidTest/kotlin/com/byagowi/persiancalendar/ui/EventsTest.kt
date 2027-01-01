@@ -60,6 +60,17 @@ class EventsTest {
     }
 
     @Test
+    fun islamicObservancesUseTheRepositoryCalendarSelection() {
+        val event = CalendarEvent.IslamicCalendarEvent("", false, IslamicDate(1445, 1, 1), null, emptyMap())
+        for (enabled in listOf(true, false)) {
+            val repository = EventsRepository(language = Language.FA, islamicCalendarEnabled = enabled)
+            with(repository) {
+                assertEquals(enabled, listOf(event).filterEvents().isNotEmpty())
+            }
+        }
+    }
+
+    @Test
     fun recurringEventYearsFollowDigitChanges() {
         val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
         val preferences = context.preferences

@@ -8,7 +8,6 @@ import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.PREF_HOLIDAY_TYPES
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.utils.calendar
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
@@ -24,13 +23,9 @@ class EventsRepository(
     private val language: Language,
     // TODO: Make this not null and pass resources everywhere to the constructor
     resources: Resources? = null,
+    numeral: Numeral = language.preferredNumeral,
+    private val islamicCalendarEnabled: Boolean = Calendar.ISLAMIC in language.defaultCalendars,
 ) {
-    constructor(
-        preferences: SharedPreferences, language: Language,
-        enabledTypes: Set<String> = getEnabledTypes(preferences, language),
-        resources: Resources? = null,
-    ) : this(enabledTypes, language, resources)
-
     val afghanistanHolidays = AFGHANISTAN_HOLIDAYS_KEY in enabledTypes
     val afghanistanOthers = AFGHANISTAN_OTHERS_KEY in enabledTypes
     val iranHolidays = IRAN_HOLIDAYS_KEY in enabledTypes
@@ -68,7 +63,7 @@ class EventsRepository(
     }
 
     @VisibleForTesting
-    val irregularCalendarEventsStore = IrregularCalendarEventsStore(this)
+    val irregularCalendarEventsStore = IrregularCalendarEventsStore(this, numeral)
     private val persianCalendarEvents =
         PersianCalendarEventsStore(
             createEventsList(Calendar.SHAMSI, resources),
@@ -122,7 +117,7 @@ class EventsRepository(
             when {
                 it.metadata[ALWAYS_DISPLAYED] == true -> true
                 !it.isHoliday && timeZone != IRAN_TIMEZONE_ID && it.source == EventSource.Iran && it.date.calendar == Calendar.ISLAMIC -> false
-                it.isHoliday || it.date.calendar in enabledCalendars || it.date.calendar != Calendar.ISLAMIC -> true
+                it.isHoliday || islamicCalendarEnabled || it.date.calendar != Calendar.ISLAMIC -> true
                 else -> false
             }
         }

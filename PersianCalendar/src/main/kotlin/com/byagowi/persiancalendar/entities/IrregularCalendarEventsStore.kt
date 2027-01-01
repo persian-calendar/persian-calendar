@@ -2,7 +2,6 @@ package com.byagowi.persiancalendar.entities
 
 import androidx.core.util.lruCache
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.utils.calendar
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import io.github.persiancalendar.calendar.AbstractDate
@@ -11,7 +10,10 @@ import io.github.persiancalendar.calendar.IslamicDate
 import io.github.persiancalendar.calendar.NepaliDate
 import io.github.persiancalendar.calendar.PersianDate
 
-class IrregularCalendarEventsStore(private val eventsRepository: EventsRepository) {
+class IrregularCalendarEventsStore(
+    private val eventsRepository: EventsRepository,
+    private val numeral: Numeral,
+) {
     private fun createCache(type: Calendar) =
         lruCache(32, create = { year: Int -> generateEntry(year, type) })
 

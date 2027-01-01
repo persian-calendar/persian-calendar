@@ -335,6 +335,7 @@ private data class EventSettings(
     val language: Language,
     val numeral: Numeral,
     val enabledTypes: Set<String>,
+    val islamicCalendarEnabled: Boolean,
     val islamicOffset: Int,
     val locales: String,
 )
@@ -372,13 +373,16 @@ fun configureCalendarsAndLoadEvents(context: Context) {
             language,
             numeral,
             EventsRepository.getEnabledTypes(preferences, language),
+            Calendar.ISLAMIC in enabledCalendars,
             preferences.readHijriOffset(Jdn.today()),
             context.resources.configuration.locales
                 .toLanguageTags(),
         )
     if (settings == loadedEventSettings) return
     IslamicDate.islamicOffset = settings.islamicOffset
-    eventsRepository_.value = EventsRepository(settings.enabledTypes, settings.language, context.resources)
+    eventsRepository_.value = EventsRepository(
+        settings.enabledTypes, settings.language, context.resources, settings.numeral, settings.islamicCalendarEnabled,
+    )
     loadedEventSettings = settings
 }
 
