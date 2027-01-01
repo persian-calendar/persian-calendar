@@ -7,7 +7,9 @@ import com.byagowi.persiancalendar.DEFAULT_CITY
 import com.byagowi.persiancalendar.PREF_ALTITUDE
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_ASR_HANAFI_JURISTIC
+import com.byagowi.persiancalendar.PREF_BATTERY_OPTIMIZATION_IGNORED_COUNT
 import com.byagowi.persiancalendar.PREF_DISMISSED_TIMES
+import com.byagowi.persiancalendar.PREF_EXACT_ALARM_IGNORED_COUNT
 import com.byagowi.persiancalendar.PREF_GEOCODED_CITYNAME
 import com.byagowi.persiancalendar.PREF_HIJRI_OFFSET_SET_DATE
 import com.byagowi.persiancalendar.PREF_HOLIDAY_TYPES
@@ -46,6 +48,17 @@ fun SharedPreferences.getJdnOrNull(key: String): Jdn? =
 // Ignore offset if it isn't set in less than month ago
 val SharedPreferences.isIslamicOffsetExpired
     get() = getJdnOrNull(PREF_HIJRI_OFFSET_SET_DATE)?.let { Jdn.today() - it > 30 } != false
+
+private fun dismissalCountKey(needsExactAlarmAccess: Boolean) =
+    if (needsExactAlarmAccess) PREF_EXACT_ALARM_IGNORED_COUNT else PREF_BATTERY_OPTIMIZATION_IGNORED_COUNT
+
+fun SharedPreferences.isAlarmPromptDismissed(needsExactAlarmAccess: Boolean) =
+    getInt(dismissalCountKey(needsExactAlarmAccess), 0) >= 1
+
+fun SharedPreferences.dismissAlarmPrompt(needsExactAlarmAccess: Boolean) = edit {
+    val key = dismissalCountKey(needsExactAlarmAccess)
+    putInt(key, getInt(key, 0) + 1)
+}
 
 fun SharedPreferences.saveSecondaryCalendar(calendar: Calendar?, enabledCalendars: List<Calendar>) = edit {
     if (calendar == null) {

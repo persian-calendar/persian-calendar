@@ -108,9 +108,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.LAST_CHOSEN_TAB_KEY
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
-import com.byagowi.persiancalendar.PREF_BATTERY_OPTIMIZATION_IGNORED_COUNT
 import com.byagowi.persiancalendar.PREF_DISMISSED_TIMES
-import com.byagowi.persiancalendar.PREF_EXACT_ALARM_IGNORED_COUNT
 import com.byagowi.persiancalendar.PREF_LAST_APP_VISIT_VERSION
 import com.byagowi.persiancalendar.PREF_NOTIFY_DATE
 import com.byagowi.persiancalendar.PREF_NOTIFY_IGNORED
@@ -184,8 +182,10 @@ import com.byagowi.persiancalendar.ui.utils.rememberSeparatingFold
 import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
 import com.byagowi.persiancalendar.utils.AddEventData
 import com.byagowi.persiancalendar.utils.addEvent
+import com.byagowi.persiancalendar.utils.dismissAlarmPrompt
 import com.byagowi.persiancalendar.utils.getEnabledAlarms
 import com.byagowi.persiancalendar.utils.hasAnyWidgetUpdateRecently
+import com.byagowi.persiancalendar.utils.isAlarmPromptDismissed
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.millisOn
 import com.byagowi.persiancalendar.utils.monthFormatForSecondaryCalendar
@@ -933,18 +933,7 @@ private fun SharedTransitionScope.CalendarsTab(
         } else if (showEncourageToExemptFromBatteryOptimizations(needsExactAlarmAccess) &&
             (isNotifyDate || needsExactAlarmAccess)
         ) {
-            fun ignore() {
-                val preferences = context.preferences
-                val ignoredCountKey = if (needsExactAlarmAccess) {
-                    PREF_EXACT_ALARM_IGNORED_COUNT
-                } else {
-                    PREF_BATTERY_OPTIMIZATION_IGNORED_COUNT
-                }
-                preferences.edit {
-                    val current = preferences.getInt(ignoredCountKey, 0)
-                    putInt(ignoredCountKey, current + 1)
-                }
-            }
+            fun ignore() = context.preferences.dismissAlarmPrompt(needsExactAlarmAccess)
 
             fun requestExemption() {
                 runCatching {
@@ -972,15 +961,8 @@ private fun showEncourageToExemptFromBatteryOptimizations(needsExactAlarmAccess:
     val context = LocalContext.current
     val isAnyAthanSet = getEnabledAlarms(context).isNotEmpty()
     if (!isNotifyDate && !isAnyAthanSet && !hasAnyWidgetUpdateRecently()) return false
-    val ignoredCountKey = if (needsExactAlarmAccess) {
-        PREF_EXACT_ALARM_IGNORED_COUNT
-    } else {
-        PREF_BATTERY_OPTIMIZATION_IGNORED_COUNT
-    }
-    return context.preferences.getInt(
-        ignoredCountKey,
-        0,
-    ) < 1 && (needsExactAlarmAccess || !isIgnoringBatteryOptimizations(context))
+    return !context.preferences.isAlarmPromptDismissed(needsExactAlarmAccess) &&
+            (needsExactAlarmAccess || !isIgnoringBatteryOptimizations(context))
 }
 
 private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
