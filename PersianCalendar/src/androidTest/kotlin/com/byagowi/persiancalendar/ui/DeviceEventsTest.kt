@@ -11,6 +11,7 @@ import com.byagowi.persiancalendar.entities.GregorianCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.utils.AddEventData
+import com.byagowi.persiancalendar.utils.calendarInstancesUri
 import com.byagowi.persiancalendar.utils.withOccurrence
 import io.github.persiancalendar.calendar.CivilDate
 import org.junit.Assert.assertEquals
@@ -22,6 +23,12 @@ import java.util.TimeZone
 
 @RunWith(AndroidJUnit4::class)
 class DeviceEventsTest {
+    @Test
+    fun instanceQueryIncludesOneDayOnEachSide() {
+        val uri = calendarInstancesUri(0L, 86_400_000L)
+        assertEquals("${CalendarContract.Instances.CONTENT_URI}/-86400000/172800000", uri.toString())
+    }
+
     @Test
     fun allDayInsertSpansOneUtcDate() {
         val intent = AddEventData.fromJdn(Jdn(CivilDate(2024, 2, 29))).asIntent()

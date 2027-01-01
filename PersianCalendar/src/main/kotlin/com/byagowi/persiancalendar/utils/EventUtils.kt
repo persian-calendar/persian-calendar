@@ -40,16 +40,9 @@ data class AddEventData(
     val allDay: Boolean,
     val description: String?,
 ) {
-    fun asIntent(): Intent {
-        return Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI).also {
-            if (description != null) it.putExtra(
-                CalendarContract.Events.DESCRIPTION, description,
-            )
-            it.putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, beginTime.time)
-            it.putExtra(CalendarContract.EXTRA_EVENT_END_TIME, endTime.time)
-            it.putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, allDay)
-        }
-    }
+    fun asIntent(): Intent = Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
+        .withEventTimes(beginTime.time, endTime.time, allDay)
+        .also { if (description != null) it.putExtra(CalendarContract.Events.DESCRIPTION, description) }
 
     companion object {
         fun fromJdn(jdn: Jdn): AddEventData {

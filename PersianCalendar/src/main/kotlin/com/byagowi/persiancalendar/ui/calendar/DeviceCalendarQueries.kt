@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.ActivityManager
 import android.content.BroadcastReceiver
 import android.content.ComponentCallbacks2
-import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -38,7 +37,9 @@ import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.DeviceEventInterval
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.utils.DeviceCalendarQuerySettings
+import com.byagowi.persiancalendar.utils.calendarInstancesUri
 import com.byagowi.persiancalendar.utils.deviceCalendarQuerySettings
+import com.byagowi.persiancalendar.utils.deviceQueryEnd
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.queryCalendarProvider
 import com.byagowi.persiancalendar.utils.readDeviceEvents
@@ -234,19 +235,13 @@ private fun readDaysWithDeviceEvents(
     if (!settings.enabled) return DeviceEventDays.EMPTY
 
     val days = duration.inWholeDays.toInt()
-    val endingDate = GregorianCalendar(startingDate.timeZone).apply {
-        timeInMillis = startingDate.timeInMillis
-        add(GregorianCalendar.DAY_OF_MONTH, days)
-    }
+    val endingDate = startingDate.deviceQueryEnd(days)
     val firstDay = Jdn(startingDate.toCivilDate())
     val lastDay = firstDay + days - 1
     val eventDays = mutableSetOf<Jdn>()
     val holidayDays = mutableSetOf<Jdn>()
     val cursor = context.contentResolver.query(
-        (CalendarContract.Instances.CONTENT_URI.buildUpon() ?: return DeviceEventDays.EMPTY).also {
-            ContentUris.appendId(it, startingDate.timeInMillis - 1.days.inWholeMilliseconds)
-            ContentUris.appendId(it, endingDate.timeInMillis + 1.days.inWholeMilliseconds)
-        }.build(),
+        calendarInstancesUri(startingDate.timeInMillis, endingDate.timeInMillis) ?: return DeviceEventDays.EMPTY,
         arrayOf(
             CalendarContract.Instances.BEGIN, // 0
             CalendarContract.Instances.END, // 1

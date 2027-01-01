@@ -1,7 +1,6 @@
 package com.byagowi.persiancalendar.tv
 
 import android.Manifest
-import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -24,6 +23,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.utils.calendarInstancesUri
+import com.byagowi.persiancalendar.utils.withEventTimes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -50,10 +51,7 @@ private suspend fun Context.deviceEntries(
     val permission = checkSelfPermission(Manifest.permission.READ_CALENDAR)
     if (permission != PackageManager.PERMISSION_GRANTED) return emptyList()
     if (packageManager.resolveContentProvider(CalendarContract.AUTHORITY, 0) == null) return emptyList()
-    val uri = Instances.CONTENT_URI.buildUpon().apply {
-        ContentUris.appendId(this, (first - 1).utcStart())
-        ContentUris.appendId(this, (last + 2).utcStart())
-    }.build()
+    val uri = calendarInstancesUri(first.utcStart(), (last + 1).utcStart()) ?: return emptyList()
     val columns = arrayOf(Instances.TITLE, Instances.BEGIN, Instances.END, Instances.ALL_DAY)
     val context = currentCoroutineContext()
     val cursor = contentResolver.query(
@@ -136,10 +134,7 @@ internal fun AddEventAction(day: Jdn, modifier: Modifier) {
     TvAction(stringResource(SharedR.string.add_event), modifier) {
         runCatching {
             context.startActivity(
-                Intent(insert)
-                    .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, true)
-                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, day.utcStart())
-                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, (day + 1).utcStart()),
+                Intent(insert).withEventTimes(day.utcStart(), (day + 1).utcStart(), allDay = true),
             )
         }.onFailure {
             Toast.makeText(context, SharedR.string.not_supported_action, Toast.LENGTH_SHORT).show()

@@ -1,7 +1,6 @@
 package com.byagowi.persiancalendar.utils
 
 import android.Manifest
-import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Resources
@@ -222,18 +221,9 @@ internal fun readDeviceEvents(
     }
 
     val events = run {
-        val endingDate = GregorianCalendar(startingDate.timeZone).apply {
-            timeInMillis = startingDate.timeInMillis
-            add(GregorianCalendar.DAY_OF_MONTH, duration.inWholeDays.toInt())
-        }
+        val endingDate = startingDate.deviceQueryEnd(duration.inWholeDays.toInt())
         context.contentResolver.query(
-            (CalendarContract.Instances.CONTENT_URI.buildUpon() ?: return emptyList()).also {
-                ContentUris.appendId(
-                    it,
-                    startingDate.timeInMillis - 1.days.inWholeMilliseconds,
-                )
-                ContentUris.appendId(it, endingDate.timeInMillis + 1.days.inWholeMilliseconds)
-            }.build(),
+            calendarInstancesUri(startingDate.timeInMillis, endingDate.timeInMillis) ?: return emptyList(),
             arrayOf(
                 CalendarContract.Instances.EVENT_ID, // 0
                 CalendarContract.Instances.TITLE, // 1
