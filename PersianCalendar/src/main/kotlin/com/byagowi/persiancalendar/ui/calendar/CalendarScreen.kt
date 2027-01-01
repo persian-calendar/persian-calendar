@@ -20,8 +20,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -33,7 +31,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -232,10 +229,10 @@ import com.byagowi.persiancalendar.utils.otherCalendarFormat
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.requestExactAlarmAccess
 import com.byagowi.persiancalendar.utils.viewEvent
+import java.util.GregorianCalendar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import java.util.GregorianCalendar
 
 @Composable
 fun SharedTransitionScope.CalendarScreen(
@@ -595,7 +592,7 @@ fun SharedTransitionScope.CalendarScreen(
                 val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
                 lifecycle.isAtLeast(Lifecycle.State.RESUMED)
             }
-            AnimatedVisibility(
+            AddEventButton(
                 visible = !isYearView && (selectedTab == DetailsTab.Events || isButtonsMode) && when (selectedTab) {
                     DetailsTab.Events, null -> true
                     else -> false
@@ -610,18 +607,13 @@ fun SharedTransitionScope.CalendarScreen(
                     .renderInSharedTransitionScopeOverlay(
                         renderInOverlay = { isCurrentDestination && isTransitionActive },
                     ),
-                enter = scaleIn(),
-                exit = scaleOut(),
-            ) {
-                AddEventButton(
-                    isGradient = isGradient,
-                    onClick = {
-                        if (!isButtonsMode || ((isTalkBackEnabled || !isShowDeviceCalendarEvents) && !isAddEventBoxEnabled)) {
-                            addEvent(AddEventData.fromJdn(selectedDay))
-                        } else addAction()
-                    },
-                )
-            }
+                isGradient = isGradient,
+                onClick = {
+                    if (!isButtonsMode || ((isTalkBackEnabled || !isShowDeviceCalendarEvents) && !isAddEventBoxEnabled)) {
+                        addEvent(AddEventData.fromJdn(selectedDay))
+                    } else addAction()
+                },
+            )
         },
     ) { paddingValues ->
         // Record the visit; provider loading owns its own lifecycle.
@@ -1419,50 +1411,41 @@ private fun SharedTransitionScope.Toolbar(
                     modifier = Modifier.graphicsLayer {
                         alpha = backButtonFraction.floatValue.coerceIn(0f, 1f)
                     },
-                ) else Crossfade(targetState = title) { title ->
+                )
+                CalendarHeading(if (isYearView) null else title, subtitle) { subtitle ->
+                    val fraction by animateFloatAsState(if (isYearView) 1f else 0f)
+                    val subtitleStyle = lerp(
+                        start = MaterialTheme.typography.titleMedium,
+                        stop = MaterialTheme.typography.titleLarge,
+                        fraction = fraction,
+                    )
                     Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge,
+                        if (isTalkBackEnabled && isYearView) "$subtitle ${
+                            stringResource(Res.string.year_view)
+                        }"
+                        else subtitle,
+                        style = subtitleStyle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        autoSize = if (isYearView) null else TextAutoSize.StepBased(
+                            minFontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                            maxFontSize = subtitleStyle.fontSize,
+                        ),
+                        modifier = if (isYearView) Modifier else when (yearViewCalendar) {
+                            null, mainCalendar, secondaryCalendar -> Modifier
+                            else -> Modifier
+                                .clip(MaterialTheme.shapes.extraLarge)
+                                .background(LocalContentColor.current.copy(alpha = .175f))
+                                .clickable(
+                                    onClickLabel = buildString {
+                                        append(stringResource(Res.string.cancel))
+                                        append(" ")
+                                        append(stringResource(Res.string.year_view))
+                                    },
+                                ) { onYearViewCalendarChange(null) }
+                                .padding(horizontal = 8.dp)
+                        },
                     )
-                }
-                AnimatedVisibility(visible = subtitle.isNotEmpty()) {
-                    Crossfade(targetState = subtitle) { subtitle ->
-                        val fraction by animateFloatAsState(if (isYearView) 1f else 0f)
-                        val subtitleStyle = lerp(
-                            start = MaterialTheme.typography.titleMedium,
-                            stop = MaterialTheme.typography.titleLarge,
-                            fraction = fraction,
-                        )
-                        Text(
-                            if (isTalkBackEnabled && isYearView) "$subtitle ${
-                                stringResource(Res.string.year_view)
-                            }"
-                            else subtitle,
-                            style = subtitleStyle,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            autoSize = if (isYearView) null else TextAutoSize.StepBased(
-                                minFontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                                maxFontSize = subtitleStyle.fontSize,
-                            ),
-                            modifier = if (isYearView) Modifier else when (yearViewCalendar) {
-                                null, mainCalendar, secondaryCalendar -> Modifier
-                                else -> Modifier
-                                    .clip(MaterialTheme.shapes.extraLarge)
-                                    .background(LocalContentColor.current.copy(alpha = .175f))
-                                    .clickable(
-                                        onClickLabel = buildString {
-                                            append(stringResource(Res.string.cancel))
-                                            append(" ")
-                                            append(stringResource(Res.string.year_view))
-                                        },
-                                    ) { onYearViewCalendarChange(null) }
-                                    .padding(horizontal = 8.dp)
-                            },
-                        )
-                    }
                 }
             }
         },

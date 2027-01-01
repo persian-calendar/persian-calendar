@@ -1,14 +1,12 @@
 package com.byagowi.persiancalendar.ui.common
 
 import android.content.ClipData
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -71,7 +69,6 @@ import com.byagowi.persiancalendar.ui.astronomy.LunarAge
 import com.byagowi.persiancalendar.ui.astronomy.Tithi
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.calendar.TabEditButton
-import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import com.byagowi.persiancalendar.utils.HistoricalPersianDate
@@ -121,34 +118,29 @@ fun SharedTransitionScope.CalendarsOverview(
         },
     ) {
         Box(Modifier.fillMaxWidth()) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            CalendarWeekday(
+                weekday = if (isToday && isForcedIranTimeEnabled) language.inParentheses.format(
+                    jdn.weekDay.title,
+                    stringResource(Res.string.iran_time),
+                ) else jdn.weekDay.title,
+                showMoon = isExpanded || language.alwaysNeedMoonState,
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp),
             ) {
-                AnimatedVisibility(isExpanded || language.alwaysNeedMoonState) {
-                    MoonView(
-                        jdn = jdn,
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .semantics { this.hideFromAccessibility() }
-                            .clickable { navigateToAstronomy(jdn) }
-                            .size(20.dp)
-                            .sharedBounds(
-                                sharedContentState = rememberSharedContentState(
-                                    key = SHARED_CONTENT_KEY_MOON,
-                                ),
-                                animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                                boundsTransform = appBoundsTransform,
+                MoonView(
+                    jdn = jdn,
+                    modifier = Modifier
+                        .padding(end = 8.dp)
+                        .semantics { this.hideFromAccessibility() }
+                        .clickable { navigateToAstronomy(jdn) }
+                        .size(20.dp)
+                        .sharedBounds(
+                            sharedContentState = rememberSharedContentState(
+                                key = SHARED_CONTENT_KEY_MOON,
                             ),
-                    )
-                }
-                AnimatedContent(
-                    if (isToday && isForcedIranTimeEnabled) language.inParentheses.format(
-                        jdn.weekDay.title,
-                        stringResource(Res.string.iran_time),
-                    ) else jdn.weekDay.title,
-                    transitionSpec = appCrossfadeSpec,
-                ) { SelectionContainer { Text(it, color = MaterialTheme.colorScheme.primary) } }
+                            animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                            boundsTransform = appBoundsTransform,
+                        ),
+                )
             }
             val context = LocalContext.current
             TabEditButton(

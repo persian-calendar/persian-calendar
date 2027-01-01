@@ -84,6 +84,7 @@ import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarDaysTable
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.homeCalendarPagerSize
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
 import com.byagowi.persiancalendar.ui.common.CalendarProgress
+import com.byagowi.persiancalendar.ui.common.CalendarWeekday
 import com.byagowi.persiancalendar.ui.common.CalendarsFlow
 import com.byagowi.persiancalendar.ui.common.ExpandArrow
 import com.byagowi.persiancalendar.ui.common.NumberPicker
@@ -113,9 +114,11 @@ fun CalendarScreen(state: CalendarState) {
             },
             details = { Agenda(state, it.fillMaxWidth(), wide) },
         )
-        if (state.detailTab == DetailsTab.Events && !state.searching) {
-            AddEventButton({ state.addEvent() }, Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 16.dp))
-        }
+        AddEventButton(
+            onClick = { state.addEvent() },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 16.dp),
+            visible = state.detailTab == DetailsTab.Events && !state.searching,
+        )
     }
 }
 
@@ -239,23 +242,21 @@ internal fun CalendarGrid(
 fun DateDetails(state: CalendarState, skip: Calendar? = null, expanded: Boolean = state.expanded) {
     val day = state.selected
     val share = ShareFacilitator.create(stringResource(Res.string.calendar))
-    Row(
-        Modifier.fillMaxWidth().padding(start = 24.dp, top = if (skip == null) 24.dp else 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    CalendarWeekday(
+        weekday = weekdays[day.weekDay.ordinal],
+        showMoon = expanded,
+        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, top = if (skip == null) 24.dp else 12.dp),
     ) {
-        if (expanded) {
-            val time = remember(day, state.current) {
-                Time.fromMillisecondsSince1970(Clock.System.now().toEpochMilliseconds() + (day - state.current) * dayMillis)
-            }
-            val astronomy = stringResource(Res.string.astronomy)
-            CalendarMoon(
-                time, state.location[0] < 0,
-                Modifier.padding(end = 8.dp).size(20.dp)
-                    .semantics { contentDescription = astronomy }
-                    .clickable { state.navigate(RailDestination.Astronomy) },
-            )
+        val time = remember(day, state.current) {
+            Time.fromMillisecondsSince1970(Clock.System.now().toEpochMilliseconds() + (day - state.current) * dayMillis)
         }
-        Text(weekdays[day.weekDay.ordinal], color = MaterialTheme.colorScheme.primary)
+        val astronomy = stringResource(Res.string.astronomy)
+        CalendarMoon(
+            time, state.location[0] < 0,
+            Modifier.padding(end = 8.dp).size(20.dp)
+                .semantics { contentDescription = astronomy }
+                .clickable { state.navigate(RailDestination.Astronomy) },
+        )
     }
     CalendarsFlow(
         state.calendarOrder.filter { it != skip }, day, false, numeral,

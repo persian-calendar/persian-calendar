@@ -24,14 +24,15 @@ import com.byagowi.persiancalendar.shared.generated.resources.planetary_hours
 import com.byagowi.persiancalendar.shared.generated.resources.shift_work_settings
 import com.byagowi.persiancalendar.shared.generated.resources.year_view
 import com.byagowi.persiancalendar.ui.astronomy.SkyAction
+import com.byagowi.persiancalendar.ui.calendar.CalendarHeading
 import com.byagowi.persiancalendar.ui.calendar.CalendarMenuItems
 import com.byagowi.persiancalendar.ui.calendar.CalendarSwipe
 import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
+import kotlin.time.Clock
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
 
 enum class CalendarView(val title: StringResource, val page: String? = null) {
     Shifts(Res.string.shift_work_settings),
@@ -83,10 +84,10 @@ internal fun CalendarTitle(state: CalendarState) {
         }.widthIn(max = 160.dp).padding(horizontal = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(if (secondary == null) date.monthName() else "${date.monthName()} ${date.year.num()}",
-            style = MaterialTheme.typography.titleLarge, maxLines = 1)
-        Text(if (secondary == null) date.year.num() else state.secondaryTitle(secondary),
-            style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        CalendarHeading(
+            title = if (secondary == null) date.monthName() else "${date.monthName()} ${date.year.num()}",
+            subtitle = if (secondary == null) date.year.num() else state.secondaryTitle(secondary),
+        )
     }
 }
 

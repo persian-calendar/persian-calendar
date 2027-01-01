@@ -2,10 +2,13 @@ package com.byagowi.persiancalendar.ui.calendar
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
@@ -44,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceAtLeast
@@ -59,9 +63,32 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun AddEventButton(onClick: () -> Unit, modifier: Modifier = Modifier, isGradient: Boolean = true) {
-    AppFloatingActionButton(onClick, modifier, isGradient) {
-        Icon(addIcon, stringResource(Res.string.add_event))
+fun AddEventButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isGradient: Boolean = true,
+    visible: Boolean = true,
+) {
+    AnimatedVisibility(visible, modifier, enter = scaleIn(), exit = scaleOut()) {
+        AppFloatingActionButton(onClick, isGradient = isGradient) {
+            Icon(addIcon, stringResource(Res.string.add_event))
+        }
+    }
+}
+
+@Composable
+fun CalendarHeading(
+    title: String?,
+    subtitle: String,
+    subtitleContent: @Composable (String) -> Unit = {
+        Text(it, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    },
+) {
+    if (title != null) Crossfade(title) {
+        Text(it, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    AnimatedVisibility(subtitle.isNotEmpty()) {
+        Crossfade(subtitle) { subtitleContent(it) }
     }
 }
 

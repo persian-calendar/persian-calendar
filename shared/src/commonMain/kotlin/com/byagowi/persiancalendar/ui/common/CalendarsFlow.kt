@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.ui.common
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -63,6 +64,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.start_of_year_diff
 import com.byagowi.persiancalendar.shared.generated.resources.week
 import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.ui.theme.animateColor
+import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.utils.ItemWidth
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import io.github.persiancalendar.calendar.AbstractDate
@@ -101,6 +103,21 @@ fun AutoSizedBodyText(
                     maxFontSize = textStyle.fontSize,
                 ),
             )
+        }
+    }
+}
+
+@Composable
+fun CalendarWeekday(
+    weekday: String,
+    showMoon: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        AnimatedVisibility(showMoon) { content() }
+        AnimatedContent(weekday, transitionSpec = appCrossfadeSpec) {
+            SelectionContainer { Text(it, color = MaterialTheme.colorScheme.primary) }
         }
     }
 }
