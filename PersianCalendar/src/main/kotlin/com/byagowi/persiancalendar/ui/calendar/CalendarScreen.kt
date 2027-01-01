@@ -196,6 +196,7 @@ import com.byagowi.persiancalendar.ui.calendar.yearview.yearSubtitle
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.requestExactAlarmAccess
 import com.byagowi.persiancalendar.utils.viewEvent
+import io.github.persiancalendar.calendar.AbstractDate
 import java.util.GregorianCalendar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -1186,7 +1187,7 @@ private fun SharedTransitionScope.Toolbar(
             ) {
                 Menu(
                     selectedDay = selectedDay,
-                    selectedMonthOffset = selectedMonthOffset,
+                    selectedMonth = selectedMonth,
                     bringDay = bringDay,
                     swipeUpActions = swipeUpActions,
                     swipeDownActions = swipeDownActions,
@@ -1205,7 +1206,7 @@ private fun SharedTransitionScope.Menu(
     swipeDownActions: Map<SwipeDownAction, () -> Unit>,
     bringDay: BringDay,
     selectedDay: Jdn,
-    selectedMonthOffset: Int,
+    selectedMonth: AbstractDate,
     isTalkBackEnabled: Boolean,
     today: Jdn,
     now: Long,
@@ -1237,7 +1238,7 @@ private fun SharedTransitionScope.Menu(
 
     var showMonthPrayers by rememberSaveable { mutableStateOf(false) }
     if (showMonthPrayers) MonthPrayerTimes(
-        mainCalendar.getMonthStartFromMonthsDistance(today, selectedMonthOffset),
+        selectedMonth,
         close = { showMonthPrayers = false },
     ) {
         showMonthPrayers = false
