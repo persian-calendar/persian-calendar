@@ -11,6 +11,7 @@ import java.util.GregorianCalendar
 import java.util.TimeZone
 
 fun WeekDay.shortTitle(text: CalendarText) = text.names.initials[ordinal]
+
 fun WeekDay.title(text: CalendarText) = text.names.weekdays[ordinal]
 
 fun Jdn.toAstronomyTime(hourOfDay: Int, setIranTime: Boolean = false): Time {

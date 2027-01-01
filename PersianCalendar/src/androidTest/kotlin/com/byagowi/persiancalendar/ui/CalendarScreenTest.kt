@@ -126,9 +126,9 @@ class CalendarScreenTest {
 
     @Test
     fun monthDayReturnsToCalendar() {
-    val calendarSettings = ApplicationProvider.getApplicationContext<Context>().appSettings.calendars
-    val mainCalendar = calendarSettings.mainCalendar
-    val mainCalendarNumeral = calendarSettings.mainCalendarNumeral
+        val calendarSettings = ApplicationProvider.getApplicationContext<Context>().appSettings.calendars
+        val mainCalendar = calendarSettings.mainCalendar
+        val mainCalendarNumeral = calendarSettings.mainCalendarNumeral
         val start = Jdn(mainCalendar.getMonthStartFromMonthsDistance(today, 0))
         var selected: Jdn? = null
         var closed = false

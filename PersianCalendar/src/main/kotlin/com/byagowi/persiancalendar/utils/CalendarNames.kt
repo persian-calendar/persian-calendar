@@ -61,7 +61,9 @@ internal fun CalendarNamePreferences.localized(
     val weekdays = if (englishWeekDaysInIranEnglish) Language.EN_US else language
     return CalendarNames(
         persian = language.getPersianMonths(resources, alternativePersianMonthsInAzeri, afghanistanHolidays),
-        gregorian = language.getGregorianMonths(resources, englishGregorianPersianMonths || easternGregorianArabicMonths),
+        gregorian = language.getGregorianMonths(
+            resources, englishGregorianPersianMonths || easternGregorianArabicMonths,
+        ),
         islamic = language.getIslamicMonths(resources),
         nepali = language.getNepaliMonths(),
         weekdays = weekdays.getWeekDays(resources),

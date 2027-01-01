@@ -397,7 +397,8 @@ internal fun Context.getNextEnabledTime(enabledAlarms: Set<PrayTime>): NextTime?
                 ?.first
         if (next != null) {
             val title =
-                calendarText.prayTimesTitles[next].orEmpty() + calendarText.spacedColon + times[next].toFormattedString(calendarText)
+                calendarText.prayTimesTitles[next].orEmpty() + calendarText.spacedColon +
+                    times[next].toFormattedString(calendarText)
             return NextTime(title, next.tint.toArgb())
         }
         date.add(GregorianCalendar.DAY_OF_MONTH, 1)

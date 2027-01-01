@@ -36,7 +36,7 @@ class PersianCalendarTileService : TileService() {
 
     override fun onStartListening() {
         val [language, numeral] = calendarText
-    val mainCalendar = this.appSettings.calendars.mainCalendar
+        val mainCalendar = appSettings.calendars.mainCalendar
         val tile = qsTile ?: return
         val jdn = Jdn.today(calendarTimeZone)
         val today = jdn on mainCalendar

@@ -36,7 +36,9 @@ fun MoonInScorpioDialog(
     ScorpioDialog(
         (Jdn(now.toCivilDate()) on mainCalendar).year, numeral, calendarText.spacedComma,
         "ورود ماه", "خروج ماه",
-        loadEntries = { year, range, upcoming -> generateMoonInScorpioEntries(year, range, upcoming, mainCalendar, Jdn.today(zone), calendarText) },
+        loadEntries = { year, range, upcoming ->
+            generateMoonInScorpioEntries(year, range, upcoming, mainCalendar, Jdn.today(zone), calendarText)
+        },
         modifier = modifier,
         symbolFont = FontFamily(Font(R.font.notosanssymbolsregularzodiacsubset)),
         feedback = { view.performHapticFeedbackVirtualKey() },

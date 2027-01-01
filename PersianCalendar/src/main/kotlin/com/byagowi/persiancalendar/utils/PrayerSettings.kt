@@ -23,7 +23,8 @@ internal data class PrayerSettings(
 
 internal fun SharedPreferences.readPrayerSettings(language: Language, coordinates: Coordinates?): PrayerSettings {
     val name = getString(PREF_PRAY_TIME_METHOD, null)
-    val method = CalculationMethod.entries.find { it.name == name } ?: CalculationMethod.valueOf(DEFAULT_PRAY_TIME_METHOD)
+    val method = CalculationMethod.entries.find { it.name == name }
+        ?: CalculationMethod.valueOf(DEFAULT_PRAY_TIME_METHOD)
     val midnight = getString(PREF_MIDNIGHT_METHOD, null)
     val highLatitudes = if (coordinates?.isHighLatitude == true) getString(PREF_HIGH_LATITUDES_METHOD, null) else null
     return PrayerSettings(

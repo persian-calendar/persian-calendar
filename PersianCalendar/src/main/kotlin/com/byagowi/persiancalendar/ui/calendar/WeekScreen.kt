@@ -263,7 +263,9 @@ fun DaysView(
             val enabledTimes = getEnabledAlarms(context)
             if (enabledTimes.isEmpty()) return@buildList
             repeat(days) { index ->
-                val times = location.calculatePrayTimes(settings.prayerSettings, (startingDay + index).toGregorianCalendar())
+                val times = location.calculatePrayTimes(
+                    settings.prayerSettings, (startingDay + index).toGregorianCalendar(),
+                )
                 enabledTimes.forEach { alarm ->
                     val hour = times[alarm].value.takeUnless { it.isNaN() } ?: 0.0
                     add(HourMarker(index, hour.toFloat(), alarm.tint, alarm.imageVector))

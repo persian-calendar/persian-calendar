@@ -112,7 +112,9 @@ fun SharedTransitionScope.ScheduleScreen(
         numeral = numeral,
         monthName = { it.monthName(calendarText) },
         newYearTitle = { language.my.format(it.monthName(calendarText), numeral.format(it.year)) },
-        dayDescription = { if (isTalkBackEnabled) calendarText.formatDate(it on mainCalendar, forceNonNumerical = true) else null },
+        dayDescription = {
+            if (isTalkBackEnabled) calendarText.formatDate(it on mainCalendar, forceNonNumerical = true) else null
+        },
         select = {
             commandBringDay(it)
             navigateUp()
@@ -182,7 +184,9 @@ fun SharedTransitionScope.ScheduleScreen(
                                             )
                                     }
                                 }
-                            if (settings != context.deviceCalendarQuerySettings() || date.calendar != currentMainCalendar.value) {
+                            if (settings != context.deviceCalendarQuerySettings() ||
+                                date.calendar != currentMainCalendar.value
+                            ) {
                                 return@launch
                             }
                             // HTML formatting, preference reads, and launching stay on Main.

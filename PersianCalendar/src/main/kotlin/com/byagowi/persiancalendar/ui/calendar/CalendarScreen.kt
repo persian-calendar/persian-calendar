@@ -304,6 +304,7 @@ fun SharedTransitionScope.CalendarScreen(
         }
 
     val swipes by rememberSwipePreferences()
+
     fun swipe(up: Boolean) {
         if (up)
             swipeUpActions[swipes.up]?.invoke()

@@ -243,7 +243,10 @@ class PreferenceLoadingTest {
         for (calendar in listOf(Calendar.NEPALI, Calendar.SHAMSI)) {
             context.preferences.edit { putString(PREF_MAIN_CALENDAR_KEY, calendar.name) }
             context.appSettings.reloadPreferences(context)
-            assertEquals(calendar == Calendar.SHAMSI, context.preferences.dynamicIconEnabled(context.appSettings.calendars.mainCalendar, context.calendarText.language))
+            assertEquals(
+                calendar == Calendar.SHAMSI,
+                context.preferences.dynamicIconEnabled(context.appSettings.calendars.mainCalendar, context.calendarText.language),
+            )
         }
         assertEquals(false, supportsDynamicIcon(Calendar.GREGORIAN, Language.EN_US))
     }

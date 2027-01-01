@@ -129,12 +129,16 @@ class MoonInScorpioTests {
         // Should more or less match the links
         // https://github.com/user-attachments/assets/6f236e58-a946-4235-8795-886d062868d0
         run {
-            val entries = generateMoonInScorpioEntries(1404, Zodiac.SCORPIO.tropicalRange, true, Calendar.SHAMSI, Jdn(2460000L), CalendarText())
+            val entries = generateMoonInScorpioEntries(
+                1404, Zodiac.SCORPIO.tropicalRange, true, Calendar.SHAMSI, Jdn(2460000L), CalendarText(),
+            )
             assertEquals(13, entries.size)
         }
         // https://github.com/user-attachments/assets/c90873ad-6e0b-4a7f-abeb-ec81a3f55f5f
         run {
-            val entries = generateMoonInScorpioEntries(1404, Zodiac.SCORPIO.iauRange, true, Calendar.SHAMSI, Jdn(2460000L), CalendarText())
+            val entries = generateMoonInScorpioEntries(
+                1404, Zodiac.SCORPIO.iauRange, true, Calendar.SHAMSI, Jdn(2460000L), CalendarText(),
+            )
             assertEquals(14, entries.size)
         }
     }

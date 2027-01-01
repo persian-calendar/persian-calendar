@@ -75,7 +75,9 @@ internal class AppSettings {
     fun refreshLanguageResources(context: Context) {
         val resources = context.resources
         val events = context.eventsRepository
-        val names = calendarNames.localized(resources, calendarText.language, events.afghanistanHolidays && !events.iranHolidays)
+        val names = calendarNames.localized(
+            resources, calendarText.language, events.afghanistanHolidays && !events.iranHolidays,
+        )
         shiftWork = shiftWork.localized(resources)
         calendarText = calendarText.localized(resources).copy(names = names)
     }

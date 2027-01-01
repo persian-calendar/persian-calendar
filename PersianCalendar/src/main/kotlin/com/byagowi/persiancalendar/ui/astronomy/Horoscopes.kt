@@ -83,8 +83,12 @@ fun YearHoroscopeDialog(
     val location =
         HoroscopeLocation(
             coordinates, cityName,
-            formatDate = { Date(it).toGregorianCalendar(zone).formatDateAndTime(calendarText, mainCalendar, withWeekDay = true) },
-            otherDates = { context.dateStringOfOtherCalendars(Jdn(Date(it).toGregorianCalendar(zone).toCivilDate()), calendarText.spacedComma) },
+            formatDate = {
+                Date(it).toGregorianCalendar(zone).formatDateAndTime(calendarText, mainCalendar, withWeekDay = true)
+            },
+            otherDates = {
+                context.dateStringOfOtherCalendars(Jdn(Date(it).toGregorianCalendar(zone).toCivilDate()), calendarText.spacedComma)
+            },
         )
     YearHoroscopeContent(
         initialPersianYear, location, numeral, language.isArabicScript, language.isPersianOrDari,

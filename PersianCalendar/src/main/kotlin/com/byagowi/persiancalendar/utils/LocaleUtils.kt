@@ -38,14 +38,14 @@ fun applyLanguageToConfiguration(
 }
 
 fun Collection<CityItem>.sortCityNames(language: Language): List<CityItem> =
-        this
-            .map { city ->
-                city to language.getCityName(city).let { language.prepareForSort(it) }
-            }.sortedWith { [leftCity, leftSortName], [rightCity, rightSortName] ->
-                (language.countriesOrder.indexOf(leftCity.countryCode) compareTo
-                    language.countriesOrder.indexOf(rightCity.countryCode)
-                ).takeIf { it != 0 } ?: (leftSortName compareTo rightSortName)
-            }.map { [city, _] -> city }
+    this
+        .map { city ->
+            city to language.getCityName(city).let { language.prepareForSort(it) }
+        }.sortedWith { [leftCity, leftSortName], [rightCity, rightSortName] ->
+            (language.countriesOrder.indexOf(leftCity.countryCode) compareTo
+                language.countriesOrder.indexOf(rightCity.countryCode)
+            ).takeIf { it != 0 } ?: (leftSortName compareTo rightSortName)
+        }.map { [city, _] -> city }
 
 fun <T> listOf31Items(
     x1: T, x2: T, x3: T, x4: T, x5: T, x6: T, x7: T, x8: T, x9: T, x10: T, x11: T, x12: T,

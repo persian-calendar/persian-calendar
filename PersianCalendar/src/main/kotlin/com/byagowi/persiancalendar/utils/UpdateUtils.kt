@@ -270,7 +270,6 @@ private fun performUpdate(
     val prayTimes = context.appSettings.location.coordinates?.calculatePrayTimes(context.appSettings.prayerSettings)
     // endregion
 
-
     roundPixelSize =
         context.resources.getDimensionPixelSize(R.dimen.widget_background_radius).toFloat()
 
@@ -514,7 +513,7 @@ fun createAgeRemoteViews(
     val widgets = context.appSettings.widgets
     val scale = preferences.getWidgetTextScale(widgetId)
     val primary = preferences.getJdnOrNull(PREF_SELECTED_DATE_AGE_WIDGET + widgetId) ?: today
-    val subtitle = context.calculateDaysDifference( primary, today, isInWidget = true)
+    val subtitle = context.calculateDaysDifference(primary, today, isInWidget = true)
     val textColor = preferences.widgetTextColor(widgetId.toString())
     val backgroundColor = preferences.widgetBackgroundColor(widgetId.toString())
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_age)
@@ -561,7 +560,8 @@ fun createSunViewRemoteViews(
     val color =
         androidx.compose.ui.graphics.Color(
             when {
-                widgets.dynamicColors -> if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
+                widgets.dynamicColors ->
+                    if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
 
                 else -> widgets.textColor
             },
@@ -938,7 +938,10 @@ internal fun scheduleAdapterIntent(context: Context, widthCells: Int, widgetId: 
         it.putExtra("calendarRevision", scheduleCalendarRevision)
         it.putExtra("calendarSettings", context.deviceCalendarQuerySettings().hashCode())
         it.putExtra("shiftWork", context.appSettings.shiftWork.hashCode())
-        it.putExtra("enabledCalendars", context.appSettings.calendars.enabledCalendars.joinToString(",") { calendar -> calendar.name })
+        it.putExtra(
+            "enabledCalendars",
+            context.appSettings.calendars.enabledCalendars.joinToString(",") { calendar -> calendar.name },
+        )
         it.putExtra("secondaryCalendar", context.appSettings.calendars.secondaryCalendar?.name)
         val names = context.appSettings.calendarNames
         it.putExtra("englishWeekDays", names.englishWeekDaysInIranEnglish)
@@ -1012,7 +1015,8 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
     val contentColor =
         androidx.compose.ui.graphics.Color(
             when {
-                widgets.dynamicColors -> if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
+                widgets.dynamicColors ->
+                    if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
 
                 else -> widgets.textColor
             },
@@ -1304,7 +1308,10 @@ fun createMapRemoteViews(context: Context, size: DpSize?, now: Long): RemoteView
     val bitmap =
         mapWidgetCache?.get() ?: createBitmap(mapSize * 2, mapSize)
             .applyCanvas {
-                val mapDraw = MapDraw(context.calendarText, context.appSettings.calendars.mainCalendar, context.resources, 4, Color.TRANSPARENT, foregroundColor)
+                val mapDraw = MapDraw(
+                    context.calendarText, context.appSettings.calendars.mainCalendar,
+                    context.resources, 4, Color.TRANSPARENT, foregroundColor,
+                )
                 mapDraw.updateMap(now, MapType.DAY_NIGHT)
                 withClip(createRoundPath(mapSize * 2, mapSize, roundPixelSize)) {
                     mapDraw.markersScale = .75f
@@ -1345,7 +1352,9 @@ private fun createMoonRemoteViews(context: Context, size: DpSize?, now: Long): R
     val solarDraw = SolarDraw(context.resources)
     val bitmap =
         createBitmap(width, height).applyCanvas {
-            val state = AstronomyState(timeInMillis = now, observer = context.appSettings.location.coordinates?.toObserver())
+            val state = AstronomyState(
+                timeInMillis = now, observer = context.appSettings.location.coordinates?.toObserver(),
+            )
             solarDraw.moon(
                 this,
                 state.sun,
@@ -1458,7 +1467,8 @@ fun create4x1RemoteViews(
         R.id.textPlaceholder2_4x1,
         buildString {
             append(if (widgets.clock) widgetTitle else mainDateString)
-            if (showOtherCalendars && otherCalendarsDates != null) append(context.calendarText.spacedComma + otherCalendarsDates)
+            if (showOtherCalendars && otherCalendarsDates != null)
+                append(context.calendarText.spacedComma + otherCalendarsDates)
         },
     )
     remoteViews.setInt(
@@ -1527,7 +1537,7 @@ fun create2x2RemoteViews(
             R.color.widget_accent,
         )
 
-    context.setEventsInWidget( jdn, remoteViews, R.id.holiday_2x2, R.id.event_2x2)
+    context.setEventsInWidget(jdn, remoteViews, R.id.holiday_2x2, R.id.event_2x2)
 
     val owghat = getOwghat(context, prayTimes, clock)
     if (OWGHAT_KEY in widgets.contents && owghat.isNotEmpty()) {
@@ -1562,7 +1572,9 @@ private val widget4x2TimesViewsIds =
         R.id.textPlaceholder4times_5_4x2,
     )
 
-private fun RemoteViews.setupTamilTimeSlot(language: Language, widgets: WidgetPreferences, clock: Clock, @IdRes id: Int) {
+private fun RemoteViews.setupTamilTimeSlot(
+    language: Language, widgets: WidgetPreferences, clock: Clock, @IdRes id: Int,
+) {
     if (widgets.clock) {
         setupForegroundTextColors(widgets, id)
         if (widgets.dynamicColors) setColor(id, "setTextColor", R.color.widget_accent)
@@ -1715,7 +1727,7 @@ fun create4x2RemoteViews(
         remoteViews.setViewVisibility(R.id.textPlaceholder2_4x2, View.GONE)
     }
 
-    context.setEventsInWidget( jdn, remoteViews, R.id.holiday_4x2, R.id.event_4x2)
+    context.setEventsInWidget(jdn, remoteViews, R.id.holiday_4x2, R.id.event_4x2)
 
     remoteViews.setOnClickPendingIntent(R.id.widget_layout4x2, context.launchAppPendingIntent())
     return remoteViews
@@ -1791,7 +1803,8 @@ fun createWeekViewRemoteViews(
         } else {
             val weekDayNameColor =
                 when {
-                    widgets.dynamicColors -> if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
+                    widgets.dynamicColors ->
+                        if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
 
                     else -> widgets.textColor
                 }
@@ -1925,7 +1938,9 @@ private fun updateNotification(
             events = context.eventsRepository.getEvents(jdn, deviceCalendarEvents),
             isTalkBackEnabled = context.touchExplorationEnabled,
             isHighTextContrastEnabled = context.highTextContrastEnabled,
-            isNotifyDateOnLockScreen = preferences.getBoolean(PREF_NOTIFY_DATE_LOCK_SCREEN, DEFAULT_NOTIFY_DATE_LOCK_SCREEN),
+            isNotifyDateOnLockScreen = preferences.getBoolean(
+                PREF_NOTIFY_DATE_LOCK_SCREEN, DEFAULT_NOTIFY_DATE_LOCK_SCREEN,
+            ),
             isLargeDayNumberOnNotification = isLargeDayNumberOnNotification,
             deviceOccurrences = deviceCalendarEvents.occurrenceKeys(),
             whatToShowOnWidgets = widgets.contents,
@@ -2138,7 +2153,9 @@ private data class NotificationData(
                                         )
                                         it.setTextViewText(
                                             timeViewId,
-                                            prayTimes[prayTime].toFormattedString(context.calendarText, printAmPm = false),
+                                            prayTimes[prayTime].toFormattedString(
+                                                context.calendarText, printAmPm = false,
+                                            ),
                                         )
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                             val alpha = if (prayTime == nextPrayTime) 1f else .6f

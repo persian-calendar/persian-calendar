@@ -181,7 +181,8 @@ private fun Header(
     val equinoxes =
         remember(persianYear, calendarText, mainCalendar, zone) {
             seasonInstants(persianYear).map { time ->
-                time to Date(time).toGregorianCalendar(zone).formatDateAndTime(calendarText, mainCalendar, withSeconds = true)
+                time to Date(time).toGregorianCalendar(zone)
+                    .formatDateAndTime(calendarText, mainCalendar, withSeconds = true)
             }
         }
     AstronomyDetails(

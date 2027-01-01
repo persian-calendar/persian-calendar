@@ -151,6 +151,7 @@ enum class Language(val code: String, val nativeName: String) {
                 ZH_CN, ZH_TW -> $$"%2$s 年 %1$s"
                 else -> $$"%1$s %2$s"
             }
+
     fun timeAndDateFormat(spacedComma: String): String =
         when (this) {
             JA, ZH_CN, ZH_TW -> $$"%2$s %1$s"
@@ -530,7 +531,9 @@ enum class Language(val code: String, val nativeName: String) {
         }
 
     // https://en.wikipedia.org/wiki/List_of_date_formats_by_country
-    fun allNumericsDateFormat(year: Int, month: Int, dayOfMonth: Int, numeral: Numeral, iso8601DateFormat: Boolean): String {
+    fun allNumericsDateFormat(
+        year: Int, month: Int, dayOfMonth: Int, numeral: Numeral, iso8601DateFormat: Boolean,
+    ): String {
         val sep =
             if (iso8601DateFormat)
                 "-"

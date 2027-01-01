@@ -62,7 +62,9 @@ fun SharedTransitionScope.MapScreen(
     val mainCalendar = LocalCalendars.current.mainCalendar
     val coordinates = LocalContext.current.appSettings.location.coordinates
     val resources = LocalResources.current
-    var mapDraw by remember(resources, calendarText, mainCalendar) { mutableStateOf(MapDraw(calendarText, mainCalendar, resources)) }
+    var mapDraw by remember(resources, calendarText, mainCalendar) {
+        mutableStateOf(MapDraw(calendarText, mainCalendar, resources))
+    }
 
     var saveCoordinates by rememberSaveable { mutableStateOf(fromSettings) }
     MapScreenContent(
@@ -101,7 +103,9 @@ fun SharedTransitionScope.MapScreen(
             // withContext also prevents a canceled request from publishing a stale result.
             mapDraw =
                 withContext(Dispatchers.Default) {
-                    MapDraw(calendarText, mainCalendar, resources).apply { updateMapAsync(requestedTime, requestedType) }
+                    MapDraw(calendarText, mainCalendar, resources).apply {
+                        updateMapAsync(requestedTime, requestedType)
+                    }
                 }
         }
 

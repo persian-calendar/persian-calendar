@@ -65,12 +65,15 @@ fun MonthPrayerTimes(date: AbstractDate, close: () -> Unit, select: (Jdn) -> Uni
             cityName, language.my.format(date.monthName(calendarText), numeral.format(date.year)),
         ).joinToString(calendarText.spacedComma)
     PrayerReportDialog(report, title, close, printReport = {
-        scope.launch { share.openHtmlInBrowser(prayTimeHtmlReport(resources, title, report, settings.method, language)) }
+        scope.launch {
+            share.openHtmlInBrowser(prayTimeHtmlReport(resources, title, report, settings.method, language))
+        }
     }, select = select)
 }
 
 private suspend fun prayTimeHtmlReport(
-    resources: Resources, title: String, report: MonthlyPrayerReport, calculationMethod: CalculationMethod, language: Language,
+    resources: Resources, title: String, report: MonthlyPrayerReport,
+    calculationMethod: CalculationMethod, language: Language,
 ): String {
     val calculationMethodString =
         if (calculationMethod != language.preferredCalculationMethod) {

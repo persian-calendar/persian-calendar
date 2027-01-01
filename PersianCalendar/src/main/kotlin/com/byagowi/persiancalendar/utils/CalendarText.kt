@@ -48,7 +48,9 @@ data class CalendarText(
             },
             iso8601DateFormat = language == Language.EN_US &&
                 preferences.getBoolean(PREF_ISO8601_DATE_FORMAT, DEFAULT_ISO8601_DATE_FORMAT),
-            numericalDatePreferred = preferences.getBoolean(PREF_NUMERICAL_DATE_PREFERRED, DEFAULT_NUMERICAL_DATE_PREFERRED),
+            numericalDatePreferred = preferences.getBoolean(
+                PREF_NUMERICAL_DATE_PREFERRED, DEFAULT_NUMERICAL_DATE_PREFERRED,
+            ),
             clockIn24 = preferences.getBoolean(PREF_WIDGET_IN_24, DEFAULT_WIDGET_IN_24),
         )
     }
@@ -57,7 +59,8 @@ data class CalendarText(
         // Widget resources can temporarily reflect the system locale.
         am = if (language.isPersianOrDari) DEFAULT_AM else resources.getString(R.string.am),
         pm = if (language.isPersianOrDari) DEFAULT_PM else resources.getString(R.string.pm),
-        spacedAndInDates = if (language.languagePrefersHalfSpaceAndInDates) " " else resources.getString(R.string.spaced_and),
+        spacedAndInDates =
+            if (language.languagePrefersHalfSpaceAndInDates) " " else resources.getString(R.string.spaced_and),
         spacedOr = resources.getString(R.string.spaced_or),
         holidayString = when {
             language.isPersian -> DEFAULT_HOLIDAY

@@ -164,7 +164,8 @@ private fun TimeZones(
         formatDifference = { Clock(it / 60.0).asRemainingTime(LocalResources.current, calendarText) },
         formatZone = { id, millis, _ ->
             val zone = TimeZone.getTimeZone(id)
-            (zone?.displayName ?: id) + ": " + Clock(GregorianCalendar(zone).also { it.timeInMillis = millis }).toBasicFormatString(calendarText.numeral)
+            (zone?.displayName ?: id) + ": " +
+                Clock(GregorianCalendar(zone).also { it.timeInMillis = millis }).toBasicFormatString(calendarText.numeral)
         },
         updateActions = { changed, reset, share ->
             onResetButtonVisibilityChange(changed)

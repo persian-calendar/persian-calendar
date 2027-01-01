@@ -78,7 +78,9 @@ fun NotificationSettings(modifier: Modifier = Modifier) {
             ) {
                 SettingsSwitch(
                     key = PREF_LARGE_DAY_NUMBER_ON_NOTIFICATION,
-                    value = booleanPreference(PREF_LARGE_DAY_NUMBER_ON_NOTIFICATION, DEFAULT_LARGE_ICON_ON_NOTIFICATION),
+                    value = booleanPreference(
+                        PREF_LARGE_DAY_NUMBER_ON_NOTIFICATION, DEFAULT_LARGE_ICON_ON_NOTIFICATION,
+                    ),
                     title = stringResource(Res.string.large_day_number_on_notification),
                     summary = stringResource(Res.string.large_day_number_summary),
                 )

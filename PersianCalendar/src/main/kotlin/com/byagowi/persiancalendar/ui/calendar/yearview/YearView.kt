@@ -78,7 +78,8 @@ fun YearView(
         modifier = modifier,
     ) { monthDate, yearDeviceEventDays ->
         YearMonth(
-            calendar, monthDate, today, selectedDay, weekPreferences.start, weekPreferences.weekends, weekPreferences.showWeekNumbers,
+            calendar, monthDate, today, selectedDay,
+            weekPreferences.start, weekPreferences.weekends, weekPreferences.showWeekNumbers,
             mainCalendarNumeral, appMonthColors(), weekday = { it.shortTitle(calendarText) },
             useLargeDigits = useLargeDigits,
         ) { day ->

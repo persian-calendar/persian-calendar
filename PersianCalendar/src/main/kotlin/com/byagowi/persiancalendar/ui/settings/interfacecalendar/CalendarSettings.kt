@@ -207,7 +207,9 @@ fun CalendarSettings(
         AnimatedVisibility(Calendar.ISLAMIC in enabledCalendars) {
             val preferences = context.preferences
             LaunchedEffect(Unit) {
-                if (PREF_HIJRI_OFFSET in preferences && preferences.isIslamicOffsetExpired(Jdn.today(context.calendarTimeZone))) {
+                if (PREF_HIJRI_OFFSET in preferences &&
+                    preferences.isIslamicOffsetExpired(Jdn.today(context.calendarTimeZone))
+                ) {
                     preferences.edit { putString(PREF_HIJRI_OFFSET, DEFAULT_HIJRI_OFFSET.toString()) }
                 }
             }
