@@ -67,11 +67,11 @@ import com.byagowi.persiancalendar.ui.settings.SettingsCategories
 import com.byagowi.persiancalendar.ui.settings.SettingsCategory
 import com.byagowi.persiancalendar.ui.settings.SettingsChoice
 import com.byagowi.persiancalendar.ui.settings.SettingsClickable
-import com.byagowi.persiancalendar.ui.settings.SettingsMultiChoice
 import com.byagowi.persiancalendar.ui.settings.SettingsPage
 import com.byagowi.persiancalendar.ui.settings.SettingsSplitLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitchRow
 import com.byagowi.persiancalendar.ui.settings.WeekSettings
+import com.byagowi.persiancalendar.ui.settings.interfacecalendar.EventTypesDialog
 import com.byagowi.persiancalendar.ui.settings.interfacecalendar.calendarsorder.CalendarOrderDialog
 import com.byagowi.persiancalendar.ui.settings.useSettingsPanes
 import com.byagowi.persiancalendar.utils.prayerHourLabel
@@ -171,11 +171,24 @@ private fun InterfaceSettings(state: CalendarState) {
 
 @Composable
 private fun CalendarSettings(state: CalendarState) {
-    SettingsMultiChoice(stringResource(Res.string.events), stringResource(Res.string.events_summary),
-        state.eventGroups, EventGroup.entries.associateWith { stringResource(it.title) }) { groups ->
-        state.eventGroups = groups
-        state.updateIslamicCalendar()
-        setItem("eventGroups", groups.joinToString(",") { it.name })
+    SettingsClickable(
+        title = stringResource(Res.string.events),
+        summary = stringResource(Res.string.events_summary),
+    ) { close ->
+        EventTypesDialog(
+            initial = state.eventGroups.map { it.key }.toSet(),
+            onDismissRequest = close,
+            afghanistanFirst = localZone() == "Asia/Kabul",
+            iranTitle = if (state.language == "fa") null else "Iran",
+            labels = if (state.language == "fa") emptyMap() else EventGroup.entries.associate {
+                it.key to stringResource(it.title)
+            },
+        ) { keys ->
+            val groups = EventGroup.entries.filter { it.key in keys }.toSet()
+            state.eventGroups = groups
+            state.updateIslamicCalendar()
+            setItem("eventGroups", groups.joinToString(",") { it.name })
+        }
     }
     val access = state.calendarAccess
     val personal = stringResource(Res.string.show_device_calendar_events)

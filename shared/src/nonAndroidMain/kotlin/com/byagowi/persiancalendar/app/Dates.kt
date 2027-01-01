@@ -13,6 +13,7 @@ import com.byagowi.persiancalendar.entities.indexByDay
 import com.byagowi.persiancalendar.entities.occursInPersianYear
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
+import com.byagowi.persiancalendar.entities.EventKeys
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.aban
 import com.byagowi.persiancalendar.shared.generated.resources.afghan_holidays
@@ -166,13 +167,13 @@ fun AbstractDate.monthName(): String {
 }
 fun Jdn.label(calendar: Calendar = Calendar.SHAMSI) = (this on calendar).let { "${it.dayOfMonth.num()} ${it.monthName()} ${it.year.num()}" }
 
-enum class EventGroup(val title: StringResource) {
-    Holidays(Res.string.iran_holidays),
-    Other(Res.string.iran_other),
-    Ancient(Res.string.ancient),
-    International(Res.string.international),
-    AfghanHolidays(Res.string.afghan_holidays),
-    AfghanOther(Res.string.afghan_other),
+enum class EventGroup(val title: StringResource, val key: String) {
+    Holidays(Res.string.iran_holidays, EventKeys.IRAN_HOLIDAYS_KEY),
+    Other(Res.string.iran_other, EventKeys.IRAN_OTHERS_KEY),
+    Ancient(Res.string.ancient, EventKeys.IRAN_ANCIENT_KEY),
+    International(Res.string.international, EventKeys.INTERNATIONAL_KEY),
+    AfghanHolidays(Res.string.afghan_holidays, EventKeys.AFGHANISTAN_HOLIDAYS_KEY),
+    AfghanOther(Res.string.afghan_other, EventKeys.AFGHANISTAN_OTHERS_KEY),
 }
 
 val iranEvents = setOf(EventGroup.Holidays, EventGroup.Other)

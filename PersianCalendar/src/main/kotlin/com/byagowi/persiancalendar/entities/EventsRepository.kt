@@ -199,14 +199,14 @@ class EventsRepository(
     }
 
     companion object {
-        const val IRAN_HOLIDAYS_KEY = "iran_holidays"
-        const val IRAN_OTHERS_KEY = "iran_others"
-        const val AFGHANISTAN_HOLIDAYS_KEY = "afghanistan_holidays"
-        const val AFGHANISTAN_OTHERS_KEY = "afghanistan_others"
-        const val NEPAL_HOLIDAYS_KEY = "nepal_holidays"
-        const val NEPAL_OTHERS_KEY = "nepal_others"
-        const val IRAN_ANCIENT_KEY = "iran_ancient"
-        const val INTERNATIONAL_KEY = "international"
+        const val IRAN_HOLIDAYS_KEY = EventKeys.IRAN_HOLIDAYS_KEY
+        const val IRAN_OTHERS_KEY = EventKeys.IRAN_OTHERS_KEY
+        const val AFGHANISTAN_HOLIDAYS_KEY = EventKeys.AFGHANISTAN_HOLIDAYS_KEY
+        const val AFGHANISTAN_OTHERS_KEY = EventKeys.AFGHANISTAN_OTHERS_KEY
+        const val NEPAL_HOLIDAYS_KEY = EventKeys.NEPAL_HOLIDAYS_KEY
+        const val NEPAL_OTHERS_KEY = EventKeys.NEPAL_OTHERS_KEY
+        const val IRAN_ANCIENT_KEY = EventKeys.IRAN_ANCIENT_KEY
+        const val INTERNATIONAL_KEY = EventKeys.INTERNATIONAL_KEY
         val iranDefault = setOf(IRAN_HOLIDAYS_KEY)
         val afghanistanDefault = setOf(AFGHANISTAN_HOLIDAYS_KEY)
         val nepalDefault = setOf(NEPAL_HOLIDAYS_KEY)
