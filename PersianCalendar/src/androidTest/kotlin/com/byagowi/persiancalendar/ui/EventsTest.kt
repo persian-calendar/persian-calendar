@@ -13,7 +13,6 @@ import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
-import com.byagowi.persiancalendar.global.changeWeekDaysForTest
 import com.byagowi.persiancalendar.global.configureCalendarsAndLoadEvents
 import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.updateStoredPreference
@@ -126,16 +125,15 @@ class EventsTest {
 
     @Test
     fun testCalculateWorkDays() {
-        changeWeekDaysForTest(weekEnds = Language.FA.defaultWeekEnds) {
-            val repository = EventsRepository(EventsRepository.iranDefault, Language.FA)
-            assertEquals(
-                35,
-                repository.calculateWorkDays(
-                    Jdn(PersianDate(1402, 6, 10)),
-                    Jdn(PersianDate(1402, 7, 25)),
-                ),
-            )
-        }
+        val repository = EventsRepository(EventsRepository.iranDefault, Language.FA)
+        assertEquals(
+            35,
+            repository.calculateWorkDays(
+                Jdn(PersianDate(1402, 6, 10)),
+                Jdn(PersianDate(1402, 7, 25)),
+                Language.FA.defaultWeekEnds,
+            ),
+        )
     }
 
     @Test

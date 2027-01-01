@@ -741,14 +741,6 @@ fun AccessibilityManager.updateAccessibilityFlows() {
 }
 
 @VisibleForTesting
-fun changeWeekDaysForTest(weekEnds: Set<WeekDay>, action: () -> Unit) {
-    val originalWeekEnds = weekEnds_.value
-    weekEnds_.value = weekEnds
-    action()
-    weekEnds_.value = originalWeekEnds
-}
-
-@VisibleForTesting
 fun initiateMonthNamesForTest() {
     oldEraPersianMonths_.value = Language.persianCalendarMonthsInDariOrPersianOldEra
 }

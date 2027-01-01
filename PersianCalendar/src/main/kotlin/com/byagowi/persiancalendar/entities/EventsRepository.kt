@@ -9,7 +9,6 @@ import com.byagowi.persiancalendar.PREF_HOLIDAY_TYPES
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.global.enabledCalendars
-import com.byagowi.persiancalendar.global.weekEnds
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.utils.calendar
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
@@ -188,7 +187,7 @@ class EventsRepository(
         } as? T).debugAssertNotNull
     }
 
-    fun calculateWorkDays(fromJdn: Jdn, toJdn: Jdn): Int {
+    fun calculateWorkDays(fromJdn: Jdn, toJdn: Jdn, weekEnds: Set<WeekDay>): Int {
         val emptyDeviceCalendar = DeviceCalendarEventsStore.empty()
         return (fromJdn + 1..toJdn).count {
             it.weekDay !in weekEnds && getEvents(

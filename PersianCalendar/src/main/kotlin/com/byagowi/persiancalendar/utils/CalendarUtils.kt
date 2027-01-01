@@ -39,6 +39,7 @@ import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.global.spacedAndInDates
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.global.spacedOr
+import com.byagowi.persiancalendar.global.weekEnds
 import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.global.yearAwareMonthsNames
 import com.byagowi.persiancalendar.shared.R
@@ -421,6 +422,7 @@ fun calculateDaysDifference(
             val workDays = eventsRepository.calculateWorkDays(
                 if (baseJdn > jdn) jdn else baseJdn,
                 if (baseJdn > jdn) baseJdn else jdn,
+                weekEnds,
             )
             if (workDays == days || workDays == 0) return@run null
             resources.getQuantityString(
