@@ -27,7 +27,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RichTooltip
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,8 +50,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
@@ -63,12 +60,12 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.byagowi.persiancalendar.entities.Calendar
+import com.byagowi.persiancalendar.entities.DeviceEventDaySegment
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.day
-import com.byagowi.persiancalendar.shared.generated.resources.day_view
 import com.byagowi.persiancalendar.shared.generated.resources.month
 import com.byagowi.persiancalendar.shared.generated.resources.month_pray_times
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
@@ -76,16 +73,14 @@ import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.print
 import com.byagowi.persiancalendar.shared.generated.resources.view_source
 import com.byagowi.persiancalendar.shared.generated.resources.week
-import com.byagowi.persiancalendar.shared.generated.resources.week_view
 import com.byagowi.persiancalendar.shared.generated.resources.year
-import com.byagowi.persiancalendar.ui.calendar.AddEventButton
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventCard
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventSource
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventsRow
 import com.byagowi.persiancalendar.ui.calendar.CalendarHeading
 import com.byagowi.persiancalendar.ui.calendar.EventTransition
 import com.byagowi.persiancalendar.ui.calendar.ScheduleScreenContent
-import com.byagowi.persiancalendar.ui.calendar.WeekModeTransition
+import com.byagowi.persiancalendar.ui.calendar.WeekScreenContent
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
 import com.byagowi.persiancalendar.ui.calendar.description
 import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreenContent
@@ -100,11 +95,7 @@ import com.byagowi.persiancalendar.ui.common.NavigationArrow
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.calendarViewDayIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.calendarViewWeekIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowDownIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowUpIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import kotlinx.coroutines.delay
@@ -123,39 +114,30 @@ internal fun CalendarViews(state: CalendarState, view: CalendarView) {
 
 @Composable
 private fun Week(state: CalendarState) {
-    var week by remember { mutableStateOf(true) }
-    val tall = LocalWindowInfo.current.containerDpSize.height > 600.dp
+    val initial = remember { state.selected }
+    val snackbar = remember { SnackbarHostState() }
     SharedTransitionLayout(Modifier.fillMaxSize()) {
-        WeekModeTransition(week) { showWeek, toggle, days ->
-            val date = state.selected on state.mainCalendar
-            Column(Modifier.fillMaxSize()) {
-                AppTopBar(
-                    navigationIcon = {
-                        NavigationArrow(1f, action = state::closePage)
-                    },
-                    title = {
-                        val title = stringResource(CalendarView.WeekView.title)
-                        Column(Modifier.fillMaxWidth().semantics { contentDescription = title }.clickable {
-                            if (showWeek) state.closePage() else week = true
-                        }) { CalendarHeading(date.monthName(), date.year.num()) }
-                    },
-                    actions = {
-                        TodayActionButton(state.selected != state.current) { state.selected = state.current }
-                        if (!tall) {
-                            val unit = stringResource(if (showWeek) Res.string.week else Res.string.day)
-                            val step = if (showWeek) 7 else 1
-                            AppIconButton(keyboardArrowLeftIcon, stringResource(Res.string.previous_x, unit)) { state.selected -= step }
-                            AppIconButton(keyboardArrowRightIcon, stringResource(Res.string.next_x, unit)) { state.selected += step }
-                        }
-                        AppIconButton(
-                            if (showWeek) calendarViewDayIcon else calendarViewWeekIcon,
-                            stringResource(if (showWeek) Res.string.day_view else Res.string.week_view),
-                            modifier = toggle,
-                        ) { week = !week }
-                    },
+        WeekScreenContent(
+            initial, state.current, state.weekStart, { state.selected = it },
+            state::closePage, snackbar, isGradient = true, swipeDownCloses = true,
+            showCompactArrows = true,
+            windowHeightPx = LocalWindowInfo.current.containerSize.height,
+            heading = { day, _ ->
+                val date = day on state.mainCalendar
+                CalendarHeading(date.monthName(), date.year.num())
+            },
+            navigation = { _, back -> NavigationArrow(1f, action = back) },
+            surface = { _, content -> Panel(Modifier.fillMaxSize()) { content() } },
+            weekHeader = { size, first, _, _, select, arrows, modifier ->
+                CalendarGrid(
+                    state, modifier.fillMaxWidth(), wide = false, verticalSwipe = false,
+                    weekStartDay = first, weekSize = size, select = select, weekArrows = arrows,
                 )
-                if (tall) CalendarGrid(state, Modifier.fillMaxWidth(), wide = false, weekMode = true)
-                WeekHours(state, !showWeek, tall, days)
+            },
+        ) { page, modifier ->
+            Column(modifier.fillMaxSize()) {
+                WeekEvents(state, page.start, page.days, snackbar, showDayNames = !page.hasWeekPager)
+                HoursGrid(state, page.start, page.days, Modifier.fillMaxWidth().weight(1f), page)
             }
         }
     }
@@ -204,22 +186,12 @@ private fun Year(state: CalendarState) {
     }
 }
 
-@Composable
-private fun WeekHours(state: CalendarState, singleDay: Boolean, tall: Boolean, modifier: Modifier) {
-    val first = if (singleDay) state.selected else state.selected - (state.selected.weekDay - state.weekStart)
-    val days = if (singleDay) 1 else 7
-    Box(Modifier.fillMaxSize()) {
-        val snackbar = remember { SnackbarHostState() }
-        Panel(modifier.fillMaxSize()) {
-            WeekEvents(state, first, days, snackbar, showDayNames = !tall)
-            HoursGrid(state, first, days, Modifier.fillMaxWidth().weight(1f), fullScreen = true)
-        }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
-        AddEventButton({ state.addEvent() }, Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 16.dp))
-    }
-}
-
-internal class DeviceEvent(val title: String, val minutes: Int?, val open: () -> Unit)
+internal class DeviceEvent(
+    val title: String,
+    val minutes: Int?,
+    val segment: DeviceEventDaySegment? = null,
+    val open: () -> Unit,
+)
 
 internal fun MutableMap<Jdn, MutableList<DeviceEvent>>.addOccurrence(
     first: Jdn, last: Jdn, start: Long, end: Long, allDay: Boolean,
@@ -231,7 +203,13 @@ internal fun MutableMap<Jdn, MutableList<DeviceEvent>>.addOccurrence(
     val finalDay = if (end <= start) day else Jdn.fromUtcMillis(localMillis(end - 1))
     for (value in maxOf(day.value, first.value)..minOf(finalDay.value, last.value)) {
         val minutes = if (allDay || value != day.value) null else (localStart.mod(Jdn.dayMillis) / 60_000).toInt()
-        getOrPut(Jdn(value)) { mutableListOf() }.add(DeviceEvent(title, minutes, open))
+        val segment = if (allDay) null else {
+            val from = if (value == day.value) localStart.mod(Jdn.dayMillis) else 0L
+            val until = if (value == finalDay.value) localMillis(maxOf(start, end - 1)).mod(Jdn.dayMillis) + 1
+            else Jdn.dayMillis
+            DeviceEventDaySegment(from, until, from / 3_600_000f, until / 3_600_000f)
+        }
+        getOrPut(Jdn(value)) { mutableListOf() }.add(DeviceEvent(title, minutes, segment, open))
     }
 }
 
@@ -373,7 +351,7 @@ private fun WeekEvents(
     snackbar: SnackbarHostState,
     showDayNames: Boolean = false,
 ) {
-    val events = List(days) { state.entries(start + it, includeNotes = false) }
+    val events = List(days) { state.entries(start + it, includeNotes = false).filter { entry -> entry.device?.segment == null } }
     val click = eventClick(state)
     val height = with(LocalDensity.current) { 24.sp.toDp() }
     CalendarEventsRow(

@@ -4,13 +4,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,22 +16,18 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,6 +55,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MOON
 import com.byagowi.persiancalendar.entities.Calendar
+import com.byagowi.persiancalendar.entities.DeviceEventDaySegment
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.entities.Numeral
@@ -82,16 +76,20 @@ import com.byagowi.persiancalendar.ui.calendar.CalendarDetailPager
 import com.byagowi.persiancalendar.ui.calendar.CalendarDetails
 import com.byagowi.persiancalendar.ui.calendar.CalendarPanes
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
+import com.byagowi.persiancalendar.ui.calendar.HourGrid
+import com.byagowi.persiancalendar.ui.calendar.WeekPage
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.CalendarMonthPager
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.DayDecoration
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.MonthColors
+import com.byagowi.persiancalendar.ui.calendar.calendarpager.PageArrowAction
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.applyOffset
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarDaysTable
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarPagerState
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.homeCalendarPagerSize
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.monthArrows
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pageForMonthsDistance
-import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
+import com.byagowi.persiancalendar.ui.calendar.defaultCellHeight
+import com.byagowi.persiancalendar.ui.calendar.initialHour
 import com.byagowi.persiancalendar.ui.common.CalendarProgress
 import com.byagowi.persiancalendar.ui.common.CalendarWeekday
 import com.byagowi.persiancalendar.ui.common.CalendarsFlow
@@ -149,10 +147,13 @@ internal fun CalendarGrid(
     state: CalendarState,
     modifier: Modifier,
     wide: Boolean,
-    weekMode: Boolean = false,
     verticalSwipe: Boolean = true,
+    weekStartDay: Jdn? = null,
+    weekSize: DpSize? = null,
+    select: (Jdn) -> Unit = { state.selected = it },
+    weekArrows: PageArrowAction? = null,
 ) {
-    val size = LocalWindowInfo.current.containerDpSize
+    val weekMode = weekStartDay != null
     val threshold = with(androidx.compose.ui.platform.LocalDensity.current) { 60.dp.toPx() }
     var vertical by remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(
@@ -171,7 +172,7 @@ internal fun CalendarGrid(
     ) {
         if (maxWidth <= 96.dp) return@BoxWithConstraints
         val primary = darkColors.primary
-        val cell = if (weekMode) ((size.height - 64.dp) / 2).coerceIn(280.dp, 440.dp) / 7
+        val cell = if (weekSize != null) weekSize.height / 2
         else if (wide) minOf(80.dp, (maxHeight - 12.dp).coerceAtLeast(0.dp) / 7)
         else minOf(60.dp, maxWidth * .12f, maxHeight * .65f / 7)
         val options = state.calendarOptions
@@ -229,13 +230,13 @@ internal fun CalendarGrid(
                 state.openCalendarView(CalendarView.WeekView)
             },
             today = state.current,
-            setSelectedDay = { state.selected = it },
-            arrowAction = pager?.monthArrows() ?: { previous, _ -> state.selected += if (previous) -7 else 7 },
+            setSelectedDay = select,
+            arrowAction = weekArrows ?: requireNotNull(pager).monthArrows(),
             modifier = Modifier.fillMaxWidth(),
         )
         if (pager == null) {
             val start = calendar.getMonthStartFromMonthsDistance(state.selected, 0)
-            val week = state.selected.getWeekOfYear(Jdn(calendar, start.year, 1, 1), state.weekStart)
+            val week = requireNotNull(weekStartDay).getWeekOfYear(Jdn(calendar, start.year, 1, 1), state.weekStart)
             grid(start, Jdn(start), Unit, week, state.selected != state.current, state.selected)
         } else {
             LaunchedEffect(pager, anchor, distance) {
@@ -347,39 +348,48 @@ internal fun readNotes(): Map<Jdn, List<String>> = buildMap<Jdn, MutableList<Str
 }
 
 @Composable
-internal fun HoursGrid(state: CalendarState, first: Jdn, count: Int, modifier: Modifier, fullScreen: Boolean = false) {
-    val cellHeight = if (fullScreen) 64.dp else 48.dp
-    val gutter = pagerArrowSizeAndPadding.dp
-    val list = rememberLazyListState(7, with(LocalDensity.current) { (cellHeight - 16.dp).roundToPx() })
-    LazyColumn(modifier, state = list) {
-        items(24) { hour ->
-            Row(Modifier.fillMaxWidth().height(cellHeight)) {
-                Box(Modifier.size(gutter, cellHeight).offset(y = -cellHeight / 2), contentAlignment = Alignment.Center) {
-                    if (hour != 0) {
-                        Text("$hour:00".num(), style = MaterialTheme.typography.bodySmall)
-                        HorizontalDivider(Modifier.width(8.dp).align(Alignment.CenterEnd))
+internal fun HoursGrid(state: CalendarState, first: Jdn, count: Int, modifier: Modifier, page: WeekPage? = null) {
+    val scale = page?.scale ?: remember { mutableFloatStateOf(.75f) }
+    val cellHeight = (defaultCellHeight * scale.floatValue).dp
+    val scroll = page?.scroll ?: rememberScrollState(with(LocalDensity.current) { (cellHeight * initialHour - 16.dp).roundToPx() })
+    page?.setAddAction?.invoke { state.addEvent() }
+    val timed = List(count) { column ->
+        val day = first + column
+        buildList {
+            state.deviceEvents[day].orEmpty().forEach { event ->
+                event.segment?.let { add(event to it) }
+            }
+            state.notes[day].orEmpty().forEachIndexed { hour, note ->
+                if (note.isNotBlank()) {
+                    val event = DeviceEvent(note, hour * 60) {
+                        state.selected = day
+                        state.noteHour = hour
                     }
-                }
-                repeat(count) { column ->
-                    val day = first + column
-                    VerticalDivider()
-                    Column(Modifier.weight(1f).fillMaxHeight().clickable {
-                        if (state.notes[day]?.get(hour).isNullOrBlank()) state.addEvent(day, hour)
-                        else {
-                            state.selected = day
-                            state.noteHour = hour
-                        }
-                    }.semantics { contentDescription = day.label(state.mainCalendar) + spacedComma + "$hour:00".num() }) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Text(state.notes[day]?.get(hour).orEmpty(), Modifier.padding(horizontal = 8.dp), maxLines = 2)
-                    }
-                }
-                if (count > 1) {
-                    VerticalDivider()
-                    Spacer(Modifier.width(gutter))
+                    val start = hour * 3_600_000L
+                    add(event to DeviceEventDaySegment(start, start + 3_600_000L, hour.toFloat(), hour + 1f))
                 }
             }
         }
+    }
+    val now = state.now
+    val local = now + offsetMinutes(localZone(), now.toDouble()) * 60_000L
+    BoxWithConstraints(modifier) {
+        HourGrid(
+            first, state.selected, { state.selected = it }, page?.bottomPadding ?: 0.dp, count,
+            maxWidth, scroll, scale, cellHeight, numeral, Jdn.fromUtcMillis(local),
+            local.mod(Jdn.dayMillis) / 3_600_000f,
+            formatMinutes = { hourLabel(it / 60.0) },
+            describeCell = { day, hour -> day.label(state.mainCalendar) + spacedComma + "$hour:00".num() },
+            timedEvents = timed,
+            eventTitle = { it.title },
+            eventColor = { MaterialTheme.colorScheme.primary },
+            viewEvent = { it.open() },
+            addEvent = { day, start, _ ->
+                page?.select?.invoke(day)
+                state.addEvent(day, start / 60)
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 

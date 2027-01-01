@@ -95,7 +95,3 @@ class DeviceEventInterval(
         }
     }
 }
-
-data class DeviceEventDaySegment(
-    val startMillis: Long, val endMillis: Long, val startHour: Float, val endHour: Float,
-)

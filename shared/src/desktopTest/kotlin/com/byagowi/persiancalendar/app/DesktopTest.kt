@@ -77,7 +77,11 @@ class DesktopTest {
         events.addOccurrence(day, day + 3, 21 * hour, 23 * hour, false, "Evening", { it + hour }) {}
         events.addOccurrence(day, day + 3, 23 * hour, 23 * hour, false, "Point", { it + hour }) {}
         events.addOccurrence(day, day + 3, dayMillis, 3 * dayMillis, true, "Two days", { it }) {}
-        assertEquals(22 * 60, events.getValue(day).single().minutes)
+        val evening = events.getValue(day).single()
+        assertEquals(22 * 60, evening.minutes)
+        assertEquals(22f, evening.segment?.startHour)
+        assertEquals(24f, evening.segment?.endHour)
+        assertEquals(null, events.getValue(day + 2).single().segment)
         assertEquals(listOf(0, null), events.getValue(day + 1).map { it.minutes })
         assertEquals("Two days", events.getValue(day + 2).single().title)
         assertFalse(day + 3 in events)
