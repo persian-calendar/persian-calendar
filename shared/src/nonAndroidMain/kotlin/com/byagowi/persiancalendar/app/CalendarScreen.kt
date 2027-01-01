@@ -7,7 +7,6 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -74,6 +73,8 @@ import com.byagowi.persiancalendar.shared.generated.resources.no_event
 import com.byagowi.persiancalendar.shared.generated.resources.save
 import com.byagowi.persiancalendar.ui.RailDestination
 import com.byagowi.persiancalendar.ui.astronomy.CalendarMoon
+import com.byagowi.persiancalendar.ui.calendar.AddEventButton
+import com.byagowi.persiancalendar.ui.calendar.CalendarDetailPager
 import com.byagowi.persiancalendar.ui.calendar.CalendarDetails
 import com.byagowi.persiancalendar.ui.calendar.CalendarPanes
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
@@ -98,19 +99,34 @@ fun CalendarScreen(state: CalendarState) {
     if (state.calendarPage != null) return CalendarViews(state)
     val wide = LocalWindowInfo.current.containerDpSize.useCalendarPanes
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Let the grid scroll out of the way when a short window cannot fit the tabs and their content.
+        val paneHeight = if (wide) maxHeight else maxHeight.coerceAtLeast(480.dp)
         CalendarPanes(
             wide = wide,
-            pagerSize = homeCalendarPagerSize(wide, maxWidth, maxHeight, 0.dp),
-            availableHeight = maxHeight,
-            modifier = if (wide) Modifier else Modifier.verticalScroll(rememberScrollState()),
-            grid = { CalendarGrid(state, if (wide) it else it.fillMaxWidth(), wide) },
+            pagerSize = homeCalendarPagerSize(wide, maxWidth, paneHeight, 0.dp),
+            availableHeight = paneHeight,
+            modifier = if (paneHeight > maxHeight) Modifier.verticalScroll(rememberScrollState()).height(paneHeight)
+            else Modifier,
+            grid = {
+                val grid = if (wide) it else it.fillMaxWidth().heightIn(max = maxHeight)
+                CalendarGrid(state, grid, wide, verticalSwipe = paneHeight == maxHeight)
+            },
             details = { Agenda(state, it.fillMaxWidth(), wide) },
         )
+        if (state.detailTab == DetailsTab.Events && !state.searching) {
+            AddEventButton({ state.addEvent() }, Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 16.dp))
+        }
     }
 }
 
 @Composable
-internal fun CalendarGrid(state: CalendarState, modifier: Modifier, wide: Boolean, weekMode: Boolean = false) {
+internal fun CalendarGrid(
+    state: CalendarState,
+    modifier: Modifier,
+    wide: Boolean,
+    weekMode: Boolean = false,
+    verticalSwipe: Boolean = true,
+) {
     fun shift(direction: Int, year: Boolean = false) {
         if (weekMode) state.selected += direction * 7
         else state.shiftMonth(direction * if (year) 12 else 1)
@@ -130,6 +146,7 @@ internal fun CalendarGrid(state: CalendarState, modifier: Modifier, wide: Boolea
         ).draggable(
             state = rememberDraggableState { vertical += it },
             orientation = Orientation.Vertical,
+            enabled = verticalSwipe,
             onDragStarted = { vertical = 0f },
             onDragStopped = {
                 if (abs(vertical) > threshold) {
@@ -143,7 +160,7 @@ internal fun CalendarGrid(state: CalendarState, modifier: Modifier, wide: Boolea
         val primary = darkColors.primary
         val cell = if (weekMode) ((size.height - 64.dp) / 2).coerceIn(280.dp, 440.dp) / 7
         else if (wide) minOf(80.dp, (maxHeight - 12.dp).coerceAtLeast(0.dp) / 7)
-        else minOf(60.dp, maxWidth * .12f, size.height * .075f)
+        else minOf(60.dp, maxWidth * .12f, maxHeight * .65f / 7)
         val options = state.calendarOptions
         val measurer = rememberTextMeasurer(cacheSize = 48)
         val content = LocalContentColor.current
@@ -257,24 +274,20 @@ private fun Agenda(state: CalendarState, modifier: Modifier, wide: Boolean) {
         val day = state.selected
         val hasTimes = state.savedLocation != null
         val tabs = if (hasTimes) DetailsTab.entries else listOf(DetailsTab.Calendar, DetailsTab.Events)
-        val showTabs = wide || hasTimes
-        val eventsTab = showTabs && state.detailTab == DetailsTab.Events
-        val details: @Composable ColumnScope.() -> Unit = {
-            CalendarDetails(
-                if (showTabs) tabs else emptyList(), state.detailTab, { state.detailTab = it },
-                tabsModifier = Modifier.padding(top = 8.dp),
-            ) { tab ->
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (!showTabs || tab == DetailsTab.Calendar) DateDetails(state)
-                    if (hasTimes && tab == DetailsTab.Times) CalendarTimes(state)
-                    if (!showTabs || tab == DetailsTab.Events) {
+        val eventsTab = state.detailTab == DetailsTab.Events
+        val content: @Composable (DetailsTab?) -> Unit = { tab ->
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                when (tab) {
+                    DetailsTab.Calendar -> DateDetails(state)
+                    DetailsTab.Times -> if (hasTimes) CalendarTimes(state)
+                    DetailsTab.Events -> {
                         val events = state.entries(day, includeNotes = true)
                         if (events.isNotEmpty()) state.EventCards(
                             day, events, Modifier.padding(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 8.dp), compact = false,
-                        ) else if (tab == DetailsTab.Events) Text(stringResource(Res.string.no_event), Modifier.padding(8.dp))
-                    } else if (!wide) state.notes[day]?.forEachIndexed { hour, note ->
-                        if (note.isNotBlank()) TextButton({ state.noteHour = hour }) { Text("${hour.num()}　$note") }
+                        ) else Text(stringResource(Res.string.no_event), Modifier.padding(8.dp))
+                        Spacer(Modifier.height(80.dp))
                     }
+                    null -> Unit
                 }
             }
         }
@@ -282,12 +295,15 @@ private fun Agenda(state: CalendarState, modifier: Modifier, wide: Boolean) {
             Column(
                 Modifier.heightIn(max = (height - 150.dp).coerceAtLeast(96.dp)).verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                content = details,
-            )
-            if (!eventsTab) {
-                HoursGrid(state, day, 1, Modifier.fillMaxWidth().weight(1f))
+            ) {
+                CalendarDetails(tabs, state.detailTab, { state.detailTab = it }, tabsModifier = Modifier.padding(top = 8.dp)) {
+                    content(it)
+                }
             }
-        } else details()
+            if (!eventsTab) HoursGrid(state, day, 1, Modifier.fillMaxWidth().weight(1f))
+        } else {
+            CalendarDetailPager(tabs, state.detailTab, { state.detailTab = it }) { content(it) }
+        }
     }
 }
 

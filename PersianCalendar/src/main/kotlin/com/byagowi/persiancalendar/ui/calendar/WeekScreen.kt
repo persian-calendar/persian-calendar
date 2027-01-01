@@ -143,13 +143,11 @@ import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarPagerSize
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.daysTable
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.skipZeroWidthPager
-import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
 import com.byagowi.persiancalendar.ui.common.ExpandArrow
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
-import com.byagowi.persiancalendar.ui.icons.material.filled.addIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.calendarViewDayIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.calendarViewWeekIcon
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
@@ -269,7 +267,7 @@ fun SharedTransitionScope.WeekScreen(
             containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             floatingActionButton = {
-                AppFloatingActionButton(
+                AddEventButton(
                     isGradient = isGradient,
                     onClick = addAction,
                     modifier = Modifier
@@ -280,7 +278,7 @@ fun SharedTransitionScope.WeekScreen(
                             } + 4.dp
                         }
                         .padding(end = 8.dp),
-                ) { Icon(addIcon, stringResource(Res.string.add_event)) }
+                )
             },
             topBar = {
                 @OptIn(ExperimentalMaterial3Api::class) TopAppBar(

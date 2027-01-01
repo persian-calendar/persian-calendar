@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
@@ -18,13 +19,16 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
+import com.byagowi.persiancalendar.ui.calendar.CalendarDetailPager
 import com.byagowi.persiancalendar.ui.calendar.CalendarScreen
+import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimesPanel
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.skipZeroWidthPager
 import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenu
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuGroup
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
+import org.jetbrains.compose.resources.stringResource
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -35,6 +39,27 @@ class CalendarScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
     private val today = Jdn.today()
+
+    @Test
+    fun calendarPagerFollowsTapsExternalSelectionsAndRemovedTabs() {
+        val selected = mutableStateOf(DetailsTab.Calendar)
+        val tabs = mutableStateOf(DetailsTab.entries.toList())
+        var events = ""
+        var times = ""
+        composeTestRule.setContent {
+            events = stringResource(DetailsTab.Events.title)
+            times = stringResource(DetailsTab.Times.title)
+            CalendarDetailPager(tabs.value, selected.value, { selected.value = it }) {
+                Text("Content ${it.name}")
+            }
+        }
+        composeTestRule.onNodeWithText(events).performClick()
+        composeTestRule.runOnIdle { assertEquals(DetailsTab.Events, selected.value) }
+        composeTestRule.runOnIdle { selected.value = DetailsTab.Times }
+        composeTestRule.onNodeWithText(times).assertIsSelected()
+        composeTestRule.runOnIdle { tabs.value = listOf(DetailsTab.Calendar, DetailsTab.Events) }
+        composeTestRule.runOnIdle { assertEquals(DetailsTab.Calendar, selected.value) }
+    }
 
     @Test
     fun prayerLocationDistinguishesTapFromLongPress() {

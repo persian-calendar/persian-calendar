@@ -53,26 +53,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
@@ -177,7 +171,6 @@ import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.add_event
 import com.byagowi.persiancalendar.shared.generated.resources.ask_calendar_permission
 import com.byagowi.persiancalendar.shared.generated.resources.ask_user_to_set_location
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
@@ -210,7 +203,6 @@ import com.byagowi.persiancalendar.ui.calendar.yearview.YearViewCommand
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewIsInYearSelection
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewLazyListState
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewOffset
-import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.AppModesDropDown
 import com.byagowi.persiancalendar.ui.common.AskForCalendarPermissionDialog
@@ -221,13 +213,11 @@ import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
-import com.byagowi.persiancalendar.ui.icons.material.filled.addIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.editIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowDownIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowUpIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.searchIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
-import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.utils.FoldPanes
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
@@ -632,14 +622,14 @@ fun SharedTransitionScope.CalendarScreen(
                 enter = scaleIn(),
                 exit = scaleOut(),
             ) {
-                AppFloatingActionButton(
+                AddEventButton(
                     isGradient = isGradient,
                     onClick = {
                         if (!isButtonsMode || ((isTalkBackEnabled || !isShowDeviceCalendarEvents) && !isAddEventBoxEnabled)) {
                             addEvent(AddEventData.fromJdn(selectedDay))
                         } else addAction()
                     },
-                ) { Icon(addIcon, stringResource(Res.string.add_event)) }
+                )
             }
         },
     ) { paddingValues ->
@@ -950,81 +940,35 @@ private fun Details(
             }
         }
 
-        if (!isButtonsMode) Column {
-            val tabsList = tabs.keys.toList()
-            val pagerState = key(tabsList) {
-                rememberPagerState(
-                    initialPage = tabsList.indexOf(selectedTab).coerceAtLeast(0),
-                ) { tabsList.size }
-            }
-            val coroutineScope = rememberCoroutineScope()
-            if (tabs.size > 1) PrimaryTabRow(
-                selectedTabIndex = pagerState.currentPage,
-                divider = {},
-                containerColor = Color.Transparent,
-                indicator = {
-                    val offset = pagerState.currentPage
-                    val tabIndicatorColor by animateColor(MaterialTheme.colorScheme.primary)
-                    TabRowDefaults.PrimaryIndicator(
-                        modifier = Modifier.tabIndicatorOffset(selectedTabIndex = offset),
-                        color = tabIndicatorColor,
-                    )
-                },
-            ) {
-                tabsList.forEachIndexed { index, tab ->
-                    Tab(
-                        text = { Text(stringResource(tab.title)) },
-                        modifier = Modifier.clip(MaterialTheme.shapes.large),
-                        selected = pagerState.currentPage == index,
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                        onClick = {
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(index)
-                            }
-                        },
-                    )
+        if (!isButtonsMode) CalendarDetailPager(
+            tabs = tabs.keys.toList(),
+            selectedTab = selectedTab,
+            onSelectedTabChange = onSelectedTabChange,
+            scrollModifier = { scrollState ->
+                Modifier.verticalSwipeModifier(scrollState)
+                    .then(if (tabs.size > 1) Modifier else horizontalSwipeModifier)
+            },
+        ) { selectedTab ->
+            if (selectedTab == DetailsTab.Events) {
+                Spacer(Modifier.height(16.dp))
+                val shiftWorkTitle = shiftWorkSettings.workTitle(selectedDay)
+                AnimatedVisibility(visible = shiftWorkTitle != null) {
+                    Spacer(Modifier.height(4.dp))
+                }
+                ShiftWorkView(shiftWorkTitle, today, selectedDay)
+                AnimatedVisibility(visible = shiftWorkTitle != null) {
+                    Spacer(Modifier.height(4.dp))
                 }
             }
-
-            LaunchedEffect(pagerState.currentPage, tabsList) {
-                tabsList.getOrNull(pagerState.currentPage)?.let {
-                    if (selectedTab != it) onSelectedTabChange(it)
-                }
-            }
-            HorizontalPager(state = pagerState, verticalAlignment = Alignment.Top) { index ->
-                val selectedTab = tabsList.getOrNull(index) ?: return@HorizontalPager
-                Box {
-                    val scrollState = rememberScrollState()
-                    Column(
-                        Modifier
-                            .verticalScroll(scrollState)
-                            .verticalSwipeModifier(scrollState)
-                            .then(if (tabs.size > 1) Modifier else horizontalSwipeModifier),
-                    ) {
-                        if (selectedTab == DetailsTab.Events) {
-                            Spacer(Modifier.height(16.dp))
-                            val shiftWorkTitle = shiftWorkSettings.workTitle(selectedDay)
-                            AnimatedVisibility(visible = shiftWorkTitle != null) {
-                                Spacer(Modifier.height(4.dp))
-                            }
-                            ShiftWorkView(shiftWorkTitle, today, selectedDay)
-                            AnimatedVisibility(visible = shiftWorkTitle != null) {
-                                Spacer(Modifier.height(4.dp))
-                            }
-                        }
-                        (tabs[selectedTab] ?: return@Column)(
-                            readEventsWithEquinox(
-                                jdn = selectedDay,
-                                deviceEvents = dayDeviceEvents,
-                            ),
-                            isDayEventsLoading,
-                        )
-                        if (selectedTab == DetailsTab.Events) {
-                            Spacer(Modifier.height(fabPlaceholderHeight ?: 0.dp))
-                        }
-                    }
-                    ScrollShadow(scrollState)
-                }
+            (tabs[selectedTab] ?: return@CalendarDetailPager)(
+                readEventsWithEquinox(
+                    jdn = selectedDay,
+                    deviceEvents = dayDeviceEvents,
+                ),
+                isDayEventsLoading,
+            )
+            if (selectedTab == DetailsTab.Events) {
+                Spacer(Modifier.height(fabPlaceholderHeight ?: 0.dp))
             }
         } else DaysView(
             bottomPadding = fabPlaceholderHeight ?: 0.dp,
