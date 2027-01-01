@@ -117,7 +117,6 @@ import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
-import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
@@ -209,11 +208,12 @@ fun SharedTransitionScope.CalendarScreen(
     now: Long,
     modifier: Modifier = Modifier,
 ) {
+    val settings = LocalContext.current.appSettings
+    val deviceCalendarSettings = settings.deviceCalendars
     val calendarSettings = LocalCalendars.current
     val mainCalendar = calendarSettings.mainCalendar
     val enabledCalendars = calendarSettings.enabledCalendars
     val isGradient = LocalAppearance.current.isGradient
-    val settings = LocalContext.current.appSettings
     val [coordinates, cityName] = settings.location
     val isTalkBackEnabled = touchExplorationEnabled()
     var selectedDay by rememberSaveable { mutableStateOf(today) }

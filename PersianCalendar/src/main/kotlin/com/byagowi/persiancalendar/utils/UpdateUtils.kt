@@ -103,7 +103,6 @@ import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.alternativePersianMonthsInAzeri
 import com.byagowi.persiancalendar.global.clockIn24
-import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.easternGregorianArabicMonths
 import com.byagowi.persiancalendar.global.englishGregorianPersianMonths
 import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
@@ -328,7 +327,7 @@ private fun performUpdate(
             // Match RemoteViewsCompat.setRemoteAdapter and start at API 32 because API 31
             // serializes RemoteCollectionItems inefficiently when sending them to the launcher.
             // https://github.com/androidx/androidx/blob/androidx-main/core/core-remoteviews/src/main/java/androidx/core/widget/RemoteViewsCompat.kt#L68-L91
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2 && !deviceCalendarSettings.enabled) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2 && !context.appSettings.deviceCalendars.enabled) {
                 ScheduleRows(context, jdn, DeviceCalendarEventsStore.empty()).takeIf { it.canInline }
             } else {
                 null
@@ -943,7 +942,7 @@ internal fun scheduleAdapterIntent(context: Context, widthCells: Int, widgetId: 
         it.putExtra("day", Jdn.today().value)
         it.putExtra("deviceEvents", deviceCalendarEvents.occurrenceKeys().hashCode())
         it.putExtra("calendarRevision", scheduleCalendarRevision)
-        it.putExtra("calendarSettings", deviceCalendarQuerySettings().hashCode())
+        it.putExtra("calendarSettings", context.deviceCalendarQuerySettings().hashCode())
         it.putExtra("shiftWork", shiftWorkSettings.hashCode())
         it.putExtra("enabledCalendars", context.appSettings.calendars.enabledCalendars.joinToString(",") { calendar -> calendar.name })
         it.putExtra("secondaryCalendar", context.appSettings.calendars.secondaryCalendar?.name)

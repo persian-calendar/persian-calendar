@@ -21,7 +21,6 @@ import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.calendarsTitlesAbbr
-import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
@@ -331,8 +330,8 @@ internal data class DeviceCalendarQuerySettings(
 }
 
 // Capture Compose-backed preferences before crossing the provider I/O boundary.
-internal fun deviceCalendarQuerySettings(): DeviceCalendarQuerySettings {
-    val settings = deviceCalendarSettings
+internal fun Context.deviceCalendarQuerySettings(): DeviceCalendarQuerySettings {
+    val settings = appSettings.deviceCalendars
     return DeviceCalendarQuerySettings(
         enabled = settings.enabled,
         timeZone = if (isForcedIranTimeEnabled) TimeZone.getTimeZone(IRAN_TIMEZONE_ID) else TimeZone.getDefault(),

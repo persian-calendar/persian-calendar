@@ -150,7 +150,7 @@ fun SharedTransitionScope.ScheduleScreen(
                 val visibleDate = firstVisibleItemJdn on mainCalendar
                 val date =
                     mainCalendar.createDate(visibleDate.year, visibleDate.month, 1)
-                val settings = deviceCalendarQuerySettings()
+                val settings = context.deviceCalendarQuerySettings()
                 val dates =
                     if (isWholeYear)
                         (1..date.calendar.getYearMonths(date.year)).map {
@@ -182,7 +182,7 @@ fun SharedTransitionScope.ScheduleScreen(
                                             )
                                     }
                                 }
-                            if (settings != deviceCalendarQuerySettings() || date.calendar != currentMainCalendar.value) {
+                            if (settings != context.deviceCalendarQuerySettings() || date.calendar != currentMainCalendar.value) {
                                 return@launch
                             }
                             // HTML formatting, preference reads, and launching stay on Main.

@@ -862,7 +862,7 @@ fun rememberDeviceCalendarEventsCache(): DeviceCalendarEventsCache {
     val cache = remember(context, scope) { DeviceCalendarEventsCache(context, scope) }
     DisposableEffect(cache) { onDispose { cache.dispose() } }
     // Settings are snapshot-backed, so sample them here and never inside the query.
-    val settings = deviceCalendarQuerySettings()
+    val settings = context.deviceCalendarQuerySettings()
     val permissionGranted = context.hasCalendarPermission()
     LaunchedEffect(cache, settings, permissionGranted) {
         cache.update(settings, permissionGranted)
@@ -881,7 +881,7 @@ private fun rememberDeviceCalendarSearchInternal(
 ): CalendarProviderState<List<CalendarEvent.DeviceCalendarEvent>> {
     val context = LocalContext.current.applicationContext
     return rememberCalendarProviderRequest(cache, emptyList()) {
-        val settings = deviceCalendarQuerySettings()
+        val settings = context.deviceCalendarQuerySettings()
         CalendarProviderRequest(
             key = listOf(searchTerm, today, settings),
             refreshKey = Unit,

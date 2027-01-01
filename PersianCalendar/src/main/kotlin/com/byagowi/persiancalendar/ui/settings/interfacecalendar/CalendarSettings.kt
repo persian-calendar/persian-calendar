@@ -59,11 +59,11 @@ import com.byagowi.persiancalendar.PREF_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
@@ -114,6 +114,7 @@ fun CalendarSettings(
     deviceEventsCache: DeviceCalendarEventsCache,
     modifier: Modifier = Modifier,
 ) {
+    val deviceCalendarSettings = LocalContext.current.appSettings.deviceCalendars
     val enabledCalendars = LocalCalendars.current.enabledCalendars
     val weekPreferences = LocalWeekPreferences.current
     Column(modifier = modifier) {

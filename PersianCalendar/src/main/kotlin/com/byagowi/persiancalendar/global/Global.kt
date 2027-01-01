@@ -39,7 +39,6 @@ import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.shared.R
-import com.byagowi.persiancalendar.utils.DeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.ShiftWorkSettings
 import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.debugLog
@@ -119,9 +118,6 @@ val englishWeekDaysInIranEnglish by englishWeekDaysInIranEnglish_
 
 private val iso8601DateFormat_ = mutableStateOf(DEFAULT_ISO8601_DATE_FORMAT)
 val iso8601DateFormat by iso8601DateFormat_
-
-private val deviceCalendarSettings_ = mutableStateOf(DeviceCalendarSettings())
-internal val deviceCalendarSettings by deviceCalendarSettings_
 
 private val isAstronomicalExtraFeaturesEnabled_ = mutableStateOf(DEFAULT_ASTRONOMICAL_FEATURES)
 val isAstronomicalExtraFeaturesEnabled by isAstronomicalExtraFeaturesEnabled_
@@ -327,7 +323,7 @@ fun updateStoredPreference(context: Context) {
 
     context.appSettings.calendars = preferences.readCalendars(language, numeral)
     context.appSettings.week = preferences.readWeekPreferences(language)
-    deviceCalendarSettings_.value = preferences.readDeviceCalendarSettings()
+    context.appSettings.deviceCalendars = preferences.readDeviceCalendarSettings()
 
     isAstronomicalExtraFeaturesEnabled_.value =
         preferences.getBoolean(PREF_ASTRONOMICAL_FEATURES, DEFAULT_ASTRONOMICAL_FEATURES)

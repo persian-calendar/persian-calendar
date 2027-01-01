@@ -23,7 +23,6 @@ import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.nothingScheduledString
@@ -72,7 +71,7 @@ private class EventsViewFactory(
         }
 
     override fun onCreate() {
-        if (deviceCalendarSettings.enabled)
+        if (context.appSettings.deviceCalendars.enabled)
             runCatching {
                 context.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, observer)
             }.onFailure(logException)
