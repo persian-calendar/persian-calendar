@@ -22,11 +22,14 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
+import com.byagowi.persiancalendar.PREF_DISMISSED_TIMES
 import com.byagowi.persiancalendar.PREF_EXACT_ALARM_IGNORED_COUNT
 import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.mainCalendarNumeral
@@ -43,6 +46,7 @@ import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.utils.dismissAlarmPrompt
 import com.byagowi.persiancalendar.utils.isAlarmPromptDismissed
 import com.byagowi.persiancalendar.utils.saveSecondaryCalendar
+import com.byagowi.persiancalendar.utils.shouldOfferTimesSetup
 import org.jetbrains.compose.resources.stringResource
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -54,6 +58,23 @@ class CalendarScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
     private val today = Jdn.today()
+
+    @Test
+    fun timesSetupRequiresAnUndismissedPromptAndNoExplicitLanguage() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val preferences = context.getSharedPreferences("timesSetupTest", Context.MODE_PRIVATE)
+        preferences.edit { clear() }
+        assertEquals(true, preferences.shouldOfferTimesSetup(Language.FA))
+        assertEquals(true, preferences.shouldOfferTimesSetup(Language.FA_AF))
+        assertEquals(false, preferences.shouldOfferTimesSetup(Language.UR))
+        preferences.edit { putBoolean(PREF_DISMISSED_TIMES, true) }
+        assertEquals(false, preferences.shouldOfferTimesSetup(Language.FA))
+        preferences.edit {
+            remove(PREF_DISMISSED_TIMES)
+            putString(PREF_APP_LANGUAGE, Language.FA.code)
+        }
+        assertEquals(false, preferences.shouldOfferTimesSetup(Language.FA))
+    }
 
     @Test
     fun alarmAndBatteryPromptsHaveSeparateDismissals() {

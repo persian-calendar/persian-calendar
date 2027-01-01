@@ -100,7 +100,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.LAST_CHOSEN_TAB_KEY
-import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_DISMISSED_TIMES
 import com.byagowi.persiancalendar.PREF_LAST_APP_VISIT_VERSION
 import com.byagowi.persiancalendar.PREF_NOTIFY_DATE
@@ -187,6 +186,7 @@ import com.byagowi.persiancalendar.ui.calendar.yearview.yearSubtitle
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.requestExactAlarmAccess
 import com.byagowi.persiancalendar.utils.saveSecondaryCalendar
+import com.byagowi.persiancalendar.utils.shouldOfferTimesSetup
 import com.byagowi.persiancalendar.utils.viewEvent
 import io.github.persiancalendar.calendar.AbstractDate
 import java.util.GregorianCalendar
@@ -386,7 +386,9 @@ fun SharedTransitionScope.CalendarScreen(
                     hideOnAccept = false,
                 )
             }
-        }).takeIf { !removeThirdTab && enableTimesTab() },
+        }).takeIf {
+            !removeThirdTab && (coordinates != null || context.preferences.shouldOfferTimesSetup(language))
+        },
     ).toMap()
     val isButtonsMode = isShowDeviceCalendarEvents || tabs.isEmpty() || isTablet
     var preferredTab by rememberSaveable {
@@ -716,19 +718,6 @@ fun SharedTransitionScope.CalendarScreen(
 }
 
 private typealias BringDay = (day: Jdn, highlight: Boolean, immediate: Boolean) -> Unit
-
-@Composable
-private fun enableTimesTab(): Boolean {
-    if (coordinates != null) return true
-    // The placeholder isn't translated to other languages
-    if (!language.isPersianOrDari) return false
-    val context = LocalContext.current
-    val preferences = remember { context.preferences }
-    // The user is already dismissed the third tab
-    return !preferences.getBoolean(PREF_DISMISSED_TIMES, false) &&
-            // Try to not show the placeholder to established users
-            PREF_APP_LANGUAGE !in preferences
-}
 
 @Composable
 private fun Details(

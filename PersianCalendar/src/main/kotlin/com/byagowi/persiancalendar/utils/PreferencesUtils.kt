@@ -71,6 +71,10 @@ fun SharedPreferences.saveSecondaryCalendar(calendar: Calendar?, enabledCalendar
     }
 }
 
+// The setup prompt is translated only for Persian and Dari and is intended for new users.
+fun SharedPreferences.shouldOfferTimesSetup(language: Language) =
+    language.isPersianOrDari && !getBoolean(PREF_DISMISSED_TIMES, false) && !contains(PREF_APP_LANGUAGE)
+
 fun SharedPreferences.saveCity(city: CityItem) = edit {
     listOf(PREF_GEOCODED_CITYNAME, PREF_LATITUDE, PREF_LONGITUDE, PREF_ALTITUDE).forEach(::remove)
     if (city.key == "CUSTOM") putBoolean(PREF_DISMISSED_TIMES, true)
