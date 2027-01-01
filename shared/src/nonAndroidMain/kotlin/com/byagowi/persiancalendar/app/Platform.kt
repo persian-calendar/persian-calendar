@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.app
 
+internal expect val platformName: String
 internal expect val isBrowser: Boolean
 internal expect fun getItem(key: String): String?
 internal expect fun setItem(key: String, value: String)

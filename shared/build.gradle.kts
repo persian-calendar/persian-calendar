@@ -64,9 +64,10 @@ kotlin {
 
     applyDefaultHierarchyTemplate {
         common {
-            group("desktopWeb") {
+            group("nonAndroid") {
                 withJvm()
                 withWasmJs()
+                group("ios") { withIos() }
             }
         }
     }
@@ -139,9 +140,9 @@ val composeResources = tasks.register<Sync>("prepareSharedComposeResources") {
     from("src/androidMain/res/values-kmr") { into("values-ku") }
 }
 
-val desktopWebResources = tasks.register<Sync>("prepareDesktopWebResources") {
-    into(layout.buildDirectory.dir("generated/desktopWebResources"))
-    from("src/desktopWebMain/composeResources")
+val nonAndroidResources = tasks.register<Sync>("prepareNonAndroidResources") {
+    into(layout.buildDirectory.dir("generated/nonAndroidResources"))
+    from("src/nonAndroidMain/composeResources")
     // Read the same version as the Android release without depending on an APK build.
     from("../PersianCalendar/build.gradle.kts") {
         into("values")
@@ -167,8 +168,8 @@ val desktopWebResources = tasks.register<Sync>("prepareDesktopWebResources") {
 
 compose.resources {
     customDirectory(
-        sourceSetName = "desktopWebMain",
-        directoryProvider = desktopWebResources.map { layout.buildDirectory.dir("generated/desktopWebResources").get() },
+        sourceSetName = "nonAndroidMain",
+        directoryProvider = nonAndroidResources.map { layout.buildDirectory.dir("generated/nonAndroidResources").get() },
     )
     publicResClass = true
     packageOfResClass = "com.byagowi.persiancalendar.shared.generated.resources"

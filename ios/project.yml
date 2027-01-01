@@ -1,4 +1,4 @@
-# XcodeGen configuration for the iOS bootstrap app.
+# XcodeGen configuration for the iOS app.
 # Usage: brew install xcodegen && cd ios && xcodegen generate
 name: ios
 options:

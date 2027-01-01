@@ -104,7 +104,7 @@ fun About(licenses: Boolean, showLicenses: () -> Unit) {
         Column(Modifier.verticalScroll(scroll)) {
             AboutHeader(
                 stringResource(Res.string.version, numeral.format(stringResource(Res.string.app_version), skipSeparators = true)) +
-                    " • " + (if (isBrowser) stringResource(Res.string.web_platform) else "Desktop") + "\n" + stringResource(
+                    " • " + (if (isBrowser) stringResource(Res.string.web_platform) else platformName) + "\n" + stringResource(
                         Res.string.year_version, (supportedYearOfIranCalendar - 1).num(), supportedYearOfIranCalendar.num(),
                     ),
                 Modifier.offset { IntOffset(0, scroll.value * 3 / 4) },

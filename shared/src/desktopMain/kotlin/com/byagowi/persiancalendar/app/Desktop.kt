@@ -12,6 +12,7 @@ import java.util.Locale
 import java.util.prefs.Preferences
 
 private val preferences = Preferences.userRoot().node("com/byagowi/persiancalendar")
+internal actual val platformName: String = "Desktop"
 internal actual val isBrowser = false
 internal actual fun getItem(key: String): String? = preferences.get(key, null)
 internal actual fun setItem(key: String, value: String) {

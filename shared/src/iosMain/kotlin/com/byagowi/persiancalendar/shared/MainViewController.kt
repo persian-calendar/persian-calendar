@@ -1,12 +1,12 @@
 package com.byagowi.persiancalendar.shared
 
+import androidx.compose.runtime.remember
 import androidx.compose.ui.window.ComposeUIViewController
-import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.app_name
-import org.jetbrains.compose.resources.stringResource
+import com.byagowi.persiancalendar.app.CalendarApp
+import com.byagowi.persiancalendar.app.CalendarState
+import com.byagowi.persiancalendar.app.applyLanguage
 
 fun MainViewController() = ComposeUIViewController {
-    AppContainer {
-        HelloWorld(stringResource(Res.string.app_name))
-    }
+    val state = remember { CalendarState().also { applyLanguage(it.language, it.rtl) } }
+    CalendarApp(state)
 }

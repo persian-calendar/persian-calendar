@@ -8,6 +8,7 @@ import kotlinx.browser.localStorage
 import kotlinx.browser.window
 import org.w3c.dom.events.KeyboardEvent
 
+internal actual val platformName: String = "Web"
 internal actual val isBrowser = true
 internal actual fun getItem(key: String) = localStorage.getItem(key)
 internal actual fun setItem(key: String, value: String) = localStorage.setItem(key, value)

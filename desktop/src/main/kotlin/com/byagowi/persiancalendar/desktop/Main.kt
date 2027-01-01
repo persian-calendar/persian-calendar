@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.byagowi.persiancalendar.app.CalendarApp
 import com.byagowi.persiancalendar.app.CalendarState
 import com.byagowi.persiancalendar.app.desktopTitle
 import com.byagowi.persiancalendar.desktop.windows.DwmApi
@@ -32,7 +33,7 @@ fun main() {
                     DwmApi.applyBackdrop(window, DwmApi.DWM_SYSTEMBACKDROP_TYPE.DWMSBT_TRANSIENTWINDOW)
                 }
             }
-            DesktopApp(calendar, enableTransparency)
+            CalendarApp(calendar, enableTransparency)
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
@@ -44,6 +45,7 @@ import androidx.compose.ui.text.FontSmoothing
 import androidx.compose.ui.text.PlatformParagraphStyle
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -59,6 +61,8 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.about_license_title
 import com.byagowi.persiancalendar.shared.generated.resources.clear
 import com.byagowi.persiancalendar.shared.generated.resources.navigate_up
+import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_ui
+import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_ui_bold
 import com.byagowi.persiancalendar.shared.generated.resources.open_navigation_rail
 import com.byagowi.persiancalendar.shared.generated.resources.search_in_events
 import com.byagowi.persiancalendar.shared.generated.resources.share
@@ -87,8 +91,20 @@ import io.github.persiancalendar.praytimes.MidnightMethod
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun CalendarApp(state: CalendarState, enableTransparency: Boolean = false) {
+    val dark = isSystemInDarkTheme()
+    SideEffect { state.systemDark = dark }
+    val family = FontFamily(
+        Font(Res.font.noto_naskh_arabic_ui),
+        Font(Res.font.noto_naskh_arabic_ui_bold, FontWeight.Bold),
+    )
+    CalendarApp(state, family, enableTransparency)
+}
 
 @OptIn(ExperimentalTextApi::class)
 @Composable
