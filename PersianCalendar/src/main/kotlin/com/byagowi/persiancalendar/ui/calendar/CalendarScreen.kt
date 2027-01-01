@@ -502,8 +502,10 @@ fun SharedTransitionScope.CalendarScreen(
                     if (isInSearchValue) Search(
                         requestFocus = keyboardSearch,
                         closeSearch = { isInSearch = false },
-                        today = today,
-                        deviceCalendarEventsCache = deviceCalendarEventsCache,
+                        enabledEvents = remember(today, eventsRepository) {
+                            eventsRepository.getEnabledEvents(today)
+                        },
+                        personalResults = { deviceCalendarEventsCache.rememberDeviceCalendarSearch(it, today).data },
                     ) { event ->
                         val date = event.date
                         val calendar = date.calendar
@@ -1004,8 +1006,8 @@ private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
 private fun Search(
     requestFocus: Boolean,
     closeSearch: () -> Unit,
-    today: Jdn,
-    deviceCalendarEventsCache: DeviceCalendarEventsCache,
+    enabledEvents: List<CalendarEvent<*>>,
+    personalResults: @Composable (String) -> List<CalendarEvent<*>>,
     bringEvent: (CalendarEvent<*>) -> Unit,
 ) {
     var alpha by rememberSaveable { mutableFloatStateOf(1f) }
@@ -1014,13 +1016,11 @@ private fun Search(
             flow.collect { alpha = 1 - it.progress }
         }.onSuccess { closeSearch() }.onFailure { alpha = 1f }
     }
-    val repository = eventsRepository
-    val enabledEvents = remember(today, repository) { repository.getEnabledEvents(today) }
     EventSearchContent(
         requestFocus, enabledEvents,
         titleOf = { it.title },
         aliasOf = { it.metadata[EventsRepository.EVENT_ALIAS] as? String },
-        personalResults = { deviceCalendarEventsCache.rememberDeviceCalendarSearch(it, today).data },
+        personalResults = personalResults,
         onClose = closeSearch,
         modifier = Modifier.expandedSearchTopGradient(WindowInsets.safeDrawing.getTop(LocalDensity.current)),
         direction = { it.directionality },
