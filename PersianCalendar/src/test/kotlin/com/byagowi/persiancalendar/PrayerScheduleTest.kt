@@ -12,11 +12,12 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PrayerScheduleTest {
-    private val schedule = PrayerSchedule(
-        Jdn(2460000L), "UTC", 0, Coordinates(43.0, -80.0, 0.0),
-        setOf(PrayTime.FAJR), 0L, CalculationMethod.MWL, AsrMethod.Standard,
-        HighLatitudesMethod.NightMiddle, CalculationMethod.MWL.defaultMidnight, true,
-    )
+    private val schedule =
+        PrayerSchedule(
+            Jdn(2460000L), "UTC", 0, Coordinates(43.0, -80.0, 0.0),
+            setOf(PrayTime.FAJR), 0L, CalculationMethod.MWL, AsrMethod.Standard,
+            HighLatitudesMethod.NightMiddle, CalculationMethod.MWL.defaultMidnight, true,
+        )
 
     @Test
     fun `same day wake reuses alarms but cold start and clock changes replace them`() {

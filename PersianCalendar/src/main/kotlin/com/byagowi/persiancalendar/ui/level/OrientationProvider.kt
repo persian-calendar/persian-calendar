@@ -39,7 +39,6 @@ class OrientationProvider(
     private val setOrientation: (LevelTilt) -> Unit,
 ) :
     SensorEventListener {
-
     /**
      * Rotation Matrix
      */
@@ -79,39 +78,53 @@ class OrientationProvider(
     fun startListening() {
         // register listener and start listening
         if (sensorManager == null || sensor == null) return
-        isListening = sensorManager.registerListener(
-            this, sensor,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) SensorManager.SENSOR_DELAY_GAME
-            else SensorManager.SENSOR_DELAY_FASTEST,
-        )
+        isListening =
+            sensorManager.registerListener(
+                this, sensor,
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                    SensorManager.SENSOR_DELAY_GAME
+                else
+                    SensorManager.SENSOR_DELAY_FASTEST,
+            )
     }
 
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}
+
     override fun onSensorChanged(event: SensorEvent) {
         val oldPitch = pitch
         val oldRoll = roll
         val oldBalance = balance
         SensorManager.getRotationMatrix(R, I, event.values, MAG)
         when (displayOrientation) {
-            Surface.ROTATION_270 -> SensorManager.remapCoordinateSystem(
-                R, SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_X, outR,
-            )
+            Surface.ROTATION_270 -> {
+                SensorManager.remapCoordinateSystem(
+                    R, SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_X, outR,
+                )
+            }
 
-            Surface.ROTATION_180 -> SensorManager.remapCoordinateSystem(
-                R, SensorManager.AXIS_MINUS_X, SensorManager.AXIS_MINUS_Y, outR,
-            )
+            Surface.ROTATION_180 -> {
+                SensorManager.remapCoordinateSystem(
+                    R, SensorManager.AXIS_MINUS_X, SensorManager.AXIS_MINUS_Y, outR,
+                )
+            }
 
-            Surface.ROTATION_90 -> SensorManager.remapCoordinateSystem(
-                R, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, outR,
-            )
+            Surface.ROTATION_90 -> {
+                SensorManager.remapCoordinateSystem(
+                    R, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, outR,
+                )
+            }
 
-            Surface.ROTATION_0 -> SensorManager.remapCoordinateSystem(
-                R, SensorManager.AXIS_X, SensorManager.AXIS_Y, outR,
-            )
+            Surface.ROTATION_0 -> {
+                SensorManager.remapCoordinateSystem(
+                    R, SensorManager.AXIS_X, SensorManager.AXIS_Y, outR,
+                )
+            }
 
-            else -> SensorManager.remapCoordinateSystem(
-                R, SensorManager.AXIS_X, SensorManager.AXIS_Y, outR,
-            )
+            else -> {
+                SensorManager.remapCoordinateSystem(
+                    R, SensorManager.AXIS_X, SensorManager.AXIS_Y, outR,
+                )
+            }
         }
         SensorManager.getOrientation(outR, LOC)
 

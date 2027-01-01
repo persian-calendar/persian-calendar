@@ -40,11 +40,11 @@ import com.byagowi.persiancalendar.utils.shiftCalendarDays
 import com.byagowi.persiancalendar.utils.toCivilDate
 import com.byagowi.persiancalendar.utils.toEarthPosition
 import com.byagowi.persiancalendar.utils.toGregorianCalendar
-import java.util.Date
-import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
+import java.util.Date
+import kotlin.math.abs
 
 @Composable
 fun SharedTransitionScope.MapScreen(
@@ -71,15 +71,17 @@ fun SharedTransitionScope.MapScreen(
             ) { select(current.millisOn(it)) }
         },
         locationPicker = { point, close, mark ->
-            if (point == null) GPSLocationDialog { close() }
-            else CoordinatesDialog(
-                inputCoordinates = point.toCoordinates(),
-                isFromMap = true,
-                onDismissRequest = close,
-                saveCoordinates = saveCoordinates,
-                toggleSaveCoordinates = { saveCoordinates = it },
-                notifyChange = { mark(it.toEarthPosition()) },
-            )
+            if (point == null)
+                GPSLocationDialog { close() }
+            else
+                CoordinatesDialog(
+                    inputCoordinates = point.toCoordinates(),
+                    isFromMap = true,
+                    onDismissRequest = close,
+                    saveCoordinates = saveCoordinates,
+                    toggleSaveCoordinates = { saveCoordinates = it },
+                    notifyChange = { mark(it.toEarthPosition()) },
+                )
         },
         modifier = modifier,
         sheetAppearance = { FixStatusBarIconsColor() },
@@ -90,17 +92,21 @@ fun SharedTransitionScope.MapScreen(
             val requestedType = mapType
             // The displayed renderer stays untouched until a complete replacement is ready.
             // withContext also prevents a canceled request from publishing a stale result.
-            mapDraw = withContext(Dispatchers.Default) {
-                MapDraw(resources).apply { updateMapAsync(requestedTime, requestedType) }
-            }
+            mapDraw =
+                withContext(Dispatchers.Default) {
+                    MapDraw(resources).apply { updateMapAsync(requestedTime, requestedType) }
+                }
         }
 
         val context = LocalContext.current
         ScreenSurface(
-            modifier = Modifier.padding(
-                top = WindowInsets.systemBars.asPaddingValues(LocalDensity.current)
-                    .calculateTopPadding() + (16 + mapMenuHeight + 16).dp,
-            ),
+            modifier =
+                Modifier.padding(
+                    top =
+                        WindowInsets.systemBars
+                            .asPaddingValues(LocalDensity.current)
+                            .calculateTopPadding() + (16 + mapMenuHeight + 16).dp,
+                ),
         ) { Box(Modifier.fillMaxSize()) }
         val kaaba = coordinates != null && displayLocation && showQibla
         MapViewport(
@@ -108,7 +114,9 @@ fun SharedTransitionScope.MapScreen(
             onTap = { point ->
                 if (abs(point.latitude) < 2 && abs(point.longitude) < 2 && displayGrid) {
                     Toast.makeText(context, "Null Island!", Toast.LENGTH_SHORT)?.show()
-                } else tap(point)
+                } else {
+                    tap(point)
+                }
             },
             drawMap = { renderer, scale ->
                 renderer.drawKaaba = kaaba

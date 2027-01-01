@@ -62,9 +62,12 @@ fun SharedTransitionScope.TimesTab(
     PrayerTimesPanel(
         expanded = isExpanded,
         city = cityName,
-        methodLabel = if (calculationMethod != language.preferredCalculationMethod) {
-            stringResource(calculationMethod.titleStringRes)
-        } else null,
+        methodLabel =
+            if (calculationMethod != language.preferredCalculationMethod) {
+                stringResource(calculationMethod.titleStringRes)
+            } else {
+                null
+            },
         toggle = { isExpanded = !isExpanded },
         openSettings = navigateToSettingsLocationTab,
         modifier = modifier,
@@ -94,23 +97,27 @@ private fun SharedTransitionScope.AstronomicalOverview(
 ) {
     val sunViewColors = appSunViewColors()
     val typeface = resolveAndroidCustomTypeface()
-    if (showSun) SunView(
-        prayTimes = prayTimes,
-        sunViewColors = sunViewColors,
-        now = now,
-        typeface = typeface,
-    ) else Box(Modifier.fillMaxSize()) {
-        MoonView(
-            jdn = selectedDay,
-            modifier = Modifier
-                .size(70.dp)
-                .align(Alignment.Center)
-                .semantics { this.hideFromAccessibility() }
-                .screenBounds(SHARED_CONTENT_KEY_MOON)
-                .clickable(
-                    indication = ripple(bounded = false),
-                    interactionSource = null,
-                ) { navigateToAstronomy(selectedDay) },
+    if (showSun)
+        SunView(
+            prayTimes = prayTimes,
+            sunViewColors = sunViewColors,
+            now = now,
+            typeface = typeface,
         )
-    }
+    else
+        Box(Modifier.fillMaxSize()) {
+            MoonView(
+                jdn = selectedDay,
+                modifier =
+                    Modifier
+                        .size(70.dp)
+                        .align(Alignment.Center)
+                        .semantics { this.hideFromAccessibility() }
+                        .screenBounds(SHARED_CONTENT_KEY_MOON)
+                        .clickable(
+                            indication = ripple(bounded = false),
+                            interactionSource = null,
+                        ) { navigateToAstronomy(selectedDay) },
+            )
+        }
 }

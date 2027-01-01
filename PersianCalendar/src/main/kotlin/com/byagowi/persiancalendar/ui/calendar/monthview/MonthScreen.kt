@@ -69,16 +69,19 @@ fun SharedTransitionScope.MonthScreen(
             navigateUp()
         },
         dayDescription = { jdn ->
-            if (!isTalkBackEnabled) null else getA11yDaySummary(
-                resources = resources,
-                jdn = jdn,
-                isToday = jdn == today,
-                deviceCalendarEvents = DeviceCalendarEventsStore.empty(),
-                withZodiac = jdn == today,
-                withOtherCalendars = false,
-                withTitle = true,
-                withWeekOfYear = false,
-            )
+            if (!isTalkBackEnabled)
+                null
+            else
+                getA11yDaySummary(
+                    resources = resources,
+                    jdn = jdn,
+                    isToday = jdn == today,
+                    deviceCalendarEvents = DeviceCalendarEventsStore.empty(),
+                    withZodiac = jdn == today,
+                    withOtherCalendars = false,
+                    withTitle = true,
+                    withWeekOfYear = false,
+                )
         },
         weekEvents = { start ->
             val deviceEvents = deviceCalendarEventsCache.getDeviceEventsOfDays(start, days = 7).data
@@ -88,14 +91,17 @@ fun SharedTransitionScope.MonthScreen(
         eventColor = { eventColor(it) },
         holiday = { it.isHoliday },
         onEventClick = { _, event, snackbar ->
-            if (event is CalendarEvent.DeviceCalendarEvent) viewEvent(event)
-            else scope.launch { snackbar.showSnackbar(event.title) }
+            if (event is CalendarEvent.DeviceCalendarEvent)
+                viewEvent(event)
+            else
+                scope.launch { snackbar.showSnackbar(event.title) }
         },
-        modifier = modifier.detectSwipe {
-            { isUp ->
-                if (!isLandscape && isUp && preferredSwipeDownAction == SwipeDownAction.MonthView) navigateUp()
-            }
-        },
+        modifier =
+            modifier.detectSwipe {
+                { isUp ->
+                    if (!isLandscape && isUp && preferredSwipeDownAction == SwipeDownAction.MonthView) navigateUp()
+                }
+            },
         bottomSurface = { ScreenSurface(it) { Box(Modifier.fillMaxWidth()) } },
     )
 }

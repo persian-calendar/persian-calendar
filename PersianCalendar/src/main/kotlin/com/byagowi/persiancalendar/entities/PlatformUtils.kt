@@ -24,10 +24,11 @@ fun Jdn.toAstronomyTime(hourOfDay: Int, setIranTime: Boolean = false): Time {
     return Time.fromMillisecondsSince1970(date.timeInMillis)
 }
 
-fun Jdn.toGregorianCalendar(): GregorianCalendar = GregorianCalendar().also {
-    val gregorian = this.toCivilDate()
-    it.set(gregorian.year, gregorian.month - 1, gregorian.dayOfMonth)
-}
+fun Jdn.toGregorianCalendar(): GregorianCalendar =
+    GregorianCalendar().also {
+        val gregorian = this.toCivilDate()
+        it.set(gregorian.year, gregorian.month - 1, gregorian.dayOfMonth)
+    }
 
 // Better to use App provided today() where possible
 @RememberInComposition

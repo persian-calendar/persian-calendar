@@ -16,8 +16,10 @@ internal fun normalizeShiftTitles(records: String, titles: Map<String, String>):
     records.split(',').joinToString(",") { record ->
         val label = record.substringBefore('=')
         val match = titles.entries.singleOrNull { it.value == label }
-        if (match == null || '=' !in record || label in titles) record
-        else match.key + record.substring(label.length)
+        if (match == null || '=' !in record || label in titles)
+            record
+        else
+            match.key + record.substring(label.length)
     }
 
 @Stable
@@ -29,10 +31,14 @@ data class ShiftWorkSettings(
     constructor(preferences: SharedPreferences) : this(
         recurs = preferences.getBoolean(PREF_SHIFT_WORK_RECURS, true),
         startingJdn = preferences.getJdnOrNull(PREF_SHIFT_WORK_STARTING_JDN),
-        records = (preferences.getString(PREF_SHIFT_WORK_SETTING, null)
-            .orEmpty()).splitFilterNotEmpty(",").map { it.splitFilterNotEmpty("=") }
-            .filter { it.size == 2 }
-            .map { ShiftWorkRecord(type = it[0], length = it[1].toIntOrNull() ?: 1) },
+        records =
+            (preferences
+                .getString(PREF_SHIFT_WORK_SETTING, null)
+                .orEmpty())
+                .splitFilterNotEmpty(",")
+                .map { it.splitFilterNotEmpty("=") }
+                .filter { it.size == 2 }
+                .map { ShiftWorkRecord(type = it[0], length = it[1].toIntOrNull() ?: 1) },
     )
 
     private val plan = startingJdn?.let { ShiftPlan(it, recurs, records) }

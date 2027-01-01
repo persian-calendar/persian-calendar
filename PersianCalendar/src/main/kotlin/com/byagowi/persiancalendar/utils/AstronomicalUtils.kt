@@ -32,8 +32,11 @@ fun isMoonInScorpio(jdn: Jdn, hourOfDay: Int = 12, setIranTime: Boolean = false)
 
 sealed interface MoonInScorpioState {
     data object Borji : MoonInScorpioState
+
     data object Falaki : MoonInScorpioState
+
     data class Start(val clock: Clock) : MoonInScorpioState
+
     data class End(val clock: Clock) : MoonInScorpioState
 }
 
@@ -73,22 +76,33 @@ fun moonInScorpioState(jdn: Jdn, setIranTime: Boolean = false): MoonInScorpioSta
     val end = isMoonInScorpio(jdn, 0, setIranTime)
     val start = isMoonInScorpio(jdn + 1, 0, setIranTime)
     return when {
-        start && end -> if (lunarLongitude(
-                jdn,
-                setIranTime,
-                hourOfDay = 12,
-            ) <= Zodiac.SCORPIO.tropicalRange[1]
-        ) MoonInScorpioState.Borji else MoonInScorpioState.Falaki
+        start && end -> {
+            if (lunarLongitude(
+                    jdn,
+                    setIranTime,
+                    hourOfDay = 12,
+                ) <= Zodiac.SCORPIO.tropicalRange[1]
+            )
+                MoonInScorpioState.Borji
+            else
+                MoonInScorpioState.Falaki
+        }
 
-        start -> MoonInScorpioState.Start(
-            searchLunarLongitude(jdn, Zodiac.scorpioRange.start, setIranTime) ?: Clock.zero,
-        )
+        start -> {
+            MoonInScorpioState.Start(
+                searchLunarLongitude(jdn, Zodiac.scorpioRange.start, setIranTime) ?: Clock.zero,
+            )
+        }
 
-        end -> MoonInScorpioState.End(
-            searchLunarLongitude(jdn, Zodiac.scorpioRange.endInclusive, setIranTime) ?: Clock.zero,
-        )
+        end -> {
+            MoonInScorpioState.End(
+                searchLunarLongitude(jdn, Zodiac.scorpioRange.endInclusive, setIranTime) ?: Clock.zero,
+            )
+        }
 
-        else -> null
+        else -> {
+            null
+        }
     }
 }
 

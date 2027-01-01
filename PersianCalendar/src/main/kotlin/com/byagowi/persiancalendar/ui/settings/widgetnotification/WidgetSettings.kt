@@ -100,23 +100,26 @@ fun WidgetSettings(modifier: Modifier = Modifier) {
             title = stringResource(Res.string.center_align_widgets),
             summary = stringResource(Res.string.center_align_widgets_summary),
         )
-        val isInIranTimeVisible = remember(language) {
-            (language.showIranTimeOption || mainCalendar == Calendar.SHAMSI) && TimeZone.getDefault()?.id != IRAN_TIMEZONE_ID
-        }
-        if (isInIranTimeVisible) SettingsSwitch(
-            key = PREF_IRAN_TIME,
-            value = isForcedIranTimeEnabled,
-            title = stringResource(Res.string.iran_time),
-            summary = stringResource(Res.string.showing_iran_time),
-        )
-        val widgetCustomizations = remember {
-            mapOf(
-                OTHER_CALENDARS_KEY to Res.string.widget_customization_other_calendars,
-                NON_HOLIDAYS_EVENTS_KEY to Res.string.widget_customization_non_holiday_events,
-                OWGHAT_KEY to Res.string.widget_customization_times,
-                OWGHAT_LOCATION_KEY to Res.string.widget_customization_times_location,
+        val isInIranTimeVisible =
+            remember(language) {
+                (language.showIranTimeOption || mainCalendar == Calendar.SHAMSI) && TimeZone.getDefault()?.id != IRAN_TIMEZONE_ID
+            }
+        if (isInIranTimeVisible)
+            SettingsSwitch(
+                key = PREF_IRAN_TIME,
+                value = isForcedIranTimeEnabled,
+                title = stringResource(Res.string.iran_time),
+                summary = stringResource(Res.string.showing_iran_time),
             )
-        }
+        val widgetCustomizations =
+            remember {
+                mapOf(
+                    OTHER_CALENDARS_KEY to Res.string.widget_customization_other_calendars,
+                    NON_HOLIDAYS_EVENTS_KEY to Res.string.widget_customization_non_holiday_events,
+                    OWGHAT_KEY to Res.string.widget_customization_times,
+                    OWGHAT_LOCATION_KEY to Res.string.widget_customization_times_location,
+                )
+            }
         SettingsMultiSelect(
             key = PREF_WHAT_TO_SHOW_WIDGETS,
             entries = widgetCustomizations.values.map { stringResource(it) },
@@ -158,17 +161,18 @@ fun WidgetDynamicColorsGlobalSettings(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        if (userSetTheme.isDynamicColors) Box(
-            Modifier
-                .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
-                .clearAndSetSemantics {},
-        ) {
-            SettingsSwitch(
-                key = PREF_WIDGETS_PREFER_SYSTEM_COLORS,
-                value = prefersWidgetsDynamicColors,
-                title = stringResource(Res.string.widget_prefer_device_colors),
-            )
-        }
+        if (userSetTheme.isDynamicColors)
+            Box(
+                Modifier
+                    .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
+                    .clearAndSetSemantics {},
+            ) {
+                SettingsSwitch(
+                    key = PREF_WIDGETS_PREFER_SYSTEM_COLORS,
+                    value = prefersWidgetsDynamicColors,
+                    title = stringResource(Res.string.widget_prefer_device_colors),
+                )
+            }
         AnimatedVisibility(prefersWidgetsDynamicColors) {
             val key = PREF_WIDGET_TRANSPARENCY
             val context = LocalContext.current

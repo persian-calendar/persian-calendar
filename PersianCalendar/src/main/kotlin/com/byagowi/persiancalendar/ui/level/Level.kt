@@ -20,22 +20,24 @@ internal fun rememberLevelTilt(isStopped: Boolean): LevelTilt {
     val context = LocalContext.current
     var tilt by remember { mutableStateOf(LevelTilt(0.0, 0.0, 0.0)) }
     val levelString by rememberUpdatedState(stringResource(Res.string.level))
-    val announcer = remember {
-        object : SensorEventAnnouncer() {
-            override val text: String get() = levelString
+    val announcer =
+        remember {
+            object : SensorEventAnnouncer() {
+                override val text: String get() = levelString
+            }
         }
-    }
     val view = LocalView.current
     val feedback = remember(isStopped) { LevelFeedback() }
-    val orientationProvider = remember(context, feedback, view) {
-        OrientationProvider(context) { reading ->
-            tilt = reading
-            if (feedback.shouldVibrate(reading.isLevel, android.os.SystemClock.elapsedRealtime())) {
-                view.performHapticFeedbackVirtualKey()
+    val orientationProvider =
+        remember(context, feedback, view) {
+            OrientationProvider(context) { reading ->
+                tilt = reading
+                if (feedback.shouldVibrate(reading.isLevel, android.os.SystemClock.elapsedRealtime())) {
+                    view.performHapticFeedbackVirtualKey()
+                }
+                announcer.check(context, reading.isLevel)
             }
-            announcer.check(context, reading.isLevel)
         }
-    }
     LevelSensorEffect(
         isStopped = isStopped,
         start = orientationProvider::startListening,

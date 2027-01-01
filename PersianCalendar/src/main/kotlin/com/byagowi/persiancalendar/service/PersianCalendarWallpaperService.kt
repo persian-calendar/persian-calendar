@@ -55,9 +55,12 @@ internal class WallpaperFrames {
 private inline fun SurfaceHolder.drawFrame(crossinline render: (Canvas) -> Unit) {
     runCatching {
         if (!surface.isValid) return
-        val canvas = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            lockHardwareCanvas()
-        } else lockCanvas()
+        val canvas =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                lockHardwareCanvas()
+            } else {
+                lockCanvas()
+            }
         if (canvas == null) return
         // Release the locked canvas even if drawing failed, before reporting the error.
         val result = runCatching { render(canvas) }
@@ -70,6 +73,7 @@ class PersianCalendarWallpaperService : WallpaperService(), LifecycleOwner {
     private val dispatcher = ServiceLifecycleDispatcher(this)
 
     private var configurationChangeCounter by mutableIntStateOf(0)
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         ++configurationChangeCounter
@@ -86,16 +90,22 @@ class PersianCalendarWallpaperService : WallpaperService(), LifecycleOwner {
                 }.collect { [wallpaperDark, wallpaperAutomatic, _] ->
                     val isNightMode = isSystemInDarkTheme(resources.configuration)
                     val accentColor =
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) resources.getColor(
-                            if (isNightMode) android.R.color.system_accent1_500
-                            else android.R.color.system_accent1_300,
-                            null,
-                        ) else null
-                    patternDrawable = PatternDrawable(
-                        preferredTintColor = accentColor?.let { Color(it) },
-                        darkBaseColor = if (wallpaperAutomatic) isNightMode else wallpaperDark,
-                        dp = resources.dp,
-                    )
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                            resources.getColor(
+                                if (isNightMode)
+                                    android.R.color.system_accent1_500
+                                else
+                                    android.R.color.system_accent1_300,
+                                null,
+                            )
+                        else
+                            null
+                    patternDrawable =
+                        PatternDrawable(
+                            preferredTintColor = accentColor?.let { Color(it) },
+                            darkBaseColor = if (wallpaperAutomatic) isNightMode else wallpaperDark,
+                            dp = resources.dp,
+                        )
                 }
             }
         }
@@ -109,46 +119,53 @@ class PersianCalendarWallpaperService : WallpaperService(), LifecycleOwner {
     private var patternDrawable: PatternDrawable? = null
     override val lifecycle: Lifecycle get() = dispatcher.lifecycle
 
-    override fun onCreateEngine() = object : Engine() {
-        private val drawRunner = Runnable { draw() }
-        private val handler = Handler(Looper.getMainLooper())
-        private val frames = WallpaperFrames()
-        private var running = false
-        private val sensorManager = getSystemService<SensorManager>()
-        private val sensor = sensorManager?.getSensorList(Sensor.TYPE_ACCELEROMETER)?.getOrNull(0)
-        override fun onVisibilityChanged(visible: Boolean) {
-            super.onVisibilityChanged(visible)
-            frames.visible = visible
-            if (visible) dispatcher.onServicePreSuperOnStart()
-            updateRendering()
-        }
+    override fun onCreateEngine() =
+        object : Engine() {
+            private val drawRunner = Runnable { draw() }
+            private val handler = Handler(Looper.getMainLooper())
+            private val frames = WallpaperFrames()
+            private var running = false
+            private val sensorManager = getSystemService<SensorManager>()
+            private val sensor = sensorManager?.getSensorList(Sensor.TYPE_ACCELEROMETER)?.getOrNull(0)
 
-        private fun updateRendering() {
-            if (running == frames.active) return
-            running = frames.active
-            if (running) handler.post(drawRunner) else handler.removeCallbacks(drawRunner)
-            if (sensor != null) runCatching {
-                if (running) sensorManager?.registerListener(
-                    sensorListener, sensor, SensorManager.SENSOR_DELAY_UI,
-                ) else sensorManager?.unregisterListener(sensorListener)
-            }.onFailure(logException)
-        }
+            override fun onVisibilityChanged(visible: Boolean) {
+                super.onVisibilityChanged(visible)
+                frames.visible = visible
+                if (visible) dispatcher.onServicePreSuperOnStart()
+                updateRendering()
+            }
 
-        override fun onSurfaceDestroyed(holder: SurfaceHolder) {
-            frames.surfaceReady = false
-            updateRendering()
-            super.onSurfaceDestroyed(holder)
-        }
+            private fun updateRendering() {
+                if (running == frames.active) return
+                running = frames.active
+                if (running) handler.post(drawRunner) else handler.removeCallbacks(drawRunner)
+                if (sensor != null)
+                    runCatching {
+                        if (running)
+                            sensorManager?.registerListener(
+                                sensorListener, sensor, SensorManager.SENSOR_DELAY_UI,
+                            )
+                        else
+                            sensorManager?.unregisterListener(sensorListener)
+                    }.onFailure(logException)
+            }
 
-        override fun onDestroy() {
-            frames.destroyed = true
-            updateRendering()
-            super.onDestroy()
-        }
+            override fun onSurfaceDestroyed(holder: SurfaceHolder) {
+                frames.surfaceReady = false
+                updateRendering()
+                super.onSurfaceDestroyed(holder)
+            }
 
-        private val shader =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) RuntimeShader(
-                """
+            override fun onDestroy() {
+                frames.destroyed = true
+                updateRendering()
+                super.onDestroy()
+            }
+
+            private val shader =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                    RuntimeShader(
+                        """
 uniform float iTime;
 uniform float3 iAccelerometer;
 uniform float2 iResolution;
@@ -173,115 +190,125 @@ half4 main(vec2 fragCoord) {
     return ((sin(p) + vec3(2, 5, 12)) / length(p)).xyz1;
 }
 """,
-            ) else null
-        private val shaderPaint = Paint().also {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) it.shader = shader
-        }
-
-        private var sensorRotation = 0f
-        private val sensorListener = object : SensorEventListener {
-            override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}
-            override fun onSensorChanged(event: SensorEvent) {
-                if (!running || event.values.size != 3) return
-                sensorRotation = (event.values[0] + event.values[1] + event.values[2]) / 10
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    shader?.setFloatUniform("iAccelerometer", event.values)
-                }
-            }
-        }
-
-        var width = 0
-        var height = 0
-        override fun onSurfaceChanged(
-            holder: SurfaceHolder?,
-            format: Int,
-            width: Int,
-            height: Int,
-        ) {
-            super.onSurfaceChanged(holder, format, width, height)
-            this.width = width
-            this.height = height
-            frames.surfaceReady = holder != null && width > 0 && height > 0
-            if (frames.surfaceReady && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                shader?.setFloatUniform("iResolution", width + 0f, height + 0f)
-            }
-            updateRendering()
-        }
-
-        private var time = 0f
-        private val direction = listOf(1, -1).random()
-        private fun draw() {
-            if (!frames.active) return
-            val delay = frames.delayMillis(SystemClock.uptimeMillis())
-            time += .05f * direction * (delay / 100f)
-            surfaceHolder.drawFrame { canvas ->
-                if (wallpaperAlternative && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    shader?.setFloatUniform(
-                        "iTime",
-                        System.currentTimeMillis() % 100_000L / 1000f,
                     )
-                    canvas.drawPaint(shaderPaint)
-                } else {
-                    val centerX = width / 2f
-                    val centerY = height / 2f
-                    if (touchX != 0f && touchY != 0f) {
-                        xOffset += (centerX - touchX) / 400f
-                        yOffset += (centerY - touchY) / 400f
-                    }
-                    patternDrawable?.also { patternDrawable ->
-                        patternDrawable.setSize(width, height)
-                        patternDrawable.rotationDegree = time + slideRotation + sensorRotation
-                        canvas.withScale(scale, scale, centerX, centerY) {
-                            canvas.withTranslation(xOffset, yOffset, patternDrawable::draw)
+                else
+                    null
+            private val shaderPaint =
+                Paint().also {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) it.shader = shader
+                }
+
+            private var sensorRotation = 0f
+            private val sensorListener =
+                object : SensorEventListener {
+                    override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}
+
+                    override fun onSensorChanged(event: SensorEvent) {
+                        if (!running || event.values.size != 3) return
+                        sensorRotation = (event.values[0] + event.values[1] + event.values[2]) / 10
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            shader?.setFloatUniform("iAccelerometer", event.values)
                         }
                     }
                 }
+
+            var width = 0
+            var height = 0
+
+            override fun onSurfaceChanged(
+                holder: SurfaceHolder?,
+                format: Int,
+                width: Int,
+                height: Int,
+            ) {
+                super.onSurfaceChanged(holder, format, width, height)
+                this.width = width
+                this.height = height
+                frames.surfaceReady = holder != null && width > 0 && height > 0
+                if (frames.surfaceReady && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    shader?.setFloatUniform("iResolution", width + 0f, height + 0f)
+                }
+                updateRendering()
             }
-            if (frames.active) handler.postDelayed(drawRunner, delay)
-        }
 
-        private var xOffset = 0f
-        private var yOffset = 0f
-        private var slideRotation = 0f
-        override fun onOffsetsChanged(
-            xOffset: Float,
-            yOffset: Float,
-            xOffsetStep: Float,
-            yOffsetStep: Float,
-            xPixelOffset: Int,
-            yPixelOffset: Int,
-        ) {
-            this.slideRotation = (xPixelOffset + yPixelOffset) / 2000f
-            frames.interact(SystemClock.uptimeMillis())
-        }
+            private var time = 0f
+            private val direction = listOf(1, -1).random()
 
-        private var scale = 1f
-        override fun onZoomChanged(
-            zoom: Float, // [0-1], indicating fully zoomed in to fully zoomed out
-        ) {
-            this.scale = 1 - zoom / 5
-            frames.interact(SystemClock.uptimeMillis())
-        }
-
-        private var touchX = 0f
-        private var touchY = 0f
-        override fun onTouchEvent(event: MotionEvent) {
-            when (event.action) {
-                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE -> {
-                    touchX = event.x
-                    touchY = event.y
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        val id = event.getPointerId(event.actionIndex).coerceIn(0, 1)
-                        shader?.setFloatUniform("iTouch$id", event.x, event.y)
+            private fun draw() {
+                if (!frames.active) return
+                val delay = frames.delayMillis(SystemClock.uptimeMillis())
+                time += .05f * direction * (delay / 100f)
+                surfaceHolder.drawFrame { canvas ->
+                    if (wallpaperAlternative && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        shader?.setFloatUniform(
+                            "iTime",
+                            System.currentTimeMillis() % 100_000L / 1000f,
+                        )
+                        canvas.drawPaint(shaderPaint)
+                    } else {
+                        val centerX = width / 2f
+                        val centerY = height / 2f
+                        if (touchX != 0f && touchY != 0f) {
+                            xOffset += (centerX - touchX) / 400f
+                            yOffset += (centerY - touchY) / 400f
+                        }
+                        patternDrawable?.also { patternDrawable ->
+                            patternDrawable.setSize(width, height)
+                            patternDrawable.rotationDegree = time + slideRotation + sensorRotation
+                            canvas.withScale(scale, scale, centerX, centerY) {
+                                canvas.withTranslation(xOffset, yOffset, patternDrawable::draw)
+                            }
+                        }
                     }
                 }
-
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
-                    touchX = 0f
-                    touchY = 0f
-                }
+                if (frames.active) handler.postDelayed(drawRunner, delay)
             }
-            frames.interact(SystemClock.uptimeMillis())
+
+            private var xOffset = 0f
+            private var yOffset = 0f
+            private var slideRotation = 0f
+
+            override fun onOffsetsChanged(
+                xOffset: Float,
+                yOffset: Float,
+                xOffsetStep: Float,
+                yOffsetStep: Float,
+                xPixelOffset: Int,
+                yPixelOffset: Int,
+            ) {
+                this.slideRotation = (xPixelOffset + yPixelOffset) / 2000f
+                frames.interact(SystemClock.uptimeMillis())
+            }
+
+            private var scale = 1f
+
+            override fun onZoomChanged(
+                zoom: Float, // [0-1], indicating fully zoomed in to fully zoomed out
+            ) {
+                this.scale = 1 - zoom / 5
+                frames.interact(SystemClock.uptimeMillis())
+            }
+
+            private var touchX = 0f
+            private var touchY = 0f
+
+            override fun onTouchEvent(event: MotionEvent) {
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE -> {
+                        touchX = event.x
+                        touchY = event.y
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            val id = event.getPointerId(event.actionIndex).coerceIn(0, 1)
+                            shader?.setFloatUniform("iTouch$id", event.x, event.y)
+                        }
+                    }
+
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
+                        touchX = 0f
+                        touchY = 0f
+                    }
+                }
+                frames.interact(SystemClock.uptimeMillis())
+            }
         }
-    }
 }

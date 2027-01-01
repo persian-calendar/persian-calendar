@@ -71,20 +71,24 @@ fun SettingsColor(
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
-    val currentColor = remember(preferencesUpdateToken) {
-        Color(
-            context.preferences.getString(key, null)?.toColorInt()
-                ?: if (isBackgroundPick) DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR
-                else DEFAULT_SELECTED_WIDGET_TEXT_COLOR,
-        )
-    }
+    val currentColor =
+        remember(preferencesUpdateToken) {
+            Color(
+                context.preferences.getString(key, null)?.toColorInt()
+                    ?: if (isBackgroundPick)
+                        DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR
+                    else
+                        DEFAULT_SELECTED_WIDGET_TEXT_COLOR,
+            )
+        }
     SettingsLayout(
         title = title,
         summary = summary,
-        modifier = modifier
-            .clickable { showDialog = true }
-            .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
-            .clearAndSetSemantics {},
+        modifier =
+            modifier
+                .clickable { showDialog = true }
+                .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
+                .clearAndSetSemantics {},
     ) {
         ColorBox(
             color = animateColor(currentColor).value,
@@ -94,17 +98,22 @@ fun SettingsColor(
             outlineWidth = 2.dp,
         )
     }
-    if (showDialog) ColorPickerDialog(
-        title = title,
-        isBackgroundPick = isBackgroundPick,
-        initialColor = currentColor,
-        persistColor = { color ->
-            val colorResult = if (isBackgroundPick) "#%08X".format(
-                Locale.ENGLISH, 0xFFFFFFFF and color.toArgb().toLong(),
-            ) else "#%06X".format(Locale.ENGLISH, 0xFFFFFF and color.toArgb())
-            context.preferences.edit { putString(key, colorResult) }
-        },
-    ) { showDialog = false }
+    if (showDialog)
+        ColorPickerDialog(
+            title = title,
+            isBackgroundPick = isBackgroundPick,
+            initialColor = currentColor,
+            persistColor = { color ->
+                val colorResult =
+                    if (isBackgroundPick)
+                        "#%08X".format(
+                            Locale.ENGLISH, 0xFFFFFFFF and color.toArgb().toLong(),
+                        )
+                    else
+                        "#%06X".format(Locale.ENGLISH, 0xFFFFFF and color.toArgb())
+                context.preferences.edit { putString(key, colorResult) }
+            },
+        ) { showDialog = false }
 }
 
 @Composable

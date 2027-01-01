@@ -34,10 +34,13 @@ fun launchEmailIntent(
     chooserTitle: String,
     noClientString: String,
 ) {
-    val bucket = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) "\nStandby Bucket: ${
-        appStandbyStatus(context)
-    }"
-    else ""
+    val bucket =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+            "\nStandby Bucket: ${
+                appStandbyStatus(context)
+            }"
+        else
+            ""
     val email = "persian-calendar-admin@googlegroups.com"
     val body = """$message
 
@@ -51,15 +54,17 @@ Android Version: ${Build.VERSION.RELEASE}
 App Version Code: ${context.packageName} ${BuildConfig.VERSION_CODE} $bucket"""
 
     // https://stackoverflow.com/a/62597382
-    val selectorIntent = Intent(Intent.ACTION_SENDTO).apply {
-        data = "mailto:$email?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}".toUri()
-    }
-    val emailIntent = Intent(Intent.ACTION_SEND).also {
-        it.putExtra(Intent.EXTRA_EMAIL, arrayOf(email))
-        it.putExtra(Intent.EXTRA_SUBJECT, subject)
-        it.putExtra(Intent.EXTRA_TEXT, body)
-        it.selector = selectorIntent
-    }
+    val selectorIntent =
+        Intent(Intent.ACTION_SENDTO).apply {
+            data = "mailto:$email?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}".toUri()
+        }
+    val emailIntent =
+        Intent(Intent.ACTION_SEND).also {
+            it.putExtra(Intent.EXTRA_EMAIL, arrayOf(email))
+            it.putExtra(Intent.EXTRA_SUBJECT, subject)
+            it.putExtra(Intent.EXTRA_TEXT, body)
+            it.selector = selectorIntent
+        }
     runCatching {
         context.startActivity(Intent.createChooser(emailIntent, chooserTitle))
     }.onFailure(logException).onFailure {

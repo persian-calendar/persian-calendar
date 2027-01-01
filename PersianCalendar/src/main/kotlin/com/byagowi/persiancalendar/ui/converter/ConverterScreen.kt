@@ -52,9 +52,9 @@ import com.byagowi.persiancalendar.utils.calculateDaysDifference
 import com.byagowi.persiancalendar.utils.dayTitleSummary
 import com.byagowi.persiancalendar.utils.formatDate
 import com.byagowi.persiancalendar.utils.preferences
+import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
 import java.util.TimeZone
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedTransitionScope.ConverterScreen(
@@ -86,8 +86,10 @@ fun SharedTransitionScope.ConverterScreen(
                     )
                 },
                 navigationIcon = {
-                    if (noBackStackAction != null) NavigationNavigateUpIcon(noBackStackAction)
-                    else NavigationOpenNavigationRailIcon(openNavigationRail)
+                    if (noBackStackAction != null)
+                        NavigationNavigateUpIcon(noBackStackAction)
+                    else
+                        NavigationOpenNavigationRailIcon(openNavigationRail)
                 },
                 actions = {
                     ConverterActions(
@@ -146,9 +148,15 @@ private fun TimeZones(
     onResetButtonVisibilityChange: (Boolean) -> Unit,
 ) {
     val view = LocalView.current
-    val zones = remember {
-        TimeZone.getAvailableIDs().orEmpty().map(TimeZone::getTimeZone).sortedBy { it.rawOffset }.map { it.id }
-    }
+    val zones =
+        remember {
+            TimeZone
+                .getAvailableIDs()
+                .orEmpty()
+                .map(TimeZone::getTimeZone)
+                .sortedBy { it.rawOffset }
+                .map { it.id }
+        }
     TimeZoneConverter(
         zones, TimeZone.getDefault()?.id ?: "UTC", numeral, isLandscape(), pendingConfirms,
         offsetMinutes = { id, millis -> (TimeZone.getTimeZone(id)?.getOffset(millis) ?: 0) / 60_000 },
@@ -164,11 +172,12 @@ private fun TimeZones(
         },
         feedback = { view.performHapticFeedbackVirtualKey() },
         setTime = { id, millis, _, after ->
-            GregorianCalendar(TimeZone.getTimeZone(id)).apply {
-                timeInMillis = millis
-                set(GregorianCalendar.HOUR_OF_DAY, after / 60)
-                set(GregorianCalendar.MINUTE, after % 60)
-            }.timeInMillis
+            GregorianCalendar(TimeZone.getTimeZone(id))
+                .apply {
+                    timeInMillis = millis
+                    set(GregorianCalendar.HOUR_OF_DAY, after / 60)
+                    set(GregorianCalendar.MINUTE, after % 60)
+                }.timeInMillis
         },
     )
 }
@@ -202,7 +211,9 @@ private fun SharedTransitionScope.ConverterAndDistance(
     LaunchedEffect(screenMode, today) {
         onResetActionChange {
             when (screenMode) {
-                ConverterScreenMode.CONVERTER -> selectedDate = today
+                ConverterScreenMode.CONVERTER -> {
+                    selectedDate = today
+                }
                 ConverterScreenMode.DISTANCE -> {
                     selectedDate = today
                     secondSelectedDate = today
@@ -216,29 +227,31 @@ private fun SharedTransitionScope.ConverterAndDistance(
                 val calendarsList = enabledCalendarsWithDefault
                 val otherCalendars = calendarsList - calendar
                 shareFacilitator.shareText(
-                    text = listOf(
-                        dayTitleSummary(
-                            jdn = selectedDate,
-                            date = selectedDate on calendar,
-                        ),
-                        equivalentToString,
-                        otherCalendars.joinToString(spacedComma) {
-                            formatDate(date = selectedDate on it)
-                        },
-                    ).joinToString(separator = " "),
+                    text =
+                        listOf(
+                            dayTitleSummary(
+                                jdn = selectedDate,
+                                date = selectedDate on calendar,
+                            ),
+                            equivalentToString,
+                            otherCalendars.joinToString(spacedComma) {
+                                formatDate(date = selectedDate on it)
+                            },
+                        ).joinToString(separator = " "),
                 )
             } else if (screenMode == ConverterScreenMode.DISTANCE) {
                 shareFacilitator.shareText(
-                    text = listOf(
-                        calculateDaysDifference(
-                            resources,
-                            jdn = selectedDate,
-                            baseJdn = secondSelectedDate,
-                            calendar = calendar,
-                        ),
-                        formatDate(selectedDate on calendar),
-                        formatDate(secondSelectedDate on calendar),
-                    ).joinToString("\n"),
+                    text =
+                        listOf(
+                            calculateDaysDifference(
+                                resources,
+                                jdn = selectedDate,
+                                baseJdn = secondSelectedDate,
+                                calendar = calendar,
+                            ),
+                            formatDate(selectedDate on calendar),
+                            formatDate(secondSelectedDate on calendar),
+                        ).joinToString("\n"),
                 )
             }
         }
@@ -248,7 +261,10 @@ private fun SharedTransitionScope.ConverterAndDistance(
     if (calendar !in calendarsList) calendar = mainCalendar
     val view = LocalView.current
     DateConversion(
-        calendar, calendarsList, { calendar = it; view.performHapticFeedbackVirtualKey() },
+        calendar, calendarsList, {
+            calendar = it
+            view.performHapticFeedbackVirtualKey()
+        },
         selectedDate, secondSelectedDate, today, screenMode == ConverterScreenMode.DISTANCE,
         isLandscape(), isGradient,
         distanceLabel = { calculateDaysDifference(resources, selectedDate, secondSelectedDate, calendar) },
@@ -271,14 +287,21 @@ private fun SharedTransitionScope.ConverterAndDistance(
         },
         modifier = modifier,
         shortName = language.betterToUseShortCalendarName,
-        compatibility = if (!isAstronomicalExtraFeaturesEnabled) null else ({
-            val isPersian = calendar == Calendar.SHAMSI
-            val zodiacs = listOf(selectedDate, secondSelectedDate).map {
-                if (isPersian) ChineseZodiac.fromPersianCalendar(it.toPersianDate())
-                else ChineseZodiac.fromChineseCalendar(ChineseCalendar(it.toGregorianCalendar().time)[ChineseCalendar.YEAR])
-            }
-            zodiacs.map { it.format(true, isPersian) }.joinToString(spacedComma) +
-                spacedColon + stringResource((zodiacs[0] compatibilityWith zodiacs[1]).title)
-        }),
+        compatibility =
+            if (!isAstronomicalExtraFeaturesEnabled)
+                null
+            else
+                ({
+                    val isPersian = calendar == Calendar.SHAMSI
+                    val zodiacs =
+                        listOf(selectedDate, secondSelectedDate).map {
+                            if (isPersian)
+                                ChineseZodiac.fromPersianCalendar(it.toPersianDate())
+                            else
+                                ChineseZodiac.fromChineseCalendar(ChineseCalendar(it.toGregorianCalendar().time)[ChineseCalendar.YEAR])
+                        }
+                    zodiacs.map { it.format(true, isPersian) }.joinToString(spacedComma) +
+                        spacedColon + stringResource((zodiacs[0] compatibilityWith zodiacs[1]).title)
+                }),
     )
 }

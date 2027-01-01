@@ -53,9 +53,10 @@ fun AthanGapDialog(
                 enabled = gap != null,
                 onClick = {
                     onDismissRequest()
-                    if (gap != null) context.preferences.edit {
-                        putString(PREF_ATHAN_GAP, "$gap")
-                    }
+                    if (gap != null)
+                        context.preferences.edit {
+                            putString(PREF_ATHAN_GAP, "$gap")
+                        }
                 },
             ) { Text(stringResource(Res.string.accept)) }
         },

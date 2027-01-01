@@ -82,11 +82,12 @@ fun YearView(
                 holiday = day in yearDeviceEventDays.holidays || events.any { it.isHoliday },
                 event = events.isNotEmpty(),
                 appointment = day in yearDeviceEventDays.days,
-                header = listOfNotNull(
-                    secondary?.let { getSecondaryCalendarNumeral(it).format((day on it).dayOfMonth) },
-                    shiftWorkSettings.workTitle(day, true),
-                    Zodiac.SCORPIO.symbol.takeIf { showMoonInScorpio && isMoonInScorpio(day) },
-                ).joinToString(" "),
+                header =
+                    listOfNotNull(
+                        secondary?.let { getSecondaryCalendarNumeral(it).format((day on it).dayOfMonth) },
+                        shiftWorkSettings.workTitle(day, true),
+                        Zodiac.SCORPIO.symbol.takeIf { showMoonInScorpio && isMoonInScorpio(day) },
+                    ).joinToString(" "),
             )
         }
     }

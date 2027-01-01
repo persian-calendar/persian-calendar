@@ -19,24 +19,26 @@ import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.seconds
 
 class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
-
-    override suspend fun doWork(): Result = coroutineScope {
-        runCatching {
-            updateStoredPreference(applicationContext)
-            updateAndWait(applicationContext, true)
-        }.onFailure(logException)
-        // Replacing the current day-change work can cancel this worker. Finish its refresh first.
-        scheduleDayChangesUpdates()
-        Result.success()
-    }
+    override suspend fun doWork(): Result =
+        coroutineScope {
+            runCatching {
+                updateStoredPreference(applicationContext)
+                updateAndWait(applicationContext, true)
+            }.onFailure(logException)
+            // Replacing the current day-change work can cancel this worker. Finish its refresh first.
+            scheduleDayChangesUpdates()
+            Result.success()
+        }
 
     private fun scheduleDayChangesUpdates() {
         val now = GregorianCalendar()
         val remainedMillis = nextDateUpdateMillis(now) - now.timeInMillis
-        val dayIsChangedWorker = OneTimeWorkRequestBuilder<UpdateWorker>()
-            .setInitialDelay(remainedMillis, TimeUnit.MILLISECONDS)
-            .build()
-        WorkManager.getInstance(applicationContext)
+        val dayIsChangedWorker =
+            OneTimeWorkRequestBuilder<UpdateWorker>()
+                .setInitialDelay(remainedMillis, TimeUnit.MILLISECONDS)
+                .build()
+        WorkManager
+            .getInstance(applicationContext)
             .beginUniqueWork(CHANGE_DATE_TAG, ExistingWorkPolicy.REPLACE, dayIsChangedWorker)
             .enqueue()
     }
@@ -44,8 +46,9 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
 internal fun nextDateUpdateMillis(now: GregorianCalendar): Long {
     val tomorrow = CivilDate(now.toCivilDate().toJdn() + 1)
-    return DeviceEventInterval.startOfDay(
-        tomorrow,
-        now.timeZone,
-    ).timeInMillis + 1.seconds.inWholeMilliseconds
+    return DeviceEventInterval
+        .startOfDay(
+            tomorrow,
+            now.timeZone,
+        ).timeInMillis + 1.seconds.inWholeMilliseconds
 }

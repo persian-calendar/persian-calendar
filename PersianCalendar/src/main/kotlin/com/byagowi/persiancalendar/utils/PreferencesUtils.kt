@@ -68,10 +68,11 @@ private fun dismissalCountKey(needsExactAlarmAccess: Boolean) =
 fun SharedPreferences.isAlarmPromptDismissed(needsExactAlarmAccess: Boolean) =
     getInt(dismissalCountKey(needsExactAlarmAccess), 0) >= 1
 
-fun SharedPreferences.dismissAlarmPrompt(needsExactAlarmAccess: Boolean) = edit {
-    val key = dismissalCountKey(needsExactAlarmAccess)
-    putInt(key, getInt(key, 0) + 1)
-}
+fun SharedPreferences.dismissAlarmPrompt(needsExactAlarmAccess: Boolean) =
+    edit {
+        val key = dismissalCountKey(needsExactAlarmAccess)
+        putInt(key, getInt(key, 0) + 1)
+    }
 
 internal data class DeviceCalendarSettings(
     val enabled: Boolean = false,
@@ -88,29 +89,32 @@ internal fun SharedPreferences.readDeviceCalendarSettings(): DeviceCalendarSetti
     )
 }
 
-internal fun String?.parseCalendarIds(): Set<Long> = buildSet {
-    this@parseCalendarIds?.split(',')?.mapNotNullTo(this, String::toLongOrNull)
-}
-
-fun SharedPreferences.saveSecondaryCalendar(calendar: Calendar?, enabledCalendars: List<Calendar>) = edit {
-    if (calendar == null) {
-        remove(PREF_SECONDARY_CALENDAR_IN_TABLE)
-    } else {
-        putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, true)
-        val others = enabledCalendars.orderedOtherCalendars(calendar)
-        putString(PREF_OTHER_CALENDARS_KEY, others.joinToString(","))
+internal fun String?.parseCalendarIds(): Set<Long> =
+    buildSet {
+        this@parseCalendarIds?.split(',')?.mapNotNullTo(this, String::toLongOrNull)
     }
-}
+
+fun SharedPreferences.saveSecondaryCalendar(calendar: Calendar?, enabledCalendars: List<Calendar>) =
+    edit {
+        if (calendar == null) {
+            remove(PREF_SECONDARY_CALENDAR_IN_TABLE)
+        } else {
+            putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, true)
+            val others = enabledCalendars.orderedOtherCalendars(calendar)
+            putString(PREF_OTHER_CALENDARS_KEY, others.joinToString(","))
+        }
+    }
 
 // The setup prompt is translated only for Persian and Dari and is intended for new users.
 fun SharedPreferences.shouldOfferTimesSetup(language: Language) =
     language.isPersianOrDari && !getBoolean(PREF_DISMISSED_TIMES, false) && !contains(PREF_APP_LANGUAGE)
 
-fun SharedPreferences.saveCity(city: CityItem) = edit {
-    listOf(PREF_GEOCODED_CITYNAME, PREF_LATITUDE, PREF_LONGITUDE, PREF_ALTITUDE).forEach(::remove)
-    if (city.key == "CUSTOM") putBoolean(PREF_DISMISSED_TIMES, true)
-    putString(PREF_SELECTED_LOCATION, city.key)
-}
+fun SharedPreferences.saveCity(city: CityItem) =
+    edit {
+        listOf(PREF_GEOCODED_CITYNAME, PREF_LATITUDE, PREF_LONGITUDE, PREF_ALTITUDE).forEach(::remove)
+        if (city.key == "CUSTOM") putBoolean(PREF_DISMISSED_TIMES, true)
+        putString(PREF_SELECTED_LOCATION, city.key)
+    }
 
 fun SharedPreferences.saveLocation(
     coordinates: Coordinates, cityName: String, countryCode: String = "IR",
@@ -127,42 +131,47 @@ fun SharedPreferences.saveLocation(
 }
 
 // Preferences changes be applied automatically when user requests a language change
-fun SharedPreferences.saveLanguage(language: Language) = edit {
-    putString(PREF_APP_LANGUAGE, language.code)
-    putBoolean(PREF_LOCAL_NUMERAL, language.prefersLocalNumeral)
+fun SharedPreferences.saveLanguage(language: Language) =
+    edit {
+        putString(PREF_APP_LANGUAGE, language.code)
+        putBoolean(PREF_LOCAL_NUMERAL, language.prefersLocalNumeral)
 
-    when {
-        language.isAfghanistanExclusive -> {
-            val enabledHolidays = getStringSet(PREF_HOLIDAY_TYPES, null)
-            if (enabledHolidays == null || enabledHolidays == EventsRepository.iranDefault) putStringSet(
-                PREF_HOLIDAY_TYPES,
-                EventsRepository.afghanistanDefault,
-            )
+        when {
+            language.isAfghanistanExclusive -> {
+                val enabledHolidays = getStringSet(PREF_HOLIDAY_TYPES, null)
+                if (enabledHolidays == null || enabledHolidays == EventsRepository.iranDefault)
+                    putStringSet(
+                        PREF_HOLIDAY_TYPES,
+                        EventsRepository.afghanistanDefault,
+                    )
+            }
+
+            language.isIranExclusive || language.isUserAbleToReadPersian -> {
+                val enabledHolidays = getStringSet(PREF_HOLIDAY_TYPES, null)
+                if (enabledHolidays == null || enabledHolidays == EventsRepository.afghanistanDefault)
+                    putStringSet(
+                        PREF_HOLIDAY_TYPES,
+                        EventsRepository.iranDefault,
+                    )
+            }
+
+            language.isNepali -> {
+                putStringSet(PREF_HOLIDAY_TYPES, EventsRepository.nepalDefault)
+            }
+
+            else -> {
+                putStringSet(PREF_HOLIDAY_TYPES, emptySet())
+            }
         }
 
-        language.isIranExclusive || language.isUserAbleToReadPersian -> {
-            val enabledHolidays = getStringSet(PREF_HOLIDAY_TYPES, null)
-            if (enabledHolidays == null || enabledHolidays == EventsRepository.afghanistanDefault) putStringSet(
-                PREF_HOLIDAY_TYPES,
-                EventsRepository.iranDefault,
-            )
-        }
+        putString(PREF_MAIN_CALENDAR_KEY, language.defaultCalendars[0].name)
+        putString(
+            PREF_OTHER_CALENDARS_KEY,
+            language.defaultCalendars.drop(1).joinToString(",") { it.name },
+        )
+        putString(PREF_WEEK_START, language.defaultWeekStartAsString)
+        putStringSet(PREF_WEEK_ENDS, language.defaultWeekEndsAsStringSet)
 
-        language.isNepali -> {
-            putStringSet(PREF_HOLIDAY_TYPES, EventsRepository.nepalDefault)
-        }
-
-        else -> putStringSet(PREF_HOLIDAY_TYPES, emptySet())
+        putString(PREF_PRAY_TIME_METHOD, language.preferredCalculationMethod.name)
+        putBoolean(PREF_ASR_HANAFI_JURISTIC, language.isHanafiMajority)
     }
-
-    putString(PREF_MAIN_CALENDAR_KEY, language.defaultCalendars[0].name)
-    putString(
-        PREF_OTHER_CALENDARS_KEY,
-        language.defaultCalendars.drop(1).joinToString(",") { it.name },
-    )
-    putString(PREF_WEEK_START, language.defaultWeekStartAsString)
-    putStringSet(PREF_WEEK_ENDS, language.defaultWeekEndsAsStringSet)
-
-    putString(PREF_PRAY_TIME_METHOD, language.preferredCalculationMethod.name)
-    putBoolean(PREF_ASR_HANAFI_JURISTIC, language.isHanafiMajority)
-}

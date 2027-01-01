@@ -50,8 +50,10 @@ fun renderMonthWidget(
         repeat(7) { column ->
             val xStart = cellWidth * if (isShowWeekOfYearEnabled) 1 else 0
             it.withTranslation(
-                if (isRtl) width - cellWidth * (column + 1) - xStart
-                else cellWidth * column + xStart,
+                if (isRtl)
+                    width - cellWidth * (column + 1) - xStart
+                else
+                    cellWidth * column + xStart,
                 0f,
             ) {
                 val text = (weekStart + column).shortTitle
@@ -73,15 +75,17 @@ fun renderMonthWidget(
                 val isToday = day == today
 
                 val text = mainCalendarNumeral.format(dayOffset + 1)
-                val isHoliday = day.weekDay in weekEnds ||
+                val isHoliday =
+                    day.weekDay in weekEnds ||
                         events.any { it.isHoliday } ||
                         deviceEventDays?.holidays?.contains(day) == true
                 dayPainter.setDayOfMonthItem(
                     isToday = isToday,
                     isSelected = day == selectedDay,
                     hasEvent = events.any { it !is CalendarEvent.DeviceCalendarEvent },
-                    hasAppointment = deviceEventDays?.days?.contains(day)
-                        ?: events.any { it is CalendarEvent.DeviceCalendarEvent },
+                    hasAppointment =
+                        deviceEventDays?.days?.contains(day)
+                            ?: events.any { it is CalendarEvent.DeviceCalendarEvent },
                     isHoliday = isHoliday,
                     jdn = day,
                     dayOfMonth = if (setText == null) text else "",
@@ -92,8 +96,10 @@ fun renderMonthWidget(
 
                 val xStart = cellWidth * if (isShowWeekOfYearEnabled) 1 else 0
                 it.withTranslation(
-                    if (isRtl) width - cellWidth * (column + 1) - xStart
-                    else cellWidth * column + xStart,
+                    if (isRtl)
+                        width - cellWidth * (column + 1) - xStart
+                    else
+                        cellWidth * column + xStart,
                     cellHeight * (row + 1),
                 ) { dayPainter.drawDay(this) }
             }
@@ -103,10 +109,13 @@ fun renderMonthWidget(
             val weekOfYearStart = monthStartJdn.getWeekOfYear(startOfYearJdn, weekStart)
             val weeksCount =
                 (monthStartJdn + monthLength - 1).getWeekOfYear(startOfYearJdn, weekStart) -
-                        weekOfYearStart + 1
+                    weekOfYearStart + 1
             (1..6).forEach { week ->
-                val weekNumber = if (week > weeksCount) ""
-                else numeral.format(weekOfYearStart + week - 1)
+                val weekNumber =
+                    if (week > weeksCount)
+                        ""
+                    else
+                        numeral.format(weekOfYearStart + week - 1)
                 if (setWeekNumberText != null) {
                     setWeekNumberText(week, weekNumber)
                 } else if (weekNumber.isNotEmpty()) {

@@ -16,10 +16,11 @@ suspend fun <T> queryCalendarProvider(query: (CancellationSignal) -> T): T =
             continuation.context,
             Runnable {
                 if (!continuation.isActive) return@Runnable
-                val result = runCatching {
-                    signal.throwIfCanceled()
-                    query(signal).also { signal.throwIfCanceled() }
-                }
+                val result =
+                    runCatching {
+                        signal.throwIfCanceled()
+                        query(signal).also { signal.throwIfCanceled() }
+                    }
                 // A late provider response cannot revive a canceled caller. The caller resumes on its
                 // own dispatcher (Main for UI), after the query's use{} has closed the cursor.
                 continuation.resumeWith(result)
@@ -27,7 +28,8 @@ suspend fun <T> queryCalendarProvider(query: (CancellationSignal) -> T): T =
         )
     }
 
-internal fun GregorianCalendar.deviceQueryEnd(days: Int) = GregorianCalendar(timeZone).apply {
-    timeInMillis = this@deviceQueryEnd.timeInMillis
-    add(GregorianCalendar.DAY_OF_MONTH, days)
-}
+internal fun GregorianCalendar.deviceQueryEnd(days: Int) =
+    GregorianCalendar(timeZone).apply {
+        timeInMillis = this@deviceQueryEnd.timeInMillis
+        add(GregorianCalendar.DAY_OF_MONTH, days)
+    }

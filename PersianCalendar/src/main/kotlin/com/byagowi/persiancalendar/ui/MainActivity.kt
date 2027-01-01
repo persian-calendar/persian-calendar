@@ -57,17 +57,19 @@ class MainActivity : BaseActivity() {
 
         val launchIntent = intent
         launchIntent?.getLongExtra(eventKey, -1L)?.takeIf { it != -1L }?.let { eventId ->
-            val viewIntent = Intent(Intent.ACTION_VIEW).setData(
-                ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId),
-            )
+            val viewIntent =
+                Intent(Intent.ACTION_VIEW).setData(
+                    ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId),
+                )
             listOf(
                 CalendarContract.EXTRA_EVENT_BEGIN_TIME,
                 CalendarContract.EXTRA_EVENT_END_TIME,
             ).forEach { key ->
-                if (launchIntent.hasExtra(key)) viewIntent.putExtra(
-                    key,
-                    launchIntent.getLongExtra(key, 0L),
-                )
+                if (launchIntent.hasExtra(key))
+                    viewIntent.putExtra(
+                        key,
+                        launchIntent.getLongExtra(key, 0L),
+                    )
             }
             runCatching { startActivity(viewIntent) }.onFailure(logException)
             return finish()
@@ -110,16 +112,23 @@ class MainActivity : BaseActivity() {
 
     private fun applyEdgeToEdge(isBackgroundColorLight: Boolean, isSurfaceColorLight: Boolean) {
         val statusBarStyle =
-            if (isBackgroundColorLight) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-            else SystemBarStyle.dark(Color.TRANSPARENT)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) enableEdgeToEdge(
-            statusBarStyle,
-            if (isSurfaceColorLight) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-            else SystemBarStyle.dark(Color.TRANSPARENT),
-        ) else enableEdgeToEdge(
-            statusBarStyle,
-            // Just don't tweak navigation bar in older Android versions, leave it to default
-        )
+            if (isBackgroundColorLight)
+                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+            else
+                SystemBarStyle.dark(Color.TRANSPARENT)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+            enableEdgeToEdge(
+                statusBarStyle,
+                if (isSurfaceColorLight)
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                else
+                    SystemBarStyle.dark(Color.TRANSPARENT),
+            )
+        else
+            enableEdgeToEdge(
+                statusBarStyle,
+                // Just don't tweak navigation bar in older Android versions, leave it to default
+            )
     }
 
     override fun onResume() {

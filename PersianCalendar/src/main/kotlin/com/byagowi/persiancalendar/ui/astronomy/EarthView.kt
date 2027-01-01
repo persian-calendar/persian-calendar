@@ -27,12 +27,13 @@ internal fun AndroidOrbit(
 ) {
     val typeface = resolveAndroidCustomTypeface()
     val path = remember { Path().asAndroidPath() }
-    val paint = remember(typeface) {
-        Paint(Paint.ANTI_ALIAS_FLAG).also {
-            it.textAlign = Paint.Align.CENTER
-            it.typeface = typeface
+    val paint =
+        remember(typeface) {
+            Paint(Paint.ANTI_ALIAS_FLAG).also {
+                it.textAlign = Paint.Align.CENTER
+                it.typeface = typeface
+            }
         }
-    }
     val resources = LocalResources.current
     val solar = remember(resources) { SolarDraw(resources) }
     OrbitChart(
@@ -48,8 +49,10 @@ internal fun AndroidOrbit(
         },
         drawSolarBody = { sun, y, radius ->
             val canvas = drawContext.canvas.nativeCanvas
-            if (sun) solar.sun(canvas, center.x, y, radius)
-            else solar.earth(canvas, center.x, y, radius, state.sun)
+            if (sun)
+                solar.sun(canvas, center.x, y, radius)
+            else
+                solar.earth(canvas, center.x, y, radius, state.sun)
         },
     )
 }

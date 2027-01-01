@@ -151,9 +151,10 @@ import com.byagowi.persiancalendar.ui.calendar.calendarpager.pageForMonthsDistan
 import com.byagowi.persiancalendar.ui.calendar.reports.MonthPrayerTimes
 import com.byagowi.persiancalendar.ui.calendar.shiftwork.ShiftWorkDialog
 import com.byagowi.persiancalendar.ui.calendar.times.TimesTab
-import com.byagowi.persiancalendar.ui.calendar.yearview.YearView
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearActions
+import com.byagowi.persiancalendar.ui.calendar.yearview.YearView
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearViewCommand
+import com.byagowi.persiancalendar.ui.calendar.yearview.yearSubtitle
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewIsInYearSelection
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewLazyListState
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewOffset
@@ -182,17 +183,16 @@ import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.millisOn
 import com.byagowi.persiancalendar.utils.monthFormatForSecondaryCalendar
 import com.byagowi.persiancalendar.utils.monthName
-import com.byagowi.persiancalendar.ui.calendar.yearview.yearSubtitle
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.requestExactAlarmAccess
 import com.byagowi.persiancalendar.utils.saveSecondaryCalendar
 import com.byagowi.persiancalendar.utils.shouldOfferTimesSetup
 import com.byagowi.persiancalendar.utils.viewEvent
 import io.github.persiancalendar.calendar.AbstractDate
-import java.util.GregorianCalendar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import java.util.GregorianCalendar
 
 @Composable
 fun SharedTransitionScope.CalendarScreen(
@@ -214,6 +214,7 @@ fun SharedTransitionScope.CalendarScreen(
 ) {
     var selectedDay by rememberSaveable { mutableStateOf(today) }
     var isHighlighted by rememberSaveable { mutableStateOf(false) }
+
     fun Jdn.pagerMonthsDistance() = -mainCalendar.getMonthsDistance(baseJdn = today, toJdn = this)
     val calendarPagerState = calendarPagerState(bringDayCommand?.pagerMonthsDistance() ?: 0)
     val selectedMonthOffset = -applyOffset(calendarPagerState.currentPage)
@@ -222,12 +223,18 @@ fun SharedTransitionScope.CalendarScreen(
         isHighlighted = highlight
         selectedDay = jdn
         val page = pageForMonthsDistance(jdn.pagerMonthsDistance())
-        if (calendarPagerState.currentPage != page) coroutineScope.launch {
-            if (immediate) calendarPagerState.scrollToPage(page)
-            else calendarPagerState.animateScrollToPage(page)
-        }
+        if (calendarPagerState.currentPage != page)
+            coroutineScope.launch {
+                if (immediate)
+                    calendarPagerState.scrollToPage(page)
+                else
+                    calendarPagerState.animateScrollToPage(page)
+            }
     }
-    bringDayCommand?.let { bringDay(it, it != today, true); clearBringDayCommand() }
+    bringDayCommand?.let {
+        bringDay(it, it != today, true)
+        clearBringDayCommand()
+    }
     if (!isHighlighted && selectedDay != today) selectedDay = today
 
     val context = LocalContext.current
@@ -242,13 +249,14 @@ fun SharedTransitionScope.CalendarScreen(
 
     var fabPlaceholderHeight by remember { mutableStateOf<Dp?>(null) }
 
-    val swipeUpActions = remember {
-        mapOf(
-            SwipeUpAction.Schedule to { navigateToSchedule(selectedDay) },
-            SwipeUpAction.WeekView to { navigateToWeek(selectedDay) },
-            SwipeUpAction.None to { bringDay(selectedDay - 7, true, false) },
-        )
-    }
+    val swipeUpActions =
+        remember {
+            mapOf(
+                SwipeUpAction.Schedule to { navigateToSchedule(selectedDay) },
+                SwipeUpAction.WeekView to { navigateToWeek(selectedDay) },
+                SwipeUpAction.None to { bringDay(selectedDay - 7, true, false) },
+            )
+        }
 
     var isInSearch by rememberSaveable { mutableStateOf(false) }
     var yearViewCalendar by rememberSaveable { mutableStateOf<Calendar?>(null) }
@@ -261,52 +269,61 @@ fun SharedTransitionScope.CalendarScreen(
         animate(
             initialValue = backButtonFraction.floatValue,
             targetValue = if (isYearView || isAddEventBoxEnabled || !isCalendarPagerVisible) 1f else 0f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioLowBouncy,
-                stiffness = Spring.StiffnessLow,
-            ),
+            animationSpec =
+                spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessLow,
+                ),
         ) { value, _ -> backButtonFraction.floatValue = value }
     }
-    val yearViewLazyListState = if (isYearView) yearViewLazyListState(
-        today,
-        selectedMonthOffset,
-        yearViewCalendar ?: mainCalendar,
-    ) else null
+    val yearViewLazyListState =
+        if (isYearView)
+            yearViewLazyListState(
+                today,
+                selectedMonthOffset,
+                yearViewCalendar ?: mainCalendar,
+            )
+        else
+            null
     val yearViewScale = if (isYearView) rememberSaveable { mutableFloatStateOf(1f) } else null
 
-    val swipeDownActions = remember {
-        mapOf(
-            SwipeDownAction.MonthView to { navigateToMonthView(selectedDay) },
-            SwipeDownAction.YearView to {
-                isInSearch = false
-                isYearView = true
-            },
-            SwipeDownAction.None to { bringDay(selectedDay + 7, true, false) },
-        )
-    }
+    val swipeDownActions =
+        remember {
+            mapOf(
+                SwipeDownAction.MonthView to { navigateToMonthView(selectedDay) },
+                SwipeDownAction.YearView to {
+                    isInSearch = false
+                    isYearView = true
+                },
+                SwipeDownAction.None to { bringDay(selectedDay + 7, true, false) },
+            )
+        }
 
     fun swipe(up: Boolean) {
-        if (up) swipeUpActions[preferredSwipeUpAction]?.invoke()
-        else swipeDownActions[preferredSwipeDownAction]?.invoke()
+        if (up)
+            swipeUpActions[preferredSwipeUpAction]?.invoke()
+        else
+            swipeDownActions[preferredSwipeDownAction]?.invoke()
     }
 
     var removeThirdTab by remember { mutableStateOf(false) }
     val isTablet = LocalResources.current.getBoolean(R.bool.is_tablet)
-    val tabs = listOfNotNull(
-        (DetailsTab.Calendar to @Composable { _: List<CalendarEvent<*>>, _: Boolean ->
-            CalendarsTab(
-                selectedDay = selectedDay,
-                today = today,
-                navigateToAstronomy = navigateToAstronomy,
-                navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
-                topPadding = (if (deviceCalendarSettings.enabled && isTablet) 0 else 8).dp,
-            )
-        }).takeIf { enabledCalendars.size > 1 },
-        (DetailsTab.Events to @Composable { appointments: List<CalendarEvent<*>>, isLoading: Boolean ->
-            Column {
-                SelectedDayEvents(selectedDay, appointments.isEmpty(), isLoading) { modifier ->
-                    DayEvents(appointments, navigateToHolidaysSettings, viewEvent, modifier, compact = false)
-                }
+    val tabs =
+        listOfNotNull(
+            (DetailsTab.Calendar to @Composable { _: List<CalendarEvent<*>>, _: Boolean ->
+                CalendarsTab(
+                    selectedDay = selectedDay,
+                    today = today,
+                    navigateToAstronomy = navigateToAstronomy,
+                    navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
+                    topPadding = (if (deviceCalendarSettings.enabled && isTablet) 0 else 8).dp,
+                )
+            }).takeIf { enabledCalendars.size > 1 },
+            (DetailsTab.Events to @Composable { appointments: List<CalendarEvent<*>>, isLoading: Boolean ->
+                Column {
+                    SelectedDayEvents(selectedDay, appointments.isEmpty(), isLoading) { modifier ->
+                        DayEvents(appointments, navigateToHolidaysSettings, viewEvent, modifier, compact = false)
+                    }
 
 //        if (PREF_HOLIDAY_TYPES !in context.preferences && language.isIranExclusive) {
 //            Spacer(Modifier.height(16.dp))
@@ -320,28 +337,28 @@ fun SharedTransitionScope.CalendarScreen(
 //                acceptAction = { navigateToHolidaysSettings(null) },
 //            )
 //        } else
-                if (!deviceCalendarSettings.enabled) {
-                    val context = LocalContext.current
-                    if (PREF_SHOW_DEVICE_CALENDAR_EVENTS !in context.preferences) {
-                        var showDialog by remember { mutableStateOf(false) }
-                        if (showDialog) AskForCalendarPermissionDialog { showDialog = false }
+                    if (!deviceCalendarSettings.enabled) {
+                        val context = LocalContext.current
+                        if (PREF_SHOW_DEVICE_CALENDAR_EVENTS !in context.preferences) {
+                            var showDialog by remember { mutableStateOf(false) }
+                            if (showDialog) AskForCalendarPermissionDialog { showDialog = false }
 
-                        EncourageActionLayout(
-                            header = stringResource(Res.string.ask_calendar_permission),
-                            discardAction = {
-                                context.preferences.edit {
-                                    putBoolean(
-                                        PREF_SHOW_DEVICE_CALENDAR_EVENTS,
-                                        false,
-                                    )
-                                }
-                            },
-                            acceptButton = stringResource(Res.string.yes),
-                            acceptAction = { showDialog = true },
-                        )
+                            EncourageActionLayout(
+                                header = stringResource(Res.string.ask_calendar_permission),
+                                discardAction = {
+                                    context.preferences.edit {
+                                        putBoolean(
+                                            PREF_SHOW_DEVICE_CALENDAR_EVENTS,
+                                            false,
+                                        )
+                                    }
+                                },
+                                acceptButton = stringResource(Res.string.yes),
+                                acceptAction = { showDialog = true },
+                            )
+                        }
                     }
                 }
-            }
 //                        if (when {
 //                                eventsRepository.iranOthers -> true
 //                                eventsRepository.iranHolidays && appointments.isNotEmpty() -> true
@@ -362,42 +379,46 @@ fun SharedTransitionScope.CalendarScreen(
 //                                tint = MaterialTheme.colorScheme.primary,
 //                            )
 //                        }
-        }).takeIf {
-            !eventsRepository.isEmpty || shiftWorkSettings.records.isNotEmpty() || isTablet
-        },
-        (DetailsTab.Times to @Composable { _: List<CalendarEvent<*>>, _: Boolean ->
-            val coordinates = coordinates
-            if (coordinates != null) TimesTab(
-                navigateToSettingsLocationTab = navigateToSettingsLocationTab,
-                navigateToAstronomy = navigateToAstronomy,
-                coordinates = coordinates,
-                selectedDay = selectedDay,
-                now = now,
-                today = today,
-            ) else Column {
-                EncourageActionLayout(
-                    modifier = Modifier.padding(vertical = 16.dp),
-                    header = stringResource(Res.string.ask_user_to_set_location),
-                    discardAction = {
-                        context.preferences.edit { putBoolean(PREF_DISMISSED_TIMES, true) }
-                        removeThirdTab = true
-                    },
-                    acceptAction = navigateToSettingsLocationTab,
-                    hideOnAccept = false,
-                )
-            }
-        }).takeIf {
-            !removeThirdTab && (coordinates != null || context.preferences.shouldOfferTimesSetup(language))
-        },
-    ).toMap()
+            }).takeIf {
+                !eventsRepository.isEmpty || shiftWorkSettings.records.isNotEmpty() || isTablet
+            },
+            (DetailsTab.Times to @Composable { _: List<CalendarEvent<*>>, _: Boolean ->
+                val coordinates = coordinates
+                if (coordinates != null)
+                    TimesTab(
+                        navigateToSettingsLocationTab = navigateToSettingsLocationTab,
+                        navigateToAstronomy = navigateToAstronomy,
+                        coordinates = coordinates,
+                        selectedDay = selectedDay,
+                        now = now,
+                        today = today,
+                    )
+                else
+                    Column {
+                        EncourageActionLayout(
+                            modifier = Modifier.padding(vertical = 16.dp),
+                            header = stringResource(Res.string.ask_user_to_set_location),
+                            discardAction = {
+                                context.preferences.edit { putBoolean(PREF_DISMISSED_TIMES, true) }
+                                removeThirdTab = true
+                            },
+                            acceptAction = navigateToSettingsLocationTab,
+                            hideOnAccept = false,
+                        )
+                    }
+            }).takeIf {
+                !removeThirdTab && (coordinates != null || context.preferences.shouldOfferTimesSetup(language))
+            },
+        ).toMap()
     val isButtonsMode = deviceCalendarSettings.enabled || tabs.isEmpty() || isTablet
     var preferredTab by rememberSaveable {
         val lastChosenIndex = context.preferences.getInt(LAST_CHOSEN_TAB_KEY, 0)
         mutableStateOf(DetailsTab.entries.getOrNull(lastChosenIndex))
     }
-    val selectedTab = preferredTab?.takeIf { it in tabs } ?: run {
-        if (isButtonsMode) null else tabs.keys.firstOrNull()
-    }
+    val selectedTab =
+        preferredTab?.takeIf { it in tabs } ?: run {
+            if (isButtonsMode) null else tabs.keys.firstOrNull()
+        }
 
     val keyboardFocus = remember { FocusRequester() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -407,121 +428,151 @@ fun SharedTransitionScope.CalendarScreen(
         LaunchedEffect(Unit) { keyboardFocus.requestFocus() }
     }
     Scaffold(
-        modifier = modifier.onKeyEvent { event ->
-            if (event.type != KeyEventType.KeyDown || event.nativeKeyEvent.repeatCount > 0 || isYearView || isAddEventBoxEnabled ||
-                event.isAltPressed || event.isMetaPressed || event.isShiftPressed
-            ) return@onKeyEvent false
-            if (isInSearch) {
-                if (event.key != Key.Escape) return@onKeyEvent false
-                isInSearch = false
-            } else if (event.isCtrlPressed) {
-                when (event.key) {
-                    Key.F -> {
-                        keyboardSearch = true
-                        isInSearch = true
-                    }
+        modifier =
+            modifier.onKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown || event.nativeKeyEvent.repeatCount > 0 || isYearView || isAddEventBoxEnabled ||
+                    event.isAltPressed || event.isMetaPressed || event.isShiftPressed
+                )
+                    return@onKeyEvent false
+                if (isInSearch) {
+                    if (event.key != Key.Escape) return@onKeyEvent false
+                    isInSearch = false
+                } else if (event.isCtrlPressed) {
+                    when (event.key) {
+                        Key.F -> {
+                            keyboardSearch = true
+                            isInSearch = true
+                        }
 
-                    Key.T -> {
-                        yearViewCalendar = null
-                        bringDay(today, false, false)
-                    }
+                        Key.T -> {
+                            yearViewCalendar = null
+                            bringDay(today, false, false)
+                        }
 
-                    Key.N -> addEvent(AddEventData.fromJdn(selectedDay))
-                    else -> return@onKeyEvent false
+                        Key.N -> {
+                            addEvent(AddEventData.fromJdn(selectedDay))
+                        }
+                        else -> {
+                            return@onKeyEvent false
+                        }
+                    }
+                } else {
+                    when (event.key) {
+                        Key.W -> navigateToWeek(selectedDay)
+                        Key.M -> navigateToMonthView(selectedDay)
+                        Key.Y -> isYearView = true
+                        Key.A -> navigateToSchedule(selectedDay)
+                        else -> return@onKeyEvent false
+                    }
                 }
-            } else when (event.key) {
-                Key.W -> navigateToWeek(selectedDay)
-                Key.M -> navigateToMonthView(selectedDay)
-                Key.Y -> isYearView = true
-                Key.A -> navigateToSchedule(selectedDay)
-                else -> return@onKeyEvent false
-            }
-            true
-        },
+                true
+            },
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             var toolbarHeight by remember { mutableStateOf(0.dp) }
             CalendarSearchBar(isInSearch) { isInSearchValue ->
                 Box(
-                    modifier = (if (isInSearchValue || isYearView) {
-                        if (toolbarHeight > 0.dp) {
-                            Modifier.requiredHeight(toolbarHeight)
-                        } else Modifier
-                    } else Modifier.onSizeChanged {
-                        toolbarHeight = with(density) { it.height.toDp() }
-                    }).fillMaxWidth(),
+                    modifier =
+                        (if (isInSearchValue || isYearView) {
+                            if (toolbarHeight > 0.dp) {
+                                Modifier.requiredHeight(toolbarHeight)
+                            } else {
+                                Modifier
+                            }
+                        } else {
+                            Modifier.onSizeChanged {
+                                toolbarHeight = with(density) { it.height.toDp() }
+                            }
+                        }).fillMaxWidth(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (isInSearchValue) Search(
-                        requestFocus = keyboardSearch,
-                        closeSearch = { isInSearch = false },
-                        enabledEvents = remember(today, eventsRepository) {
-                            eventsRepository.getEnabledEvents(today)
-                        },
-                        bringEvent = { bringDay(it.searchDate(today, selectedMonthOffset), true, true) },
-                    ) { query ->
-                        deviceCalendarEventsCache.rememberDeviceCalendarSearch(query, today).data
-                    } else Toolbar(
-                        openNavigationRail = openNavigationRail,
-                        swipeUpActions = swipeUpActions,
-                        swipeDownActions = swipeDownActions,
-                        openSearch = {
-                            keyboardSearch = false
-                            isInSearch = true
-                        },
-                        yearViewLazyListState = yearViewLazyListState,
-                        yearViewScale = yearViewScale,
-                        isYearView = isYearView,
-                        onIsYearViewChange = { isYearView = it },
-                        backButtonFraction = backButtonFraction,
-                        isAddEventBoxEnabled = isAddEventBoxEnabled,
-                        onAddEventBoxEnabledChange = { isAddEventBoxEnabled = it },
-                        yearViewCalendar = yearViewCalendar,
-                        onYearViewCalendarChange = { yearViewCalendar = it },
-                        today = today,
-                        now = now,
-                        hasToolbarHeight = toolbarHeight > 0.dp,
-                        selectedMonthOffset = selectedMonthOffset,
-                        isHighlighted = isHighlighted,
-                        selectedDay = selectedDay,
-                        bringDay = bringDay,
-                        canToggleCalendarPager = isButtonsMode && !usePanes,
-                        toggleCalendarPager = { isCalendarPagerVisible = !isCalendarPagerVisible },
-                        isCalendarPagerVisible = isCalendarPagerVisible,
-                    )
+                    if (isInSearchValue)
+                        Search(
+                            requestFocus = keyboardSearch,
+                            closeSearch = { isInSearch = false },
+                            enabledEvents =
+                                remember(today, eventsRepository) {
+                                    eventsRepository.getEnabledEvents(today)
+                                },
+                            bringEvent = { bringDay(it.searchDate(today, selectedMonthOffset), true, true) },
+                        ) { query ->
+                            deviceCalendarEventsCache.rememberDeviceCalendarSearch(query, today).data
+                        }
+                    else
+                        Toolbar(
+                            openNavigationRail = openNavigationRail,
+                            swipeUpActions = swipeUpActions,
+                            swipeDownActions = swipeDownActions,
+                            openSearch = {
+                                keyboardSearch = false
+                                isInSearch = true
+                            },
+                            yearViewLazyListState = yearViewLazyListState,
+                            yearViewScale = yearViewScale,
+                            isYearView = isYearView,
+                            onIsYearViewChange = { isYearView = it },
+                            backButtonFraction = backButtonFraction,
+                            isAddEventBoxEnabled = isAddEventBoxEnabled,
+                            onAddEventBoxEnabledChange = { isAddEventBoxEnabled = it },
+                            yearViewCalendar = yearViewCalendar,
+                            onYearViewCalendarChange = { yearViewCalendar = it },
+                            today = today,
+                            now = now,
+                            hasToolbarHeight = toolbarHeight > 0.dp,
+                            selectedMonthOffset = selectedMonthOffset,
+                            isHighlighted = isHighlighted,
+                            selectedDay = selectedDay,
+                            bringDay = bringDay,
+                            canToggleCalendarPager = isButtonsMode && !usePanes,
+                            toggleCalendarPager = { isCalendarPagerVisible = !isCalendarPagerVisible },
+                            isCalendarPagerVisible = isCalendarPagerVisible,
+                        )
                 }
             }
         },
         floatingActionButton = {
-            val windowHeightPx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                LocalActivity.current?.windowManager?.currentWindowMetrics?.bounds?.height()
-            } else null
+            val windowHeightPx =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    LocalActivity.current
+                        ?.windowManager
+                        ?.currentWindowMetrics
+                        ?.bounds
+                        ?.height()
+                } else {
+                    null
+                }
 
-            val isCurrentDestination = run {
-                val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-                lifecycle.isAtLeast(Lifecycle.State.RESUMED)
-            }
+            val isCurrentDestination =
+                run {
+                    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+                    lifecycle.isAtLeast(Lifecycle.State.RESUMED)
+                }
             AddEventButton(
-                visible = !isYearView && (selectedTab == DetailsTab.Events || isButtonsMode) && when (selectedTab) {
-                    DetailsTab.Events, null -> true
-                    else -> false
-                },
-                modifier = Modifier
-                    .padding(end = 8.dp)
-                    .onGloballyPositioned {
-                        if (windowHeightPx != null) fabPlaceholderHeight = with(density) {
-                            (windowHeightPx - it.positionInWindow().y).toDp()
-                        } + 4.dp
-                    }
-                    .renderInSharedTransitionScopeOverlay(
-                        renderInOverlay = { isCurrentDestination && isTransitionActive },
-                    ),
+                visible =
+                    !isYearView && (selectedTab == DetailsTab.Events || isButtonsMode) &&
+                        when (selectedTab) {
+                            DetailsTab.Events, null -> true
+                            else -> false
+                        },
+                modifier =
+                    Modifier
+                        .padding(end = 8.dp)
+                        .onGloballyPositioned {
+                            if (windowHeightPx != null)
+                                fabPlaceholderHeight = with(density) {
+                                    (windowHeightPx - it.positionInWindow().y).toDp()
+                                } + 4.dp
+                        }.renderInSharedTransitionScopeOverlay(
+                            renderInOverlay = { isCurrentDestination && isTransitionActive },
+                        ),
                 isGradient = isGradient,
                 onClick = {
                     if (!isButtonsMode || ((isTalkBackEnabled || !deviceCalendarSettings.enabled) && !isAddEventBoxEnabled)) {
                         addEvent(AddEventData.fromJdn(selectedDay))
-                    } else addAction()
+                    } else {
+                        addAction()
+                    }
                 },
             )
         },
@@ -537,9 +588,12 @@ fun SharedTransitionScope.CalendarScreen(
             Modifier
                 .padding(top = paddingValues.calculateTopPadding())
                 .then(
-                    if (usePanes) Modifier.windowInsetsPadding(
-                        WindowInsets.safeDrawing.only(WindowInsetsSides.Start),
-                    ) else Modifier,
+                    if (usePanes)
+                        Modifier.windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Start),
+                        )
+                    else
+                        Modifier,
                 ),
         ) {
             val maxWidth = this.maxWidth
@@ -550,77 +604,86 @@ fun SharedTransitionScope.CalendarScreen(
                 targetState = isYearView,
                 transitionSpec = {
                     val direction =
-                        if (targetState) AnimatedContentTransitionScope.SlideDirection.Down
-                        else AnimatedContentTransitionScope.SlideDirection.Up
+                        if (targetState)
+                            AnimatedContentTransitionScope.SlideDirection.Down
+                        else
+                            AnimatedContentTransitionScope.SlideDirection.Up
                     slideIntoContainer(
                         towards = direction,
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                     ).togetherWith(slideOutOfContainer(direction))
                 },
             ) { isYearViewState ->
-                if (isYearViewState && yearViewLazyListState != null && yearViewScale != null) YearView(
-                    selectedDay = selectedDay,
-                    selectedMonthOffset = selectedMonthOffset,
-                    closeYearView = { isYearView = false },
-                    lazyListState = yearViewLazyListState,
-                    scale = yearViewScale,
-                    maxWidth = maxWidth,
-                    yearViewCalendar = yearViewCalendar,
-                    onYearViewCalendarChange = { yearViewCalendar = it },
-                    maxHeight = maxHeight,
-                    deviceCalendarEventsCache = deviceCalendarEventsCache,
-                    bottomPadding = bottomPadding
-                        // For screens without navigation bar, at least make sure it has some bottom padding
-                        .coerceAtLeast(24.dp),
-                    today = today,
-                    modifier = Modifier.graphicsLayer {
-                        alpha = backButtonFraction.floatValue.coerceIn(0f, 1f)
-                    },
-                ) { calendar, monthsDistance ->
-                    if (mainCalendar == calendar) coroutineScope.launch {
-                        calendarPagerState.scrollToPage(
-                            pageForMonthsDistance(-monthsDistance),
-                        )
-                    } else {
-                        val date = calendar.getMonthStartFromMonthsDistance(
-                            baseJdn = today,
-                            monthsDistance = monthsDistance,
-                        )
-                        bringDay(Jdn(date), true, true)
+                if (isYearViewState && yearViewLazyListState != null && yearViewScale != null)
+                    YearView(
+                        selectedDay = selectedDay,
+                        selectedMonthOffset = selectedMonthOffset,
+                        closeYearView = { isYearView = false },
+                        lazyListState = yearViewLazyListState,
+                        scale = yearViewScale,
+                        maxWidth = maxWidth,
+                        yearViewCalendar = yearViewCalendar,
+                        onYearViewCalendarChange = { yearViewCalendar = it },
+                        maxHeight = maxHeight,
+                        deviceCalendarEventsCache = deviceCalendarEventsCache,
+                        bottomPadding =
+                            bottomPadding
+                                // For screens without navigation bar, at least make sure it has some bottom padding
+                                .coerceAtLeast(24.dp),
+                        today = today,
+                        modifier =
+                            Modifier.graphicsLayer {
+                                alpha = backButtonFraction.floatValue.coerceIn(0f, 1f)
+                            },
+                    ) { calendar, monthsDistance ->
+                        if (mainCalendar == calendar) {
+                            coroutineScope.launch {
+                                calendarPagerState.scrollToPage(
+                                    pageForMonthsDistance(-monthsDistance),
+                                )
+                            }
+                        } else {
+                            val date =
+                                calendar.getMonthStartFromMonthsDistance(
+                                    baseJdn = today,
+                                    monthsDistance = monthsDistance,
+                                )
+                            bringDay(Jdn(date), true, true)
+                        }
                     }
-                }
 
                 if (!isYearViewState) {
                     @Composable
-                    fun Details(detailsModifier: Modifier) = Details(
-                        selectedTab = selectedTab,
-                        isTablet = isTablet,
-                        onSelectedTabChange = {
-                            preferredTab = it
-                            context.preferences.edit {
-                                putInt(LAST_CHOSEN_TAB_KEY, it?.ordinal ?: -1)
-                            }
-                        },
-                        selectedDay = selectedDay,
-                        onAddActionChange = { addAction = it },
-                        bringDay = bringDay,
-                        today = today,
-                        now = now,
-                        viewEvent = viewEvent,
-                        addEvent = addEvent,
-                        snackbarHostState = snackbarHostState,
-                        isAddEventBoxEnabled = isAddEventBoxEnabled,
-                        onAddEventBoxEnabledChange = { isAddEventBoxEnabled = it },
-                        fabPlaceholderHeight = fabPlaceholderHeight,
-                        deviceCalendarEventsCache = deviceCalendarEventsCache,
-                        navigateToHolidaysSettings = navigateToHolidaysSettings,
-                        numeral = numeral,
-                        workTitle = shiftWorkSettings::workTitle,
-                        onSwipe = ::swipe,
-                        modifier = detailsModifier,
-                        isButtonsMode = isButtonsMode,
-                        tabs = tabs,
-                    )
+                    fun Details(detailsModifier: Modifier) =
+                        Details(
+                            selectedTab = selectedTab,
+                            isTablet = isTablet,
+                            onSelectedTabChange = {
+                                preferredTab = it
+                                context.preferences.edit {
+                                    putInt(LAST_CHOSEN_TAB_KEY, it?.ordinal ?: -1)
+                                }
+                            },
+                            selectedDay = selectedDay,
+                            onAddActionChange = { addAction = it },
+                            bringDay = bringDay,
+                            today = today,
+                            now = now,
+                            viewEvent = viewEvent,
+                            addEvent = addEvent,
+                            snackbarHostState = snackbarHostState,
+                            isAddEventBoxEnabled = isAddEventBoxEnabled,
+                            onAddEventBoxEnabledChange = { isAddEventBoxEnabled = it },
+                            fabPlaceholderHeight = fabPlaceholderHeight,
+                            deviceCalendarEventsCache = deviceCalendarEventsCache,
+                            navigateToHolidaysSettings = navigateToHolidaysSettings,
+                            numeral = numeral,
+                            workTitle = shiftWorkSettings::workTitle,
+                            onSwipe = ::swipe,
+                            modifier = detailsModifier,
+                            isButtonsMode = isButtonsMode,
+                            tabs = tabs,
+                        )
 
                     @Composable
                     fun CalendarPager(pagerModifier: Modifier, size: DpSize = pagerSize) =
@@ -638,65 +701,76 @@ fun SharedTransitionScope.CalendarScreen(
                             addEvent = addEvent,
                             suggestedPagerSize = size,
                             navigateToWeek = navigateToWeek,
-                            modifier = pagerModifier
-                                .focusRequester(keyboardFocus)
-                                .onKeyEvent { event ->
-                                    if (event.type != KeyEventType.KeyDown || !event.nativeKeyEvent.hasNoModifiers() || isInSearch || isAddEventBoxEnabled) return@onKeyEvent false
-                                    val anchor =
-                                        if (selectedDay.pagerMonthsDistance() == -selectedMonthOffset) {
-                                            selectedDay
-                                        } else Jdn(
-                                            mainCalendar.getMonthStartFromMonthsDistance(
-                                                today,
-                                                selectedMonthOffset,
-                                            ),
-                                        )
-                                    val target = keyboardDay(event.key, rtl, anchor, mainCalendar)
-                                        ?: return@onKeyEvent false
-                                    if (applyOffset(target.pagerMonthsDistance()) in 0..<calendarPagerState.pageCount) {
-                                        bringDay(target, true, false)
-                                    }
-                                    true
-                                }
-                                .focusable()
-                                .detectSwipe { ::swipe },
+                            modifier =
+                                pagerModifier
+                                    .focusRequester(keyboardFocus)
+                                    .onKeyEvent { event ->
+                                        if (event.type != KeyEventType.KeyDown || !event.nativeKeyEvent.hasNoModifiers() || isInSearch || isAddEventBoxEnabled) return@onKeyEvent false
+                                        val anchor =
+                                            if (selectedDay.pagerMonthsDistance() == -selectedMonthOffset) {
+                                                selectedDay
+                                            } else {
+                                                Jdn(
+                                                    mainCalendar.getMonthStartFromMonthsDistance(
+                                                        today,
+                                                        selectedMonthOffset,
+                                                    ),
+                                                )
+                                            }
+                                        val target =
+                                            keyboardDay(event.key, rtl, anchor, mainCalendar)
+                                                ?: return@onKeyEvent false
+                                        if (applyOffset(target.pagerMonthsDistance()) in 0..<calendarPagerState.pageCount) {
+                                            bringDay(target, true, false)
+                                        }
+                                        true
+                                    }.focusable()
+                                    .detectSwipe { ::swipe },
                         )
 
-                    if (fold != null) FoldPanes(
-                        fold = fold,
-                        first = {
-                            BoxWithConstraints(
-                                Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.TopCenter,
-                            ) {
-                                val width = this.maxWidth.coerceAtMost(560.dp)
-                                val height = (this.maxHeight - bottomPadding).coerceIn(0.dp, width)
-                                CalendarPager(Modifier.size(width, height), DpSize(width, height))
-                            }
-                        },
-                        second = { ScreenSurface { Details(Modifier.fillMaxSize()) } },
-                    ) else CalendarPanes(
-                        wide = usePanes,
-                        pagerSize = pagerSize,
-                        availableHeight = maxHeight,
-                        gridVisible = isCalendarPagerVisible,
-                        modifier = if (usePanes) Modifier else Modifier.clip(materialCornerExtraLargeTop()),
-                        grid = { CalendarPager(it) },
-                        details = { modifier ->
-                            if (usePanes) ScreenSurface(
-                                modifier = modifier,
-                                shape = materialCornerExtraLargeNoBottomEnd(),
-                                drawBehindSurface = false,
-                            ) {
-                                Details(Modifier.fillMaxHeight().windowInsetsPadding(
-                                    WindowInsets.safeDrawing.only(WindowInsetsSides.End),
-                                ))
-                            } else ScreenSurface(
-                                workaroundClipBug = true,
-                                mayNeedDragHandleToDivide = true,
-                            ) { Details(modifier) }
-                        },
-                    )
+                    if (fold != null)
+                        FoldPanes(
+                            fold = fold,
+                            first = {
+                                BoxWithConstraints(
+                                    Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.TopCenter,
+                                ) {
+                                    val width = this.maxWidth.coerceAtMost(560.dp)
+                                    val height = (this.maxHeight - bottomPadding).coerceIn(0.dp, width)
+                                    CalendarPager(Modifier.size(width, height), DpSize(width, height))
+                                }
+                            },
+                            second = { ScreenSurface { Details(Modifier.fillMaxSize()) } },
+                        )
+                    else
+                        CalendarPanes(
+                            wide = usePanes,
+                            pagerSize = pagerSize,
+                            availableHeight = maxHeight,
+                            gridVisible = isCalendarPagerVisible,
+                            modifier = if (usePanes) Modifier else Modifier.clip(materialCornerExtraLargeTop()),
+                            grid = { CalendarPager(it) },
+                            details = { modifier ->
+                                if (usePanes)
+                                    ScreenSurface(
+                                        modifier = modifier,
+                                        shape = materialCornerExtraLargeNoBottomEnd(),
+                                        drawBehindSurface = false,
+                                    ) {
+                                        Details(
+                                            Modifier.fillMaxHeight().windowInsetsPadding(
+                                                WindowInsets.safeDrawing.only(WindowInsetsSides.End),
+                                            )
+                                        )
+                                    }
+                                else
+                                    ScreenSurface(
+                                        workaroundClipBug = true,
+                                        mayNeedDragHandleToDivide = true,
+                                    ) { Details(modifier) }
+                            },
+                        )
                 }
             }
         }
@@ -752,23 +826,27 @@ private fun Details(
                     val newJdn = selectedDay + if (isLeft xor isRtl) -1 else 1
                     bringDay(newJdn, true, false)
                 }
-            }
-            .detectSwipe { onSwipe },
+            }.detectSwipe { onSwipe },
     ) {
         val detailsWidth = this.maxWidth
 
         val dayDeviceEventsState = deviceCalendarEventsCache.getDeviceEventsOfDay(selectedDay)
         val dayDeviceEvents = dayDeviceEventsState.data
-        val isDayEventsLoading = dayDeviceEventsState.status == CalendarProviderStatus.Loading &&
+        val isDayEventsLoading =
+            dayDeviceEventsState.status == CalendarProviderStatus.Loading &&
                 !dayDeviceEventsState.hasResult
-        val scale = remember {
-            mutableFloatStateOf(
-                if (isTablet) .75f else (maxHeight.value / (25f * defaultCellHeight)).coerceIn(
-                    .5f,
-                    1.5f,
-                ),
-            )
-        }
+        val scale =
+            remember {
+                mutableFloatStateOf(
+                    if (isTablet)
+                        .75f
+                    else
+                        (maxHeight.value / (25f * defaultCellHeight)).coerceIn(
+                            .5f,
+                            1.5f,
+                        ),
+                )
+            }
         val cellHeight = (defaultCellHeight * scale.floatValue).dp
         val initialScroll =
             with(LocalDensity.current) { (cellHeight * initialHour - 16.dp).roundToPx() }
@@ -779,47 +857,50 @@ private fun Details(
         }
 
         val tabList = tabs.keys.toList()
-        if (!isButtonsMode) CalendarAgenda(
-            tabList, selectedTab, onSelectedTabChange, selectedDay, today, numeral,
-            workTitle, fabPlaceholderHeight ?: 0.dp,
-            onSwipe = onSwipe,
-        ) { tab ->
-            tabs[tab]?.invoke(readEventsWithEquinox(selectedDay, dayDeviceEvents), isDayEventsLoading)
-        } else DaysView(
-            bottomPadding = fabPlaceholderHeight ?: 0.dp,
-            onAddActionChange = onAddActionChange,
-            startingDay = selectedDay,
-            selectedDay = selectedDay,
-            onSelectedDayChange = {
-                // Not needed for one day view
-            },
-            addEvent = addEvent,
-            viewEvent = viewEvent,
-            days = 1,
-            now = now,
-            isAddEventBoxEnabled = isAddEventBoxEnabled,
-            onAddEventBoxEnabledChange = onAddEventBoxEnabledChange,
-            snackbarHostState = snackbarHostState,
-            navigateToHolidaysSettings = navigateToHolidaysSettings,
-            hasWeekPager = true,
-            deviceEvents = dayDeviceEvents,
-            screenWidth = detailsWidth,
-            scrollState = scrollState,
-            scale = scale,
-            initialScroll = initialScroll,
-            cellHeight = cellHeight,
-            scrollableModifier = Modifier.calendarEdgeSwipe(scrollState, onSwipe),
-            numeral = numeral,
-        ) { appointments, headerScrollState, onHasContentChange ->
-            val shiftWorkTitle = workTitle(selectedDay)
-            onHasContentChange(tabs.isNotEmpty() || !shiftWorkTitle.isNullOrEmpty())
-
+        if (!isButtonsMode)
             CalendarAgenda(
                 tabList, selectedTab, onSelectedTabChange, selectedDay, today, numeral,
-                workTitle, fabPlaceholderHeight ?: 0.dp, headerScrollState,
+                workTitle, fabPlaceholderHeight ?: 0.dp,
                 onSwipe = onSwipe,
-            ) { tab -> tabs[tab]?.invoke(appointments, isDayEventsLoading) }
-        }
+            ) { tab ->
+                tabs[tab]?.invoke(readEventsWithEquinox(selectedDay, dayDeviceEvents), isDayEventsLoading)
+            }
+        else
+            DaysView(
+                bottomPadding = fabPlaceholderHeight ?: 0.dp,
+                onAddActionChange = onAddActionChange,
+                startingDay = selectedDay,
+                selectedDay = selectedDay,
+                onSelectedDayChange = {
+                    // Not needed for one day view
+                },
+                addEvent = addEvent,
+                viewEvent = viewEvent,
+                days = 1,
+                now = now,
+                isAddEventBoxEnabled = isAddEventBoxEnabled,
+                onAddEventBoxEnabledChange = onAddEventBoxEnabledChange,
+                snackbarHostState = snackbarHostState,
+                navigateToHolidaysSettings = navigateToHolidaysSettings,
+                hasWeekPager = true,
+                deviceEvents = dayDeviceEvents,
+                screenWidth = detailsWidth,
+                scrollState = scrollState,
+                scale = scale,
+                initialScroll = initialScroll,
+                cellHeight = cellHeight,
+                scrollableModifier = Modifier.calendarEdgeSwipe(scrollState, onSwipe),
+                numeral = numeral,
+            ) { appointments, headerScrollState, onHasContentChange ->
+                val shiftWorkTitle = workTitle(selectedDay)
+                onHasContentChange(tabs.isNotEmpty() || !shiftWorkTitle.isNullOrEmpty())
+
+                CalendarAgenda(
+                    tabList, selectedTab, onSelectedTabChange, selectedDay, today, numeral,
+                    workTitle, fabPlaceholderHeight ?: 0.dp, headerScrollState,
+                    onSwipe = onSwipe,
+                ) { tab -> tabs[tab]?.invoke(appointments, isDayEventsLoading) }
+            }
     }
 }
 
@@ -838,8 +919,7 @@ private fun SharedTransitionScope.CalendarsTab(
             .clickable(
                 onClickLabel = stringResource(Res.string.more),
                 onClick = { isExpanded = !isExpanded },
-            )
-            .padding(top = topPadding, bottom = 12.dp),
+            ).padding(top = topPadding, bottom = 12.dp),
     ) {
         CalendarsOverview(
             jdn = selectedDay,
@@ -859,11 +939,12 @@ private fun SharedTransitionScope.CalendarsTab(
                     context, Manifest.permission.POST_NOTIFICATIONS,
                 ) != PackageManager.PERMISSION_GRANTED && PREF_NOTIFY_IGNORED !in context.preferences && today.isYearSupportedOnApp
             ) {
-                val launcher = rememberLauncherForActivityResult(
-                    ActivityResultContracts.RequestPermission(),
-                ) { isGranted ->
-                    context.preferences.edit { putBoolean(PREF_NOTIFY_DATE, isGranted) }
-                }
+                val launcher =
+                    rememberLauncherForActivityResult(
+                        ActivityResultContracts.RequestPermission(),
+                    ) { isGranted ->
+                        context.preferences.edit { putBoolean(PREF_NOTIFY_DATE, isGranted) }
+                    }
                 EncourageActionLayout(
                     header = stringResource(Res.string.enable_notification),
                     acceptButton = stringResource(Res.string.yes),
@@ -884,10 +965,13 @@ private fun SharedTransitionScope.CalendarsTab(
             }
 
             EncourageActionLayout(
-                header = stringResource(
-                    if (needsExactAlarmAccess) Res.string.enable_exact_alarm_permission
-                    else Res.string.exempt_from_battery_optimizations,
-                ),
+                header =
+                    stringResource(
+                        if (needsExactAlarmAccess)
+                            Res.string.enable_exact_alarm_permission
+                        else
+                            Res.string.exempt_from_battery_optimizations,
+                    ),
                 acceptButton = stringResource(Res.string.yes),
                 discardAction = ::ignore,
             ) {
@@ -904,7 +988,7 @@ private fun showEncourageToExemptFromBatteryOptimizations(needsExactAlarmAccess:
     val isAnyAthanSet = getEnabledAlarms(context).isNotEmpty()
     if (!isNotifyDate && !isAnyAthanSet && !hasAnyWidgetUpdateRecently()) return false
     return !context.preferences.isAlarmPromptDismissed(needsExactAlarmAccess) &&
-            (needsExactAlarmAccess || !isIgnoringBatteryOptimizations(context))
+        (needsExactAlarmAccess || !isIgnoringBatteryOptimizations(context))
 }
 
 private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
@@ -968,18 +1052,23 @@ private fun SharedTransitionScope.Toolbar(
     isCalendarPagerVisible: Boolean,
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val selectedMonth = mainCalendar.getMonthStartFromMonthsDistance(
-        baseJdn = today,
-        monthsDistance = selectedMonthOffset,
-    )
+    val selectedMonth =
+        mainCalendar.getMonthStartFromMonthsDistance(
+            baseJdn = today,
+            monthsDistance = selectedMonthOffset,
+        )
     val yearViewOffset = yearViewOffset(yearViewLazyListState)
     val yearViewIsInYearSelection = yearViewIsInYearSelection(yearViewScale)
 
     val onBackPressed = {
         when {
-            isAddEventBoxEnabled -> onAddEventBoxEnabledChange(false)
+            isAddEventBoxEnabled -> {
+                onAddEventBoxEnabledChange(false)
+            }
 
-            !isCalendarPagerVisible -> toggleCalendarPager()
+            !isCalendarPagerVisible -> {
+                toggleCalendarPager()
+            }
 
             isYearView -> {
                 onIsYearViewChange(false)
@@ -998,47 +1087,56 @@ private fun SharedTransitionScope.Toolbar(
                     yearViewCalendar.takeIf { it != mainCalendar } ?: secondaryCalendar
                 if (isYearView && yearViewCalendar != null) {
                     title = ""
-                    subtitle = yearSubtitle(
-                        today, yearViewCalendar,
-                        if (yearViewCalendar != mainCalendar) mainCalendar else secondaryCalendar,
-                        numeral, yearViewOffset, yearViewIsInYearSelection, isTalkBackEnabled,
-                    ) { year, range -> language.inParentheses.format(year, range) }
+                    subtitle =
+                        yearSubtitle(
+                            today, yearViewCalendar,
+                            if (yearViewCalendar != mainCalendar) mainCalendar else secondaryCalendar,
+                            numeral, yearViewOffset, yearViewIsInYearSelection, isTalkBackEnabled,
+                        ) { year, range -> language.inParentheses.format(year, range) }
                 } else if (secondaryCalendar == null) {
                     val selectedDate = selectedDay on mainCalendar
-                    title = if (isCalendarPagerVisible) selectedMonth.monthName else {
-                        language.dm.format(
-                            numeral.format(selectedDate.dayOfMonth),
-                            selectedDate.monthName,
-                        )
-                    }
+                    title =
+                        if (isCalendarPagerVisible) {
+                            selectedMonth.monthName
+                        } else {
+                            language.dm.format(
+                                numeral.format(selectedDate.dayOfMonth),
+                                selectedDate.monthName,
+                            )
+                        }
                     subtitle = numeral.format(selectedMonth.year)
                 } else {
                     val selectedDate = selectedDay on mainCalendar
-                    title = if (isCalendarPagerVisible) language.my.format(
-                        selectedMonth.monthName, numeral.format(selectedMonth.year),
-                    ) else language.dmy.format(
-                        numeral.format(selectedDate.dayOfMonth),
-                        selectedDate.monthName,
-                        numeral.format(selectedDate.year),
-                    )
+                    title =
+                        if (isCalendarPagerVisible)
+                            language.my.format(
+                                selectedMonth.monthName, numeral.format(selectedMonth.year),
+                            )
+                        else
+                            language.dmy.format(
+                                numeral.format(selectedDate.dayOfMonth),
+                                selectedDate.monthName,
+                                numeral.format(selectedDate.year),
+                            )
                     val isCurrentMonth =
                         selectedDate.year == selectedMonth.year && selectedDate.month == selectedMonth.month
-                    subtitle = if (!isCalendarPagerVisible) {
-                        val selectedSecondaryDate = selectedDay on secondaryCalendar
-                        language.dmy.format(
-                            numeral.format(selectedSecondaryDate.dayOfMonth),
-                            selectedSecondaryDate.monthName,
-                            numeral.format(selectedSecondaryDate.year),
-                        )
-                    } else if (isHighlighted && isCurrentMonth) {
-                        val selectedSecondaryDate = selectedDay on secondaryCalendar
-                        language.my.format(
-                            selectedSecondaryDate.monthName,
-                            numeral.format(selectedSecondaryDate.year),
-                        )
-                    } else {
-                        monthFormatForSecondaryCalendar(selectedMonth, secondaryCalendar)
-                    }
+                    subtitle =
+                        if (!isCalendarPagerVisible) {
+                            val selectedSecondaryDate = selectedDay on secondaryCalendar
+                            language.dmy.format(
+                                numeral.format(selectedSecondaryDate.dayOfMonth),
+                                selectedSecondaryDate.monthName,
+                                numeral.format(selectedSecondaryDate.year),
+                            )
+                        } else if (isHighlighted && isCurrentMonth) {
+                            val selectedSecondaryDate = selectedDay on secondaryCalendar
+                            language.my.format(
+                                selectedSecondaryDate.monthName,
+                                numeral.format(selectedSecondaryDate.year),
+                            )
+                        } else {
+                            monthFormatForSecondaryCalendar(selectedMonth, secondaryCalendar)
+                        }
                 }
             }
             CalendarToolbarTitle(
@@ -1057,9 +1155,12 @@ private fun SharedTransitionScope.Toolbar(
                 backFraction = { backButtonFraction.floatValue },
                 onHapticFeedback = LocalHapticFeedback.current::performLongPress,
             ) {
-                if (canToggleCalendarPager) toggleCalendarPager()
-                else if (isYearView) coroutineScope.launch {
-                    YearViewCommand.ToggleYearSelection.execute(yearViewLazyListState, yearViewScale)
+                if (canToggleCalendarPager) {
+                    toggleCalendarPager()
+                } else if (isYearView) {
+                    coroutineScope.launch {
+                        YearViewCommand.ToggleYearSelection.execute(yearViewLazyListState, yearViewScale)
+                    }
                 } else {
                     onYearViewCalendarChange(mainCalendar)
                     onIsYearViewChange(true)
@@ -1067,16 +1168,17 @@ private fun SharedTransitionScope.Toolbar(
             }
         },
         navigationIcon = {
-            if (isYearView || isAddEventBoxEnabled || !isCalendarPagerVisible) PredictiveBackHandler { flow ->
-                runCatching {
-                    flow.collect { backButtonFraction.floatValue = 1 - it.progress }
-                }.onSuccess { onBackPressed() }.onFailure {
-                    animate(
-                        initialValue = backButtonFraction.floatValue,
-                        targetValue = 1f,
-                    ) { value, _ -> backButtonFraction.floatValue = value }
+            if (isYearView || isAddEventBoxEnabled || !isCalendarPagerVisible)
+                PredictiveBackHandler { flow ->
+                    runCatching {
+                        flow.collect { backButtonFraction.floatValue = 1 - it.progress }
+                    }.onSuccess { onBackPressed() }.onFailure {
+                        animate(
+                            initialValue = backButtonFraction.floatValue,
+                            targetValue = 1f,
+                        ) { value, _ -> backButtonFraction.floatValue = value }
+                    }
                 }
-            }
             NavigationMenuArrow(
                 fraction = backButtonFraction.floatValue,
                 action = if (backButtonFraction.floatValue == 0f) openNavigationRail else onBackPressed,
@@ -1089,7 +1191,9 @@ private fun SharedTransitionScope.Toolbar(
             CalendarActions(
                 showToday = selectedMonthOffset != 0 || isHighlighted || isAddEventBoxEnabled,
                 today = {
-                    if (isAddEventBoxEnabled) onAddEventBoxEnabledChange(false) else {
+                    if (isAddEventBoxEnabled) {
+                        onAddEventBoxEnabledChange(false)
+                    } else {
                         onYearViewCalendarChange(null)
                         bringDay(today, false, false)
                     }
@@ -1127,36 +1231,40 @@ private fun SharedTransitionScope.Menu(
     val context = LocalContext.current
 
     var showDatePickerDialog by rememberSaveable { mutableStateOf(false) }
-    if (showDatePickerDialog) DatePickerDialog(
-        initialJdn = selectedDay,
-        onDismissRequest = { showDatePickerDialog = false },
-        today = today,
-        onSuccess = { bringDay(it, true, false) },
-    )
+    if (showDatePickerDialog)
+        DatePickerDialog(
+            initialJdn = selectedDay,
+            onDismissRequest = { showDatePickerDialog = false },
+            today = today,
+            onSuccess = { bringDay(it, true, false) },
+        )
 
     var showShiftWorkDialog by rememberSaveable { mutableStateOf(false) }
-    if (showShiftWorkDialog) ShiftWorkDialog(
-        selectedJdn = selectedDay,
-        onDismissRequest = { showShiftWorkDialog = false },
-    )
+    if (showShiftWorkDialog)
+        ShiftWorkDialog(
+            selectedJdn = selectedDay,
+            onDismissRequest = { showShiftWorkDialog = false },
+        )
 
     var showPlanetaryHoursDialog by rememberSaveable { mutableStateOf(false) }
-    if (showPlanetaryHoursDialog) coordinates?.also {
-        PlanetaryHoursDialog(
-            coordinates = it,
-            now = GregorianCalendar().apply { timeInMillis = now }.millisOn(selectedDay),
-            isToday = today == selectedDay,
-        ) { showPlanetaryHoursDialog = false }
-    }
+    if (showPlanetaryHoursDialog)
+        coordinates?.also {
+            PlanetaryHoursDialog(
+                coordinates = it,
+                now = GregorianCalendar().apply { timeInMillis = now }.millisOn(selectedDay),
+                isToday = today == selectedDay,
+            ) { showPlanetaryHoursDialog = false }
+        }
 
     var showMonthPrayers by rememberSaveable { mutableStateOf(false) }
-    if (showMonthPrayers) MonthPrayerTimes(
-        selectedMonth,
-        close = { showMonthPrayers = false },
-    ) {
-        showMonthPrayers = false
-        bringDay(it, true, false)
-    }
+    if (showMonthPrayers)
+        MonthPrayerTimes(
+            selectedMonth,
+            close = { showMonthPrayers = false },
+        ) {
+            showMonthPrayers = false
+            bringDay(it, true, false)
+        }
 
     ThreeDotsDropdownMenu(grouped = true) { closeMenu ->
         CalendarMenuItems(
@@ -1164,32 +1272,37 @@ private fun SharedTransitionScope.Menu(
             selectDate = { showDatePickerDialog = true },
             shiftWork = { showShiftWorkDialog = true },
             monthPrayers = if (coordinates == null) null else ({ showMonthPrayers = true }),
-            planetaryHours = if (coordinates != null && isAstronomicalExtraFeaturesEnabled) {
-                { showPlanetaryHoursDialog = true }
-            } else null,
+            planetaryHours =
+                if (coordinates != null && isAstronomicalExtraFeaturesEnabled) {
+                    { showPlanetaryHoursDialog = true }
+                } else {
+                    null
+                },
             showSwipeIcons = !isTalkBackEnabled,
-            swipeUp = swipeUpActions.filterKeys { it != SwipeUpAction.None }.map { [item, action] ->
-                CalendarSwipe(
-                    title = item.titleRes,
-                    preferred = item == preferredSwipeUpAction,
-                    onToggle = {
-                        val value = if (preferredSwipeUpAction == item) SwipeUpAction.None else item
-                        context.preferences.edit { putString(PREF_SWIPE_UP_ACTION, value.name) }
-                    },
-                    onClick = action,
-                )
-            },
-            swipeDown = swipeDownActions.filterKeys { it != SwipeDownAction.None }.map { [item, action] ->
-                CalendarSwipe(
-                    title = item.titleRes,
-                    preferred = item == preferredSwipeDownAction,
-                    onToggle = {
-                        val value = if (preferredSwipeDownAction == item) SwipeDownAction.None else item
-                        context.preferences.edit { putString(PREF_SWIPE_DOWN_ACTION, value.name) }
-                    },
-                    onClick = action,
-                )
-            },
+            swipeUp =
+                swipeUpActions.filterKeys { it != SwipeUpAction.None }.map { [item, action] ->
+                    CalendarSwipe(
+                        title = item.titleRes,
+                        preferred = item == preferredSwipeUpAction,
+                        onToggle = {
+                            val value = if (preferredSwipeUpAction == item) SwipeUpAction.None else item
+                            context.preferences.edit { putString(PREF_SWIPE_UP_ACTION, value.name) }
+                        },
+                        onClick = action,
+                    )
+                },
+            swipeDown =
+                swipeDownActions.filterKeys { it != SwipeDownAction.None }.map { [item, action] ->
+                    CalendarSwipe(
+                        title = item.titleRes,
+                        preferred = item == preferredSwipeDownAction,
+                        onToggle = {
+                            val value = if (preferredSwipeDownAction == item) SwipeDownAction.None else item
+                            context.preferences.edit { putString(PREF_SWIPE_DOWN_ACTION, value.name) }
+                        },
+                        onClick = action,
+                    )
+                },
             weekNumbers = isShowWeekOfYearEnabled,
             calendars = if (isTalkBackEnabled) emptyList() else enabledCalendars,
             secondaryCalendar = secondaryCalendar,

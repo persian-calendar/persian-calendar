@@ -42,6 +42,7 @@ fun InterfaceSettings(
     val feedback = LocalHapticFeedback.current
     val themeKey = preferences.getString(PREF_THEME, null)
     val theme = Theme.entries.firstOrNull { it.key == themeKey } ?: Theme.SYSTEM_DEFAULT
+
     fun change(key: String, value: Boolean) {
         feedback.performLongPress()
         preferences.edit { putBoolean(key, value) }
@@ -59,9 +60,10 @@ fun InterfaceSettings(
         modifier = modifier,
         showDigits = language.canHaveLocalNumeral,
         openTheme = destination == PREF_THEME,
-        themeModifier = Modifier
-            .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
-            .clearAndSetSemantics {},
+        themeModifier =
+            Modifier
+                .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
+                .clearAndSetSemantics {},
         colors = appSwitchColors(),
     ) {
         AnimatedVisibility(language.isArabic) {

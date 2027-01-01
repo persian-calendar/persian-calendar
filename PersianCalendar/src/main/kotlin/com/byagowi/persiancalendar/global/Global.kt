@@ -288,11 +288,12 @@ val enabledCalendars by enabledCalendars_
 
 val mainCalendar get() = enabledCalendars.getOrNull(0) ?: Calendar.SHAMSI
 val mainCalendarNumeral
-    get() = when {
-        secondaryCalendar == null -> numeral
-        numeral.isArabic || !language.canHaveLocalNumeral -> Numeral.ARABIC
-        else -> mainCalendar.preferredNumeral
-    }
+    get() =
+        when {
+            secondaryCalendar == null -> numeral
+            numeral.isArabic || !language.canHaveLocalNumeral -> Numeral.ARABIC
+            else -> mainCalendar.preferredNumeral
+        }
 val secondaryCalendar
     get() = if (secondaryCalendarEnabled) enabledCalendars.getOrNull(1) else null
 
@@ -412,13 +413,15 @@ fun initGlobal(context: Context) {
 fun configureCalendarsAndLoadEvents(context: Context) {
     debugLog("Utils: configureCalendarsAndLoadEvents is called")
     val preferences = context.preferences
-    val settings = EventSettings(
-        language,
-        numeral,
-        EventsRepository.getEnabledTypes(preferences, language),
-        preferences.readHijriOffset(Jdn.today()),
-        context.resources.configuration.locales.toLanguageTags(),
-    )
+    val settings =
+        EventSettings(
+            language,
+            numeral,
+            EventsRepository.getEnabledTypes(preferences, language),
+            preferences.readHijriOffset(Jdn.today()),
+            context.resources.configuration.locales
+                .toLanguageTags(),
+        )
     if (settings == loadedEventSettings) return
     IslamicDate.islamicOffset = settings.islamicOffset
     eventsRepository_.value = EventsRepository(settings.enabledTypes, settings.language, context.resources)
@@ -438,43 +441,53 @@ fun yearAwareMonthsNames(date: AbstractDate): List<String> {
 
 fun loadLanguageResources(resources: Resources) {
     debugLog("Utils: loadLanguageResources is called")
-    persianMonths_.value = language.getPersianMonths(
-        resources,
-        alternativeMonthsInAzeri = alternativePersianMonthsInAzeri,
-        afghanistanHolidaysIsEnable = eventsRepository_.value.afghanistanHolidays && !eventsRepository_.value.iranHolidays,
-    )
-    oldEraPersianMonths_.value = when {
-        language.isPersianOrDari -> Language.persianCalendarMonthsInDariOrPersianOldEra
-        language == Language.EN_IR -> Language.persianCalendarMonthsInDariOrPersianOldEraTransliteration
-        else -> persianMonths
-    }
-    islamicMonths_.value = language.getIslamicMonths(resources)
-    gregorianMonths_.value = language.getGregorianMonths(
-        resources,
-        englishGregorianPersianMonths || easternGregorianArabicMonths,
-    )
-    nepaliMonths_.value = language.getNepaliMonths()
-    weekDaysTitles_.value = if (englishWeekDaysInIranEnglish) Language.EN_US.getWeekDays(resources)
-    else language.getWeekDays(resources)
-    weekDaysTitlesInitials_.value =
-        if (englishWeekDaysInIranEnglish) Language.EN_US.getWeekDaysInitials(resources)
-        else language.getWeekDaysInitials(resources)
-    shiftWorkTitles_.value = mapOf(
-        "d" to resources.getString(R.string.shift_work_morning), // d -> day work, legacy key
-        "r" to resources.getString(R.string.shift_work_off), // r -> rest, legacy key
-        "e" to resources.getString(R.string.shift_work_evening),
-        "n" to resources.getString(R.string.shift_work_night),
-    )
-    calendarsTitlesAbbr_.value = Calendar.entries.associateWith {
-        resources.getString(
-            when (it) {
-                Calendar.SHAMSI -> R.string.persian_calendar_short
-                Calendar.ISLAMIC -> R.string.hijri_calendar_short
-                Calendar.GREGORIAN -> R.string.gregorian_calendar_short
-                Calendar.NEPALI -> R.string.nepali_calendar_short
-            },
+    persianMonths_.value =
+        language.getPersianMonths(
+            resources,
+            alternativeMonthsInAzeri = alternativePersianMonthsInAzeri,
+            afghanistanHolidaysIsEnable = eventsRepository_.value.afghanistanHolidays && !eventsRepository_.value.iranHolidays,
         )
-    }
+    oldEraPersianMonths_.value =
+        when {
+            language.isPersianOrDari -> Language.persianCalendarMonthsInDariOrPersianOldEra
+            language == Language.EN_IR -> Language.persianCalendarMonthsInDariOrPersianOldEraTransliteration
+            else -> persianMonths
+        }
+    islamicMonths_.value = language.getIslamicMonths(resources)
+    gregorianMonths_.value =
+        language.getGregorianMonths(
+            resources,
+            englishGregorianPersianMonths || easternGregorianArabicMonths,
+        )
+    nepaliMonths_.value = language.getNepaliMonths()
+    weekDaysTitles_.value =
+        if (englishWeekDaysInIranEnglish)
+            Language.EN_US.getWeekDays(resources)
+        else
+            language.getWeekDays(resources)
+    weekDaysTitlesInitials_.value =
+        if (englishWeekDaysInIranEnglish)
+            Language.EN_US.getWeekDaysInitials(resources)
+        else
+            language.getWeekDaysInitials(resources)
+    shiftWorkTitles_.value =
+        mapOf(
+            "d" to resources.getString(R.string.shift_work_morning), // d -> day work, legacy key
+            "r" to resources.getString(R.string.shift_work_off), // r -> rest, legacy key
+            "e" to resources.getString(R.string.shift_work_evening),
+            "n" to resources.getString(R.string.shift_work_night),
+        )
+    calendarsTitlesAbbr_.value =
+        Calendar.entries.associateWith {
+            resources.getString(
+                when (it) {
+                    Calendar.SHAMSI -> R.string.persian_calendar_short
+                    Calendar.ISLAMIC -> R.string.hijri_calendar_short
+                    Calendar.GREGORIAN -> R.string.gregorian_calendar_short
+                    Calendar.NEPALI -> R.string.nepali_calendar_short
+                },
+            )
+        }
     when {
         // This is mostly pointless except we want to make sure even on broken language resources state
         // which might happen in widgets updates we don't have wrong values for these important two
@@ -488,16 +501,20 @@ fun loadLanguageResources(resources: Resources) {
             pmString_.value = resources.getString(R.string.pm)
         }
     }
-    holidayString_.value = when {
-        language.isPersian -> DEFAULT_HOLIDAY
-        language.isDari -> "رخصتی"
-        else -> resources.getString(R.string.holiday)
-    }
+    holidayString_.value =
+        when {
+            language.isPersian -> DEFAULT_HOLIDAY
+            language.isDari -> "رخصتی"
+            else -> resources.getString(R.string.holiday)
+        }
     nothingScheduledString_.value = resources.getString(R.string.nothing_scheduled)
     prayTimesTitles_.value = PrayTime.entries.associateWith { resources.getString(it.stringResId) }
     spacedOr_.value = resources.getString(R.string.spaced_or)
-    spacedAndInDates_.value = if (language.languagePrefersHalfSpaceAndInDates) " "
-    else resources.getString(R.string.spaced_and)
+    spacedAndInDates_.value =
+        if (language.languagePrefersHalfSpaceAndInDates)
+            " "
+        else
+            resources.getString(R.string.spaced_and)
     spacedColon_.value = resources.getString(R.string.spaced_colon)
     spacedComma_.value = resources.getString(R.string.spaced_comma)
 }
@@ -528,45 +545,57 @@ fun updateStoredPreference(context: Context) {
     isBoldFont_.value = preferences.getBoolean(PREF_BOLD_FONT, DEFAULT_BOLD_FONT)
     customFontName_.value = preferences.getString(PREF_CUSTOM_FONT_NAME, null)
     customImageName_.value = preferences.getString(PREF_CUSTOM_IMAGE_NAME, null)
-    englishGregorianPersianMonths_.value = language.isPersian && preferences.getBoolean(
-        PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS, DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS,
-    )
-    easternGregorianArabicMonths_.value = language.isArabic && preferences.getBoolean(
-        PREF_EASTERN_GREGORIAN_ARABIC_MONTHS, DEFAULT_EASTERN_GREGORIAN_ARABIC_MONTHS,
-    )
-    alternativePersianMonthsInAzeri_.value = language == Language.AZB && preferences.getBoolean(
-        PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS, DEFAULT_AZERI_ALTERNATIVE_PERSIAN_MONTHS,
-    )
-    englishWeekDaysInIranEnglish_.value = language == Language.EN_IR && preferences.getBoolean(
-        PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH, DEFAULT_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH,
-    )
-    iso8601DateFormat_.value = language == Language.EN_US && preferences.getBoolean(
-        PREF_ISO8601_DATE_FORMAT, DEFAULT_ISO8601_DATE_FORMAT,
-    )
+    englishGregorianPersianMonths_.value = language.isPersian &&
+        preferences.getBoolean(
+            PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS, DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS,
+        )
+    easternGregorianArabicMonths_.value = language.isArabic &&
+        preferences.getBoolean(
+            PREF_EASTERN_GREGORIAN_ARABIC_MONTHS, DEFAULT_EASTERN_GREGORIAN_ARABIC_MONTHS,
+        )
+    alternativePersianMonthsInAzeri_.value = language == Language.AZB &&
+        preferences.getBoolean(
+            PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS, DEFAULT_AZERI_ALTERNATIVE_PERSIAN_MONTHS,
+        )
+    englishWeekDaysInIranEnglish_.value = language == Language.EN_IR &&
+        preferences.getBoolean(
+            PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH, DEFAULT_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH,
+        )
+    iso8601DateFormat_.value = language == Language.EN_US &&
+        preferences.getBoolean(
+            PREF_ISO8601_DATE_FORMAT, DEFAULT_ISO8601_DATE_FORMAT,
+        )
 
-    prefersWidgetsDynamicColors_.value = userSetTheme.isDynamicColors && preferences.getBoolean(
-        PREF_WIDGETS_PREFER_SYSTEM_COLORS,
-        true,
-    )
+    prefersWidgetsDynamicColors_.value = userSetTheme.isDynamicColors &&
+        preferences.getBoolean(
+            PREF_WIDGETS_PREFER_SYSTEM_COLORS,
+            true,
+        )
 
-    numeral_.value = if (language.canHaveLocalNumeral && preferences.localNumeralPreference) {
-        language.preferredNumeral
-    } else Numeral.ARABIC
+    numeral_.value =
+        if (language.canHaveLocalNumeral && preferences.localNumeralPreference) {
+            language.preferredNumeral
+        } else {
+            Numeral.ARABIC
+        }
 
     clockIn24_.value = preferences.getBoolean(PREF_WIDGET_IN_24, DEFAULT_WIDGET_IN_24)
-    isForcedIranTimeEnabled_.value = language.showIranTimeOption && preferences.getBoolean(
-        PREF_IRAN_TIME, DEFAULT_IRAN_TIME,
-    ) && TimeZone.getDefault()?.id != IRAN_TIMEZONE_ID
+    isForcedIranTimeEnabled_.value = language.showIranTimeOption &&
+        preferences.getBoolean(
+            PREF_IRAN_TIME, DEFAULT_IRAN_TIME,
+        ) && TimeZone.getDefault()?.id != IRAN_TIMEZONE_ID
     isDynamicIconEverEnabled_.value = PREF_DYNAMIC_ICON_ENABLED in preferences
     isDynamicIconEnabled_.value = preferences.getBoolean(
         PREF_DYNAMIC_ICON_ENABLED, DEFAULT_DYNAMIC_ICON_ENABLED,
     ) && supportsDynamicIcon(mainCalendar, language)
-    isNotifyDateOnLockScreen_.value = preferences.getBoolean(
-        PREF_NOTIFY_DATE_LOCK_SCREEN, DEFAULT_NOTIFY_DATE_LOCK_SCREEN,
-    )
-    isLargeDayNumberOnNotification_.value = preferences.getBoolean(
-        PREF_LARGE_DAY_NUMBER_ON_NOTIFICATION, DEFAULT_LARGE_ICON_ON_NOTIFICATION,
-    )
+    isNotifyDateOnLockScreen_.value =
+        preferences.getBoolean(
+            PREF_NOTIFY_DATE_LOCK_SCREEN, DEFAULT_NOTIFY_DATE_LOCK_SCREEN,
+        )
+    isLargeDayNumberOnNotification_.value =
+        preferences.getBoolean(
+            PREF_LARGE_DAY_NUMBER_ON_NOTIFICATION, DEFAULT_LARGE_ICON_ON_NOTIFICATION,
+        )
     isWidgetClock_.value = preferences.getBoolean(PREF_WIDGET_CLOCK, DEFAULT_WIDGET_CLOCK)
     isNotifyDate_.value = preferences.getBoolean(PREF_NOTIFY_DATE, DEFAULT_NOTIFY_DATE)
     athanVibration_.value = preferences.getBoolean(PREF_ATHAN_VIBRATION, DEFAULT_ATHAN_VIBRATION)
@@ -575,21 +604,28 @@ fun updateStoredPreference(context: Context) {
 
     // We were using "Jafari" method but later found out Tehran is nearer to time.ir and others
     // so switched to "Tehran" method as default calculation algorithm
-    calculationMethod_.value = CalculationMethod.valueOf(
-        preferences.getString(PREF_PRAY_TIME_METHOD, null) ?: DEFAULT_PRAY_TIME_METHOD,
-    )
-    asrMethod_.value = calculationMethod.resolveAsr(
-        preferences.getBoolean(PREF_ASR_HANAFI_JURISTIC, language.isHanafiMajority),
-    )
+    calculationMethod_.value =
+        CalculationMethod.valueOf(
+            preferences.getString(PREF_PRAY_TIME_METHOD, null) ?: DEFAULT_PRAY_TIME_METHOD,
+        )
+    asrMethod_.value =
+        calculationMethod.resolveAsr(
+            preferences.getBoolean(PREF_ASR_HANAFI_JURISTIC, language.isHanafiMajority),
+        )
     midnightMethod_.value =
-        preferences.getString(PREF_MIDNIGHT_METHOD, null)?.let(MidnightMethod::valueOf)
+        preferences
+            .getString(PREF_MIDNIGHT_METHOD, null)
+            ?.let(MidnightMethod::valueOf)
             ?.takeIf { !it.isJafariOnly || calculationMethod.isJafari }
             ?: calculationMethod.defaultMidnight
-    highLatitudesMethod_.value = HighLatitudesMethod.valueOf(
-        if (coordinates?.isHighLatitude != true) DEFAULT_HIGH_LATITUDES_METHOD
-        else preferences.getString(PREF_HIGH_LATITUDES_METHOD, null)
-            ?: DEFAULT_HIGH_LATITUDES_METHOD,
-    )
+    highLatitudesMethod_.value =
+        HighLatitudesMethod.valueOf(
+            if (coordinates?.isHighLatitude != true)
+                DEFAULT_HIGH_LATITUDES_METHOD
+            else
+                preferences.getString(PREF_HIGH_LATITUDES_METHOD, null)
+                    ?: DEFAULT_HIGH_LATITUDES_METHOD,
+        )
 
     dreamNoise_.value = preferences.getBoolean(PREF_DREAM_NOISE, DEFAULT_DREAM_NOISE)
     wallpaperDark_.value = preferences.getBoolean(PREF_WALLPAPER_DARK, DEFAULT_WALLPAPER_DARK)
@@ -605,45 +641,56 @@ fun updateStoredPreference(context: Context) {
         it.name == preferences.getString(PREF_SWIPE_DOWN_ACTION, null)
     } ?: SwipeDownAction.entries[0]
 
-    val storedCity = preferences.getString(PREF_SELECTED_LOCATION, null)
-        ?.takeIf { it.isNotEmpty() && it != DEFAULT_CITY }?.let { citiesStore[it] }
+    val storedCity =
+        preferences
+            .getString(PREF_SELECTED_LOCATION, null)
+            ?.takeIf { it.isNotEmpty() && it != DEFAULT_CITY }
+            ?.let { citiesStore[it] }
     coordinates_.value = storedCity?.coordinates ?: run {
-        listOf(PREF_LATITUDE, PREF_LONGITUDE, PREF_ALTITUDE).map {
-            preferences.getString(it, null)?.toDoubleOrNull() ?: .0
-        }.takeIf { coords -> coords.any { it != .0 } } // if all were zero preference isn't set yet
+        listOf(PREF_LATITUDE, PREF_LONGITUDE, PREF_ALTITUDE)
+            .map {
+                preferences.getString(it, null)?.toDoubleOrNull() ?: .0
+            }.takeIf { coords -> coords.any { it != .0 } } // if all were zero preference isn't set yet
             ?.let { [lat, lng, alt] -> Coordinates(lat, lng, alt) }
     }
-    cityName_.value = storedCity?.let(language::getCityName) ?: preferences.getString(
-        PREF_GEOCODED_CITYNAME,
-        null,
-    )?.takeIf { it.isNotEmpty() }
+    cityName_.value = storedCity?.let(language::getCityName) ?: preferences
+        .getString(
+            PREF_GEOCODED_CITYNAME,
+            null,
+        )?.takeIf { it.isNotEmpty() }
 
     widgetTransparency_.floatValue =
         preferences.getFloat(PREF_WIDGET_TRANSPARENCY, DEFAULT_WIDGET_TRANSPARENCY)
 
     runCatching {
-        val mainCalendar = Calendar.valueOf(
-            preferences.getString(PREF_MAIN_CALENDAR_KEY, null)
-                ?: language.defaultCalendars[0].name,
-        )
-        val otherCalendars = (preferences.getString(PREF_OTHER_CALENDARS_KEY, null)
-            ?: language.defaultCalendars.drop(1).joinToString(",") { it.name }).splitFilterNotEmpty(
-            ",",
-        ).map(Calendar::valueOf)
+        val mainCalendar =
+            Calendar.valueOf(
+                preferences.getString(PREF_MAIN_CALENDAR_KEY, null)
+                    ?: language.defaultCalendars[0].name,
+            )
+        val otherCalendars =
+            (preferences.getString(PREF_OTHER_CALENDARS_KEY, null)
+                ?: language.defaultCalendars.drop(1).joinToString(",") { it.name })
+                .splitFilterNotEmpty(
+                    ",",
+                ).map(Calendar::valueOf)
         enabledCalendars_.value = (listOf(mainCalendar) + otherCalendars).distinct()
 //            .let {
 //                val timesDismissed = preferences.getBoolean(PREF_DISMISSED_TIMES, false)
 //                val notSetExplicitly = PREF_OTHER_CALENDARS_KEY !in preferences
 //                if (language.isUserAbleToReadPersian && timesDismissed && notSetExplicitly && coordinates == null) (it - Calendar.ISLAMIC) else it
 //            }
-        secondaryCalendarEnabled_.value = preferences.getBoolean(
-            PREF_SECONDARY_CALENDAR_IN_TABLE, DEFAULT_SECONDARY_CALENDAR_IN_TABLE,
-        )
-    }.onFailure(logException).onFailure {
-        // This really shouldn't happen, just in case
-        enabledCalendars_.value = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC)
-        secondaryCalendarEnabled_.value = false
-    }.getOrNull().debugAssertNotNull
+        secondaryCalendarEnabled_.value =
+            preferences.getBoolean(
+                PREF_SECONDARY_CALENDAR_IN_TABLE, DEFAULT_SECONDARY_CALENDAR_IN_TABLE,
+            )
+    }.onFailure(logException)
+        .onFailure {
+            // This really shouldn't happen, just in case
+            enabledCalendars_.value = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC)
+            secondaryCalendarEnabled_.value = false
+        }.getOrNull()
+        .debugAssertNotNull
 
     isShowWeekOfYearEnabled_.value = preferences.getBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, false)
     weekStart_.value = preferences.getString(PREF_WEEK_START, null)?.toIntOrNull()?.let {
@@ -661,18 +708,20 @@ fun updateStoredPreference(context: Context) {
 
     isAstronomicalExtraFeaturesEnabled_.value =
         preferences.getBoolean(PREF_ASTRONOMICAL_FEATURES, DEFAULT_ASTRONOMICAL_FEATURES)
-    showMoonInScorpio_.value = isAstronomicalExtraFeaturesEnabled_.value && preferences.getBoolean(
-        PREF_SHOW_MOON_IN_SCORPIO,
-        // It's true for the older users but the moment user enables astronomical features it disables this
-        true,
-    )
+    showMoonInScorpio_.value = isAstronomicalExtraFeaturesEnabled_.value &&
+        preferences.getBoolean(
+            PREF_SHOW_MOON_IN_SCORPIO,
+            // It's true for the older users but the moment user enables astronomical features it disables this
+            true,
+        )
     numericalDatePreferred_.value =
         preferences.getBoolean(PREF_NUMERICAL_DATE_PREFERRED, DEFAULT_NUMERICAL_DATE_PREFERRED)
     showQibla_.value = preferences.getBoolean(PREF_SHOW_QIBLA_IN_COMPASS, true)
-    showTrueNorth_.value = preferences.getBoolean(
-        PREF_TRUE_NORTH_IN_COMPASS,
-        DEFAULT_TRUE_NORTH_IN_COMPASS,
-    )
+    showTrueNorth_.value =
+        preferences.getBoolean(
+            PREF_TRUE_NORTH_IN_COMPASS,
+            DEFAULT_TRUE_NORTH_IN_COMPASS,
+        )
 
     // TODO: probably can be done in applyAppLanguage itself?
     if (language.language != context.getString(R.string.code)) applyAppLanguage(context)
@@ -689,8 +738,12 @@ fun AccessibilityManager.updateAccessibilityFlows() {
     isHighTextContrastEnabled_.value = runCatching {
         if (Build.VERSION.SDK_INT >= 36) {
             isHighContrastTextEnabled
-        } else this@updateAccessibilityFlows.javaClass.getMethod("isHighTextContrastEnabled")
-            .invoke(this) as? Boolean
+        } else {
+            this@updateAccessibilityFlows
+                .javaClass
+                .getMethod("isHighTextContrastEnabled")
+                .invoke(this) as? Boolean
+        }
     }.onFailure(logException).getOrNull() == true
 }
 

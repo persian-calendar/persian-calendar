@@ -201,9 +201,10 @@ private var selectedWidgetBackgroundColor = DEFAULT_SELECTED_WIDGET_BACKGROUND_C
 // Serialize widget rendering, including navigation clicks, so older requests cannot publish last.
 // Keep previews and widget updates serialized because they share rendering caches.
 internal val updateDispatcher = Dispatchers.IO.limitedParallelism(1)
-private val updateScope = CoroutineScope(
-    SupervisorJob() + updateDispatcher + CoroutineExceptionHandler { _, error -> logException(error) },
-)
+private val updateScope =
+    CoroutineScope(
+        SupervisorJob() + updateDispatcher + CoroutineExceptionHandler { _, error -> logException(error) },
+    )
 
 private var latestFiredUpdate = 0L
 
@@ -211,6 +212,7 @@ private var latestFiredUpdate = 0L
 private var latestAnyWidgetUpdate = 0L
 
 private fun Dp.toPx(resources: Resources) = this.value * resources.dp
+
 private fun Dp.roundToPx(resources: Resources) = this.toPx(resources).roundToInt()
 
 fun hasAnyWidgetUpdateRecently(): Boolean =
@@ -235,10 +237,11 @@ private var pendingScaleUpdate: Job? = null
 internal fun updateAfterWidgetScaleChange(context: Context) {
     val app = context.applicationContext
     pendingScaleUpdate?.cancel()
-    pendingScaleUpdate = updateScope.launch {
-        delay(250.milliseconds)
-        performUpdate(app, updateDate = false, force = true)
-    }
+    pendingScaleUpdate =
+        updateScope.launch {
+            delay(250.milliseconds)
+            performUpdate(app, updateDate = false, force = true)
+        }
 }
 
 fun update(context: Context, updateDate: Boolean, clockChanged: Boolean = false): Job {
@@ -288,9 +291,10 @@ private fun performUpdate(
     val shiftWorkTitle = shiftWorkSettings.workTitle(jdn)
     val title =
         dayTitleSummary(jdn, date) + if (shiftWorkTitle == null) "" else " ($shiftWorkTitle)"
-    val widgetTitle = dayTitleSummary(
-        jdn, date, calendarNameInLinear = OTHER_CALENDARS_KEY in whatToShowOnWidgets,
-    ) + if (shiftWorkTitle == null) "" else " ($shiftWorkTitle)"
+    val widgetTitle =
+        dayTitleSummary(
+            jdn, date, calendarNameInLinear = OTHER_CALENDARS_KEY in whatToShowOnWidgets,
+        ) + if (shiftWorkTitle == null) "" else " ($shiftWorkTitle)"
     val subtitle = dateStringOfOtherCalendars(jdn, spacedComma)
 
     val preferences = context.preferences
@@ -352,7 +356,9 @@ private fun performUpdate(
             // https://github.com/androidx/androidx/blob/androidx-main/core/core-remoteviews/src/main/java/androidx/core/widget/RemoteViewsCompat.kt#L68-L91
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2 && !deviceCalendarSettings.enabled) {
                 ScheduleRows(context, jdn, DeviceCalendarEventsStore.empty()).takeIf { it.canInline }
-            } else null
+            } else {
+                null
+            }
         }
         forEachWidgetId<WidgetSchedule>(context, now) { widgetId ->
             updateAppWidget(widgetId, scheduleSizes) {
@@ -372,18 +378,23 @@ fun getOwghat(
     prayTimes: PrayTimes?,
     clock: Clock,
 ): String {
-    val times = if (calculationMethod.isJafari) PrayTime.jafariImportantTimes
-    else PrayTime.nonJafariImportantTimes
-    return prayTimes?.upcomingPrayer(times, clock, ::tomorrowPrayTimes)?.let {
-        buildString {
-            append(context.getString(it.prayer.stringResId))
-            append(": ")
-            append(it.time.toFormattedString())
-            if (OWGHAT_LOCATION_KEY in whatToShowOnWidgets) {
-                cityName?.also { append(" ($it)") }
+    val times =
+        if (calculationMethod.isJafari)
+            PrayTime.jafariImportantTimes
+        else
+            PrayTime.nonJafariImportantTimes
+    return prayTimes
+        ?.upcomingPrayer(times, clock, ::tomorrowPrayTimes)
+        ?.let {
+            buildString {
+                append(context.getString(it.prayer.stringResId))
+                append(": ")
+                append(it.time.toFormattedString())
+                if (OWGHAT_LOCATION_KEY in whatToShowOnWidgets) {
+                    cityName?.also { append(" ($it)") }
+                }
             }
-        }
-    }.orEmpty()
+        }.orEmpty()
 }
 
 // Dynamic icons needs inflation of AndroidManifest.xml which can be scary on older devices,
@@ -405,46 +416,60 @@ private fun updateLauncherIcon(date: AbstractDate, context: Context) {
     if (!isDynamicIconEverEnabled) return
     val isDynamicIconEnabled = isDynamicIconEnabled && supportsDynamicIcon(date.calendar, language)
     val dayOfMonth = date.dayOfMonth
-    val actions = buildList {
-        add(
-            ComponentName(
-                context, MainActivity::class.java,
-            ) to (if (!isDynamicIconEnabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            else PackageManager.COMPONENT_ENABLED_STATE_DISABLED),
-        )
+    val actions =
+        buildList {
+            add(
+                ComponentName(
+                    context, MainActivity::class.java,
+                ) to (if (!isDynamicIconEnabled)
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                else
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED),
+            )
 
-        (1..31).forEach {
-            val flag =
-                if (it == dayOfMonth && isDynamicIconEnabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            add(ComponentName(context, "$dynamicIconActivityNamePrefix$it") to flag)
+            (1..31).forEach {
+                val flag =
+                    if (it == dayOfMonth && isDynamicIconEnabled)
+                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    else
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                add(ComponentName(context, "$dynamicIconActivityNamePrefix$it") to flag)
+            }
         }
-    }
     val pm = context.packageManager
     val flags = PackageManager.DONT_KILL_APP
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) pm.setComponentEnabledSettings(
-        actions.map { [name, newState] ->
-            PackageManager.ComponentEnabledSetting(name, newState, flags)
-        },
-    ) else actions.forEach { [name, newState] ->
-        pm.setComponentEnabledSetting(name, newState, flags)
-    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+        pm.setComponentEnabledSettings(
+            actions.map { [name, newState] ->
+                PackageManager.ComponentEnabledSetting(name, newState, flags)
+            },
+        )
+    else
+        actions.forEach { [name, newState] ->
+            pm.setComponentEnabledSetting(name, newState, flags)
+        }
 }
 
-private fun tomorrowPrayTimes() = coordinates?.calculatePrayTimes(
-    GregorianCalendar().apply { add(GregorianCalendar.DAY_OF_MONTH, 1) },
-)
+private fun tomorrowPrayTimes() =
+    coordinates?.calculatePrayTimes(
+        GregorianCalendar().apply { add(GregorianCalendar.DAY_OF_MONTH, 1) },
+    )
 
 fun AppWidgetManager.getWidgetSize(resources: Resources, widgetId: Int): DpSize? {
     // Render bitmap widgets once. Exact sizing would retain a bitmap per host size.
     val options = getAppWidgetOptions(widgetId) ?: return null
     val isLandscape = resources.isLandscape
-    val [width, height] = listOf(
-        if (isLandscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
-        else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,
-        if (isLandscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
-        else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,
-    ).map { options.getInt(it) }
+    val [width, height] =
+        listOf(
+            if (isLandscape)
+                AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
+            else
+                AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,
+            if (isLandscape)
+                AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
+            else
+                AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,
+        ).map { options.getInt(it) }
     // Crashes terribly if is below zero, let's make sure that won't happen till we understand it better
     return DpSize(width.dp, height.dp).takeIf { width > 10 && height > 10 }
 }
@@ -471,13 +496,15 @@ private inline fun <reified T> AppWidgetManager.forEachWidgetId(
             update(widgetId)
         }
     }.onFailure(logException).onFailure {
-        if (BuildConfig.DEVELOPMENT) ContextCompat.getMainExecutor(context).execute {
-            Toast.makeText(
-                context,
-                "An error has happened, see the in-app log and post it to me",
-                Toast.LENGTH_LONG,
-            )?.show()
-        }
+        if (BuildConfig.DEVELOPMENT)
+            ContextCompat.getMainExecutor(context).execute {
+                Toast
+                    .makeText(
+                        context,
+                        "An error has happened, see the in-app log and post it to me",
+                        Toast.LENGTH_LONG,
+                    )?.show()
+            }
     }
 }
 
@@ -524,9 +551,10 @@ fun createAgeRemoteViews(
     val primary = preferences.getJdnOrNull(PREF_SELECTED_DATE_AGE_WIDGET + widgetId) ?: today
     val subtitle = calculateDaysDifference(context.resources, primary, today, isInWidget = true)
     val textColor = getWidgetTextColor(preferences, PREF_SELECTED_WIDGET_TEXT_COLOR + widgetId)
-    val backgroundColor = getWidgetBackgroundColor(
-        preferences, PREF_SELECTED_WIDGET_BACKGROUND_COLOR + widgetId,
-    )
+    val backgroundColor =
+        getWidgetBackgroundColor(
+            preferences, PREF_SELECTED_WIDGET_BACKGROUND_COLOR + widgetId,
+        )
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_age)
     remoteViews.setRoundBackground(
         context.resources, R.id.age_widget_background, size, backgroundColor,
@@ -535,17 +563,22 @@ fun createAgeRemoteViews(
     remoteViews.setTextViewTextOrHideIfEmpty(R.id.textview_age_widget_title, title)
     remoteViews.setTextViewText(R.id.textview_age_widget, subtitle)
     listOf(R.id.textview_age_widget_title, R.id.textview_age_widget).forEach {
-        if (prefersWidgetsDynamicColors) remoteViews.setColor(
-            it,
-            "setTextColor",
-            R.color.widget_foreground,
-        ) else remoteViews.setTextColor(it, textColor)
+        if (prefersWidgetsDynamicColors)
+            remoteViews.setColor(
+                it,
+                "setTextColor",
+                R.color.widget_foreground,
+            )
+        else
+            remoteViews.setTextColor(it, textColor)
     }
     val secondary = preferences.getJdnOrNull(PREF_SELECTED_DATE_AGE_WIDGET_START + widgetId)
     if (secondary != null && primary > secondary && primary > today && today >= secondary) {
         remoteViews.setViewVisibility(R.id.progress, View.VISIBLE)
         remoteViews.setProgressBar(R.id.progress, primary - secondary, today - secondary, false)
-    } else remoteViews.setViewVisibility(R.id.progress, View.GONE)
+    } else {
+        remoteViews.setViewVisibility(R.id.progress, View.GONE)
+    }
     remoteViews.setOnClickPendingIntent(
         R.id.age_widget_root, context.launchAgeWidgetConfigurationAppPendingIntent(widgetId),
     )
@@ -561,68 +594,89 @@ fun createSunViewRemoteViews(
 ): RemoteViews {
     val prayTimes = coordinates?.calculatePrayTimes()
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_sun_view)
-    val color = androidx.compose.ui.graphics.Color(
-        when {
-            prefersWidgetsDynamicColors -> if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
+    val color =
+        androidx.compose.ui.graphics.Color(
+            when {
+                prefersWidgetsDynamicColors -> if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
 
-            else -> selectedWidgetTextColor
-        },
-    )
-    val colors = SunViewColors(
-        nightColor = androidx.compose.ui.graphics.Color(
-            ContextCompat.getColor(
-                context,
-                if (prefersWidgetsDynamicColors) R.color.sun_view_dynamic_night_color
-                else R.color.sun_view_night_color,
-            ),
-        ),
-        dayColor = androidx.compose.ui.graphics.Color(
-            ContextCompat.getColor(
-                context,
-                if (prefersWidgetsDynamicColors) R.color.sun_view_dynamic_day_color
-                else R.color.sun_view_day_color,
-            ),
-        ),
-        middayColor = androidx.compose.ui.graphics.Color(
-            ContextCompat.getColor(
-                context,
-                if (prefersWidgetsDynamicColors) R.color.sun_view_dynamic_midday_color
-                else R.color.sun_view_midday_color,
-            ),
-        ),
-        sunriseTextColor = color,
-        middayTextColor = color,
-        sunsetTextColor = color,
-        textColorSecondary = color,
-        linesColor = color.copy(alpha = .25f),
-    )
+                else -> selectedWidgetTextColor
+            },
+        )
+    val colors =
+        SunViewColors(
+            nightColor =
+                androidx.compose.ui.graphics.Color(
+                    ContextCompat.getColor(
+                        context,
+                        if (prefersWidgetsDynamicColors)
+                            R.color.sun_view_dynamic_night_color
+                        else
+                            R.color.sun_view_night_color,
+                    ),
+                ),
+            dayColor =
+                androidx.compose.ui.graphics.Color(
+                    ContextCompat.getColor(
+                        context,
+                        if (prefersWidgetsDynamicColors)
+                            R.color.sun_view_dynamic_day_color
+                        else
+                            R.color.sun_view_day_color,
+                    ),
+                ),
+            middayColor =
+                androidx.compose.ui.graphics.Color(
+                    ContextCompat.getColor(
+                        context,
+                        if (prefersWidgetsDynamicColors)
+                            R.color.sun_view_dynamic_midday_color
+                        else
+                            R.color.sun_view_midday_color,
+                    ),
+                ),
+            sunriseTextColor = color,
+            middayTextColor = color,
+            sunsetTextColor = color,
+            textColorSecondary = color,
+            linesColor = color.copy(alpha = .25f),
+        )
     val width = size?.width?.roundToPx(context.resources) ?: 250
     val height = size?.height?.roundToPx(context.resources) ?: 250
-    val sunView = SunViewDraw(
-        resources = context.resources,
-        prayTimes = prayTimes,
-        colors = colors,
-        width = width,
-        height = height - (4 * context.resources.dp).roundToInt(),
-        timeInMillis = now,
-        typeface = null,
-        isRtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL,
-    )
+    val sunView =
+        SunViewDraw(
+            resources = context.resources,
+            prayTimes = prayTimes,
+            colors = colors,
+            width = width,
+            height = height - (4 * context.resources.dp).roundToInt(),
+            timeInMillis = now,
+            typeface = null,
+            isRtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL,
+        )
     remoteViews.setRoundBackground(context.resources, R.id.image_background, size)
     val clippingPath =
         if (prefersWidgetsDynamicColors || // dynamic colors for widget need this round clipping anyway
             selectedWidgetBackgroundColor != DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR
-        ) createRoundPath(width, height, roundPixelSize) else null
+        )
+            createRoundPath(width, height, roundPixelSize)
+        else
+            null
     remoteViews.setTextColor(R.id.message, color.toArgb())
-    val message = if (prayTimes == null) context.getString(
-        com.byagowi.persiancalendar.shared.R.string.ask_user_to_set_location,
-    ) else ""
+    val message =
+        if (prayTimes == null)
+            context.getString(
+                com.byagowi.persiancalendar.shared.R.string.ask_user_to_set_location,
+            )
+        else
+            ""
     remoteViews.setTextViewTextOrHideIfEmpty(R.id.message, message)
     remoteViews.setImageViewBitmap(
         R.id.image,
         createBitmap(width, height).applyCanvas {
-            if (clippingPath == null) sunView.draw(this, 1f)
-            else withClip(clippingPath) { sunView.draw(this, 1f) }
+            if (clippingPath == null)
+                sunView.draw(this, 1f)
+            else
+                withClip(clippingPath) { sunView.draw(this, 1f) }
         },
     )
     remoteViews.setContentDescription(
@@ -645,41 +699,49 @@ class StoredMonthOffset(val offset: Int) {
 
 private val monthWidgetOffsets = mutableMapOf<Int, StoredMonthOffset>()
 
-fun updateMonthWidget(context: Context, widgetId: Int, command: Int): Job = updateScope.launch {
-    val appWidgetManager = AppWidgetManager.getInstance(context) ?: return@launch
-    val size = appWidgetManager.getWidgetSize(context.resources, widgetId)
-    monthWidgetOffsets[widgetId] = StoredMonthOffset(
-        if (command == 0) 0 else ((monthWidgetOffsets[widgetId]?.offset ?: 0) + command),
-    )
-    val views = createMonthRemoteViews(context, size, widgetId)
-    appWidgetManager.updateAppWidget(widgetId, views)
-}
+fun updateMonthWidget(context: Context, widgetId: Int, command: Int): Job =
+    updateScope.launch {
+        val appWidgetManager = AppWidgetManager.getInstance(context) ?: return@launch
+        val size = appWidgetManager.getWidgetSize(context.resources, widgetId)
+        monthWidgetOffsets[widgetId] =
+            StoredMonthOffset(
+                if (command == 0) 0 else ((monthWidgetOffsets[widgetId]?.offset ?: 0) + command),
+            )
+        val views = createMonthRemoteViews(context, size, widgetId)
+        appWidgetManager.updateAppWidget(widgetId, views)
+    }
 
 private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: Int): RemoteViews {
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_month)
     remoteViews.setDirection(R.id.widget_month, context.resources)
     val today = Jdn.today()
-    val offset = monthWidgetOffsets[widgetId]?.let {
-        if (it.isExpired) {
-            monthWidgetOffsets -= widgetId
-            0
-        } else it.offset
-    } ?: 0
+    val offset =
+        monthWidgetOffsets[widgetId]?.let {
+            if (it.isExpired) {
+                monthWidgetOffsets -= widgetId
+                0
+            } else {
+                it.offset
+            }
+        } ?: 0
     val mainCalendar = mainCalendar
     val secondaryCalendar = secondaryCalendar
     val monthStartDate = mainCalendar.getMonthStartFromMonthsDistance(today, offset)
     remoteViews.setTextViewText(
         R.id.month_name,
-        if (monthStartDate.year == (today on mainCalendar).year) monthStartDate.monthName
-        else language.my.format(
-            monthStartDate.monthName, numeral.format(monthStartDate.year),
-        ),
+        if (monthStartDate.year == (today on mainCalendar).year)
+            monthStartDate.monthName
+        else
+            language.my.format(
+                monthStartDate.monthName, numeral.format(monthStartDate.year),
+            ),
     )
     remoteViews.setTextViewTextOrHideIfEmpty(
         R.id.month_name_secondary,
-        secondaryCalendar?.let {
-            monthFormatForSecondaryCalendar(monthStartDate, it, true)
-        }.orEmpty(),
+        secondaryCalendar
+            ?.let {
+                monthFormatForSecondaryCalendar(monthStartDate, it, true)
+            }.orEmpty(),
     )
 
     // Round the background better
@@ -702,25 +764,28 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
         "setBackgroundResource",
         if (daysRowsCount > 5) R.drawable.widget_month_bottom_border else 0,
     )
-    val eventsCountToShow = size?.let {
-        val bottomSpace = it.height.value - 52 - 20
-        ((bottomSpace / daysRowsCount - 14) / 14).toInt()
-    } ?: 3
+    val eventsCountToShow =
+        size?.let {
+            val bottomSpace = it.height.value - 52 - 20
+            ((bottomSpace / daysRowsCount - 14) / 14).toInt()
+        } ?: 3
 
-    val deviceEvents = context.readDaysDeviceEvents(
-        jdn = monthStartJdn - startingWeekDay,
-        duration = (daysRowsCount * 7).days,
-        limit = 250,
-    )
+    val deviceEvents =
+        context.readDaysDeviceEvents(
+            jdn = monthStartJdn - startingWeekDay,
+            duration = (daysRowsCount * 7).days,
+            limit = 250,
+        )
 
     monthWidgetCells.forEachIndexed { i, id ->
         if (i < 7) {
             val weekDay = weekStart + i
             remoteViews.setTextViewText(id, weekDay.shortTitle)
-            val contentDescription = context.getString(
-                com.byagowi.persiancalendar.shared.R.string.week_days_name_column,
-                weekDay.title,
-            )
+            val contentDescription =
+                context.getString(
+                    com.byagowi.persiancalendar.shared.R.string.week_days_name_column,
+                    weekDay.title,
+                )
             remoteViews.setContentDescription(id, contentDescription)
             return@forEachIndexed
         }
@@ -730,17 +795,19 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
         val events = eventsRepository.getEvents(day, deviceEvents)
         val date = day on mainCalendar
         run {
-            val viewId = when {
-                date.month != monthStartDate.month -> R.layout.widget_month_other_month_day
-                day == today -> R.layout.widget_month_today
-                else -> R.layout.widget_month_day
-            }
+            val viewId =
+                when {
+                    date.month != monthStartDate.month -> R.layout.widget_month_other_month_day
+                    day == today -> R.layout.widget_month_today
+                    else -> R.layout.widget_month_day
+                }
             val dayView = RemoteViews(context.packageName, viewId)
-            if (day.weekDay in weekEnds || events.any { it.isHoliday }) dayView.setInt(
-                R.id.day_root,
-                "setBackgroundResource",
-                R.drawable.widget_month_holiday,
-            )
+            if (day.weekDay in weekEnds || events.any { it.isHoliday })
+                dayView.setInt(
+                    R.id.day_root,
+                    "setBackgroundResource",
+                    R.drawable.widget_month_holiday,
+                )
             dayView.setTextViewText(R.id.day, numeral.format(date.dayOfMonth))
             secondaryCalendar?.let {
                 val text = it.preferredNumeral.format((day on it).dayOfMonth)
@@ -806,34 +873,39 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
         val startOfYearJdn = Jdn(mainCalendar, monthStartDate.year, 1, 1)
         val weekOfYearStart = monthStartJdn.getWeekOfYear(startOfYearJdn, weekStart)
         val isShowWeekOfYearEnabled = isShowWeekOfYearEnabled
-        if (isShowWeekOfYearEnabled) monthWidgetWeeks.drop(1).forEachIndexed { i, id ->
-            val weekNumber = numeral.format(weekOfYearStart + i)
-            remoteViews.setTextViewText(id, weekNumber)
-            val contentDescription = context.getString(
-                com.byagowi.persiancalendar.shared.R.string.nth_week_of_year,
-                weekNumber,
-            )
-            remoteViews.setContentDescription(id, contentDescription)
-        }
+        if (isShowWeekOfYearEnabled)
+            monthWidgetWeeks.drop(1).forEachIndexed { i, id ->
+                val weekNumber = numeral.format(weekOfYearStart + i)
+                remoteViews.setTextViewText(id, weekNumber)
+                val contentDescription =
+                    context.getString(
+                        com.byagowi.persiancalendar.shared.R.string.nth_week_of_year,
+                        weekNumber,
+                    )
+                remoteViews.setContentDescription(id, contentDescription)
+            }
         val visibility = if (isShowWeekOfYearEnabled) View.VISIBLE else View.GONE
         monthWidgetWeeksParents.forEach { remoteViews.setViewVisibility(it, visibility) }
     }
 
     run {
-        val addEventPendingIntent = PendingIntent.getBroadcast(
-            context,
-            0,
-            Intent(
-                context, BroadcastReceivers::class.java,
-            ).setAction(if (offset == 0) ADD_EVENT else (MONTH_RESET_COMMAND + widgetId)),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
+        val addEventPendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(
+                    context, BroadcastReceivers::class.java,
+                ).setAction(if (offset == 0) ADD_EVENT else (MONTH_RESET_COMMAND + widgetId)),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
         remoteViews.setOnClickPendingIntent(R.id.add_event, addEventPendingIntent)
         remoteViews.setContentDescription(
             R.id.add_event,
             context.getString(
-                if (offset == 0) com.byagowi.persiancalendar.shared.R.string.add_event
-                else com.byagowi.persiancalendar.shared.R.string.return_to_today,
+                if (offset == 0)
+                    com.byagowi.persiancalendar.shared.R.string.add_event
+                else
+                    com.byagowi.persiancalendar.shared.R.string.return_to_today,
             ),
         )
         remoteViews.setImageViewResource(
@@ -842,13 +914,14 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
         )
     }
     run {
-        val previousPendingIntent = PendingIntent.getBroadcast(
-            context, 0,
-            Intent(
-                context, BroadcastReceivers::class.java,
-            ).setAction(MONTH_PREV_COMMAND + widgetId),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
+        val previousPendingIntent =
+            PendingIntent.getBroadcast(
+                context, 0,
+                Intent(
+                    context, BroadcastReceivers::class.java,
+                ).setAction(MONTH_PREV_COMMAND + widgetId),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
         remoteViews.setOnClickPendingIntent(R.id.previous_month, previousPendingIntent)
         remoteViews.setContentDescription(
             R.id.previous_month,
@@ -857,13 +930,14 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
                 context.getString(com.byagowi.persiancalendar.shared.R.string.month),
             ),
         )
-        val nextPendingIntent = PendingIntent.getBroadcast(
-            context, 0,
-            Intent(
-                context, BroadcastReceivers::class.java,
-            ).setAction(MONTH_NEXT_COMMAND + widgetId),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
+        val nextPendingIntent =
+            PendingIntent.getBroadcast(
+                context, 0,
+                Intent(
+                    context, BroadcastReceivers::class.java,
+                ).setAction(MONTH_NEXT_COMMAND + widgetId),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
         remoteViews.setOnClickPendingIntent(R.id.next_month, nextPendingIntent)
         remoteViews.setContentDescription(
             R.id.next_month,
@@ -934,12 +1008,13 @@ private fun createScheduleRemoteViews(
     )
 
     // Add event button
-    val addEventPendingIntent = PendingIntent.getBroadcast(
-        context,
-        0,
-        Intent(context, BroadcastReceivers::class.java).setAction(ADD_EVENT),
-        PendingIntent.FLAG_IMMUTABLE,
-    )
+    val addEventPendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            0,
+            Intent(context, BroadcastReceivers::class.java).setAction(ADD_EVENT),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
     remoteViews.setOnClickPendingIntent(R.id.add_event, addEventPendingIntent)
 
     // Round the background better
@@ -958,28 +1033,36 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_month_view)
     remoteViews.setRoundBackground(context.resources, R.id.image_background, size)
 
-    val contentColor = androidx.compose.ui.graphics.Color(
-        when {
-            prefersWidgetsDynamicColors -> if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
+    val contentColor =
+        androidx.compose.ui.graphics.Color(
+            when {
+                prefersWidgetsDynamicColors -> if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
 
-            else -> selectedWidgetTextColor
-        },
-    )
-    val holidaysColor = androidx.compose.ui.graphics.Color(
-        if (prefersWidgetsDynamicColors) context.getColor(android.R.color.system_accent1_300)
-        else 0xFFE51C23.toInt(),
-    )
-    val colors = MonthColors(
-        contentColor = contentColor,
-        appointments = androidx.compose.ui.graphics.Color(
-            if (prefersWidgetsDynamicColors) context.getColor(android.R.color.system_accent1_300)
-            else 0xFF376E9F.toInt(),
-        ),
-        holidays = holidaysColor,
-        holidaysFill = holidaysColor.copy(alpha = .175f),
-        todayOutline = contentColor,
-        indicatorFill = androidx.compose.ui.graphics.Color.Transparent,
-    )
+                else -> selectedWidgetTextColor
+            },
+        )
+    val holidaysColor =
+        androidx.compose.ui.graphics.Color(
+            if (prefersWidgetsDynamicColors)
+                context.getColor(android.R.color.system_accent1_300)
+            else
+                0xFFE51C23.toInt(),
+        )
+    val colors =
+        MonthColors(
+            contentColor = contentColor,
+            appointments =
+                androidx.compose.ui.graphics.Color(
+                    if (prefersWidgetsDynamicColors)
+                        context.getColor(android.R.color.system_accent1_300)
+                    else
+                        0xFF376E9F.toInt(),
+                ),
+            holidays = holidaysColor,
+            holidaysFill = holidaysColor.copy(alpha = .175f),
+            todayOutline = contentColor,
+            indicatorFill = androidx.compose.ui.graphics.Color.Transparent,
+        )
     val bitmap = createBitmap(width, height)
     val canvas = Canvas(bitmap)
     val baseDate = mainCalendar.getMonthStartFromMonthsDistance(today, 0)
@@ -990,58 +1073,74 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
     val cellWidth = width / if (isShowWeekOfYearEnabled) 8f else 7f
     val cellHeight = height.toFloat() / 7f
     val cellRadius = min(cellWidth, cellHeight) / 2
-    val cellFontSize = cellRadius * (if (isShowWeekOfYearEnabled) 1.2f else 1.1f) * when {
-        mainCalendarNumeral.isArabicIndicVariants -> 1f
-        mainCalendarNumeral.isTamil -> .7f
-        else -> .8f
-    }
-    val contentDescription = renderMonthWidget(
-        dayPainter = DayPainter(
-            context = context,
-            resources = context.resources,
-            secondaryCalendar = secondaryCalendar,
-            width = cellWidth,
-            height = cellHeight,
-            isRtl = isRtl,
-            colors = colors,
-            isWidget = true,
-            holidayCircleColor = colors.holidaysFill.toArgb(),
-        ),
-        calendar = mainCalendar,
-        width = width.toFloat(),
-        canvas = canvas,
-        baseDate = baseDate,
-        today = today,
-        deviceEvents = monthDeviceEvents,
-        isRtl = isRtl,
-        isShowWeekOfYearEnabled = isShowWeekOfYearEnabled,
-        selectedDay = null,
-        setWeekNumberText = if (size != null && prefersWidgetsDynamicColors) { i, text ->
-            val id = monthWidgetWeeks[i]
-            remoteViews.setTextViewText(id, text)
-            val contentDescription = context.getString(
-                com.byagowi.persiancalendar.shared.R.string.nth_week_of_year,
-                text,
-            )
-            remoteViews.setContentDescription(id, contentDescription)
-            cellRadius.let {
-                it * if (mainCalendarNumeral.isArabicIndicVariants) 1f else .8f
-            }.let { remoteViews.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_PX, it * .8f) }
-            remoteViews.setViewAlpha(id, .5f)
-            remoteViews.setColor(id, "setTextColor", R.color.widget_foreground)
-        } else null,
-        setText = if (size != null && prefersWidgetsDynamicColors) { i, text, isHoliday ->
-            val id = monthWidgetCells[i]
-            remoteViews.setTextViewText(id, text)
-            remoteViews.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_PX, cellFontSize)
-            if (isHoliday) remoteViews.setColor(id, "setTextColor", R.color.widget_accent)
-            else remoteViews.setColor(id, "setTextColor", R.color.widget_foreground)
+    val cellFontSize =
+        cellRadius * (if (isShowWeekOfYearEnabled) 1.2f else 1.1f) *
             when {
-                i < 7 -> .5f
-                else -> 1f
-            }.also { remoteViews.setViewAlpha(id, it) }
-        } else null,
-    )
+                mainCalendarNumeral.isArabicIndicVariants -> 1f
+                mainCalendarNumeral.isTamil -> .7f
+                else -> .8f
+            }
+    val contentDescription =
+        renderMonthWidget(
+            dayPainter =
+                DayPainter(
+                    context = context,
+                    resources = context.resources,
+                    secondaryCalendar = secondaryCalendar,
+                    width = cellWidth,
+                    height = cellHeight,
+                    isRtl = isRtl,
+                    colors = colors,
+                    isWidget = true,
+                    holidayCircleColor = colors.holidaysFill.toArgb(),
+                ),
+            calendar = mainCalendar,
+            width = width.toFloat(),
+            canvas = canvas,
+            baseDate = baseDate,
+            today = today,
+            deviceEvents = monthDeviceEvents,
+            isRtl = isRtl,
+            isShowWeekOfYearEnabled = isShowWeekOfYearEnabled,
+            selectedDay = null,
+            setWeekNumberText =
+                if (size != null && prefersWidgetsDynamicColors)
+                    { i, text ->
+                        val id = monthWidgetWeeks[i]
+                        remoteViews.setTextViewText(id, text)
+                        val contentDescription =
+                            context.getString(
+                                com.byagowi.persiancalendar.shared.R.string.nth_week_of_year,
+                                text,
+                            )
+                        remoteViews.setContentDescription(id, contentDescription)
+                        cellRadius
+                            .let {
+                                it * if (mainCalendarNumeral.isArabicIndicVariants) 1f else .8f
+                            }.let { remoteViews.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_PX, it * .8f) }
+                        remoteViews.setViewAlpha(id, .5f)
+                        remoteViews.setColor(id, "setTextColor", R.color.widget_foreground)
+                    }
+                else
+                    null,
+            setText =
+                if (size != null && prefersWidgetsDynamicColors)
+                    { i, text, isHoliday ->
+                        val id = monthWidgetCells[i]
+                        remoteViews.setTextViewText(id, text)
+                        remoteViews.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_PX, cellFontSize)
+                        if (isHoliday)
+                            remoteViews.setColor(id, "setTextColor", R.color.widget_accent)
+                        else
+                            remoteViews.setColor(id, "setTextColor", R.color.widget_foreground)
+                        when {
+                            i < 7 -> .5f
+                            else -> 1f
+                        }.also { remoteViews.setViewAlpha(id, it) }
+                    }
+                else
+                    null,
+        )
     val footerSize = min(width, height) / 7f * 20 / 40 * (if (language.isTamil) .8f else 1f)
     if (size != null && prefersWidgetsDynamicColors) {
         remoteViews.setTextViewText(R.id.month_year, contentDescription)
@@ -1051,12 +1150,13 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
         remoteViews.setViewPadding(R.id.month_year, 0, 0, 0, (height * .02f).roundToInt())
     } else {
         remoteViews.setTextViewText(R.id.month_year, "")
-        val footerPaint = Paint(Paint.ANTI_ALIAS_FLAG).also { paint ->
-            paint.textAlign = Paint.Align.CENTER
-            paint.textSize = footerSize
-            paint.color = colors.contentColor.toArgb()
-            paint.alpha = 90
-        }
+        val footerPaint =
+            Paint(Paint.ANTI_ALIAS_FLAG).also { paint ->
+                paint.textAlign = Paint.Align.CENTER
+                paint.textSize = footerSize
+                paint.color = colors.contentColor.toArgb()
+                paint.alpha = 90
+            }
         canvas.drawText(contentDescription, width / 2f, height * .95f, footerPaint)
     }
     remoteViews.setImageViewBitmap(R.id.image, bitmap)
@@ -1088,10 +1188,11 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
         remoteViews.setOnClickPendingIntent(id, context.launchAppPendingIntent(action))
         remoteViews.setInt(id, "setBackgroundResource", R.drawable.widget_month_day_ripple)
         if (isTalkBackEnabled) {
-            val daySummary = getA11yDaySummary(
-                context.resources, jdn, jdn == today, monthDeviceEvents,
-                withZodiac = false, withOtherCalendars = false, withTitle = true,
-            )
+            val daySummary =
+                getA11yDaySummary(
+                    context.resources, jdn, jdn == today, monthDeviceEvents,
+                    withZodiac = false, withOtherCalendars = false, withTitle = true,
+                )
             remoteViews.setContentDescription(id, daySummary)
         }
     }
@@ -1101,39 +1202,42 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
 const val jdnActionKey = "JDN"
 const val eventKey = "EVENT"
 
-private val monthWidgetWeeks = listOf(
-    R.id.month_grid_week0, R.id.month_grid_week1, R.id.month_grid_week2, R.id.month_grid_week3,
-    R.id.month_grid_week4, R.id.month_grid_week5, R.id.month_grid_week6,
-)
-private val monthWidgetWeeksParents = listOf(
-    R.id.month_grid_week0, R.id.month_grid_week1_parent, R.id.month_grid_week2_parent,
-    R.id.month_grid_week3_parent, R.id.month_grid_week4_parent, R.id.month_grid_week5_parent,
-    R.id.month_grid_week6_parent,
-)
+private val monthWidgetWeeks =
+    listOf(
+        R.id.month_grid_week0, R.id.month_grid_week1, R.id.month_grid_week2, R.id.month_grid_week3,
+        R.id.month_grid_week4, R.id.month_grid_week5, R.id.month_grid_week6,
+    )
+private val monthWidgetWeeksParents =
+    listOf(
+        R.id.month_grid_week0, R.id.month_grid_week1_parent, R.id.month_grid_week2_parent,
+        R.id.month_grid_week3_parent, R.id.month_grid_week4_parent, R.id.month_grid_week5_parent,
+        R.id.month_grid_week6_parent,
+    )
 
-private val monthWidgetCells = listOf(
-    R.id.month_grid_cell0x1, R.id.month_grid_cell0x2, R.id.month_grid_cell0x3,
-    R.id.month_grid_cell0x4, R.id.month_grid_cell0x5, R.id.month_grid_cell0x6,
-    R.id.month_grid_cell0x7,
-    R.id.month_grid_cell1x1, R.id.month_grid_cell1x2, R.id.month_grid_cell1x3,
-    R.id.month_grid_cell1x4, R.id.month_grid_cell1x5, R.id.month_grid_cell1x6,
-    R.id.month_grid_cell1x7,
-    R.id.month_grid_cell2x1, R.id.month_grid_cell2x2, R.id.month_grid_cell2x3,
-    R.id.month_grid_cell2x4, R.id.month_grid_cell2x5, R.id.month_grid_cell2x6,
-    R.id.month_grid_cell2x7,
-    R.id.month_grid_cell3x1, R.id.month_grid_cell3x2, R.id.month_grid_cell3x3,
-    R.id.month_grid_cell3x4, R.id.month_grid_cell3x5, R.id.month_grid_cell3x6,
-    R.id.month_grid_cell3x7,
-    R.id.month_grid_cell4x1, R.id.month_grid_cell4x2, R.id.month_grid_cell4x3,
-    R.id.month_grid_cell4x4, R.id.month_grid_cell4x5, R.id.month_grid_cell4x6,
-    R.id.month_grid_cell4x7,
-    R.id.month_grid_cell5x1, R.id.month_grid_cell5x2, R.id.month_grid_cell5x3,
-    R.id.month_grid_cell5x4, R.id.month_grid_cell5x5, R.id.month_grid_cell5x6,
-    R.id.month_grid_cell5x7,
-    R.id.month_grid_cell6x1, R.id.month_grid_cell6x2, R.id.month_grid_cell6x3,
-    R.id.month_grid_cell6x4, R.id.month_grid_cell6x5, R.id.month_grid_cell6x6,
-    R.id.month_grid_cell6x7,
-)
+private val monthWidgetCells =
+    listOf(
+        R.id.month_grid_cell0x1, R.id.month_grid_cell0x2, R.id.month_grid_cell0x3,
+        R.id.month_grid_cell0x4, R.id.month_grid_cell0x5, R.id.month_grid_cell0x6,
+        R.id.month_grid_cell0x7,
+        R.id.month_grid_cell1x1, R.id.month_grid_cell1x2, R.id.month_grid_cell1x3,
+        R.id.month_grid_cell1x4, R.id.month_grid_cell1x5, R.id.month_grid_cell1x6,
+        R.id.month_grid_cell1x7,
+        R.id.month_grid_cell2x1, R.id.month_grid_cell2x2, R.id.month_grid_cell2x3,
+        R.id.month_grid_cell2x4, R.id.month_grid_cell2x5, R.id.month_grid_cell2x6,
+        R.id.month_grid_cell2x7,
+        R.id.month_grid_cell3x1, R.id.month_grid_cell3x2, R.id.month_grid_cell3x3,
+        R.id.month_grid_cell3x4, R.id.month_grid_cell3x5, R.id.month_grid_cell3x6,
+        R.id.month_grid_cell3x7,
+        R.id.month_grid_cell4x1, R.id.month_grid_cell4x2, R.id.month_grid_cell4x3,
+        R.id.month_grid_cell4x4, R.id.month_grid_cell4x5, R.id.month_grid_cell4x6,
+        R.id.month_grid_cell4x7,
+        R.id.month_grid_cell5x1, R.id.month_grid_cell5x2, R.id.month_grid_cell5x3,
+        R.id.month_grid_cell5x4, R.id.month_grid_cell5x5, R.id.month_grid_cell5x6,
+        R.id.month_grid_cell5x7,
+        R.id.month_grid_cell6x1, R.id.month_grid_cell6x2, R.id.month_grid_cell6x3,
+        R.id.month_grid_cell6x4, R.id.month_grid_cell6x5, R.id.month_grid_cell6x6,
+        R.id.month_grid_cell6x7,
+    )
 
 private var mapWidgetCache: WeakReference<Bitmap>? = null
 private var mapWidgetCachedSize = 0
@@ -1145,45 +1249,61 @@ private var mapWidgetCacheCoordinates: Coordinates? = null
 fun createMapRemoteViews(context: Context, size: DpSize?, now: Long): RemoteViews {
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_map)
     val isNightMode = isSystemInDarkTheme(context.resources.configuration)
-    val fixedSize = size?.let {
-        val shortestSide = min(it.width / 2, it.height)
-        DpSize(shortestSide * 2, shortestSide)
-    }
+    val fixedSize =
+        size?.let {
+            val shortestSide = min(it.width / 2, it.height)
+            DpSize(shortestSide * 2, shortestSide)
+        }
     remoteViews.setRoundBackground(
         context.resources,
         R.id.map_background,
         fixedSize,
-        color = if (prefersWidgetsDynamicColors) ColorUtils.setAlphaComponent(
-            context.getColor(
-                if (isNightMode) android.R.color.system_accent2_800
-                else android.R.color.system_accent2_50,
-            ),
-            (255 * (1 - widgetTransparency)).roundToInt().coerceIn(0, 255),
-        ) else MapDraw.defaultBackground,
+        color =
+            if (prefersWidgetsDynamicColors)
+                ColorUtils.setAlphaComponent(
+                    context.getColor(
+                        if (isNightMode)
+                            android.R.color.system_accent2_800
+                        else
+                            android.R.color.system_accent2_50,
+                    ),
+                    (255 * (1 - widgetTransparency)).roundToInt().coerceIn(0, 255),
+                )
+            else
+                MapDraw.defaultBackground,
     )
     // setViewLayoutWidth needs Android 12
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) fixedSize?.let {
-        remoteViews.setViewLayoutWidth(
-            R.id.map_background,
-            it.width.value,
-            TypedValue.COMPLEX_UNIT_DIP,
-        )
-        remoteViews.setViewLayoutHeight(
-            R.id.map_background,
-            it.height.value,
-            TypedValue.COMPLEX_UNIT_DIP,
-        )
-    }
-    val foregroundColor = if (prefersWidgetsDynamicColors) context.getColor(
-        if (isNightMode) android.R.color.system_accent1_50
-        else android.R.color.system_accent1_600,
-    ) else null
-    val mapSize = run {
-        val width = size?.width?.toPx(context.resources) ?: 250f
-        val height = size?.height?.toPx(context.resources) ?: 250f
-        min(width / 2, height).roundToInt()
-    }
-    if (mapWidgetCache != null && when {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        fixedSize?.let {
+            remoteViews.setViewLayoutWidth(
+                R.id.map_background,
+                it.width.value,
+                TypedValue.COMPLEX_UNIT_DIP,
+            )
+            remoteViews.setViewLayoutHeight(
+                R.id.map_background,
+                it.height.value,
+                TypedValue.COMPLEX_UNIT_DIP,
+            )
+        }
+    val foregroundColor =
+        if (prefersWidgetsDynamicColors)
+            context.getColor(
+                if (isNightMode)
+                    android.R.color.system_accent1_50
+                else
+                    android.R.color.system_accent1_600,
+            )
+        else
+            null
+    val mapSize =
+        run {
+            val width = size?.width?.toPx(context.resources) ?: 250f
+            val height = size?.height?.toPx(context.resources) ?: 250f
+            min(width / 2, height).roundToInt()
+        }
+    if (mapWidgetCache != null &&
+        when {
             mapWidgetCachedSize != mapSize || mapWidgetCachedRadius != roundPixelSize -> true
             mapWidgetCurrentColor != foregroundColor -> true
             now - mapWidgetCacheTimestamp > 1.minutes.inWholeMilliseconds -> true
@@ -1194,32 +1314,34 @@ fun createMapRemoteViews(context: Context, size: DpSize?, now: Long): RemoteView
         mapWidgetCache = null
         debugLog("Map widget cache is removed so a new one can be rendered")
     }
-    val bitmap = mapWidgetCache?.get() ?: createBitmap(mapSize * 2, mapSize).applyCanvas {
-        val mapDraw = MapDraw(context.resources, 4, Color.TRANSPARENT, foregroundColor)
-        mapDraw.updateMap(now, MapType.DAY_NIGHT)
-        withClip(createRoundPath(mapSize * 2, mapSize, roundPixelSize)) {
-            mapDraw.markersScale = .75f
-            val scale = mapSize.toFloat() / mapDraw.mapHeight
-            withScale(x = scale, y = scale) {
-                mapDraw.draw(
-                    canvas = this,
-                    scale = scale,
-                    coordinates = coordinates?.toEarthPosition(),
-                    displayLocation = true,
-                    directPathDestination = null,
-                    displayGrid = false,
-                )
+    val bitmap =
+        mapWidgetCache?.get() ?: createBitmap(mapSize * 2, mapSize)
+            .applyCanvas {
+                val mapDraw = MapDraw(context.resources, 4, Color.TRANSPARENT, foregroundColor)
+                mapDraw.updateMap(now, MapType.DAY_NIGHT)
+                withClip(createRoundPath(mapSize * 2, mapSize, roundPixelSize)) {
+                    mapDraw.markersScale = .75f
+                    val scale = mapSize.toFloat() / mapDraw.mapHeight
+                    withScale(x = scale, y = scale) {
+                        mapDraw.draw(
+                            canvas = this,
+                            scale = scale,
+                            coordinates = coordinates?.toEarthPosition(),
+                            displayLocation = true,
+                            directPathDestination = null,
+                            displayGrid = false,
+                        )
+                    }
+                }
+            }.also {
+                mapWidgetCache = WeakReference(it)
+                mapWidgetCachedSize = mapSize
+                mapWidgetCachedRadius = roundPixelSize
+                mapWidgetCacheTimestamp = now
+                mapWidgetCurrentColor = foregroundColor
+                mapWidgetCacheCoordinates = coordinates
+                debugLog("A new map is rendered and cached")
             }
-        }
-    }.also {
-        mapWidgetCache = WeakReference(it)
-        mapWidgetCachedSize = mapSize
-        mapWidgetCachedRadius = roundPixelSize
-        mapWidgetCacheTimestamp = now
-        mapWidgetCurrentColor = foregroundColor
-        mapWidgetCacheCoordinates = coordinates
-        debugLog("A new map is rendered and cached")
-    }
     remoteViews.setImageViewBitmap(R.id.image, bitmap)
     remoteViews.setContentDescription(
         R.id.image,
@@ -1234,19 +1356,20 @@ private fun createMoonRemoteViews(context: Context, size: DpSize?, now: Long): R
     val height = size?.height?.roundToPx(context.resources) ?: 250
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_moon)
     val solarDraw = SolarDraw(context.resources)
-    val bitmap = createBitmap(width, height).applyCanvas {
-        val state = AstronomyState(timeInMillis = now, observer = coordinates?.toObserver())
-        solarDraw.moon(
-            this,
-            state.sun,
-            state.moon,
-            width / 2f,
-            height / 2f,
-            min(width, height) / 2f,
-            state.moonTilt,
-            null, /* make it always fully visible */
-        )
-    }
+    val bitmap =
+        createBitmap(width, height).applyCanvas {
+            val state = AstronomyState(timeInMillis = now, observer = coordinates?.toObserver())
+            solarDraw.moon(
+                this,
+                state.sun,
+                state.moon,
+                width / 2f,
+                height / 2f,
+                min(width, height) / 2f,
+                state.moonTilt,
+                null, // make it always fully visible
+            )
+        }
     remoteViews.setImageViewBitmap(R.id.image, bitmap)
     remoteViews.setContentDescription(
         R.id.image,
@@ -1270,19 +1393,23 @@ fun create1x1RemoteViews(
     widgetId: Int,
 ): RemoteViews {
     val scale = preferences.getWidgetTextScale(widgetId)
-    val remoteViews = RemoteViews(
-        context.packageName,
-        if (scale == DEFAULT_WIDGET_TEXT_SCALE) R.layout.widget1x1_autosize
-        else R.layout.widget1x1,
-    )
+    val remoteViews =
+        RemoteViews(
+            context.packageName,
+            if (scale == DEFAULT_WIDGET_TEXT_SCALE)
+                R.layout.widget1x1_autosize
+            else
+                R.layout.widget1x1,
+        )
     remoteViews.setRoundBackground(context.resources, R.id.widget_layout1x1_background, size)
     remoteViews.setDirection(R.id.widget_layout1x1, context.resources)
     remoteViews.setupForegroundTextColors(R.id.textPlaceholder1_1x1, R.id.textPlaceholder2_1x1)
-    if (prefersWidgetsDynamicColors) remoteViews.setColor(
-        R.id.textPlaceholder1_1x1,
-        "setTextColor",
-        R.color.widget_accent,
-    )
+    if (prefersWidgetsDynamicColors)
+        remoteViews.setColor(
+            R.id.textPlaceholder1_1x1,
+            "setTextColor",
+            R.color.widget_accent,
+        )
     remoteViews.setTextViewText(R.id.textPlaceholder1_1x1, numeral.format(date.dayOfMonth))
     remoteViews.setTextViewText(R.id.textPlaceholder2_1x1, date.monthName)
     remoteViews.setOnClickPendingIntent(R.id.widget_layout1x1, context.launchAppPendingIntent())
@@ -1308,14 +1435,15 @@ fun create4x1RemoteViews(
     val weekDayName = jdn.weekDay.title
     val showOtherCalendars = OTHER_CALENDARS_KEY in whatToShowOnWidgets
     val mainDateString = formatDate(date, calendarNameInLinear = showOtherCalendars)
-    val remoteViews = RemoteViews(
-        context.packageName,
-        if (isWidgetClock) {
-            if (isCenterAlignWidgets) R.layout.widget4x1_clock_center else R.layout.widget4x1_clock
-        } else {
-            if (isCenterAlignWidgets) R.layout.widget4x1_center else R.layout.widget4x1
-        },
-    )
+    val remoteViews =
+        RemoteViews(
+            context.packageName,
+            if (isWidgetClock) {
+                if (isCenterAlignWidgets) R.layout.widget4x1_clock_center else R.layout.widget4x1_clock
+            } else {
+                if (isCenterAlignWidgets) R.layout.widget4x1_center else R.layout.widget4x1
+            },
+        )
     remoteViews.setupTamilTimeSlot(clock, R.id.time_header_4x1)
     if (isWidgetClock) remoteViews.configureClock(R.id.textPlaceholder1_4x1)
     remoteViews.setRoundBackground(context.resources, R.id.widget_layout4x1_background, size)
@@ -1327,11 +1455,12 @@ fun create4x1RemoteViews(
     remoteViews.setTextViewTextSizeDp(R.id.textPlaceholder2_4x1, 14 * scale)
     remoteViews.setTextViewTextSizeDp(R.id.textPlaceholder3_4x1, 12 * scale)
     if (isWidgetClock) remoteViews.setTextViewTextSizeDp(R.id.time_header_4x1, 22 * scale)
-    if (prefersWidgetsDynamicColors) remoteViews.setColor(
-        R.id.textPlaceholder1_4x1,
-        "setTextColor",
-        R.color.widget_accent,
-    )
+    if (prefersWidgetsDynamicColors)
+        remoteViews.setColor(
+            R.id.textPlaceholder1_4x1,
+            "setTextColor",
+            R.color.widget_accent,
+        )
 
     if (!isWidgetClock) remoteViews.setTextViewText(R.id.textPlaceholder1_4x1, weekDayName)
     remoteViews.setTextViewText(
@@ -1346,9 +1475,13 @@ fun create4x1RemoteViews(
     )
     remoteViews.setTextViewText(
         R.id.textPlaceholder3_4x1,
-        if (isWidgetClock && isForcedIranTimeEnabled) "(" + context.getString(
-            com.byagowi.persiancalendar.shared.R.string.iran_time,
-        ) + ")" else "",
+        if (isWidgetClock && isForcedIranTimeEnabled)
+            "(" +
+                context.getString(
+                    com.byagowi.persiancalendar.shared.R.string.iran_time,
+                ) + ")"
+        else
+            "",
     )
     remoteViews.setOnClickPendingIntent(R.id.widget_layout4x1, context.launchAppPendingIntent())
     return remoteViews
@@ -1370,14 +1503,15 @@ fun create2x2RemoteViews(
     val weekDayName = jdn.weekDay.title
     val showOtherCalendars = OTHER_CALENDARS_KEY in whatToShowOnWidgets
     val mainDateString = formatDate(date, calendarNameInLinear = showOtherCalendars)
-    val remoteViews = RemoteViews(
-        context.packageName,
-        if (isWidgetClock) {
-            if (isCenterAlignWidgets) R.layout.widget2x2_clock_center else R.layout.widget2x2_clock
-        } else {
-            if (isCenterAlignWidgets) R.layout.widget2x2_center else R.layout.widget2x2
-        },
-    )
+    val remoteViews =
+        RemoteViews(
+            context.packageName,
+            if (isWidgetClock) {
+                if (isCenterAlignWidgets) R.layout.widget2x2_clock_center else R.layout.widget2x2_clock
+            } else {
+                if (isCenterAlignWidgets) R.layout.widget2x2_center else R.layout.widget2x2
+            },
+        )
     remoteViews.setTextViewTextSizeSp(R.id.date_2x2, 14 * scale)
     remoteViews.setTextViewTextSizeSp(R.id.times_2x2, 14 * scale)
     remoteViews.setTextViewTextSizeSp(R.id.holiday_2x2, 14 * scale)
@@ -1393,11 +1527,12 @@ fun create2x2RemoteViews(
         R.id.time_2x2, R.id.date_2x2, R.id.event_2x2, R.id.times_2x2,
     )
     remoteViews.setupTamilTimeSlot(clock, R.id.time_header_2x2)
-    if (prefersWidgetsDynamicColors) remoteViews.setColor(
-        R.id.time_2x2,
-        "setTextColor",
-        R.color.widget_accent,
-    )
+    if (prefersWidgetsDynamicColors)
+        remoteViews.setColor(
+            R.id.time_2x2,
+            "setTextColor",
+            R.color.widget_accent,
+        )
 
     setEventsInWidget(context.resources, jdn, remoteViews, R.id.holiday_2x2, R.id.event_2x2)
 
@@ -1425,13 +1560,14 @@ fun create2x2RemoteViews(
 }
 
 @IdRes
-private val widget4x2TimesViewsIds = listOf(
-    R.id.textPlaceholder4times_1_4x2,
-    R.id.textPlaceholder4times_2_4x2,
-    R.id.textPlaceholder4times_3_4x2,
-    R.id.textPlaceholder4times_4_4x2,
-    R.id.textPlaceholder4times_5_4x2,
-)
+private val widget4x2TimesViewsIds =
+    listOf(
+        R.id.textPlaceholder4times_1_4x2,
+        R.id.textPlaceholder4times_2_4x2,
+        R.id.textPlaceholder4times_3_4x2,
+        R.id.textPlaceholder4times_4_4x2,
+        R.id.textPlaceholder4times_5_4x2,
+    )
 
 private fun RemoteViews.setupTamilTimeSlot(clock: Clock, @IdRes id: Int) {
     if (isWidgetClock) {
@@ -1446,10 +1582,13 @@ private fun RemoteViews.setupTamilTimeSlot(clock: Clock, @IdRes id: Int) {
 
 private fun PrayTime.widgetTitle(context: Context): String {
     val name = context.getString(stringResId)
-    return if (isAthan) context.getString(
-        com.byagowi.persiancalendar.shared.R.string.prayer_athan,
-        name,
-    ) else name
+    return if (isAthan)
+        context.getString(
+            com.byagowi.persiancalendar.shared.R.string.prayer_athan,
+            name,
+        )
+    else
+        name
 }
 
 fun create4x2RemoteViews(
@@ -1465,16 +1604,18 @@ fun create4x2RemoteViews(
     val scale = preferences.getWidgetTextScale(widgetId)
     val weekDayName = jdn.weekDay.title
     val showOtherCalendars = OTHER_CALENDARS_KEY in whatToShowOnWidgets
-    val remoteViews = RemoteViews(
-        context.packageName, if (isWidgetClock) R.layout.widget4x2_clock else R.layout.widget4x2,
-    )
+    val remoteViews =
+        RemoteViews(
+            context.packageName, if (isWidgetClock) R.layout.widget4x2_clock else R.layout.widget4x2,
+        )
 
     remoteViews.setTextViewTextSizeSp(
         R.id.textPlaceholder0_4x2, scale * if (isWidgetClock) 48 else 40,
     )
-    if (isWidgetClock) remoteViews.setTextViewTextSizeSp(
-        R.id.time_header_4x2, (if (language.isTamil) 22f else 48f) * scale,
-    )
+    if (isWidgetClock)
+        remoteViews.setTextViewTextSizeSp(
+            R.id.time_header_4x2, (if (language.isTamil) 22f else 48f) * scale,
+        )
     remoteViews.setTextViewTextSizeSp(R.id.textPlaceholder1_4x2, 13 * scale)
     remoteViews.setTextViewTextSizeSp(R.id.textPlaceholder2_4x2, 13 * scale)
     remoteViews.setTextViewTextSizeSp(R.id.textPlaceholder4times_1_4x2, 14 * scale)
@@ -1500,11 +1641,12 @@ fun create4x2RemoteViews(
         R.id.event_4x2,
     )
     remoteViews.setupTamilTimeSlot(clock, R.id.time_header_4x2)
-    if (prefersWidgetsDynamicColors) remoteViews.setColor(
-        R.id.textPlaceholder0_4x2,
-        "setTextColor",
-        R.color.widget_accent,
-    )
+    if (prefersWidgetsDynamicColors)
+        remoteViews.setColor(
+            R.id.textPlaceholder0_4x2,
+            "setTextColor",
+            R.color.widget_accent,
+        )
 
     if (!isWidgetClock) remoteViews.setTextViewText(R.id.textPlaceholder0_4x2, weekDayName)
     remoteViews.setTextViewText(
@@ -1535,9 +1677,11 @@ fun create4x2RemoteViews(
                 if (prefersWidgetsDynamicColors) {
                     remoteViews.setViewAlpha(viewId, .6f)
                     remoteViews.setColor(viewId, "setTextColor", R.color.widget_foreground)
-                } else remoteViews.setTextColor(
-                    viewId, ColorUtils.setAlphaComponent(selectedWidgetTextColor, 180),
-                )
+                } else {
+                    remoteViews.setTextColor(
+                        viewId, ColorUtils.setAlphaComponent(selectedWidgetTextColor, 180),
+                    )
+                }
             }
         }
 
@@ -1557,12 +1701,13 @@ fun create4x2RemoteViews(
             )
         }
 
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            0,
-            Intent(context, Widget4x2::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        val pendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(context, Widget4x2::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
         remoteViews.setOnClickPendingIntent(R.id.refresh_wrapper, pendingIntent)
 
         remoteViews.setViewVisibility(R.id.widget4x2_times, View.VISIBLE)
@@ -1589,15 +1734,16 @@ fun createWeekViewRemoteViews(
     widgetId: Int,
 ): RemoteViews {
     val scale = preferences.getWidgetTextScale(widgetId)
-    val weekDays = listOf(
-        Triple(today - 3, R.id.textWeekDayText1, R.id.textWeekDayNumber1),
-        Triple(today - 2, R.id.textWeekDayText2, R.id.textWeekDayNumber2),
-        Triple(today - 1, R.id.textWeekDayText3, R.id.textWeekDayNumber3),
-        Triple(today, R.id.textWeekDayText4, R.id.textWeekDayNumber4),
-        Triple(today + 1, R.id.textWeekDayText5, R.id.textWeekDayNumber5),
-        Triple(today + 2, R.id.textWeekDayText6, R.id.textWeekDayNumber6),
-        Triple(today + 3, R.id.textWeekDayText7, R.id.textWeekDayNumber7),
-    )
+    val weekDays =
+        listOf(
+            Triple(today - 3, R.id.textWeekDayText1, R.id.textWeekDayNumber1),
+            Triple(today - 2, R.id.textWeekDayText2, R.id.textWeekDayNumber2),
+            Triple(today - 1, R.id.textWeekDayText3, R.id.textWeekDayNumber3),
+            Triple(today, R.id.textWeekDayText4, R.id.textWeekDayNumber4),
+            Triple(today + 1, R.id.textWeekDayText5, R.id.textWeekDayNumber5),
+            Triple(today + 2, R.id.textWeekDayText6, R.id.textWeekDayNumber6),
+            Triple(today + 3, R.id.textWeekDayText7, R.id.textWeekDayNumber7),
+        )
 
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_week_view)
     remoteViews.setDirection(R.id.widget_layout_week_view, context.resources)
@@ -1606,11 +1752,12 @@ fun createWeekViewRemoteViews(
     val weekDaysViews = weekDays.flatMap { listOf(it.second, it.third) } + R.id.textDate
     remoteViews.setupForegroundTextColors(*weekDaysViews.toIntArray())
 
-    val holidaysColor = if (prefersWidgetsDynamicColors) {
-        context.getColor(android.R.color.system_accent1_300)
-    } else {
-        0xFFE51C23.toInt()
-    }
+    val holidaysColor =
+        if (prefersWidgetsDynamicColors) {
+            context.getColor(android.R.color.system_accent1_300)
+        } else {
+            0xFFE51C23.toInt()
+        }
 
     remoteViews.setTextViewTextSizeSp(R.id.textDate, 14 * scale)
 
@@ -1626,14 +1773,15 @@ fun createWeekViewRemoteViews(
         if (index == 3) {
             // the day is today
             val drawable = context.resources.getDrawableOrFallback(R.drawable.hollow_circle)
-            drawable.colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
-                if (prefersWidgetsDynamicColors) {
-                    if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
-                } else {
-                    selectedWidgetTextColor
-                },
-                BlendModeCompat.SRC_ATOP,
-            )
+            drawable.colorFilter =
+                BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
+                    if (prefersWidgetsDynamicColors) {
+                        if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
+                    } else {
+                        selectedWidgetTextColor
+                    },
+                    BlendModeCompat.SRC_ATOP,
+                )
             remoteViews.setImageViewBitmap(
                 R.id.today_background,
                 drawable.toBitmap(
@@ -1642,15 +1790,17 @@ fun createWeekViewRemoteViews(
                 ),
             )
         } else {
-            val weekDayNameColor = when {
-                prefersWidgetsDynamicColors -> if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
+            val weekDayNameColor =
+                when {
+                    prefersWidgetsDynamicColors -> if (isSystemInDarkTheme(context.resources.configuration)) Color.WHITE else Color.BLACK
 
-                else -> selectedWidgetTextColor
-            }
-            val weekDayNameColorInt = ColorUtils.setAlphaComponent(
-                weekDayNameColor,
-                (AppBlendAlpha * 255).toInt(),
-            )
+                    else -> selectedWidgetTextColor
+                }
+            val weekDayNameColorInt =
+                ColorUtils.setAlphaComponent(
+                    weekDayNameColor,
+                    (AppBlendAlpha * 255).toInt(),
+                )
 
             remoteViews.setTextColor(weekDayNameViewId, weekDayNameColorInt)
         }
@@ -1686,36 +1836,46 @@ private fun timesToShow(clock: Clock, prayTimes: PrayTimes): List<PrayTime> {
     return if (calculationMethod.isJafari) {
         if (clock.value in prayTimes.dhuhr..prayTimes.isha) {
             PrayTime.timesBetweenDhuhrAndIshaForJafari
-        } else PrayTime.timesNotBetweenDhuhrAndIshaForJafari
-    } else PrayTime.athans
+        } else {
+            PrayTime.timesNotBetweenDhuhrAndIshaForJafari
+        }
+    } else {
+        PrayTime.athans
+    }
 }
 
 private fun setEventsInWidget(
     resources: Resources, jdn: Jdn, remoteViews: RemoteViews, holidaysId: Int, eventsId: Int,
 ) {
     val events = eventsRepository.getEvents(jdn, deviceCalendarEvents)
-    val holidays = getEventsTitle(
-        events,
-        holiday = true,
-        showDeviceCalendarEvents = true,
-        insertRLM = resources.isRtl,
-        addIsHoliday = isHighTextContrastEnabled,
-    )
+    val holidays =
+        getEventsTitle(
+            events,
+            holiday = true,
+            showDeviceCalendarEvents = true,
+            insertRLM = resources.isRtl,
+            addIsHoliday = isHighTextContrastEnabled,
+        )
     remoteViews.setTextViewTextOrHideIfEmpty(holidaysId, holidays)
     if (isTalkBackEnabled) remoteViews.setContentDescription(holidaysId, holidays)
 
-    val nonHolidays = if (NON_HOLIDAYS_EVENTS_KEY in whatToShowOnWidgets) getEventsTitle(
-        events,
-        holiday = false,
-        showDeviceCalendarEvents = true,
-        insertRLM = resources.isRtl,
-        addIsHoliday = false,
-    ) else ""
+    val nonHolidays =
+        if (NON_HOLIDAYS_EVENTS_KEY in whatToShowOnWidgets)
+            getEventsTitle(
+                events,
+                holiday = false,
+                showDeviceCalendarEvents = true,
+                insertRLM = resources.isRtl,
+                addIsHoliday = false,
+            )
+        else
+            ""
     remoteViews.setTextViewTextOrHideIfEmpty(eventsId, nonHolidays)
 
-    if (!prefersWidgetsDynamicColors) remoteViews.setInt(
-        holidaysId, "setTextColor", 0xFFFF8A65.toInt(),
-    )
+    if (!prefersWidgetsDynamicColors)
+        remoteViews.setInt(
+            holidaysId, "setTextColor", 0xFFFF8A65.toInt(),
+        )
 }
 
 private var latestPostedNotification: NotificationData? = null
@@ -1732,38 +1892,45 @@ private fun updateNotification(
         return
     }
 
-    val timesToShow = if (prayTimes != null && OWGHAT_KEY in whatToShowOnWidgets) {
-        if (isLargeDayNumberOnNotification) listOf(
-            PrayTime.FAJR, PrayTime.DHUHR, PrayTime.MAGHRIB,
-        ) else timesToShow(clock, prayTimes)
-    } else null
+    val timesToShow =
+        if (prayTimes != null && OWGHAT_KEY in whatToShowOnWidgets) {
+            if (isLargeDayNumberOnNotification)
+                listOf(
+                    PrayTime.FAJR, PrayTime.DHUHR, PrayTime.MAGHRIB,
+                )
+            else
+                timesToShow(clock, prayTimes)
+        } else {
+            null
+        }
 
     val nextPrayTime = timesToShow?.let { prayTimes?.nextPrayerToday(it, clock) }
 
-    val notificationData = NotificationData(
-        title = title,
-        otherCalendarsDates = otherCalendarsDates,
-        jdn = jdn,
-        date = date,
-        owghat = getOwghat(context, prayTimes, clock),
-        prayTimes = prayTimes,
-        nextPrayTime = nextPrayTime,
-        timesToShow = timesToShow,
-        isRtl = context.resources.isRtl,
-        events = eventsRepository.getEvents(jdn, deviceCalendarEvents),
-        isTalkBackEnabled = isTalkBackEnabled,
-        isHighTextContrastEnabled = isHighTextContrastEnabled,
-        isNotifyDateOnLockScreen = isNotifyDateOnLockScreen,
-        isLargeDayNumberOnNotification = isLargeDayNumberOnNotification,
-        deviceOccurrences = deviceCalendarEvents.occurrenceKeys(),
-        whatToShowOnWidgets = whatToShowOnWidgets,
-        spacedComma = spacedComma,
-        language = language,
-        customFontName = customFontName,
-        isBoldFont = isBoldFont,
-        numeral = numeral,
-        notificationId = if (useDefaultPriority) NOTIFICATION_ID_DEFAULT_PRIORITY else NOTIFICATION_ID_LOW_PRIORITY,
-    )
+    val notificationData =
+        NotificationData(
+            title = title,
+            otherCalendarsDates = otherCalendarsDates,
+            jdn = jdn,
+            date = date,
+            owghat = getOwghat(context, prayTimes, clock),
+            prayTimes = prayTimes,
+            nextPrayTime = nextPrayTime,
+            timesToShow = timesToShow,
+            isRtl = context.resources.isRtl,
+            events = eventsRepository.getEvents(jdn, deviceCalendarEvents),
+            isTalkBackEnabled = isTalkBackEnabled,
+            isHighTextContrastEnabled = isHighTextContrastEnabled,
+            isNotifyDateOnLockScreen = isNotifyDateOnLockScreen,
+            isLargeDayNumberOnNotification = isLargeDayNumberOnNotification,
+            deviceOccurrences = deviceCalendarEvents.occurrenceKeys(),
+            whatToShowOnWidgets = whatToShowOnWidgets,
+            spacedComma = spacedComma,
+            language = language,
+            customFontName = customFontName,
+            isBoldFont = isBoldFont,
+            numeral = numeral,
+            notificationId = if (useDefaultPriority) NOTIFICATION_ID_DEFAULT_PRIORITY else NOTIFICATION_ID_LOW_PRIORITY,
+        )
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || // always update as complains in 8.3.0
         latestPostedNotification != notificationData
     ) {
@@ -1771,10 +1938,11 @@ private fun updateNotification(
     }
 }
 
-private val notificationTimesViewsIds = listOf(
-    R.id.head1 to R.id.time1, R.id.head2 to R.id.time2, R.id.head3 to R.id.time3,
-    R.id.head4 to R.id.time4, R.id.head5 to R.id.time5,
-)
+private val notificationTimesViewsIds =
+    listOf(
+        R.id.head1 to R.id.time1, R.id.head2 to R.id.time2, R.id.head3 to R.id.time3,
+        R.id.head4 to R.id.time4, R.id.head5 to R.id.time5,
+    )
 
 private data class NotificationData(
     private val title: String,
@@ -1805,12 +1973,15 @@ private data class NotificationData(
     fun post(context: Context): Boolean {
         val notificationManager = context.getSystemService<NotificationManager>() ?: return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                notificationId.toString(),
-                context.getString(com.byagowi.persiancalendar.shared.R.string.app_name),
-                if (useDefaultPriority) NotificationManager.IMPORTANCE_DEFAULT
-                else NotificationManager.IMPORTANCE_LOW,
-            )
+            val channel =
+                NotificationChannel(
+                    notificationId.toString(),
+                    context.getString(com.byagowi.persiancalendar.shared.R.string.app_name),
+                    if (useDefaultPriority)
+                        NotificationManager.IMPORTANCE_DEFAULT
+                    else
+                        NotificationManager.IMPORTANCE_LOW,
+                )
             if (useDefaultPriority) {
                 channel.setSound(null, null)
                 channel.enableVibration(false)
@@ -1819,44 +1990,64 @@ private data class NotificationData(
             notificationManager.createNotificationChannel(channel)
         }
 
-        val builder = NotificationCompat.Builder(context, notificationId.toString())
-            .setPriority(NotificationCompat.PRIORITY_LOW).setOngoing(true).setWhen(0)
-            .setContentIntent(context.launchAppPendingIntent()).setVisibility(
-                if (isNotifyDateOnLockScreen) NotificationCompat.VISIBILITY_PUBLIC
-                else NotificationCompat.VISIBILITY_SECRET,
-            ).setContentTitle(title).setContentText(
-                when {
-                    isTalkBackEnabled -> getA11yDaySummary(
-                        resources = context.resources,
-                        jdn = jdn,
-                        isToday = false, // Don't set isToday, per a feedback
-                        deviceCalendarEvents = deviceCalendarEvents,
-                        withZodiac = true,
-                        withOtherCalendars = true,
-                        withTitle = false,
-                    ) + if (owghat.isEmpty()) "" else spacedComma + owghat
+        val builder =
+            NotificationCompat
+                .Builder(context, notificationId.toString())
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setOngoing(true)
+                .setWhen(0)
+                .setContentIntent(context.launchAppPendingIntent())
+                .setVisibility(
+                    if (isNotifyDateOnLockScreen)
+                        NotificationCompat.VISIBILITY_PUBLIC
+                    else
+                        NotificationCompat.VISIBILITY_SECRET,
+                ).setContentTitle(title)
+                .setContentText(
+                    when {
+                        isTalkBackEnabled -> {
+                            getA11yDaySummary(
+                                resources = context.resources,
+                                jdn = jdn,
+                                isToday = false, // Don't set isToday, per a feedback
+                                deviceCalendarEvents = deviceCalendarEvents,
+                                withZodiac = true,
+                                withOtherCalendars = true,
+                                withTitle = false,
+                            ) + if (owghat.isEmpty()) "" else spacedComma + owghat
+                        }
 
-                    else -> otherCalendarsDates
-                },
-            )
+                        else -> {
+                            otherCalendarsDates
+                        }
+                    },
+                )
 
         val customFontFile = if (customFontName != null) resolveCustomFontPath(context) else null
         // Dynamic small icon generator, usually disabled as it needs API 23 and, we need to have
         // the other path anyway
         if (when {
-                customFontFile != null || isBoldFont -> true
+                customFontFile != null || isBoldFont -> {
+                    true
+                }
                 // Nepali has 32 days months, necessary to use bitmap provided icons
-                date.calendar == Calendar.NEPALI -> true
-                else -> when (numeral) {
-                    // Numerals we have dedicated image files, 'true' means better to use bitmap
-                    Numeral.ARABIC, Numeral.ARABIC_INDIC, Numeral.PERSIAN -> false
-                    else -> true
+                date.calendar == Calendar.NEPALI -> {
+                    true
+                }
+                else -> {
+                    when (numeral) {
+                        // Numerals we have dedicated image files, 'true' means better to use bitmap
+                        Numeral.ARABIC, Numeral.ARABIC_INDIC, Numeral.PERSIAN -> false
+                        else -> true
+                    }
                 }
             }
         ) {
             val icon = createStatusIcon(date.dayOfMonth, customFontFile, isBoldFont)
             builder.setSmallIcon(IconCompat.createWithBitmap(icon))
-        } else builder.setSmallIcon(getDayIconResource(date.dayOfMonth))
+        } else {
+            builder.setSmallIcon(getDayIconResource(date.dayOfMonth))
+        }
         if (isLargeDayNumberOnNotification) {
             builder.setLargeIcon(
                 createStatusIcon(
@@ -1871,34 +2062,41 @@ private data class NotificationData(
 
         // Night mode doesn't like our custom notifications in Samsung and HTC One UI,
         // apparently fixed in newer version of Samsung UI
-        val shouldDisableCustomNotification = when (Build.BRAND) {
-            "samsung", "htc" -> isSystemInDarkTheme(context.resources.configuration)
-            else -> false
-        } && Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+        val shouldDisableCustomNotification =
+            when (Build.BRAND) {
+                "samsung", "htc" -> isSystemInDarkTheme(context.resources.configuration)
+                else -> false
+            } && Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE
 
         if (!isTalkBackEnabled) {
-            val holidays = getEventsTitle(
-                events,
-                holiday = true,
-                showDeviceCalendarEvents = true,
-                insertRLM = isRtl,
-                addIsHoliday = shouldDisableCustomNotification || isHighTextContrastEnabled,
-            )
+            val holidays =
+                getEventsTitle(
+                    events,
+                    holiday = true,
+                    showDeviceCalendarEvents = true,
+                    insertRLM = isRtl,
+                    addIsHoliday = shouldDisableCustomNotification || isHighTextContrastEnabled,
+                )
 
-            val nonHolidays = if (NON_HOLIDAYS_EVENTS_KEY in whatToShowOnWidgets) getEventsTitle(
-                events,
-                holiday = false,
-                showDeviceCalendarEvents = true,
-                insertRLM = isRtl,
-                addIsHoliday = false,
-            ) else ""
+            val nonHolidays =
+                if (NON_HOLIDAYS_EVENTS_KEY in whatToShowOnWidgets)
+                    getEventsTitle(
+                        events,
+                        holiday = false,
+                        showDeviceCalendarEvents = true,
+                        insertRLM = isRtl,
+                        addIsHoliday = false,
+                    )
+                else
+                    ""
 
             val notificationOwghat = if (OWGHAT_KEY in whatToShowOnWidgets) owghat else ""
 
             if (shouldDisableCustomNotification) {
-                val content = listOf(
-                    otherCalendarsDates, holidays.trim(), nonHolidays, notificationOwghat,
-                ).filterNot { it.isNullOrBlank() }.joinToString("\n")
+                val content =
+                    listOf(
+                        otherCalendarsDates, holidays.trim(), nonHolidays, notificationOwghat,
+                    ).filterNot { it.isNullOrBlank() }.joinToString("\n")
                 builder.setStyle(NotificationCompat.BigTextStyle().bigText(content))
             } else {
                 builder.setCustomContentView(
@@ -1911,44 +2109,49 @@ private data class NotificationData(
                     },
                 )
 
-                if (holidays.isNotBlank() || nonHolidays.isNotBlank() || timesToShow != null) builder.setCustomBigContentView(
-                    RemoteViews(
-                        context.packageName, R.layout.custom_notification_big,
-                    ).also {
-                        it.setDirection(R.id.custom_notification_root, context.resources)
-                        it.setTextViewText(R.id.title, title)
-                        it.setTextViewTextOrHideIfEmpty(R.id.body, otherCalendarsDates.orEmpty())
-                        it.setTextViewTextOrHideIfEmpty(R.id.holidays, holidays)
-                        it.setTextViewTextOrHideIfEmpty(R.id.nonholidays, nonHolidays)
-                        it.setViewVisibility(
-                            R.id.times, if (timesToShow == null) View.GONE else View.VISIBLE,
-                        )
-                        if (timesToShow != null && prayTimes != null) {
-                            notificationTimesViewsIds.zip(
-                                timesToShow,
-                            ) { [headViewId, timeViewId], prayTime ->
-                                it.setTextViewText(
-                                    headViewId,
-                                    prayTime.widgetTitle(context),
-                                )
-                                it.setTextViewText(
-                                    timeViewId,
-                                    prayTimes[prayTime].toFormattedString(printAmPm = false),
-                                )
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                    val alpha = if (prayTime == nextPrayTime) 1f else .6f
-                                    it.setViewAlpha(headViewId, alpha)
-                                    it.setViewAlpha(timeViewId, alpha)
-                                }
-                            }.let {}
-                            it.setTextViewTextOrHideIfEmpty(
-                                R.id.city,
-                                cityName.takeIf { OWGHAT_LOCATION_KEY in whatToShowOnWidgets }
-                                    .orEmpty(),
+                if (holidays.isNotBlank() || nonHolidays.isNotBlank() || timesToShow != null)
+                    builder.setCustomBigContentView(
+                        RemoteViews(
+                            context.packageName, R.layout.custom_notification_big,
+                        ).also {
+                            it.setDirection(R.id.custom_notification_root, context.resources)
+                            it.setTextViewText(R.id.title, title)
+                            it.setTextViewTextOrHideIfEmpty(R.id.body, otherCalendarsDates.orEmpty())
+                            it.setTextViewTextOrHideIfEmpty(R.id.holidays, holidays)
+                            it.setTextViewTextOrHideIfEmpty(R.id.nonholidays, nonHolidays)
+                            it.setViewVisibility(
+                                R.id.times, if (timesToShow == null) View.GONE else View.VISIBLE,
                             )
-                        } else it.setViewVisibility(R.id.city, View.GONE)
-                    },
-                )
+                            if (timesToShow != null && prayTimes != null) {
+                                notificationTimesViewsIds
+                                    .zip(
+                                        timesToShow,
+                                    ) { [headViewId, timeViewId], prayTime ->
+                                        it.setTextViewText(
+                                            headViewId,
+                                            prayTime.widgetTitle(context),
+                                        )
+                                        it.setTextViewText(
+                                            timeViewId,
+                                            prayTimes[prayTime].toFormattedString(printAmPm = false),
+                                        )
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                            val alpha = if (prayTime == nextPrayTime) 1f else .6f
+                                            it.setViewAlpha(headViewId, alpha)
+                                            it.setViewAlpha(timeViewId, alpha)
+                                        }
+                                    }.let {}
+                                it.setTextViewTextOrHideIfEmpty(
+                                    R.id.city,
+                                    cityName
+                                        .takeIf { OWGHAT_LOCATION_KEY in whatToShowOnWidgets }
+                                        .orEmpty(),
+                                )
+                            } else {
+                                it.setViewVisibility(R.id.city, View.GONE)
+                            }
+                        },
+                    )
 
                 builder.setStyle(NotificationCompat.DecoratedCustomViewStyle())
             }
@@ -1974,7 +2177,9 @@ private fun RemoteViews.setRoundBackground(
             setViewAlpha(viewId, 1 - widgetTransparency)
         }
 
-        color == DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR -> setImageViewResource(viewId, 0)
+        color == DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR -> {
+            setImageViewResource(viewId, 0)
+        }
         else -> {
             val roundBackground = createRoundedBitmap(resources, size, color, roundPixelSize)
             setImageViewBitmap(viewId, roundBackground)
@@ -1983,11 +2188,12 @@ private fun RemoteViews.setRoundBackground(
 }
 
 fun RemoteViews.setDirection(@IdRes viewId: Int, resources: Resources) {
-    val direction = when {
-        // Apply RTL for Arabic script locales anyway just in case something went wrong
-        language.isArabicScript -> View.LAYOUT_DIRECTION_RTL
-        else -> resources.configuration.layoutDirection
-    }
+    val direction =
+        when {
+            // Apply RTL for Arabic script locales anyway just in case something went wrong
+            language.isArabicScript -> View.LAYOUT_DIRECTION_RTL
+            else -> resources.configuration.layoutDirection
+        }
     setViewLayoutDirection(viewId, direction)
 }
 
@@ -2000,14 +2206,17 @@ private fun RemoteViews.configureClock(@IdRes viewId: Int) {
 
 private fun RemoteViews.setupForegroundTextColors(@IdRes vararg ids: Int) {
     ids.forEach {
-        if (prefersWidgetsDynamicColors) setColor(it, "setTextColor", R.color.widget_foreground)
-        else setTextColor(it, selectedWidgetTextColor)
+        if (prefersWidgetsDynamicColors)
+            setColor(it, "setTextColor", R.color.widget_foreground)
+        else
+            setTextColor(it, selectedWidgetTextColor)
     }
 }
 
 private fun RemoteViews.setTextViewTextOrHideIfEmpty(viewId: Int, text: CharSequence) {
-    if (text.isBlank()) setViewVisibility(viewId, View.GONE)
-    else {
+    if (text.isBlank()) {
+        setViewVisibility(viewId, View.GONE)
+    } else {
         setViewVisibility(viewId, View.VISIBLE)
         setTextViewText(viewId, text.trim())
     }
@@ -2017,12 +2226,15 @@ fun Context.launchAppPendingIntent(
     action: String? = null,
     isMutable: Boolean = false,
 ): PendingIntent? {
-    val activityIntent = if (isDynamicIconEnabled) {
-        val [_, _, dayOfMonth] = Jdn.today() on mainCalendar
-        Intent.makeMainActivity(
-            ComponentName(this, "$dynamicIconActivityNamePrefix$dayOfMonth"),
-        )
-    } else Intent(this, MainActivity::class.java)
+    val activityIntent =
+        if (isDynamicIconEnabled) {
+            val [_, _, dayOfMonth] = Jdn.today() on mainCalendar
+            Intent.makeMainActivity(
+                ComponentName(this, "$dynamicIconActivityNamePrefix$dayOfMonth"),
+            )
+        } else {
+            Intent(this, MainActivity::class.java)
+        }
     return PendingIntent.getActivity(
         this, 0,
         activityIntent.setAction(action).addFlags(
@@ -2030,10 +2242,11 @@ fun Context.launchAppPendingIntent(
                 if (action != null) it or Intent.FLAG_ACTIVITY_CLEAR_TASK else it
             },
         ),
-        PendingIntent.FLAG_UPDATE_CURRENT or when {
-            isMutable -> PendingIntent.FLAG_MUTABLE
-            else -> PendingIntent.FLAG_IMMUTABLE
-        },
+        PendingIntent.FLAG_UPDATE_CURRENT or
+            when {
+                isMutable -> PendingIntent.FLAG_MUTABLE
+                else -> PendingIntent.FLAG_IMMUTABLE
+            },
     )
 }
 

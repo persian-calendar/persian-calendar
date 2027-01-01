@@ -33,10 +33,11 @@ class WallpaperConfigurationActivity : BaseConfigurationActivity() {
                 title = stringResource(Res.string.theme_dark),
             )
         }
-        if (BuildConfig.DEVELOPMENT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) SettingsSwitch(
-            key = PREF_WALLPAPER_ALTERNATIVE,
-            value = wallpaperAlternative,
-            title = "Alternative",
-        )
+        if (BuildConfig.DEVELOPMENT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            SettingsSwitch(
+                key = PREF_WALLPAPER_ALTERNATIVE,
+                value = wallpaperAlternative,
+                title = "Alternative",
+            )
     }
 }

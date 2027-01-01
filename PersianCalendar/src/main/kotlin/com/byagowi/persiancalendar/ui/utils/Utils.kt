@@ -49,14 +49,16 @@ fun Context.bringMarketPage(packageName: String = this.packageName) {
 }
 
 fun getFileName(context: Context, uri: Uri): String? {
-    if (uri.scheme == ContentResolver.SCHEME_CONTENT) context.contentResolver.query(
-        uri, null, null, null, null,
-    )?.use { cursor ->
-        if (cursor.moveToFirst()) {
-            val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (index != -1) return cursor.getString(index)
-        }
-    }
+    if (uri.scheme == ContentResolver.SCHEME_CONTENT)
+        context.contentResolver
+            .query(
+                uri, null, null, null, null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (index != -1) return cursor.getString(index)
+                }
+            }
 
     return uri.path?.let {
         val cut = it.lastIndexOf('/')
@@ -84,7 +86,10 @@ val Resources.isDynamicGrayscale: Boolean
             android.R.color.system_accent1_500,
             android.R.color.system_accent2_500,
             android.R.color.system_accent3_500,
-        ).all { Color.colorToHSV(getColor(it, null), hsv); hsv[1] < .25 }
+        ).all {
+            Color.colorToHSV(getColor(it, null), hsv)
+            hsv[1] < .25
+        }
     }
 
 @Suppress("DirectHapticFeedbackUsage")
@@ -105,7 +110,8 @@ fun View.performHapticFeedbackVirtualKey() {
 fun <T> ChangesHapticFeedback(sampleMillis: Long? = null, block: () -> T) {
     val hapticFeedback = LocalHapticFeedback.current
     LaunchedEffect(key1 = Unit) {
-        snapshotFlow(block).drop(1)
+        snapshotFlow(block)
+            .drop(1)
             .let { if (sampleMillis == null) it else it.sample(sampleMillis.milliseconds) }
             .collect { hapticFeedback.performLongPress() }
     }

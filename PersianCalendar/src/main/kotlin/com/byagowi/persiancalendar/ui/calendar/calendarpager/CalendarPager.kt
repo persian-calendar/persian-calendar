@@ -24,20 +24,23 @@ fun CalendarPager(
     navigateToWeek: (Jdn) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val daysTable = daysTable(
-        suggestedPagerSize = suggestedPagerSize,
-        addEvent = addEvent,
-        today = today,
-        setSelectedDay = changeSelectedDay,
-        onWeekClick = navigateToWeek,
-        arrowAction = calendarPagerState.monthArrows(),
-        secondaryCalendar = yearViewCalendar.takeIf { it != mainCalendar } ?: secondaryCalendar,
-    )
+    val daysTable =
+        daysTable(
+            suggestedPagerSize = suggestedPagerSize,
+            addEvent = addEvent,
+            today = today,
+            setSelectedDay = changeSelectedDay,
+            onWeekClick = navigateToWeek,
+            arrowAction = calendarPagerState.monthArrows(),
+            secondaryCalendar = yearViewCalendar.takeIf { it != mainCalendar } ?: secondaryCalendar,
+        )
 
     CalendarMonthPager(calendarPagerState, mainCalendar, today, modifier) { monthStartDate, monthStartJdn ->
-        val monthDeviceEvents = deviceCalendarEventsCache.getDeviceEventsOfDays(
-            monthStartJdn, days = 32, limit = 750,
-        ).data
+        val monthDeviceEvents =
+            deviceCalendarEventsCache
+                .getDeviceEventsOfDays(
+                    monthStartJdn, days = 32, limit = 750,
+                ).data
         daysTable(monthStartDate, monthStartJdn, monthDeviceEvents, null, isHighlighted, selectedDay)
     }
 }

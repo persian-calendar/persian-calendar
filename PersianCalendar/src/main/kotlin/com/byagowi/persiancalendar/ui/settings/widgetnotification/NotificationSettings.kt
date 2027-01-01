@@ -38,9 +38,10 @@ fun NotificationSettings(modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
         val context = LocalContext.current
         run {
-            val launcher = rememberLauncherForActivityResult(
-                ActivityResultContracts.RequestPermission(),
-            ) { isGranted -> context.preferences.edit { putBoolean(PREF_NOTIFY_DATE, isGranted) } }
+            val launcher =
+                rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestPermission(),
+                ) { isGranted -> context.preferences.edit { putBoolean(PREF_NOTIFY_DATE, isGranted) } }
             SettingsSwitch(
                 key = PREF_NOTIFY_DATE,
                 value = isNotifyDate,
@@ -53,7 +54,9 @@ fun NotificationSettings(modifier: Modifier = Modifier) {
                     ) {
                         launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         false
-                    } else value
+                    } else {
+                        value
+                    }
                 },
             )
         }

@@ -42,9 +42,10 @@ fun generateMoonInScorpioEntries(
     year: Int,
     range: List<Double>,
     markUpcoming: Boolean,
-): List<Entry> = scorpioEntries(
-    year, range, markUpcoming, Jdn.today(), mainCalendar,
-    longitude = { lunarLongitude(it, hourOfDay = 0) },
-    crossing = { day, target -> searchLunarLongitude(day, target)?.toFormattedString() },
-    date = { formatDate(it on mainCalendar) },
-)
+): List<Entry> =
+    scorpioEntries(
+        year, range, markUpcoming, Jdn.today(), mainCalendar,
+        longitude = { lunarLongitude(it, hourOfDay = 0) },
+        crossing = { day, target -> searchLunarLongitude(day, target)?.toFormattedString() },
+        date = { formatDate(it on mainCalendar) },
+    )

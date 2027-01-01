@@ -48,7 +48,6 @@ import com.byagowi.persiancalendar.utils.putJdn
 import org.jetbrains.compose.resources.stringResource
 
 class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
-
     private var draftTitle by mutableStateOf("")
     override val previewKey get() = draftTitle
 
@@ -92,9 +91,10 @@ class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
         BackHandler(onBack = ::finish)
         val context = LocalContext.current
         OutlinedTextField(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp, horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp, horizontal = 16.dp),
             value = draftTitle,
             onValueChange = { draftTitle = it },
             label = { Text(stringResource(Res.string.age_widget_title)) },

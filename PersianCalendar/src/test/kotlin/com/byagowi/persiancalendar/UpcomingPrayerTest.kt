@@ -17,10 +17,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class UpcomingPrayerTest {
-    private fun times(day: Int, latitude: Double) = PrayTimes(
-        CalculationMethod.MWL, 2026, 6, day, 0.0, Coordinates(latitude, 0.0, 0.0),
-        AsrMethod.Standard, HighLatitudesMethod.NightMiddle,
-    )
+    private fun times(day: Int, latitude: Double) =
+        PrayTimes(
+            CalculationMethod.MWL, 2026, 6, day, 0.0, Coordinates(latitude, 0.0, 0.0),
+            AsrMethod.Standard, HighLatitudesMethod.NightMiddle,
+        )
 
     @Test
     fun `after the last prayer use the next day's actual fajr`() {

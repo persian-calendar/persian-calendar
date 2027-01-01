@@ -205,9 +205,10 @@ fun ShapesDemoDialog(
             Surface(
                 color = MaterialTheme.colorScheme.onSurface,
                 shape = shape,
-                modifier = Modifier
-                    .size(160.dp)
-                    .padding(4.dp),
+                modifier =
+                    Modifier
+                        .size(160.dp)
+                        .padding(4.dp),
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     Text(
@@ -231,48 +232,50 @@ fun DynamicColorsDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
-    val dynamicColors = remember {
+    val dynamicColors =
+        remember {
+            listOf(
+                android.R.color.system_accent1_0, android.R.color.system_accent1_10,
+                android.R.color.system_accent1_50, android.R.color.system_accent1_100,
+                android.R.color.system_accent1_200, android.R.color.system_accent1_300,
+                android.R.color.system_accent1_400, android.R.color.system_accent1_500,
+                android.R.color.system_accent1_600, android.R.color.system_accent1_700,
+                android.R.color.system_accent1_800, android.R.color.system_accent1_900,
+                android.R.color.system_accent1_1000,
+                android.R.color.system_accent2_0, android.R.color.system_accent2_10,
+                android.R.color.system_accent2_50, android.R.color.system_accent2_100,
+                android.R.color.system_accent2_200, android.R.color.system_accent2_300,
+                android.R.color.system_accent2_400, android.R.color.system_accent2_500,
+                android.R.color.system_accent2_600, android.R.color.system_accent2_700,
+                android.R.color.system_accent2_800, android.R.color.system_accent2_900,
+                android.R.color.system_accent2_1000,
+                android.R.color.system_accent3_0, android.R.color.system_accent3_10,
+                android.R.color.system_accent3_50, android.R.color.system_accent3_100,
+                android.R.color.system_accent3_200, android.R.color.system_accent3_300,
+                android.R.color.system_accent3_400, android.R.color.system_accent3_500,
+                android.R.color.system_accent3_600, android.R.color.system_accent3_700,
+                android.R.color.system_accent3_800, android.R.color.system_accent3_900,
+                android.R.color.system_accent3_1000,
+                android.R.color.system_neutral1_0, android.R.color.system_neutral1_10,
+                android.R.color.system_neutral1_50, android.R.color.system_neutral1_100,
+                android.R.color.system_neutral1_200, android.R.color.system_neutral1_300,
+                android.R.color.system_neutral1_400, android.R.color.system_neutral1_500,
+                android.R.color.system_neutral1_600, android.R.color.system_neutral1_700,
+                android.R.color.system_neutral1_800, android.R.color.system_neutral1_900,
+                android.R.color.system_neutral1_1000,
+                android.R.color.system_neutral2_0, android.R.color.system_neutral2_10,
+                android.R.color.system_neutral2_50, android.R.color.system_neutral2_100,
+                android.R.color.system_neutral2_200, android.R.color.system_neutral2_300,
+                android.R.color.system_neutral2_400, android.R.color.system_neutral2_500,
+                android.R.color.system_neutral2_600, android.R.color.system_neutral2_700,
+                android.R.color.system_neutral2_800, android.R.color.system_neutral2_900,
+                android.R.color.system_neutral2_1000,
+            )
+        }
+    val rows =
         listOf(
-            android.R.color.system_accent1_0, android.R.color.system_accent1_10,
-            android.R.color.system_accent1_50, android.R.color.system_accent1_100,
-            android.R.color.system_accent1_200, android.R.color.system_accent1_300,
-            android.R.color.system_accent1_400, android.R.color.system_accent1_500,
-            android.R.color.system_accent1_600, android.R.color.system_accent1_700,
-            android.R.color.system_accent1_800, android.R.color.system_accent1_900,
-            android.R.color.system_accent1_1000,
-            android.R.color.system_accent2_0, android.R.color.system_accent2_10,
-            android.R.color.system_accent2_50, android.R.color.system_accent2_100,
-            android.R.color.system_accent2_200, android.R.color.system_accent2_300,
-            android.R.color.system_accent2_400, android.R.color.system_accent2_500,
-            android.R.color.system_accent2_600, android.R.color.system_accent2_700,
-            android.R.color.system_accent2_800, android.R.color.system_accent2_900,
-            android.R.color.system_accent2_1000,
-            android.R.color.system_accent3_0, android.R.color.system_accent3_10,
-            android.R.color.system_accent3_50, android.R.color.system_accent3_100,
-            android.R.color.system_accent3_200, android.R.color.system_accent3_300,
-            android.R.color.system_accent3_400, android.R.color.system_accent3_500,
-            android.R.color.system_accent3_600, android.R.color.system_accent3_700,
-            android.R.color.system_accent3_800, android.R.color.system_accent3_900,
-            android.R.color.system_accent3_1000,
-            android.R.color.system_neutral1_0, android.R.color.system_neutral1_10,
-            android.R.color.system_neutral1_50, android.R.color.system_neutral1_100,
-            android.R.color.system_neutral1_200, android.R.color.system_neutral1_300,
-            android.R.color.system_neutral1_400, android.R.color.system_neutral1_500,
-            android.R.color.system_neutral1_600, android.R.color.system_neutral1_700,
-            android.R.color.system_neutral1_800, android.R.color.system_neutral1_900,
-            android.R.color.system_neutral1_1000,
-            android.R.color.system_neutral2_0, android.R.color.system_neutral2_10,
-            android.R.color.system_neutral2_50, android.R.color.system_neutral2_100,
-            android.R.color.system_neutral2_200, android.R.color.system_neutral2_300,
-            android.R.color.system_neutral2_400, android.R.color.system_neutral2_500,
-            android.R.color.system_neutral2_600, android.R.color.system_neutral2_700,
-            android.R.color.system_neutral2_800, android.R.color.system_neutral2_900,
-            android.R.color.system_neutral2_1000,
+            "0", "10", "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "1000",
         )
-    }
-    val rows = listOf(
-        "0", "10", "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "1000",
-    )
     val cols = listOf("", "accent1", "accent2", "accent3", "neutral1", "neutral2")
     AppDialog(
         modifier = modifier,
@@ -316,13 +319,17 @@ fun IconsDemoDialog(
             repeat(62) {
                 val day = it / 2 + 1
                 Image(
-                    bitmap = if (it % 2 == 0) ImageBitmap.imageResource(getDayIconResource(day))
-                    else createStatusIcon(day, fontFile, isBoldFont).asImageBitmap(),
+                    bitmap =
+                        if (it % 2 == 0)
+                            ImageBitmap.imageResource(getDayIconResource(day))
+                        else
+                            createStatusIcon(day, fontFile, isBoldFont).asImageBitmap(),
                     contentDescription = null,
-                    modifier = Modifier
-                        .padding(all = 4.dp)
-                        .background(Color.Gray)
-                        .size(36.dp),
+                    modifier =
+                        Modifier
+                            .padding(all = 4.dp)
+                            .background(Color.Gray)
+                            .size(36.dp),
                 )
             }
         }
@@ -344,12 +351,16 @@ fun ScheduleAlarm(
                 onClick = {
                     onDismissRequest()
                     seconds.toIntOrNull()?.let { value ->
-                        val alarmWorker = OneTimeWorkRequestBuilder<AlarmWorker>().setInitialDelay(
-                            value.seconds.inWholeMilliseconds, TimeUnit.MILLISECONDS,
-                        ).build()
-                        WorkManager.getInstance(context).beginUniqueWork(
-                            "TestAlarm", ExistingWorkPolicy.REPLACE, alarmWorker,
-                        ).enqueue()
+                        val alarmWorker =
+                            OneTimeWorkRequestBuilder<AlarmWorker>()
+                                .setInitialDelay(
+                                    value.seconds.inWholeMilliseconds, TimeUnit.MILLISECONDS,
+                                ).build()
+                        WorkManager
+                            .getInstance(context)
+                            .beginUniqueWork(
+                                "TestAlarm", ExistingWorkPolicy.REPLACE, alarmWorker,
+                            ).enqueue()
                         Toast.makeText(context, "Alarm in ${value}s", Toast.LENGTH_SHORT)?.show()
                     }
                 },
@@ -401,10 +412,11 @@ fun ConverterDialog(
                                     Text(
                                         stringResource(it.shortTitle),
                                         maxLines = 1,
-                                        autoSize = TextAutoSize.StepBased(
-                                            minFontSize = 5.sp,
-                                            maxFontSize = LocalTextStyle.current.fontSize,
-                                        ),
+                                        autoSize =
+                                            TextAutoSize.StepBased(
+                                                minFontSize = 5.sp,
+                                                maxFontSize = LocalTextStyle.current.fontSize,
+                                            ),
                                     )
                                 },
                                 modifier = Modifier.clip(MaterialTheme.shapes.large),
@@ -433,10 +445,11 @@ fun ConverterDialog(
                                     Text(
                                         stringResource(it.title),
                                         maxLines = 1,
-                                        autoSize = TextAutoSize.StepBased(
-                                            minFontSize = 5.sp,
-                                            maxFontSize = LocalTextStyle.current.fontSize,
-                                        ),
+                                        autoSize =
+                                            TextAutoSize.StepBased(
+                                                minFontSize = 5.sp,
+                                                maxFontSize = LocalTextStyle.current.fontSize,
+                                            ),
                                     )
                                 },
                                 modifier = Modifier.clip(MaterialTheme.shapes.large),
@@ -461,20 +474,22 @@ fun ConverterDialog(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                val date = sourceCalendar.getMonthStartFromMonthsDistance(
-                    baseJdn = today,
-                    monthsDistance = it - pagesCount / 2,
-                )
+                val date =
+                    sourceCalendar.getMonthStartFromMonthsDistance(
+                        baseJdn = today,
+                        monthsDistance = it - pagesCount / 2,
+                    )
                 Text(
                     language.my.format(
                         date.monthName,
                         numeral.format(date.year),
                     ),
                     maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = 5.sp,
-                        maxFontSize = LocalTextStyle.current.fontSize,
-                    ),
+                    autoSize =
+                        TextAutoSize.StepBased(
+                            minFontSize = 5.sp,
+                            maxFontSize = LocalTextStyle.current.fontSize,
+                        ),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
@@ -486,19 +501,21 @@ fun ConverterDialog(
                         numeral.format(startOfMonth.year),
                     ),
                     maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = 5.sp,
-                        maxFontSize = LocalTextStyle.current.fontSize,
-                    ),
+                    autoSize =
+                        TextAutoSize.StepBased(
+                            minFontSize = 5.sp,
+                            maxFontSize = LocalTextStyle.current.fontSize,
+                        ),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
-                val endOfMonth = (Jdn(
-                    sourceCalendar.getMonthStartFromMonthsDistance(
-                        baseJdn = today,
-                        monthsDistance = it - pagesCount / 2 + 1,
-                    ),
-                ) - 1) on destinationCalendar
+                val endOfMonth =
+                    (Jdn(
+                        sourceCalendar.getMonthStartFromMonthsDistance(
+                            baseJdn = today,
+                            monthsDistance = it - pagesCount / 2 + 1,
+                        ),
+                    ) - 1) on destinationCalendar
                 Text(
                     language.dmy.format(
                         numeral.format(endOfMonth.dayOfMonth),
@@ -506,10 +523,11 @@ fun ConverterDialog(
                         numeral.format(endOfMonth.year),
                     ),
                     maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = 5.sp,
-                        maxFontSize = LocalTextStyle.current.fontSize,
-                    ),
+                    autoSize =
+                        TextAutoSize.StepBased(
+                            minFontSize = 5.sp,
+                            maxFontSize = LocalTextStyle.current.fontSize,
+                        ),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
@@ -533,11 +551,12 @@ fun FontWeightsDialog(
         val weight = remember { SliderState(value = 400f, trackRange = 100f..900f) }
         TextField(
             state = text,
-            textStyle = LocalTextStyle.current.copy(
-                fontSize = MaterialTheme.typography.headlineSmall.fontSize,
-                fontWeight = FontWeight(weight.value.roundToInt()),
-                textAlign = TextAlign.Center,
-            ),
+            textStyle =
+                LocalTextStyle.current.copy(
+                    fontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                    fontWeight = FontWeight(weight.value.roundToInt()),
+                    textAlign = TextAlign.Center,
+                ),
             modifier = Modifier.fillMaxWidth(),
         )
         Slider(
@@ -560,7 +579,8 @@ fun createIconRandomEffects(): () -> RenderEffect? {
     return {
         if (clickCount++ % 2 == 0) {
             colorShader.setFloatUniform("colorShift", Random.nextFloat())
-            android.graphics.RenderEffect.createRuntimeShaderEffect(colorShader, "content")
+            android.graphics.RenderEffect
+                .createRuntimeShaderEffect(colorShader, "content")
                 .asComposeRenderEffect()
         } else {
             val r = Random.nextFloat() * 30
@@ -623,8 +643,9 @@ fun PeriodicTableDialog(
         val context = LocalContext.current
         DisposableEffect(Unit) {
             // https://commons.wikimedia.org/wiki/File:Ave_Maria_(Bach-Gounod).mid
-            val mediaPlayer = MediaPlayer.create(context, R.raw.avemaria)
-                ?: return@DisposableEffect onDispose {}
+            val mediaPlayer =
+                MediaPlayer.create(context, R.raw.avemaria)
+                    ?: return@DisposableEffect onDispose {}
             runCatching { if (!mediaPlayer.isPlaying) mediaPlayer.start() }.onFailure(
                 logException,
             )

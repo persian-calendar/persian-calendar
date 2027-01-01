@@ -86,8 +86,10 @@ fun AthanSettings(
             },
             onMidnight = { option ->
                 context.preferences.edit {
-                    if (option == null) remove(PREF_MIDNIGHT_METHOD)
-                    else putString(PREF_MIDNIGHT_METHOD, option.name)
+                    if (option == null)
+                        remove(PREF_MIDNIGHT_METHOD)
+                    else
+                        putString(PREF_MIDNIGHT_METHOD, option.name)
                 }
                 midnight = option
             },
@@ -105,31 +107,34 @@ fun AthanSettings(
                 var result by remember {
                     mutableStateOf(
                         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                                ActivityCompat.checkSelfPermission(
-                                    context, Manifest.permission.POST_NOTIFICATIONS,
-                                ) == PackageManager.PERMISSION_GRANTED,
+                            ActivityCompat.checkSelfPermission(
+                                context, Manifest.permission.POST_NOTIFICATIONS,
+                            ) == PackageManager.PERMISSION_GRANTED,
                     )
                 }
                 if (result) return true
                 val reinstallationMayIsNeededText =
                     stringResource(Res.string.reinstallation_may_is_needed)
-                val launcher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.RequestPermission(),
-                ) { isGranted ->
-                    if (!isGranted) {
-                        Toast.makeText(context, reinstallationMayIsNeededText, Toast.LENGTH_LONG)
-                            ?.show()
-                        onDismissRequest()
+                val launcher =
+                    rememberLauncherForActivityResult(
+                        contract = ActivityResultContracts.RequestPermission(),
+                    ) { isGranted ->
+                        if (!isGranted) {
+                            Toast
+                                .makeText(context, reinstallationMayIsNeededText, Toast.LENGTH_LONG)
+                                ?.show()
+                            onDismissRequest()
+                        }
+                        result = true
+                        updateStoredPreference(context)
                     }
-                    result = true
-                    updateStoredPreference(context)
-                }
                 val athanNotificationPermissionText =
                     stringResource(Res.string.athan_notification_permission)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LaunchedEffect(Unit) {
-                    Toast.makeText(context, athanNotificationPermissionText, Toast.LENGTH_LONG)?.show()
-                    launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                    LaunchedEffect(Unit) {
+                        Toast.makeText(context, athanNotificationPermissionText, Toast.LENGTH_LONG)?.show()
+                        launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
                 return false
             }
 
@@ -145,13 +150,15 @@ fun AthanSettings(
                 }
             }
             AnimatedVisibility(isLocationSet) {
-                val athanSoundName = remember(context, preferencesUpdateToken) {
-                    context.preferences.getString(PREF_ATHAN_NAME, null)
-                }
+                val athanSoundName =
+                    remember(context, preferencesUpdateToken) {
+                        context.preferences.getString(PREF_ATHAN_NAME, null)
+                    }
                 SettingsClickable(
                     title = stringResource(Res.string.custom_athan),
-                    summary = athanSoundName?.takeIf { it.isNotBlank() }
-                        ?: stringResource(Res.string.default_athan),
+                    summary =
+                        athanSoundName?.takeIf { it.isNotBlank() }
+                            ?: stringResource(Res.string.default_athan),
                 ) { onDismissRequest -> AthanSelectDialog(onDismissRequest = onDismissRequest) }
             }
             AnimatedVisibility(isLocationSet) {

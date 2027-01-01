@@ -52,11 +52,12 @@ class Widget4x1ConfigurationActivity : BaseWidgetConfigurationActivity() {
         val today = jdn on mainCalendar
         val clock = Clock(GregorianCalendar())
         val subtitle = dateStringOfOtherCalendars(jdn, spacedComma)
-        val widgetTitle = dayTitleSummary(
-            jdn,
-            today,
-            calendarNameInLinear = OTHER_CALENDARS_KEY in whatToShowOnWidgets,
-        )
+        val widgetTitle =
+            dayTitleSummary(
+                jdn,
+                today,
+                calendarNameInLinear = OTHER_CALENDARS_KEY in whatToShowOnWidgets,
+            )
         return create4x1RemoteViews(
             this, size, jdn, today, widgetTitle, subtitle, clock,
             preferences, appWidgetId,
@@ -77,11 +78,12 @@ class Widget2x2ConfigurationActivity : BaseWidgetConfigurationActivity() {
         val clock = Clock(GregorianCalendar())
         val prayTimes = coordinates?.calculatePrayTimes()
         val subtitle = dateStringOfOtherCalendars(jdn, spacedComma)
-        val widgetTitle = dayTitleSummary(
-            jdn,
-            today,
-            calendarNameInLinear = OTHER_CALENDARS_KEY in whatToShowOnWidgets,
-        )
+        val widgetTitle =
+            dayTitleSummary(
+                jdn,
+                today,
+                calendarNameInLinear = OTHER_CALENDARS_KEY in whatToShowOnWidgets,
+            )
         return create2x2RemoteViews(
             this, size, jdn, today, widgetTitle, subtitle, prayTimes,
             clock, preferences, appWidgetId,

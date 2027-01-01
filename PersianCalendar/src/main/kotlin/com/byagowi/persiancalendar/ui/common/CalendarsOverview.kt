@@ -97,9 +97,13 @@ fun SharedTransitionScope.CalendarsOverview(
     val scope = rememberCoroutineScope()
     CalendarOverview(
         jdn, today, selectedCalendar, shownCalendars, weekStart, numeral, spacedColon,
-        weekday = if (isToday && isForcedIranTimeEnabled) language.inParentheses.format(
-            jdn.weekDay.title, stringResource(Res.string.iran_time),
-        ) else jdn.weekDay.title,
+        weekday =
+            if (isToday && isForcedIranTimeEnabled)
+                language.inParentheses.format(
+                    jdn.weekDay.title, stringResource(Res.string.iran_time),
+                )
+            else
+                jdn.weekDay.title,
         isExpanded = isExpanded,
         alwaysShowMoon = language.alwaysNeedMoonState,
         astronomicalExtras = isAstronomicalExtraFeaturesEnabled,
@@ -114,26 +118,30 @@ fun SharedTransitionScope.CalendarsOverview(
             }
         },
         distance = { calculateDaysDifference(resources, jdn, today, selectedCalendar) },
-        modifier = modifier.semantics {
-            if (isTalkBackEnabled) this.contentDescription = getA11yDaySummary(
-                resources,
-                jdn,
-                isToday,
-                deviceCalendarEvents = DeviceCalendarEventsStore.empty(),
-                withZodiac = true,
-                withOtherCalendars = true,
-                withTitle = true,
-            )
-        },
+        modifier =
+            modifier.semantics {
+                if (isTalkBackEnabled)
+                    this.contentDescription =
+                        getA11yDaySummary(
+                            resources,
+                            jdn,
+                            isToday,
+                            deviceCalendarEvents = DeviceCalendarEventsStore.empty(),
+                            withZodiac = true,
+                            withOtherCalendars = true,
+                            withTitle = true,
+                        )
+            },
         moon = {
             MoonView(
                 jdn = jdn,
-                modifier = Modifier
-                    .padding(end = 8.dp)
-                    .semantics { this.hideFromAccessibility() }
-                    .clickable { navigateToAstronomy(jdn) }
-                    .size(20.dp)
-                    .screenBounds(SHARED_CONTENT_KEY_MOON),
+                modifier =
+                    Modifier
+                        .padding(end = 8.dp)
+                        .semantics { this.hideFromAccessibility() }
+                        .clickable { navigateToAstronomy(jdn) }
+                        .size(20.dp)
+                        .screenBounds(SHARED_CONTENT_KEY_MOON),
             )
         },
         edit = {
@@ -141,9 +149,11 @@ fun SharedTransitionScope.CalendarsOverview(
             TabEditButton(
                 action = navigateToCalendarsPrioritySettings,
                 title = stringResource(Res.string.calendars_priority),
-                visible = isExpanded && remember {
-                    PREF_MAIN_CALENDAR_KEY !in context.preferences && PREF_CALENDARS_PRIORITY_OPENED_ONCE !in context.preferences
-                },
+                visible =
+                    isExpanded &&
+                        remember {
+                            PREF_MAIN_CALENDAR_KEY !in context.preferences && PREF_CALENDARS_PRIORITY_OPENED_ONCE !in context.preferences
+                        },
             )
         },
         lunar = {
@@ -153,77 +163,89 @@ fun SharedTransitionScope.CalendarsOverview(
                 val time = jdn.toAstronomyTime(hourOfDay = 12)
                 val lunarAge = LunarAge.fromDegrees(eclipticGeoMoon(time).lon - sunPosition(time).elon)
                 val phase = lunarAge.toPhase()
-                val exactTime = remember(jdn) {
-                    val targetDegrees = when (phase) {
-                        LunarAge.Phase.NEW_MOON -> 0.0
-                        LunarAge.Phase.FIRST_QUARTER -> 90.0
-                        LunarAge.Phase.FULL_MOON -> 180.0
-                        LunarAge.Phase.THIRD_QUARTER -> 270.0
-                        else -> return@remember ""
+                val exactTime =
+                    remember(jdn) {
+                        val targetDegrees =
+                            when (phase) {
+                                LunarAge.Phase.NEW_MOON -> 0.0
+                                LunarAge.Phase.FIRST_QUARTER -> 90.0
+                                LunarAge.Phase.FULL_MOON -> 180.0
+                                LunarAge.Phase.THIRD_QUARTER -> 270.0
+                                else -> return@remember ""
+                            }
+                        runCatching {
+                            searchMoonAgeTime(jdn, targetDegrees)?.let {
+                                spacedColon + it.toFormattedString()
+                            }
+                        }.onFailure(logException).getOrNull().orEmpty()
                     }
-                    runCatching {
-                        searchMoonAgeTime(jdn, targetDegrees)?.let {
-                            spacedColon + it.toFormattedString()
-                        }
-                    }.onFailure(logException).getOrNull().orEmpty()
-                }
                 val coordinates = coordinates
                 val moonName = stringResource(phase.title)
                 AutoSizedBodyText(
                     if (language.isNepali) {
                         phase.emoji(coordinates) + " " + jdn.toNepaliDate().monthName + " " + moonName +
-                                " ~" + Tithi.tithiName(time.toMillisecondsSince1970())
+                            " ~" + Tithi.tithiName(time.toMillisecondsSince1970())
                     } else {
                         phase.emoji(coordinates) + " " + moonName + exactTime
                     },
                 )
             }
-
         },
     ) {
         val moonInScorpioState = if (showMoonInScorpio) moonInScorpioState(jdn) else null
         AnimatedVisibility(moonInScorpioState != null) {
-            val text = when (moonInScorpioState) {
-                MoonInScorpioState.Borji -> stringResource(Res.string.moon_in_scorpio_sign)
-                MoonInScorpioState.Falaki -> stringResource(Res.string.moon_in_scorpio_constellation)
-                is MoonInScorpioState.Start -> {
-                    stringResource(
-                        Res.string.moon_enters_scorpio,
-                        moonInScorpioState.clock.toFormattedString(),
-                    )
-                }
+            val text =
+                when (moonInScorpioState) {
+                    MoonInScorpioState.Borji -> {
+                        stringResource(Res.string.moon_in_scorpio_sign)
+                    }
+                    MoonInScorpioState.Falaki -> {
+                        stringResource(Res.string.moon_in_scorpio_constellation)
+                    }
+                    is MoonInScorpioState.Start -> {
+                        stringResource(
+                            Res.string.moon_enters_scorpio,
+                            moonInScorpioState.clock.toFormattedString(),
+                        )
+                    }
 
-                is MoonInScorpioState.End -> {
-                    stringResource(
-                        Res.string.moon_leaves_scorpio,
-                        moonInScorpioState.clock.toFormattedString(),
-                    )
-                }
+                    is MoonInScorpioState.End -> {
+                        stringResource(
+                            Res.string.moon_leaves_scorpio,
+                            moonInScorpioState.clock.toFormattedString(),
+                        )
+                    }
 
-                else -> ""
-            }
+                    else -> {
+                        ""
+                    }
+                }
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .padding(horizontal = 24.dp)
-                    .fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .padding(horizontal = 24.dp)
+                        .fillMaxWidth(),
             ) {
                 SelectionContainer {
                     Text(
-                        text = buildAnnotatedString {
-                            append("$text ")
-                            withStyle(
-                                MaterialTheme.typography.bodyMedium.toSpanStyle().copy(
-                                    fontFamily = FontFamily(
-                                        Font(R.font.notosanssymbolsregularzodiacsubset),
+                        text =
+                            buildAnnotatedString {
+                                append("$text ")
+                                withStyle(
+                                    MaterialTheme.typography.bodyMedium.toSpanStyle().copy(
+                                        fontFamily =
+                                            FontFamily(
+                                                Font(R.font.notosanssymbolsregularzodiacsubset),
+                                            ),
                                     ),
-                                ),
-                            ) { append(Zodiac.SCORPIO.symbol) }
-                        },
+                                ) { append(Zodiac.SCORPIO.symbol) }
+                            },
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier
-                            .animateContentSize(appContentSizeAnimationSpec)
-                            .semantics { this.contentDescription = text },
+                        modifier =
+                            Modifier
+                                .animateContentSize(appContentSizeAnimationSpec)
+                                .semantics { this.contentDescription = text },
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -233,11 +255,12 @@ fun SharedTransitionScope.CalendarsOverview(
         val isAstronomicalExtraFeaturesEnabled = isAstronomicalExtraFeaturesEnabled
         val persianDate = jdn.toPersianDate()
         AnimatedVisibility(isExpanded && isAstronomicalExtraFeaturesEnabled) {
-            val yearName = generateYearName(
-                jdn,
-                withOldEraName = persianDate.isOldEra && language.isUserAbleToReadPersian,
-                withEmoji = true,
-            )
+            val yearName =
+                generateYearName(
+                    jdn,
+                    withOldEraName = persianDate.isOldEra && language.isUserAbleToReadPersian,
+                    withEmoji = true,
+                )
             AutoSizedBodyText(yearName)
         }
 
@@ -247,10 +270,11 @@ fun SharedTransitionScope.CalendarsOverview(
             val zodiacString = stringResource(Res.string.solar_zodiac)
             val borji = PersianDate.borjiFromJdn(jdn.value)
             val zodiac = Zodiac.entries.getOrNull(borji.month - 1) ?: Zodiac.ARIES
-            val zodiacTitle = language.dm.format(
-                numeral.format(borji.dayOfMonth),
-                stringResource(zodiac.titleRes),
-            )
+            val zodiacTitle =
+                language.dm.format(
+                    numeral.format(borji.dayOfMonth),
+                    stringResource(zodiac.titleRes),
+                )
             AutoSizedBodyText(
                 text = zodiacString + spacedColon + zodiac.symbol + " " + zodiacTitle,
                 contentDescriptionOverride = zodiacString + spacedColon + zodiacTitle,

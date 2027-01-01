@@ -59,17 +59,24 @@ sealed class CalendarEvent<T : AbstractDate>(
     }
 
     val oneLinerTitleWithTime
-        get() = when (this) {
-            is DeviceCalendarEvent -> if (time == null) title else {
-                language.inParentheses.format(title, time)
-            }
+        get() =
+            when (this) {
+                is DeviceCalendarEvent -> {
+                    if (time == null) {
+                        title
+                    } else {
+                        language.inParentheses.format(title, time)
+                    }
+                }
 
-            else -> title
-        }
+                else -> {
+                    title
+                }
+            }
 
     override fun equals(other: Any?): Boolean {
         return other is CalendarEvent<*> &&
-                other.title == title && other.isHoliday == isHoliday && other.date == date && (!(this is EquinoxCalendarEvent && other is EquinoxCalendarEvent) || remainingMillis == other.remainingMillis)
+            other.title == title && other.isHoliday == isHoliday && other.date == date && (!(this is EquinoxCalendarEvent && other is EquinoxCalendarEvent) || remainingMillis == other.remainingMillis)
         // Let's not get into details of device calendar
     }
 

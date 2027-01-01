@@ -155,7 +155,8 @@ fun SharedTransitionScope.SettingsScreen(
                             ThreeDotsDropdownMenu { closeMenu ->
                                 MenuItems(
                                     openAddWidgetDialog = {
-                                        closeMenu(); showAddWidgetDialog = true
+                                        closeMenu()
+                                        showAddWidgetDialog = true
                                     },
                                     closeMenu = closeMenu,
                                     cutoutPath = cutoutPath,
@@ -169,10 +170,11 @@ fun SharedTransitionScope.SettingsScreen(
         },
     ) { paddingValues ->
         Column(Modifier.padding(top = paddingValues.calculateTopPadding())) {
-            val pagerState = rememberPagerState(
-                initialPage = initialTab.ordinal,
-                pageCount = SettingsTab.entries::size,
-            )
+            val pagerState =
+                rememberPagerState(
+                    initialPage = initialTab.ordinal,
+                    pageCount = SettingsTab.entries::size,
+                )
             val fold = rememberSeparatingFold()
             val disableStickyHeader = isTalkBackEnabled || customImageName != null
             SettingsPage(
@@ -210,27 +212,33 @@ private fun MenuItems(
         text = { Text(stringResource(Res.string.live_wallpaper_settings)) },
         trailingIcon = {
             val componentName = ComponentName(context, PersianCalendarWallpaperService::class.java)
-            val isCurrent = runCatching {
-                WallpaperManager.getInstance(context)?.wallpaperInfo?.component == componentName
-            }.getOrNull() ?: false
-            if (BuildConfig.DEVELOPMENT || isCurrent) Box(
-                Modifier.clickable {
-                    closeMenu()
-                    runCatching {
-                        val intent = if (isCurrent) Intent(
-                            context,
-                            WallpaperConfigurationActivity::class.java,
-                        ) else Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
-                            WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
-                            componentName,
-                        )
-                        context.startActivity(intent)
-                    }.onFailure(logException).onFailure { showUnsupportedActionToast(context) }
-                },
-            ) {
-                val icon = if (isCurrent) settingsIcon else checkIcon
-                Icon(imageVector = icon, contentDescription = stringResource(Res.string.accept))
-            }
+            val isCurrent =
+                runCatching {
+                    WallpaperManager.getInstance(context)?.wallpaperInfo?.component == componentName
+                }.getOrNull() ?: false
+            if (BuildConfig.DEVELOPMENT || isCurrent)
+                Box(
+                    Modifier.clickable {
+                        closeMenu()
+                        runCatching {
+                            val intent =
+                                if (isCurrent)
+                                    Intent(
+                                        context,
+                                        WallpaperConfigurationActivity::class.java,
+                                    )
+                                else
+                                    Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
+                                        WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                                        componentName,
+                                    )
+                            context.startActivity(intent)
+                        }.onFailure(logException).onFailure { showUnsupportedActionToast(context) }
+                    },
+                ) {
+                    val icon = if (isCurrent) settingsIcon else checkIcon
+                    Icon(imageVector = icon, contentDescription = stringResource(Res.string.accept))
+                }
         },
     ) {
         closeMenu()
@@ -259,22 +267,24 @@ private fun MenuItems(
         }
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && runCatching {
-            AppWidgetManager.getInstance(
-                context,
-            )?.isRequestPinAppWidgetSupported
+            AppWidgetManager
+                .getInstance(
+                    context,
+                )?.isRequestPinAppWidgetSupported
         }.getOrNull() == true) {
         AppDropdownMenuItem(
             text = { Text(stringResource(Res.string.add_widget)) },
             onClick = openAddWidgetDialog,
         )
     }
-    if (supportsDynamicIcon(mainCalendar, language)) AppDropdownMenuCheckableItem(
-        text = { Text(stringResource(Res.string.dynamic_icon)) },
-        isChecked = isDynamicIconEnabled,
-    ) {
-        context.preferences.edit { putBoolean(PREF_DYNAMIC_ICON_ENABLED, it) }
-        closeMenu()
-    }
+    if (supportsDynamicIcon(mainCalendar, language))
+        AppDropdownMenuCheckableItem(
+            text = { Text(stringResource(Res.string.dynamic_icon)) },
+            isChecked = isDynamicIconEnabled,
+        ) {
+            context.preferences.edit { putBoolean(PREF_DYNAMIC_ICON_ENABLED, it) }
+            closeMenu()
+        }
 
     if (!BuildConfig.DEVELOPMENT) return // Rest are development only functionalities
     run {
@@ -339,20 +349,28 @@ private fun MenuItems(
     HorizontalDivider()
 
     var command by remember { mutableStateOf("") }
-    if (command.isNotBlank()) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        val result = remember(command) {
-            Runtime.getRuntime()?.exec(command)?.inputStream?.bufferedReader()?.readText().orEmpty()
+    if (command.isNotBlank())
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            val result =
+                remember(command) {
+                    Runtime
+                        .getRuntime()
+                        ?.exec(command)
+                        ?.inputStream
+                        ?.bufferedReader()
+                        ?.readText()
+                        .orEmpty()
+                }
+            val shareFacilitator = ShareFacilitator.create(stringResource(Res.string.settings))
+            AppDialog(
+                onDismissRequest = { command = "" },
+                neutralButton = {
+                    TextButton(
+                        onClick = { shareFacilitator.shareTextFile(result, "log.txt", "text/plain") },
+                    ) { Text("Share") }
+                },
+            ) { Text(result) }
         }
-        val shareFacilitator = ShareFacilitator.create(stringResource(Res.string.settings))
-        AppDialog(
-            onDismissRequest = { command = "" },
-            neutralButton = {
-                TextButton(
-                    onClick = { shareFacilitator.shareTextFile(result, "log.txt", "text/plain") },
-                ) { Text("Share") }
-            },
-        ) { Text(result) }
-    }
     listOf(
         "Filtered Log Viewer" to "logcat -v raw -t 500 *:S $LOG_TAG:V AndroidRuntime:E",
         "Unfiltered Log Viewer" to "logcat -v raw -t 500",
@@ -407,8 +425,7 @@ private fun CutoutDialog(
                         disableHorizontalLimit = true,
                         disableVerticalLimit = true,
                         scaleRange = .75f..2f,
-                    )
-                    .graphicsLayer {
+                    ).graphicsLayer {
                         this.scaleX = scale.floatValue
                         this.scaleY = scale.floatValue
                         this.translationX = offsetX.floatValue

@@ -52,11 +52,11 @@ import com.byagowi.persiancalendar.utils.monthName
 import com.byagowi.persiancalendar.utils.queryCalendarProvider
 import com.byagowi.persiancalendar.utils.readDeviceEvents
 import com.byagowi.persiancalendar.utils.viewEvent
-import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.days
 
 @Composable
 fun SharedTransitionScope.ScheduleScreen(
@@ -72,9 +72,10 @@ fun SharedTransitionScope.ScheduleScreen(
     var printJob by remember { mutableStateOf<Job?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) printJob?.cancel()
-        }
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_STOP) printJob?.cancel()
+            }
         lifecycle.addObserver(observer)
         onDispose {
             lifecycle.removeObserver(observer)
@@ -84,14 +85,18 @@ fun SharedTransitionScope.ScheduleScreen(
     val language = language
     val preferredSwipeUpAction = preferredSwipeUpAction
     val isLandscape = isLandscape()
-    val swipeDownModifier = Modifier.detectSwipe {
-        { isUp ->
-            if (!isLandscape && !isUp) when (preferredSwipeUpAction) {
-                SwipeUpAction.Schedule -> navigateUp()
-                else -> {}
+    val swipeDownModifier =
+        Modifier.detectSwipe {
+            { isUp ->
+                if (!isLandscape && !isUp)
+                    when (preferredSwipeUpAction) {
+                        SwipeUpAction.Schedule -> {
+                            navigateUp()
+                        }
+                        else -> {}
+                    }
             }
         }
-    }
 
     val viewEvent = viewEvent(deviceCalendarEventsCache::refresh)
     ScheduleScreenContent(
@@ -102,7 +107,10 @@ fun SharedTransitionScope.ScheduleScreen(
         monthName = { it.monthName },
         newYearTitle = { language.my.format(it.monthName, numeral.format(it.year)) },
         dayDescription = { if (isTalkBackEnabled) formatDate(it on mainCalendar, forceNonNumerical = true) else null },
-        select = { commandBringDay(it); navigateUp() },
+        select = {
+            commandBringDay(it)
+            navigateUp()
+        },
         eventsFor = { day ->
             val deviceEvents = deviceCalendarEventsCache.getDeviceEventsOfDay(day)
             val events = eventsRepository.getEvents(day, deviceEvents.data)
@@ -117,15 +125,19 @@ fun SharedTransitionScope.ScheduleScreen(
         surface = { padding, content -> ScreenSurface(padding, content = content) },
         modifier = modifier,
         topBarModifier = swipeDownModifier,
-        circleTextStyle = if (!mainCalendarNumeral.isArabicIndicVariants || customFontName != null) {
-            MaterialTheme.typography.titleMedium
-        } else MaterialTheme.typography.titleLarge,
+        circleTextStyle =
+            if (!mainCalendarNumeral.isArabicIndicVariants || customFontName != null) {
+                MaterialTheme.typography.titleMedium
+            } else {
+                MaterialTheme.typography.titleLarge
+            },
         preload = { start, count -> deviceCalendarEventsCache.preloadDeviceEvents(start, count) },
         printItem = { firstVisibleItemJdn, closeMenu ->
             val context = LocalContext.current
-            val shareFacilitator = ShareFacilitator.create(
-                stringResource(Res.string.schedule),
-            )
+            val shareFacilitator =
+                ShareFacilitator.create(
+                    stringResource(Res.string.schedule),
+                )
 
             fun showPrintReport(isWholeYear: Boolean = false) {
                 closeMenu()
@@ -134,41 +146,47 @@ fun SharedTransitionScope.ScheduleScreen(
                     mainCalendar.createDate(visibleDate.year, visibleDate.month, 1)
                 val settings = deviceCalendarQuerySettings()
                 val dates =
-                    if (isWholeYear) (1..date.calendar.getYearMonths(date.year)).map {
-                        date.calendar.createDate(date.year, it, 1)
-                    } else listOf(date)
+                    if (isWholeYear)
+                        (1..date.calendar.getYearMonths(date.year)).map {
+                            date.calendar.createDate(date.year, it, 1)
+                        }
+                    else
+                        listOf(date)
                 printJob?.cancel()
-                printJob = coroutineScope.launch {
-                    runCatching {
-                        val deviceEvents = queryCalendarProvider { signal ->
-                            dates.associate { month ->
-                                val jdn = Jdn(month)
-                                jdn to DeviceCalendarEventsStore(
-                                    readDeviceEvents(
-                                        context.applicationContext,
-                                        DeviceEventInterval.startOfDay(
-                                            jdn.toCivilDate(),
-                                            settings.timeZone,
-                                        ),
-                                        32.days,
-                                        750,
-                                        settings = settings,
-                                        cancellationSignal = signal,
-                                    ),
-                                )
+                printJob =
+                    coroutineScope.launch {
+                        runCatching {
+                            val deviceEvents =
+                                queryCalendarProvider { signal ->
+                                    dates.associate { month ->
+                                        val jdn = Jdn(month)
+                                        jdn to
+                                            DeviceCalendarEventsStore(
+                                                readDeviceEvents(
+                                                    context.applicationContext,
+                                                    DeviceEventInterval.startOfDay(
+                                                        jdn.toCivilDate(),
+                                                        settings.timeZone,
+                                                    ),
+                                                    32.days,
+                                                    750,
+                                                    settings = settings,
+                                                    cancellationSignal = signal,
+                                                ),
+                                            )
+                                    }
+                                }
+                            if (settings != deviceCalendarQuerySettings() || date.calendar != mainCalendar) {
+                                return@launch
                             }
+                            // HTML formatting, preference reads, and launching stay on Main.
+                            shareFacilitator.openHtmlInBrowser(
+                                monthHtmlReport(context, date, isWholeYear, deviceEvents),
+                            )
+                        }.onFailure { error ->
+                            if (error !is CancellationException) logException(error)
                         }
-                        if (settings != deviceCalendarQuerySettings() || date.calendar != mainCalendar) {
-                            return@launch
-                        }
-                        // HTML formatting, preference reads, and launching stay on Main.
-                        shareFacilitator.openHtmlInBrowser(
-                            monthHtmlReport(context, date, isWholeYear, deviceEvents),
-                        )
-                    }.onFailure { error ->
-                        if (error !is CancellationException) logException(error)
                     }
-                }
             }
             AppDropdownMenuItem(
                 text = { Text(stringResource(Res.string.print)) },
@@ -183,10 +201,11 @@ fun SharedTransitionScope.ScheduleScreen(
                                 onClick = { showPrintReport() },
                                 onClickLabel = stringResource(Res.string.print),
                                 onLongClick = { showPrintReport(true) },
-                                onLongClickLabel = language.inParentheses.format(
-                                    stringResource(Res.string.print),
-                                    stringResource(Res.string.year),
-                                ),
+                                onLongClickLabel =
+                                    language.inParentheses.format(
+                                        stringResource(Res.string.print),
+                                        stringResource(Res.string.year),
+                                    ),
                             ),
                     ) { /*Icon(Icons.Default.Print, contentDescription = "Print")*/ }
                 },

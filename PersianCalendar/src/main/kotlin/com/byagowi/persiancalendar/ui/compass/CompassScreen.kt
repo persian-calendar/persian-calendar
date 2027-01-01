@@ -60,11 +60,11 @@ import com.byagowi.persiancalendar.shared.generated.resources.qibla
 import com.byagowi.persiancalendar.shared.generated.resources.south
 import com.byagowi.persiancalendar.shared.generated.resources.west
 import com.byagowi.persiancalendar.ui.common.AngleDisplay
-import com.byagowi.persiancalendar.ui.common.angleFont
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.NavigationOpenNavigationRailIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
+import com.byagowi.persiancalendar.ui.common.angleFont
 import com.byagowi.persiancalendar.ui.theme.appSliderColor
 import com.byagowi.persiancalendar.ui.utils.ChangesHapticFeedback
 import com.byagowi.persiancalendar.ui.utils.SensorEventAnnouncer
@@ -74,11 +74,11 @@ import com.byagowi.persiancalendar.utils.handleAngleWrappingDegrees
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.toEarthPosition
 import com.byagowi.persiancalendar.utils.toObserver
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedTransitionScope.CompassScreen(
@@ -91,27 +91,30 @@ fun SharedTransitionScope.CompassScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val orientation = remember(LocalConfiguration.current) {
-        when (ActivityCompat.getDisplayOrDefault(context).rotation) {
-            android.view.Surface.ROTATION_0 -> 0f
-            android.view.Surface.ROTATION_90 -> 90f
-            android.view.Surface.ROTATION_180 -> 180f
-            android.view.Surface.ROTATION_270 -> 270f
-            else -> 0f
+    val orientation =
+        remember(LocalConfiguration.current) {
+            when (ActivityCompat.getDisplayOrDefault(context).rotation) {
+                android.view.Surface.ROTATION_0 -> 0f
+                android.view.Surface.ROTATION_90 -> 90f
+                android.view.Surface.ROTATION_180 -> 180f
+                android.view.Surface.ROTATION_270 -> 270f
+                else -> 0f
+            }
         }
-    }
     var sensorNotFound by remember { mutableStateOf(false) }
     val coordinates = coordinates
     val path = remember { CompassPath() }
     val isSliderShown = path.slider.value != 0f
-    val time = GregorianCalendar().also {
-        it.timeInMillis = now
-        it.add(GregorianCalendar.MINUTE, (path.slider.value * 60f).roundToInt())
-    }
+    val time =
+        GregorianCalendar().also {
+            it.timeInMillis = now
+            it.add(GregorianCalendar.MINUTE, (path.slider.value * 60f).roundToInt())
+        }
     var isStopped by rememberSaveable { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+
     fun showSnackbarMessage(message: String, duration: SnackbarDuration) {
         coroutineScope.launch { snackbarHostState.showSnackbar(message, duration = duration) }
     }
@@ -119,18 +122,19 @@ fun SharedTransitionScope.CompassScreen(
     val angle = rememberSaveable { mutableFloatStateOf(0f) }
     val qiblaHeading = coordinates?.toEarthPosition()?.toEarthHeading(kaabaLocation)
 
-    val declination = remember(coordinates, now) {
-        derivedStateOf {
-            coordinates?.let {
-                GeomagneticField(
-                    it.latitude.toFloat(),
-                    it.longitude.toFloat(),
-                    it.elevation.toFloat(),
-                    now,
-                ).declination.takeIf { it.isFinite() }
-            } ?: 0f
+    val declination =
+        remember(coordinates, now) {
+            derivedStateOf {
+                coordinates?.let {
+                    GeomagneticField(
+                        it.latitude.toFloat(),
+                        it.longitude.toFloat(),
+                        it.elevation.toFloat(),
+                        now,
+                    ).declination.takeIf { it.isFinite() }
+                } ?: 0f
+            }
         }
-    }
 
     val compassNotFoundString by rememberUpdatedState(
         stringResource(Res.string.compass_not_found),
@@ -142,16 +146,20 @@ fun SharedTransitionScope.CompassScreen(
     CompassPage(
         path = path,
         title = if (isSliderShown) Clock(time).toBasicFormatString() else stringResource(Res.string.compass),
-        subtitle = cityName ?: coordinates?.run {
-            formatCoordinateISO6709(latitude, longitude, elevation.takeIf { it != 0.0 })
-        },
+        subtitle =
+            cityName ?: coordinates?.run {
+                formatCoordinateISO6709(latitude, longitude, elevation.takeIf { it != 0.0 })
+            },
         trueNorth = showTrueNorth,
         qibla = showQibla,
         onTrueNorthChange = { context.preferences.edit { putBoolean(PREF_TRUE_NORTH_IN_COMPASS, it) } },
         onQiblaChange = { context.preferences.edit { putBoolean(PREF_SHOW_QIBLA_IN_COMPASS, it) } },
-        traditionalDay = if (isAstronomicalExtraFeaturesEnabled && language.isPersianOrDari) {
-            today.toIslamicDate().dayOfMonth
-        } else null,
+        traditionalDay =
+            if (isAstronomicalExtraFeaturesEnabled && language.isPersianOrDari) {
+                today.toIslamicDate().dayOfMonth
+            } else {
+                null
+            },
         stopped = isStopped,
         onStoppedChange = { isStopped = it },
         snackbar = snackbarHostState,
@@ -164,8 +172,10 @@ fun SharedTransitionScope.CompassScreen(
             )
         },
         navigationIcon = {
-            if (noBackStackAction != null) NavigationNavigateUpIcon(noBackStackAction)
-            else NavigationOpenNavigationRailIcon(openNavigationRail)
+            if (noBackStackAction != null)
+                NavigationNavigateUpIcon(noBackStackAction)
+            else
+                NavigationOpenNavigationRailIcon(openNavigationRail)
         },
         surface = { surfaceModifier, content -> ScreenSurface(surfaceModifier) { content() } },
         angleDisplay = { Angle(angle, declination.value) },
@@ -181,17 +191,18 @@ fun SharedTransitionScope.CompassScreen(
         isGradient = isGradient,
         sliderColors = appSliderColor(),
         extraOptions = { closeMenu ->
-            if (BuildConfig.DEVELOPMENT) AppDropdownMenuItem({ Text("Do a rotation") }) {
-                closeMenu()
-                coroutineScope.launch {
-                    val [from, to] = listOf(0f to 360f, 360f to 0f).random()
-                    animate(
-                        initialValue = from,
-                        targetValue = to,
-                        animationSpec = tween(10_000),
-                    ) { value, _ -> angle.floatValue = value }
+            if (BuildConfig.DEVELOPMENT)
+                AppDropdownMenuItem({ Text("Do a rotation") }) {
+                    closeMenu()
+                    coroutineScope.launch {
+                        val [from, to] = listOf(0f to 360f, 360f to 0f).random()
+                        animate(
+                            initialValue = from,
+                            targetValue = to,
+                            animationSpec = tween(10_000),
+                        ) { value, _ -> angle.floatValue = value }
+                    }
                 }
-            }
         },
     )
 
@@ -211,57 +222,69 @@ fun SharedTransitionScope.CompassScreen(
             sensorManager.getDefaultSensor(Sensor.TYPE_ORIENTATION)
 
         // Accessibility announcing helpers on when the phone is headed on a specific direction
-        val checkIfA11yAnnounceIsNeeded = run {
-            val northAnnouncer = object : SensorEventAnnouncer() {
-                override val text: String get() = northString
-            }
-            val eastAnnouncer = object : SensorEventAnnouncer(false) {
-                override val text: String get() = eastString
-            }
-            val westAnnouncer = object : SensorEventAnnouncer(false) {
-                override val text: String get() = westString
-            }
-            val southAnnouncer = object : SensorEventAnnouncer(false) {
-                override val text: String get() = southString
-            }
-            val qiblaAnnouncer = object : SensorEventAnnouncer(false) {
-                override val text: String get() = qiblaString
-            };
-            { angle: Float ->
-                northAnnouncer.check(context, isNearToDegree(0f, angle))
-                eastAnnouncer.check(context, isNearToDegree(90f, angle))
-                southAnnouncer.check(context, isNearToDegree(180f, angle))
-                westAnnouncer.check(context, isNearToDegree(270f, angle))
-                qiblaHeading?.also {
-                    qiblaAnnouncer.check(context, isNearToDegree(it.heading, angle))
+        val checkIfA11yAnnounceIsNeeded =
+            run {
+                val northAnnouncer =
+                    object : SensorEventAnnouncer() {
+                        override val text: String get() = northString
+                    }
+                val eastAnnouncer =
+                    object : SensorEventAnnouncer(false) {
+                        override val text: String get() = eastString
+                    }
+                val westAnnouncer =
+                    object : SensorEventAnnouncer(false) {
+                        override val text: String get() = westString
+                    }
+                val southAnnouncer =
+                    object : SensorEventAnnouncer(false) {
+                        override val text: String get() = southString
+                    }
+                val qiblaAnnouncer =
+                    object : SensorEventAnnouncer(false) {
+                        override val text: String get() = qiblaString
+                    }
+                ;
+                { angle: Float ->
+                    northAnnouncer.check(context, isNearToDegree(0f, angle))
+                    eastAnnouncer.check(context, isNearToDegree(90f, angle))
+                    southAnnouncer.check(context, isNearToDegree(180f, angle))
+                    westAnnouncer.check(context, isNearToDegree(270f, angle))
+                    qiblaHeading?.also {
+                        qiblaAnnouncer.check(context, isNearToDegree(it.heading, angle))
+                    }
+                    Unit
                 }
-                Unit
             }
-        }
-        val orientationSensorListener = object : OrientationSensorListener() {
-            override fun setAngle(value: Float) {
-                angle.floatValue = value
-            }
+        val orientationSensorListener =
+            object : OrientationSensorListener() {
+                override fun setAngle(value: Float) {
+                    angle.floatValue = value
+                }
 
-            override val getDeclination: Float get() = declination.value
-            override val isStopped: Boolean get() = isStopped
-            override val orientation: Float get() = orientation
-            override fun checkIfA11yAnnounceIsNeeded(angle: Float) =
-                checkIfA11yAnnounceIsNeeded(angle)
-        }
-        val accelerometerMagneticSensorListener = object : AccelerometerMagneticSensorListener() {
-            override fun setAngle(value: Float) {
-                angle.floatValue = value
-            }
+                override val getDeclination: Float get() = declination.value
+                override val isStopped: Boolean get() = isStopped
+                override val orientation: Float get() = orientation
 
-            override val getDeclination: Float get() = declination.value
-            override val isStopped: Boolean get() = isStopped
-            override val orientation: Float get() = orientation
-            override fun checkIfA11yAnnounceIsNeeded(angle: Float) =
-                checkIfA11yAnnounceIsNeeded(angle)
-        }
+                override fun checkIfA11yAnnounceIsNeeded(angle: Float) =
+                    checkIfA11yAnnounceIsNeeded(angle)
+            }
+        val accelerometerMagneticSensorListener =
+            object : AccelerometerMagneticSensorListener() {
+                override fun setAngle(value: Float) {
+                    angle.floatValue = value
+                }
+
+                override val getDeclination: Float get() = declination.value
+                override val isStopped: Boolean get() = isStopped
+                override val orientation: Float get() = orientation
+
+                override fun checkIfA11yAnnounceIsNeeded(angle: Float) =
+                    checkIfA11yAnnounceIsNeeded(angle)
+            }
 
         var isListening = true
+
         fun unregisterListeners() {
             if (isListening) {
                 if (orientationSensor != null) {
@@ -273,40 +296,46 @@ fun SharedTransitionScope.CompassScreen(
             }
         }
 
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                debugLog("compass: ON_RESUME")
-                if (orientationSensor != null) {
-                    sensorManager.registerListener(
-                        orientationSensorListener,
-                        orientationSensor,
-                        SensorManager.SENSOR_DELAY_FASTEST,
-                    )
-                    if (BuildConfig.DEVELOPMENT) Toast.makeText(
-                        context, "dev: orientation", Toast.LENGTH_SHORT,
-                    )?.show()
-                    isListening = true
-                } else if (accelerometerSensor != null && magnetometerSensor != null) {
-                    sensorManager.registerListener(
-                        accelerometerMagneticSensorListener,
-                        accelerometerSensor,
-                        SensorManager.SENSOR_DELAY_GAME,
-                    )
-                    sensorManager.registerListener(
-                        accelerometerMagneticSensorListener,
-                        magnetometerSensor,
-                        SensorManager.SENSOR_DELAY_GAME,
-                    )
-                    if (BuildConfig.DEVELOPMENT) Toast.makeText(
-                        context, "dev: acc+magnet", Toast.LENGTH_SHORT,
-                    )?.show()
-                    isListening = true
-                } else if (coordinates != null) {
-                    showSnackbarMessage(compassNotFoundString, duration = SnackbarDuration.Short)
-                    sensorNotFound = true
-                }
-            } else if (event == Lifecycle.Event.ON_PAUSE) unregisterListeners()
-        }
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    debugLog("compass: ON_RESUME")
+                    if (orientationSensor != null) {
+                        sensorManager.registerListener(
+                            orientationSensorListener,
+                            orientationSensor,
+                            SensorManager.SENSOR_DELAY_FASTEST,
+                        )
+                        if (BuildConfig.DEVELOPMENT)
+                            Toast
+                                .makeText(
+                                    context, "dev: orientation", Toast.LENGTH_SHORT,
+                                )?.show()
+                        isListening = true
+                    } else if (accelerometerSensor != null && magnetometerSensor != null) {
+                        sensorManager.registerListener(
+                            accelerometerMagneticSensorListener,
+                            accelerometerSensor,
+                            SensorManager.SENSOR_DELAY_GAME,
+                        )
+                        sensorManager.registerListener(
+                            accelerometerMagneticSensorListener,
+                            magnetometerSensor,
+                            SensorManager.SENSOR_DELAY_GAME,
+                        )
+                        if (BuildConfig.DEVELOPMENT)
+                            Toast
+                                .makeText(
+                                    context, "dev: acc+magnet", Toast.LENGTH_SHORT,
+                                )?.show()
+                        isListening = true
+                    } else if (coordinates != null) {
+                        showSnackbarMessage(compassNotFoundString, duration = SnackbarDuration.Short)
+                        sensorNotFound = true
+                    }
+                } else if (event == Lifecycle.Event.ON_PAUSE)
+                    unregisterListeners()
+            }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             unregisterListeners()
@@ -343,9 +372,11 @@ private abstract class BaseSensorListener : SensorEventListener {
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
     abstract fun setAngle(value: Float)
+
     abstract val isStopped: Boolean
     abstract val getDeclination: Float
     abstract val orientation: Float
+
     abstract fun checkIfA11yAnnounceIsNeeded(angle: Float)
 
     protected fun update(value: Float) {
@@ -389,7 +420,8 @@ private abstract class AccelerometerMagneticSensorListener : BaseSensorListener(
             isMagneticFieldAvailable = true
         }
 
-        if (isAccelerationsAvailable && isMagneticFieldAvailable && SensorManager.getRotationMatrix(
+        if (isAccelerationsAvailable && isMagneticFieldAvailable &&
+            SensorManager.getRotationMatrix(
                 rotationMatrix, null, acceleration, magneticField,
             )
         ) {

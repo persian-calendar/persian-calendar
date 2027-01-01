@@ -76,14 +76,14 @@ import com.byagowi.persiancalendar.utils.importFileAtomically
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.showUnsupportedActionToast
-import java.io.File
-import java.io.IOException
-import java.util.UUID
-import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
+import java.io.File
+import java.io.IOException
+import java.util.UUID
+import kotlin.random.Random
 
 @Composable
 fun ThemeDialog(
@@ -91,23 +91,31 @@ fun ThemeDialog(
     onDismissRequest: () -> Unit,
 ) {
     val context = LocalContext.current
-    val themesToCheck = run {
-        if (userSetTheme == Theme.SYSTEM_DEFAULT) listOf(systemLightTheme, systemDarkTheme)
-        else listOf(userSetTheme)
-    }
+    val themesToCheck =
+        run {
+            if (userSetTheme == Theme.SYSTEM_DEFAULT)
+                listOf(systemLightTheme, systemDarkTheme)
+            else
+                listOf(userSetTheme)
+        }
     val anyThemeHasGradient = themesToCheck.any { it.hasGradient }
     val anyThemeIsDynamicColors = themesToCheck.any { it.isDynamicColors }
-    val invisible = Modifier
-        .alpha(0f)
-        .height(8.dp)
-        .semantics { this.hideFromAccessibility() }
-    val systemThemeOptions = listOf(
-        Triple(Res.string.theme_light, PREF_SYSTEM_LIGHT_THEME, systemLightTheme),
-        Triple(Res.string.theme_dark, PREF_SYSTEM_DARK_THEME, systemDarkTheme),
-    )
-    val systemSummary = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        stringResource(Res.string.system_theme_summary)
-    } else null
+    val invisible =
+        Modifier
+            .alpha(0f)
+            .height(8.dp)
+            .semantics { this.hideFromAccessibility() }
+    val systemThemeOptions =
+        listOf(
+            Triple(Res.string.theme_light, PREF_SYSTEM_LIGHT_THEME, systemLightTheme),
+            Triple(Res.string.theme_dark, PREF_SYSTEM_DARK_THEME, systemDarkTheme),
+        )
+    val systemSummary =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            stringResource(Res.string.system_theme_summary)
+        } else {
+            null
+        }
     ThemePicker(
         options = Theme.entries.associateWith { stringResource(it.title) },
         selected = userSetTheme,
@@ -131,12 +139,13 @@ fun ThemeDialog(
                                     putString(preferenceKey, entry.key)
                                 }
                             },
-                            modifier = when {
-                                disabledRadio -> invisible
-                                entry == Theme.SYSTEM_DEFAULT -> invisible
-                                entry.isDark == userSetTheme.isDark -> invisible
-                                else -> Modifier
-                            },
+                            modifier =
+                                when {
+                                    disabledRadio -> invisible
+                                    entry == Theme.SYSTEM_DEFAULT -> invisible
+                                    entry.isDark == userSetTheme.isDark -> invisible
+                                    else -> Modifier
+                                },
                         )
                         Text(
                             stringResource(label),
@@ -204,34 +213,41 @@ private fun ColumnScope.FontPicker(
     val customFontToken = customFontName
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val fontPicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val name = getFileName(context, uri)
-                    val input = context.contentResolver.openInputStream(uri)
-                        ?: return@runCatching Result.failure<String>(IOException("Could not open selected font"))
-                    input.use {
-                        importFileAtomically(
-                            it,
-                            File(context.filesDir, STORED_FONT_NAME),
-                            16L * 1024 * 1024,
-                            replace = { source, target -> Os.rename(source.path, target.path) },
-                        ) { file -> Typeface.createFromFile(file) != null }
-                    }.map { name }
-                }.getOrElse { Result.failure(it) }
-            }
-            result.onSuccess { fileName ->
-                // Close before changing the font to avoid out-of-order rendering buffers.
-                onDismissRequest()
-                context.preferences.edit {
-                    putString(PREF_CUSTOM_FONT_NAME, "${Random.nextDouble()}/$fileName")
+    val fontPicker =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocument(),
+        ) { uri ->
+            if (uri != null)
+                scope.launch {
+                    val result =
+                        withContext(Dispatchers.IO) {
+                            runCatching {
+                                val name = getFileName(context, uri)
+                                val input =
+                                    context.contentResolver.openInputStream(uri)
+                                        ?: return@runCatching Result.failure<String>(IOException("Could not open selected font"))
+                                input
+                                    .use {
+                                        importFileAtomically(
+                                            it,
+                                            File(context.filesDir, STORED_FONT_NAME),
+                                            16L * 1024 * 1024,
+                                            replace = { source, target -> Os.rename(source.path, target.path) },
+                                        ) { file -> Typeface.createFromFile(file) != null }
+                                    }.map { name }
+                            }.getOrElse { Result.failure(it) }
+                        }
+                    result
+                        .onSuccess { fileName ->
+                            // Close before changing the font to avoid out-of-order rendering buffers.
+                            onDismissRequest()
+                            context.preferences.edit {
+                                putString(PREF_CUSTOM_FONT_NAME, "${Random.nextDouble()}/$fileName")
+                            }
+                        }.onFailure(logException)
+                        .onFailure { showUnsupportedActionToast(context) }
                 }
-            }.onFailure(logException).onFailure { showUnsupportedActionToast(context) }
         }
-    }
     AnimatedVisibility(visible = showMore || customFontToken != null) {
         Column(Modifier.padding(start = 24.dp)) {
             Row {
@@ -250,14 +266,18 @@ private fun ColumnScope.FontPicker(
                                     "application/x-font-ttf",
                                     "application/x-font-otf",
                                 ).let {
-                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) it + "application/octet-stream"
-                                    else it
+                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)
+                                        it + "application/octet-stream"
+                                    else
+                                        it
                                 }.toTypedArray(),
                             )
                             Toast.makeText(context, selectFontTitle, Toast.LENGTH_LONG)?.show()
-                        }.onFailure(logException).onFailure {
-                            showUnsupportedActionToast(context)
-                        }.getOrNull().debugAssertNotNull
+                        }.onFailure(logException)
+                            .onFailure {
+                                showUnsupportedActionToast(context)
+                            }.getOrNull()
+                            .debugAssertNotNull
                     },
                 ) { Text(stringResource(Res.string.select_font)) }
                 AnimatedVisibility(
@@ -273,7 +293,14 @@ private fun ColumnScope.FontPicker(
                 }
             }
             AnimatedVisibility(customFontToken != null) {
-                Text(customFontToken.orEmpty().split("/").last().split(".").first())
+                Text(
+                    customFontToken
+                        .orEmpty()
+                        .split("/")
+                        .last()
+                        .split(".")
+                        .first()
+                )
             }
         }
     }
@@ -287,16 +314,18 @@ private fun ColumnScope.ImagePicker(showMore: Boolean) {
     if (!BuildConfig.DEVELOPMENT) return
     val customImageName = customImageName
     val context = LocalContext.current
-    val imagePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia(),
-    ) { uri ->
-        if (uri != null) context.contentResolver.openInputStream(uri)?.use { inputStream ->
-            File(context.filesDir, STORED_IMAGE_NAME).outputStream().use(inputStream::copyTo)
-            context.preferences.edit {
-                putString(PREF_CUSTOM_IMAGE_NAME, imagePreferenceValue(getFileName(context, uri)))
-            }
+    val imagePicker =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.PickVisualMedia(),
+        ) { uri ->
+            if (uri != null)
+                context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                    File(context.filesDir, STORED_IMAGE_NAME).outputStream().use(inputStream::copyTo)
+                    context.preferences.edit {
+                        putString(PREF_CUSTOM_IMAGE_NAME, imagePreferenceValue(getFileName(context, uri)))
+                    }
+                }
         }
-    }
     AnimatedVisibility(visible = showMore || customImageName != null) {
         Column(Modifier.padding(start = 24.dp)) {
             Row {
@@ -305,9 +334,11 @@ private fun ColumnScope.ImagePicker(showMore: Boolean) {
                         val mediaType = ActivityResultContracts.PickVisualMedia.ImageOnly
                         runCatching {
                             imagePicker.launch(PickVisualMediaRequest(mediaType))
-                        }.onFailure(logException).onFailure {
-                            showUnsupportedActionToast(context)
-                        }.getOrNull().debugAssertNotNull
+                        }.onFailure(logException)
+                            .onFailure {
+                                showUnsupportedActionToast(context)
+                            }.getOrNull()
+                            .debugAssertNotNull
                     },
                 ) { Icon(imageIcon, null) }
                 AnimatedVisibility(

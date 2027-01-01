@@ -54,40 +54,48 @@ class MapDraw(
         resources.getDrawableOrFallback(R.drawable.kaaba)
     }
 
-    fun updateMap(timeInMillis: Long, mapType: MapType) = runBlocking {
-        updateMapAsync(timeInMillis, mapType)
-    }
+    fun updateMap(timeInMillis: Long, mapType: MapType) =
+        runBlocking {
+            updateMapAsync(timeInMillis, mapType)
+        }
 
     suspend fun updateMapAsync(timeInMillis: Long, mapType: MapType) {
         val calendar = GregorianCalendar().apply { this.timeInMillis = timeInMillis }
-        layer = when (mapType) {
-            MapType.DAY_NIGHT, MapType.MOON_VISIBILITY -> skyMap(timeInMillis, mapType, scaleDegree)
-            MapType.MAGNETIC_FIELD_STRENGTH, MapType.MAGNETIC_DECLINATION, MapType.MAGNETIC_INCLINATION -> {
-                magneticMap(mapType, timeInMillis) { (it / 68_000 * 255).toInt() }
+        layer =
+            when (mapType) {
+                MapType.DAY_NIGHT, MapType.MOON_VISIBILITY -> {
+                    skyMap(timeInMillis, mapType, scaleDegree)
+                }
+                MapType.MAGNETIC_FIELD_STRENGTH, MapType.MAGNETIC_DECLINATION, MapType.MAGNETIC_INCLINATION -> {
+                    magneticMap(mapType, timeInMillis) { (it / 68_000 * 255).toInt() }
+                }
+                MapType.TIME_ZONES, MapType.TECTONIC_PLATES, MapType.NONE -> {
+                    MapLayer(mapType)
+                }
+                else -> {
+                    val date = calendar.toCivilDate()
+                    val map = CrescentVisibilityMap()
+                    map.update(
+                        Time(date.year, date.month, date.dayOfMonth, 0, 0, .0), mapType,
+                        Runtime.getRuntime()?.availableProcessors()?.coerceAtLeast(1) ?: 1,
+                    )
+                    MapLayer(mapType, map.bitmap)
+                }
             }
-            MapType.TIME_ZONES, MapType.TECTONIC_PLATES, MapType.NONE -> MapLayer(mapType)
-            else -> {
-                val date = calendar.toCivilDate()
-                val map = CrescentVisibilityMap()
-                map.update(
-                    Time(date.year, date.month, date.dayOfMonth, 0, 0, .0), mapType,
-                    Runtime.getRuntime()?.availableProcessors()?.coerceAtLeast(1) ?: 1,
-                )
-                MapLayer(mapType, map.bitmap)
+        maskFormattedTime =
+            when {
+                layer.image == null -> ""
+                mapType.isCrescentVisibility -> formatDate(Jdn(calendar.toCivilDate()) on mainCalendar, forceNonNumerical = true)
+                else -> calendar.formatDateAndTime()
             }
-        }
-        maskFormattedTime = when {
-            layer.image == null -> ""
-            mapType.isCrescentVisibility -> formatDate(Jdn(calendar.toCivilDate()) on mainCalendar, forceNonNumerical = true)
-            else -> calendar.formatDateAndTime()
-        }
     }
 
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).also {
-        it.color = Color.BLACK
-        it.textSize = worldMapWidth * .01f
-        it.textAlign = Paint.Align.CENTER
-    }
+    private val textPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).also {
+            it.color = Color.BLACK
+            it.textSize = worldMapWidth * .01f
+            it.textAlign = Paint.Align.CENTER
+        }
 
     private val drawEasterEggs by lazy(LazyThreadSafetyMode.NONE) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -106,14 +114,15 @@ class MapDraw(
             }
         }
 
-        val list = listOf(
-            Entry("🗿", -109.366f, -27.116f, xOffset = 1f, textSize = 1.5f), // Moai
-            Entry("⛩", 129.3970f, 34.5897f, color = Color.RED, textSize = 1.5f), // Tsushima
-            Entry("🗻", 86.92527f, 27.98833f), // Everest
-            Entry("🐻‍❄️", -72.62f, 80.37f), // North geomagnetic pole
-            Entry("🐧", 108.22f, -79.74f), // South geomagnetic pole
-            Entry("🦘", 132.16666f, -23.03333f), // Australia pole of inaccessibility
-        )
+        val list =
+            listOf(
+                Entry("🗿", -109.366f, -27.116f, xOffset = 1f, textSize = 1.5f), // Moai
+                Entry("⛩", 129.3970f, 34.5897f, color = Color.RED, textSize = 1.5f), // Tsushima
+                Entry("🗻", 86.92527f, 27.98833f), // Everest
+                Entry("🐻‍❄️", -72.62f, 80.37f), // North geomagnetic pole
+                Entry("🐧", 108.22f, -79.74f), // South geomagnetic pole
+                Entry("🦘", 132.16666f, -23.03333f), // Australia pole of inaccessibility
+            )
         ({ canvas: Canvas -> list.forEach { it.draw(canvas) } })
     }
 
@@ -126,7 +135,9 @@ class MapDraw(
         displayGrid: Boolean,
     ) {
         CanvasDrawScope().draw(
-            mapDensity, LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(canvas),
+            mapDensity, LayoutDirection.Ltr,
+            androidx.compose.ui.graphics
+                .Canvas(canvas),
             Size(worldMapWidth.toFloat(), mapHeight.toFloat()),
         ) {
             drawMap(this, scale, displayLocation, coordinates, directPathDestination, displayGrid)
@@ -158,8 +169,10 @@ class MapDraw(
                 if (scale > 2) drawEasterEggs(canvas)
             },
             drawBody = { sun, point, radius ->
-                if (sun) solarDraw.sun(canvas, point.x, point.y, radius)
-                else solarDraw.plainMoon(canvas, point.x, point.y, radius)
+                if (sun)
+                    solarDraw.sun(canvas, point.x, point.y, radius)
+                else
+                    solarDraw.plainMoon(canvas, point.x, point.y, radius)
             },
             drawDistance = { km ->
                 val distance = numeral.formatLongNumber(km) + " " + kilometerUnit

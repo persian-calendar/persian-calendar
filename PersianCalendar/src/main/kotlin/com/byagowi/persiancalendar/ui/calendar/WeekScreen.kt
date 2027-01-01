@@ -64,8 +64,8 @@ import com.byagowi.persiancalendar.utils.getEnabledAlarms
 import com.byagowi.persiancalendar.utils.monthName
 import com.byagowi.persiancalendar.utils.toCivilDate
 import com.byagowi.persiancalendar.utils.viewEvent
-import java.util.GregorianCalendar
 import kotlinx.coroutines.launch
+import java.util.GregorianCalendar
 
 @Composable
 fun SharedTransitionScope.WeekScreen(
@@ -81,9 +81,16 @@ fun SharedTransitionScope.WeekScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val addEvent = addEvent(deviceCalendarEventsCache::refresh, snackbarHostState)
     val viewEvent = viewEvent(deviceCalendarEventsCache::refresh)
-    val windowHeightPx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        LocalActivity.current?.windowManager?.currentWindowMetrics?.bounds?.height()
-    } else null
+    val windowHeightPx =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            LocalActivity.current
+                ?.windowManager
+                ?.currentWindowMetrics
+                ?.bounds
+                ?.height()
+        } else {
+            null
+        }
 
     val landscape = isLandscape()
     WeekScreenContent(
@@ -96,28 +103,40 @@ fun SharedTransitionScope.WeekScreen(
             val title: String
             val subtitle: String
             if (secondaryCalendar == null) {
-                title = if (hasWeeksPager) date.monthName else language.dm.format(
-                    numeral.format(date.dayOfMonth), date.monthName,
-                )
+                title =
+                    if (hasWeeksPager)
+                        date.monthName
+                    else
+                        language.dm.format(
+                            numeral.format(date.dayOfMonth), date.monthName,
+                        )
                 subtitle = numeral.format(date.year)
             } else {
-                title = if (hasWeeksPager) language.my.format(
-                    date.monthName,
-                    numeral.format(date.year),
-                ) else language.dmy.format(
-                    numeral.format(date.dayOfMonth),
-                    date.monthName,
-                    numeral.format(date.year),
-                )
+                title =
+                    if (hasWeeksPager)
+                        language.my.format(
+                            date.monthName,
+                            numeral.format(date.year),
+                        )
+                    else
+                        language.dmy.format(
+                            numeral.format(date.dayOfMonth),
+                            date.monthName,
+                            numeral.format(date.year),
+                        )
                 val secondaryDate = selectedDay on secondaryCalendar
-                subtitle = if (hasWeeksPager) language.my.format(
-                    secondaryDate.monthName,
-                    numeral.format(secondaryDate.year),
-                ) else language.dmy.format(
-                    numeral.format(secondaryDate.dayOfMonth),
-                    secondaryDate.monthName,
-                    numeral.format(secondaryDate.year),
-                )
+                subtitle =
+                    if (hasWeeksPager)
+                        language.my.format(
+                            secondaryDate.monthName,
+                            numeral.format(secondaryDate.year),
+                        )
+                    else
+                        language.dmy.format(
+                            numeral.format(secondaryDate.dayOfMonth),
+                            secondaryDate.monthName,
+                            numeral.format(secondaryDate.year),
+                        )
             }
 
             CalendarHeading(title, subtitle)
@@ -134,24 +153,28 @@ fun SharedTransitionScope.WeekScreen(
             }
         },
         weekHeader = { size, first, selected, highlighted, select, arrows, headerModifier ->
-            val table = daysTable(
-                modifier = headerModifier,
-                suggestedPagerSize = size,
-                addEvent = addEvent,
-                today = today,
-                setSelectedDay = select,
-                secondaryCalendar = secondaryCalendar,
-                arrowAction = arrows,
-                isWeekMode = true,
-            )
+            val table =
+                daysTable(
+                    modifier = headerModifier,
+                    suggestedPagerSize = size,
+                    addEvent = addEvent,
+                    today = today,
+                    setSelectedDay = select,
+                    secondaryCalendar = secondaryCalendar,
+                    arrowAction = arrows,
+                    isWeekMode = true,
+                )
             val start = mainCalendar.getMonthStartFromMonthsDistance(selected, 0)
             val week = first.getWeekOfYear(Jdn(mainCalendar, start.year, 1, 1), weekStart)
             table(start, Jdn(start), deviceCalendarEventsCache.getDeviceEventsOfDays(first, 7).data, week, highlighted, selected)
         },
         modifier = modifier,
     ) { page, pageModifier ->
-        val deviceEvents = if (page.days == 1) deviceCalendarEventsCache.getDeviceEventsOfDay(page.start).data
-        else deviceCalendarEventsCache.getDeviceEventsOfDays(page.start, 7).data
+        val deviceEvents =
+            if (page.days == 1)
+                deviceCalendarEventsCache.getDeviceEventsOfDay(page.start).data
+            else
+                deviceCalendarEventsCache.getDeviceEventsOfDays(page.start, 7).data
         DaysView(
             page.setAddAction, page.start, page.selected, page.select, page.bottomPadding, addEvent,
             viewEvent, now, page.days, page.editing, page.setEditing, snackbarHostState, page.hasWeekPager,
@@ -193,49 +216,57 @@ fun DaysView(
     content: (@Composable ColumnScope.(appointments: List<CalendarEvent<*>>, headerScrollState: ScrollState, onHasContentChange: (Boolean) -> Unit) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
-    val events = (0..<days).map { index ->
-        readEventsWithEquinox(startingDay + index, deviceEvents)
-    }
-    val timed = events.mapIndexed { index, dayEvents ->
-        dayEvents.filterIsInstance<CalendarEvent.DeviceCalendarEvent>().mapNotNull { event ->
-            event.interval.clipToDay((startingDay + index).toCivilDate())?.let { event to it }
+    val events =
+        (0..<days).map { index ->
+            readEventsWithEquinox(startingDay + index, deviceEvents)
         }
-    }
-    // Device event equality omits time/all-day changes; don't retain a filtered old list.
-    val eventsWithoutTime = events.map { dayEvents ->
-        dayEvents.filter { it !is CalendarEvent.DeviceCalendarEvent || it.isAllDay }
-    }
-    val context = LocalContext.current
-    val clockCache = remember {
-        lruCache(
-            1024,
-            create = { minutes: Int ->
-                Clock(minutes / 60.0).toBasicFormatString()
-            },
-        )
-    }
-
-    val time = GregorianCalendar().also { it.timeInMillis = now }
-    val markers = buildList<HourMarker> {
-        val location = coordinates ?: return@buildList
-        val enabledTimes = getEnabledAlarms(context)
-        if (enabledTimes.isEmpty()) return@buildList
-        repeat(days) { index ->
-            val times = location.calculatePrayTimes((startingDay + index).toGregorianCalendar())
-            enabledTimes.forEach { alarm ->
-                val hour = times[alarm].value.takeUnless { it.isNaN() } ?: 0.0
-                add(HourMarker(index, hour.toFloat(), alarm.tint, alarm.imageVector))
+    val timed =
+        events.mapIndexed { index, dayEvents ->
+            dayEvents.filterIsInstance<CalendarEvent.DeviceCalendarEvent>().mapNotNull { event ->
+                event.interval.clipToDay((startingDay + index).toCivilDate())?.let { event to it }
             }
         }
-    }
+    // Device event equality omits time/all-day changes; don't retain a filtered old list.
+    val eventsWithoutTime =
+        events.map { dayEvents ->
+            dayEvents.filter { it !is CalendarEvent.DeviceCalendarEvent || it.isAllDay }
+        }
+    val context = LocalContext.current
+    val clockCache =
+        remember {
+            lruCache(
+                1024,
+                create = { minutes: Int ->
+                    Clock(minutes / 60.0).toBasicFormatString()
+                },
+            )
+        }
+
+    val time = GregorianCalendar().also { it.timeInMillis = now }
+    val markers =
+        buildList<HourMarker> {
+            val location = coordinates ?: return@buildList
+            val enabledTimes = getEnabledAlarms(context)
+            if (enabledTimes.isEmpty()) return@buildList
+            repeat(days) { index ->
+                val times = location.calculatePrayTimes((startingDay + index).toGregorianCalendar())
+                enabledTimes.forEach { alarm ->
+                    val hour = times[alarm].value.takeUnless { it.isNaN() } ?: 0.0
+                    add(HourMarker(index, hour.toFloat(), alarm.tint, alarm.imageVector))
+                }
+            }
+        }
     HourGrid(
         startingDay, selectedDay, onSelectedDayChange, bottomPadding, days, screenWidth,
         scrollState, scale, cellHeight, numeral, Jdn(time.toCivilDate()), hoursFractionOfDay(time),
         formatMinutes = { clockCache[it].orEmpty() },
         describeCell = { day, row ->
-            if (!isTalkBackEnabled) null else listOf(
-                day.weekDay.title, clockCache[row * 60], clockCache[(row + 1) * 60],
-            ).joinToString(" ")
+            if (!isTalkBackEnabled)
+                null
+            else
+                listOf(
+                    day.weekDay.title, clockCache[row * 60], clockCache[(row + 1) * 60],
+                ).joinToString(" ")
         },
         timedEvents = timed,
         eventTitle = { it.title },
@@ -256,10 +287,11 @@ fun DaysView(
                     beginTime = beginTime,
                     endTime = endTime,
                     allDay = false,
-                    description = dayTitleSummary(
-                        day,
-                        day on mainCalendar,
-                    ),
+                    description =
+                        dayTitleSummary(
+                            day,
+                            day on mainCalendar,
+                        ),
                 ),
             )
         },
@@ -282,9 +314,10 @@ fun DaysView(
                     horizontalPadding = pagerArrowSizeAndPadding.dp,
                     defaultWidthReduction = 2.dp,
                     viewEvent = viewEvent,
-                    itemsTextStyle = MaterialTheme.typography.bodySmall.copy(
-                        textDirection = TextDirection.Content,
-                    ),
+                    itemsTextStyle =
+                        MaterialTheme.typography.bodySmall.copy(
+                            textDirection = TextDirection.Content,
+                        ),
                     itemHeight = with(density) { 24.sp.toDp() },
                     defaultItems = 3,
                     shape = MaterialTheme.shapes.small,
@@ -299,9 +332,10 @@ fun DaysView(
                                 maxLines = 1,
                                 textAlign = TextAlign.Center,
                                 style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier
-                                    .width(cellWidth)
-                                    .semantics { this.contentDescription = weekDayTitle },
+                                modifier =
+                                    Modifier
+                                        .width(cellWidth)
+                                        .semantics { this.contentDescription = weekDayTitle },
                             )
                         }
                         content()
@@ -335,8 +369,10 @@ fun EventsRow(
         eventTitle = { it.title },
         eventColor = { eventColor(it) },
         onEventClick = { _, event ->
-            if (event is CalendarEvent.DeviceCalendarEvent) viewEvent(event)
-            else scope.launch { snackbarHostState.showSnackbar(event.title) }
+            if (event is CalendarEvent.DeviceCalendarEvent)
+                viewEvent(event)
+            else
+                scope.launch { snackbarHostState.showSnackbar(event.title) }
         },
         defaultWidthReduction = defaultWidthReduction,
         horizontalPadding = horizontalPadding,

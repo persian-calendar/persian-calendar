@@ -22,13 +22,14 @@ class MainApplication : Application() {
         // The initial background update also schedules alarms for this process.
         update(this, true)
 
-        val intentFilter = IntentFilter().apply {
-            addAction(Intent.ACTION_DATE_CHANGED)
-            addAction(Intent.ACTION_TIMEZONE_CHANGED)
-            addAction(Intent.ACTION_TIME_CHANGED)
-            addAction(Intent.ACTION_SCREEN_ON)
-            // addAction(Intent.ACTION_TIME_TICK)
-        }
+        val intentFilter =
+            IntentFilter().apply {
+                addAction(Intent.ACTION_DATE_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_SCREEN_ON)
+                // addAction(Intent.ACTION_TIME_TICK)
+            }
         registerReceiver(receiver, intentFilter)
     }
 
@@ -42,11 +43,17 @@ private object DreamActivityGuard : Application.ActivityLifecycleCallbacks {
     }
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+
     override fun onActivityStarted(activity: Activity) = Unit
+
     override fun onActivityResumed(activity: Activity) = Unit
+
     override fun onActivityPaused(activity: Activity) = Unit
+
     override fun onActivityStopped(activity: Activity) = Unit
+
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+
     override fun onActivityDestroyed(activity: Activity) = Unit
 }
 

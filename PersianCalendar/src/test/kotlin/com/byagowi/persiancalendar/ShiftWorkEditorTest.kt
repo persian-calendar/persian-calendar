@@ -27,40 +27,44 @@ class ShiftWorkEditorTest {
 
     @Test
     fun removeEmptyRowsOfState() {
-        val input = listOf(
-            ShiftWorkRecord("a", 1),
-            ShiftWorkRecord("b", 1),
-            ShiftWorkRecord("", 0),
-            ShiftWorkRecord(" ", 0), // We consider blank empty as well
-            ShiftWorkRecord("c", 0), // Not empty as type has some value
-            ShiftWorkRecord("", 1), // Not empty as type has some value
-            ShiftWorkRecord(" ", 1), // Not empty as type has some value
-            ShiftWorkRecord("", 0),
-        )
-        val expected = listOf(
-            ShiftWorkRecord("a", 1),
-            ShiftWorkRecord("b", 1),
-            ShiftWorkRecord("c", 0),
-            ShiftWorkRecord("", 1),
-            ShiftWorkRecord(" ", 1),
-            ShiftWorkRecord("", 0),
-        )
+        val input =
+            listOf(
+                ShiftWorkRecord("a", 1),
+                ShiftWorkRecord("b", 1),
+                ShiftWorkRecord("", 0),
+                ShiftWorkRecord(" ", 0), // We consider blank empty as well
+                ShiftWorkRecord("c", 0), // Not empty as type has some value
+                ShiftWorkRecord("", 1), // Not empty as type has some value
+                ShiftWorkRecord(" ", 1), // Not empty as type has some value
+                ShiftWorkRecord("", 0),
+            )
+        val expected =
+            listOf(
+                ShiftWorkRecord("a", 1),
+                ShiftWorkRecord("b", 1),
+                ShiftWorkRecord("c", 0),
+                ShiftWorkRecord("", 1),
+                ShiftWorkRecord(" ", 1),
+                ShiftWorkRecord("", 0),
+            )
         assertReducerIntegrity(expected, input)
     }
 
     @Test
     fun addEndingEmptyRowToState() {
-        val input = listOf(
-            ShiftWorkRecord("a", 1),
-            ShiftWorkRecord("b", 1),
-            ShiftWorkRecord("c", 1),
-        )
-        val expected = listOf(
-            ShiftWorkRecord("a", 1),
-            ShiftWorkRecord("b", 1),
-            ShiftWorkRecord("c", 1),
-            ShiftWorkRecord("", 0),
-        )
+        val input =
+            listOf(
+                ShiftWorkRecord("a", 1),
+                ShiftWorkRecord("b", 1),
+                ShiftWorkRecord("c", 1),
+            )
+        val expected =
+            listOf(
+                ShiftWorkRecord("a", 1),
+                ShiftWorkRecord("b", 1),
+                ShiftWorkRecord("c", 1),
+                ShiftWorkRecord("", 0),
+            )
         assertReducerIntegrity(expected, input)
     }
 

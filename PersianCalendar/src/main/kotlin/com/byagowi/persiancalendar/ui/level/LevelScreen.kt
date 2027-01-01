@@ -32,14 +32,15 @@ fun SharedTransitionScope.LevelScreen(
     var isFullscreen by remember { mutableStateOf(false) }
     val activity = LocalActivity.current
 
-    if (isFullscreen) DisposableEffect(Unit) {
-        val window = activity?.window ?: return@DisposableEffect onDispose {}
-        val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
-        windowInsetsController.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
-        onDispose { windowInsetsController.show(WindowInsetsCompat.Type.systemBars()) }
-    }
+    if (isFullscreen)
+        DisposableEffect(Unit) {
+            val window = activity?.window ?: return@DisposableEffect onDispose {}
+            val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+            windowInsetsController.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
+            onDispose { windowInsetsController.show(WindowInsetsCompat.Type.systemBars()) }
+        }
 
     var everWentFullscreen by remember { mutableStateOf(false) }
     if (isFullscreen) everWentFullscreen = true

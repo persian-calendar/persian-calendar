@@ -80,35 +80,57 @@ class SunViewDraw(
     private val current = if (sunrise == null || sunset == null) 0f else daylightProgress(now, sunrise, sunset)
 
     private val dayLength = Clock(if (sunset == null || sunrise == null) .0 else sunset - sunrise)
-    private val dayLengthString = if (sunset == null || sunrise == null) "" else {
-        resources.getString(R.string.length_of_day) + spacedColon + run {
-            dayLength.asRemainingTime(resources, short = true)
+    private val dayLengthString =
+        if (sunset == null || sunrise == null) {
+            ""
+        } else {
+            resources.getString(R.string.length_of_day) + spacedColon +
+                run {
+                    dayLength.asRemainingTime(resources, short = true)
+                }
         }
-    }
 
-    private val remaining = if (sunset == null || sunrise == null) null
-    else if (now !in sunrise..sunset) null else Clock(sunset - now)
-    private val remainingString = if (remaining == null) "" else {
-        resources.getString(R.string.remaining_daylight) + spacedColon + run {
-            remaining?.asRemainingTime(resources, short = true)
+    private val remaining =
+        if (sunset == null || sunrise == null)
+            null
+        else if (now !in sunrise..sunset)
+            null
+        else
+            Clock(sunset - now)
+    private val remainingString =
+        if (remaining == null) {
+            ""
+        } else {
+            resources.getString(R.string.remaining_daylight) + spacedColon +
+                run {
+                    remaining?.asRemainingTime(resources, short = true)
+                }
         }
-    }
 
-    val contentDescription = if (sunset == null || sunrise == null) "" else {
-        resources.getString(R.string.length_of_day) + spacedColon + run {
-            dayLength.asRemainingTime(resources)
-        } + if (remaining == null) "" else {
-            "\n\n" + resources.getString(R.string.remaining_daylight) + spacedColon + run {
-                remaining?.asRemainingTime(resources)
-            }
+    val contentDescription =
+        if (sunset == null || sunrise == null) {
+            ""
+        } else {
+            resources.getString(R.string.length_of_day) + spacedColon +
+                run {
+                    dayLength.asRemainingTime(resources)
+                } +
+                if (remaining == null) {
+                    ""
+                } else {
+                    "\n\n" + resources.getString(R.string.remaining_daylight) + spacedColon +
+                        run {
+                            remaining?.asRemainingTime(resources)
+                        }
+                }
         }
-    }
 
     private val scope = CanvasDrawScope()
     private val density = Density(resources.displayMetrics.density)
-    private val graph = DaylightGraph(
-        width.toFloat(), height.toFloat(), colors.dayColor, colors.middayColor, colors.nightColor, colors.linesColor,
-    )
+    private val graph =
+        DaylightGraph(
+            width.toFloat(), height.toFloat(), colors.dayColor, colors.middayColor, colors.nightColor, colors.linesColor,
+        )
     private val sunriseString = resources.getString(R.string.sunrise_sun_view)
     private val middayString = resources.getString(R.string.midday_sun_view)
     private val sunsetString = resources.getString(R.string.sunset_sun_view)
@@ -117,35 +139,40 @@ class SunViewDraw(
     private var sun = sunPosition(time)
     private var moon = eclipticGeoMoon(time)
     private val dp = resources.dp
-    private val fontSize = when {
-        language.isArabicScript -> 14f
-        language.isTamil -> 11f
-        else -> 11.5f
-    } * dp
-    private val sunriseTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).also {
-        it.typeface = typeface
-        it.textAlign = Paint.Align.CENTER
-        it.textSize = fontSize
-        it.color = colors.sunriseTextColor.toArgb()
-    }
-    private val middayTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).also {
-        it.typeface = typeface
-        it.textAlign = Paint.Align.CENTER
-        it.textSize = fontSize
-        it.color = colors.middayTextColor.toArgb()
-    }
-    private val sunsetTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).also {
-        it.typeface = typeface
-        it.textAlign = Paint.Align.CENTER
-        it.textSize = fontSize
-        it.color = colors.sunsetTextColor.toArgb()
-    }
-    private val belowTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).also {
-        it.typeface = typeface
-        it.textAlign = Paint.Align.CENTER
-        it.textSize = fontSize
-        it.color = colors.textColorSecondary.toArgb()
-    }
+    private val fontSize =
+        when {
+            language.isArabicScript -> 14f
+            language.isTamil -> 11f
+            else -> 11.5f
+        } * dp
+    private val sunriseTextPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).also {
+            it.typeface = typeface
+            it.textAlign = Paint.Align.CENTER
+            it.textSize = fontSize
+            it.color = colors.sunriseTextColor.toArgb()
+        }
+    private val middayTextPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).also {
+            it.typeface = typeface
+            it.textAlign = Paint.Align.CENTER
+            it.textSize = fontSize
+            it.color = colors.middayTextColor.toArgb()
+        }
+    private val sunsetTextPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).also {
+            it.typeface = typeface
+            it.textAlign = Paint.Align.CENTER
+            it.textSize = fontSize
+            it.color = colors.sunsetTextColor.toArgb()
+        }
+    private val belowTextPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).also {
+            it.typeface = typeface
+            it.textAlign = Paint.Align.CENTER
+            it.textSize = fontSize
+            it.color = colors.textColorSecondary.toArgb()
+        }
 
     private val solarDraw = SolarDraw(resources)
 
@@ -153,13 +180,17 @@ class SunViewDraw(
         val value = fraction * current
         scope.draw(
             density, if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
-            androidx.compose.ui.graphics.Canvas(canvas), Size(width.toFloat(), height.toFloat()),
+            androidx.compose.ui.graphics
+                .Canvas(canvas), Size(width.toFloat(), height.toFloat()),
         ) {
             val (cx, cy) = graph.draw(this, value)
             val radius = sqrt(width * height * .002f)
-            if (value in .17f..0.83f) canvas.withRotation(fraction * if (isRtl) -900 else 900, cx, cy) {
-                solarDraw.sun(canvas, cx, cy, radius, solarDraw.sunColor(value))
-            } else solarDraw.moon(canvas, sun, moon, cx, cy, radius)
+            if (value in .17f..0.83f)
+                canvas.withRotation(fraction * if (isRtl) -900 else 900, cx, cy) {
+                    solarDraw.sun(canvas, cx, cy, radius, solarDraw.sunColor(value))
+                }
+            else
+                solarDraw.moon(canvas, sun, moon, cx, cy, radius)
         }
 
         // draw text
@@ -173,14 +204,18 @@ class SunViewDraw(
 
         // draw remaining time
         if (language.isTamil) {
-            val [a, b] = dayLengthString.split(spacedColon).takeIf { it.size == 2 }
-                ?: listOf("", "")
-            val [c, d] = remainingString.split(spacedColon).takeIf { it.size == 2 }
-                ?: listOf("", "")
+            val [a, b] =
+                dayLengthString.split(spacedColon).takeIf { it.size == 2 }
+                    ?: listOf("", "")
+            val [c, d] =
+                remainingString.split(spacedColon).takeIf { it.size == 2 }
+                    ?: listOf("", "")
             val lineHeight = belowTextPaint.descent() - belowTextPaint.ascent()
             canvas.drawSideText(isRtl, width, height * .94f - lineHeight / 2, a, c)
             canvas.drawSideText(isRtl, width, height * .94f + lineHeight / 2, b, d)
-        } else canvas.drawSideText(isRtl, width, height * .94f, dayLengthString, remainingString)
+        } else {
+            canvas.drawSideText(isRtl, width, height * .94f, dayLengthString, remainingString)
+        }
     }
 
     private fun Canvas.drawSideText(isRtl: Boolean, w: Int, y: Float, a: String, b: String) {
@@ -203,20 +238,21 @@ fun SunView(
         val width = this.maxWidth
         val height = this.maxHeight
         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-        val sunView = remember(
-            resources, prayTimes, sunViewColors, density, now, typeface, isRtl, width, height,
-        ) {
-            SunViewDraw(
-                resources = resources,
-                prayTimes = prayTimes,
-                colors = sunViewColors,
-                width = with(density) { width.roundToPx() },
-                height = with(density) { height.roundToPx() },
-                timeInMillis = now,
-                typeface = typeface,
-                isRtl = isRtl,
-            )
-        }
+        val sunView =
+            remember(
+                resources, prayTimes, sunViewColors, density, now, typeface, isRtl, width, height,
+            ) {
+                SunViewDraw(
+                    resources = resources,
+                    prayTimes = prayTimes,
+                    colors = sunViewColors,
+                    width = with(density) { width.roundToPx() },
+                    height = with(density) { height.roundToPx() },
+                    timeInMillis = now,
+                    typeface = typeface,
+                    isRtl = isRtl,
+                )
+            }
         val fraction = rememberDaylightAnimation()
         Canvas(
             Modifier
@@ -228,12 +264,14 @@ fun SunView(
 
 @Preview
 @Composable
-internal fun SunViewPreview() = SunView(
-    prayTimes = Coordinates(35.0, 55.0, 0.0).calculatePrayTimes(),
-    sunViewColors = appSunViewColors(),
-    now = GregorianCalendar(2000, 1, 1, 15, 0).timeInMillis,
-    typeface = null,
-    modifier = Modifier
-        .background(Color.White)
-        .size(400.dp, 100.dp),
-)
+internal fun SunViewPreview() =
+    SunView(
+        prayTimes = Coordinates(35.0, 55.0, 0.0).calculatePrayTimes(),
+        sunViewColors = appSunViewColors(),
+        now = GregorianCalendar(2000, 1, 1, 15, 0).timeInMillis,
+        typeface = null,
+        modifier =
+            Modifier
+                .background(Color.White)
+                .size(400.dp, 100.dp),
+    )

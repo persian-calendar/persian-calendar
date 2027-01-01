@@ -34,14 +34,17 @@ import kotlinx.coroutines.flow.map
 internal fun rememberSeparatingFold(): FoldingFeature? {
     val activity = LocalActivity.current ?: return null
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val folds = remember(activity, lifecycle) {
-        WindowInfoTracker.getOrCreate(activity).windowLayoutInfo(activity)
-            .map { info ->
-                info.displayFeatures.filterIsInstance<FoldingFeature>()
-                    .firstOrNull { it.isSeparating }
-            }
-            .flowWithLifecycle(lifecycle)
-    }
+    val folds =
+        remember(activity, lifecycle) {
+            WindowInfoTracker
+                .getOrCreate(activity)
+                .windowLayoutInfo(activity)
+                .map { info ->
+                    info.displayFeatures
+                        .filterIsInstance<FoldingFeature>()
+                        .firstOrNull { it.isSeparating }
+                }.flowWithLifecycle(lifecycle)
+        }
     return folds.collectAsState(null).value
 }
 
@@ -67,14 +70,15 @@ internal fun FoldPanes(
     val vertical = fold.orientation == FoldingFeature.Orientation.VERTICAL
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val density = LocalDensity.current
-    val hinge = fold.bounds.let {
-        Rect(
-            it.left.toFloat(),
-            it.top.toFloat(),
-            it.right.toFloat(),
-            it.bottom.toFloat(),
-        )
-    }
+    val hinge =
+        fold.bounds.let {
+            Rect(
+                it.left.toFloat(),
+                it.top.toFloat(),
+                it.right.toFloat(),
+                it.bottom.toFloat(),
+            )
+        }
     var bounds by remember { mutableStateOf(Rect.Zero) }
     BoxWithConstraints(
         Modifier
@@ -85,24 +89,36 @@ internal fun FoldPanes(
     ) {
         val split = foldSplit(bounds, hinge, vertical, rtl)
         val gap = with(density) { (split?.gap ?: 0f).toDp() }
-        val extent = split?.let { with(density) { it.first.toDp() } }
-            ?: (if (vertical) maxWidth else maxHeight) / 2
-        if (vertical) Row {
-            Box(Modifier
-                .width(extent)
-                .clipToBounds()) { first() }
-            Spacer(Modifier.width(gap))
-            Box(Modifier
-                .weight(1f)
-                .clipToBounds()) { second() }
-        } else Column {
-            Box(Modifier
-                .height(extent)
-                .clipToBounds()) { first() }
-            Spacer(Modifier.height(gap))
-            Box(Modifier
-                .weight(1f)
-                .clipToBounds()) { second() }
-        }
+        val extent =
+            split?.let { with(density) { it.first.toDp() } }
+                ?: (if (vertical) maxWidth else maxHeight) / 2
+        if (vertical)
+            Row {
+                Box(
+                    Modifier
+                        .width(extent)
+                        .clipToBounds()
+                ) { first() }
+                Spacer(Modifier.width(gap))
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .clipToBounds()
+                ) { second() }
+            }
+        else
+            Column {
+                Box(
+                    Modifier
+                        .height(extent)
+                        .clipToBounds()
+                ) { first() }
+                Spacer(Modifier.height(gap))
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .clipToBounds()
+                ) { second() }
+            }
     }
 }

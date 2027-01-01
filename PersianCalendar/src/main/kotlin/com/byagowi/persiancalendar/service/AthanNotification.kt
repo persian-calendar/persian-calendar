@@ -57,72 +57,90 @@ fun startAthanNotification(context: Context, prayTime: PrayTime) {
     }.onFailure(logException)
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        val notificationChannel = NotificationChannel(
-            notificationChannelId,
-            context.getString(
-                com.byagowi.persiancalendar.shared.R.string.athan,
-            ),
-            NotificationManager.IMPORTANCE_HIGH,
-        ).also {
-            it.description = context.getString(
-                com.byagowi.persiancalendar.shared.R.string.athan,
-            )
-            it.enableLights(true)
-            it.lightColor = Color.GREEN
-            if (athanVibration) it.vibrationPattern = LongArray(2) { 500 }
-            it.enableVibration(athanVibration)
-            it.setBypassDnd(prayTime.isBypassDnd)
-            it.setSound(
-                soundUri,
-                AudioAttributes.Builder().also {
-                    it.setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    it.setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                    it.setLegacyStreamType(AudioManager.STREAM_NOTIFICATION)
-                    it.setFlags(AudioAttributes.FLAG_AUDIBILITY_ENFORCED)
-                }.build(),
-            )
-        }
+        val notificationChannel =
+            NotificationChannel(
+                notificationChannelId,
+                context.getString(
+                    com.byagowi.persiancalendar.shared.R.string.athan,
+                ),
+                NotificationManager.IMPORTANCE_HIGH,
+            ).also {
+                it.description =
+                    context.getString(
+                        com.byagowi.persiancalendar.shared.R.string.athan,
+                    )
+                it.enableLights(true)
+                it.lightColor = Color.GREEN
+                if (athanVibration) it.vibrationPattern = LongArray(2) { 500 }
+                it.enableVibration(athanVibration)
+                it.setBypassDnd(prayTime.isBypassDnd)
+                it.setSound(
+                    soundUri,
+                    AudioAttributes
+                        .Builder()
+                        .also {
+                            it.setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                            it.setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                            it.setLegacyStreamType(AudioManager.STREAM_NOTIFICATION)
+                            it.setFlags(AudioAttributes.FLAG_AUDIBILITY_ENFORCED)
+                        }.build(),
+                )
+            }
         notificationManager.createNotificationChannel(notificationChannel)
     }
 
-    val prayTimeName = context.getString(prayTime.stringResId).let {
-        val athanGap =
-            (context.preferences.getString(PREF_ATHAN_GAP, null)?.toDoubleOrNull().validAthanGap()
-                ?: .0).roundToInt()
-        if (athanGap <= 0) return@let context.getString(
-            com.byagowi.persiancalendar.shared.R.string.prayer_athan, it,
-        )
-        val minutes = context.resources.getQuantityString(
-            com.byagowi.persiancalendar.shared.R.plurals.minutes,
-            abs(athanGap),
-            numeral.format(abs(athanGap)),
-        )
-        context.getString(
-            com.byagowi.persiancalendar.shared.R.string.before_prayer_athan, minutes, it,
-        )
-    }
-    val title = if (cityName == null) prayTimeName
-    else "$prayTimeName$spacedComma${
-        context.getString(
-            com.byagowi.persiancalendar.shared.R.string.in_city_time,
-            cityName,
-        )
-    }"
+    val prayTimeName =
+        context.getString(prayTime.stringResId).let {
+            val athanGap =
+                (context.preferences
+                    .getString(PREF_ATHAN_GAP, null)
+                    ?.toDoubleOrNull()
+                    .validAthanGap()
+                    ?: .0).roundToInt()
+            if (athanGap <= 0)
+                return@let context.getString(
+                    com.byagowi.persiancalendar.shared.R.string.prayer_athan, it,
+                )
+            val minutes =
+                context.resources.getQuantityString(
+                    com.byagowi.persiancalendar.shared.R.plurals.minutes,
+                    abs(athanGap),
+                    numeral.format(abs(athanGap)),
+                )
+            context.getString(
+                com.byagowi.persiancalendar.shared.R.string.before_prayer_athan, minutes, it,
+            )
+        }
+    val title =
+        if (cityName == null)
+            prayTimeName
+        else
+            "$prayTimeName$spacedComma${
+                context.getString(
+                    com.byagowi.persiancalendar.shared.R.string.in_city_time,
+                    cityName,
+                )
+            }"
 
     val prayTimes = coordinates?.calculatePrayTimes()
     val isJafari = calculationMethod.isJafari
-    val subtitle = prayTime.upcomingTimes(isJafari).joinToString(" - ") {
-        "${context.getString(it.stringResId)}: ${prayTimes?.get(it)?.toFormattedString().orEmpty()}"
-    }
+    val subtitle =
+        prayTime.upcomingTimes(isJafari).joinToString(" - ") {
+            "${context.getString(it.stringResId)}: ${prayTimes?.get(it)?.toFormattedString().orEmpty()}"
+        }
 
     val notificationBuilder = NotificationCompat.Builder(context, notificationChannelId)
-    notificationBuilder.setAutoCancel(true).setWhen(System.currentTimeMillis()).setSmallIcon(
-        when (prayTime.imageVector) {
-            brightness7Icon -> com.byagowi.persiancalendar.shared.R.drawable.brightness7
-            brightness4Icon -> com.byagowi.persiancalendar.shared.R.drawable.brightness4
-            else -> com.byagowi.persiancalendar.shared.R.drawable.brightness4
-        },
-    ).setContentTitle(title).setContentText(subtitle)
+    notificationBuilder
+        .setAutoCancel(true)
+        .setWhen(System.currentTimeMillis())
+        .setSmallIcon(
+            when (prayTime.imageVector) {
+                brightness7Icon -> com.byagowi.persiancalendar.shared.R.drawable.brightness7
+                brightness4Icon -> com.byagowi.persiancalendar.shared.R.drawable.brightness4
+                else -> com.byagowi.persiancalendar.shared.R.drawable.brightness4
+            },
+        ).setContentTitle(title)
+        .setContentText(subtitle)
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
 //        .setContentIntent(
 //            PendingIntent.getActivity(
@@ -148,7 +166,8 @@ fun startAthanNotification(context: Context, prayTime: PrayTime) {
         cv.setTextViewText(R.id.body, subtitle)
     }
 
-    notificationBuilder.setCustomContentView(cv)
+    notificationBuilder
+        .setCustomContentView(cv)
         .setStyle(NotificationCompat.DecoratedCustomViewStyle())
 
     notificationManager.notify(notificationId, notificationBuilder.build())
@@ -175,5 +194,7 @@ private fun currentChannelId(context: Context): Int {
         }
         context.preferences.edit { putInt(PREF_ATHAN_CHANNEL_ID, DEFAULT_ATHAN_CHANNEL_ID) }
         DEFAULT_ATHAN_CHANNEL_ID
-    } else context.preferences.getInt(PREF_ATHAN_CHANNEL_ID, DEFAULT_ATHAN_CHANNEL_ID)
+    } else {
+        context.preferences.getInt(PREF_ATHAN_CHANNEL_ID, DEFAULT_ATHAN_CHANNEL_ID)
+    }
 }

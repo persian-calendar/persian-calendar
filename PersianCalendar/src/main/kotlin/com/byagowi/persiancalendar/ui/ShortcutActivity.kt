@@ -15,14 +15,18 @@ abstract class BaseShortcut(val shortcut: Shortcut) : Activity() {
         super.onCreate(savedInstanceState)
         val label = getString(shortcut.stringId)
         val shortcut =
-            ShortcutInfoCompat.Builder(this, shortcut.name).setShortLabel(label).setLongLabel(label)
+            ShortcutInfoCompat
+                .Builder(this, shortcut.name)
+                .setShortLabel(label)
+                .setLongLabel(label)
                 .setIntent(
                     Intent(
                         this,
                         MainActivity::class.java,
                     ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                         .setAction(shortcut.name),
-                ).setIcon(IconCompat.createWithResource(this, shortcut.icon)).build()
+                ).setIcon(IconCompat.createWithResource(this, shortcut.icon))
+                .build()
         setResult(RESULT_OK, ShortcutManagerCompat.createShortcutResultIntent(this, shortcut))
         finish()
     }
@@ -57,7 +61,11 @@ enum class Shortcut(@get:StringRes val stringId: Int, @get:DrawableRes val icon:
 }
 
 class ConverterShortcutActivity : BaseShortcut(Shortcut.CONVERTER)
+
 class CompassShortcutActivity : BaseShortcut(Shortcut.COMPASS)
+
 class LevelShortcutActivity : BaseShortcut(Shortcut.LEVEL)
+
 class AstronomyShortcutActivity : BaseShortcut(Shortcut.ASTRONOMY)
+
 class MapShortcutActivity : BaseShortcut(Shortcut.MAP)

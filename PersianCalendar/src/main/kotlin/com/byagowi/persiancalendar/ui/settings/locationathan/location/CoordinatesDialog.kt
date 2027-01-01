@@ -20,8 +20,8 @@ import com.byagowi.persiancalendar.utils.geocode
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.saveLocation
 import io.github.persiancalendar.praytimes.Coordinates
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 internal fun rememberCoordinateAddress(
@@ -66,9 +66,10 @@ fun CoordinatesDialog(
         },
         submit = { values, city, country ->
             val point = Coordinates(values[0], values[1], values[2])
-            if (saveCoordinates) context.preferences.saveLocation(
-                coordinates = point, cityName = city, countryCode = country,
-            )
+            if (saveCoordinates)
+                context.preferences.saveLocation(
+                    coordinates = point, cityName = city, countryCode = country,
+                )
             notifyChange(point)
         },
     )

@@ -90,10 +90,10 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.settingsIcon
 import com.byagowi.persiancalendar.ui.preferencesUpdateToken
 import com.byagowi.persiancalendar.ui.settings.AstronomySettings
 import com.byagowi.persiancalendar.ui.settings.CalendarOrderPreference
-import com.byagowi.persiancalendar.ui.settings.WeekNumberPreference
 import com.byagowi.persiancalendar.ui.settings.HijriOffsetChoice
 import com.byagowi.persiancalendar.ui.settings.SettingsClickable
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitch
+import com.byagowi.persiancalendar.ui.settings.WeekNumberPreference
 import com.byagowi.persiancalendar.ui.settings.WeekSettings
 import com.byagowi.persiancalendar.ui.settings.interfacecalendar.calendarsorder.CalendarPreferenceDialog
 import com.byagowi.persiancalendar.ui.theme.animateColor
@@ -106,8 +106,8 @@ import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readHijriOffset
 import com.byagowi.persiancalendar.utils.showUnsupportedActionToast
-import java.util.TimeZone
 import org.jetbrains.compose.resources.stringResource
+import java.util.TimeZone
 
 @Composable
 fun CalendarSettings(
@@ -123,7 +123,8 @@ fun CalendarSettings(
                 AFGHANISTAN_TIMEZONE_ID, IRAN_TIMEZONE_ID -> false
                 else -> true
             } || !today.isYearSupportedOnApp)
-        ) EnableInDeviceCalendar(Modifier.align(Alignment.CenterHorizontally))
+        )
+            EnableInDeviceCalendar(Modifier.align(Alignment.CenterHorizontally))
         AnimatedVisibility(language.isIranExclusive || language.isAfghanistanExclusive || language.isUserAbleToReadPersian || !eventsRepository.isEmpty || Calendar.SHAMSI in enabledCalendars) {
             var shownOnce by rememberSaveable { mutableStateOf(false) }
             SettingsClickable(
@@ -151,24 +152,30 @@ fun CalendarSettings(
                     ) {
                         showPermissionDialog = true
                         false
-                    } else it
+                    } else {
+                        it
+                    }
                 },
                 extraWidget = {
                     var showEventsSettingsDialog by rememberSaveable { mutableStateOf(false) }
                     Row {
                         AnimatedVisibility(
-                            deviceCalendarSettings.enabled && resolveDeviceCalendars(deviceEventsCache) {}.orEmpty()
-                                .isNotEmpty(),
+                            deviceCalendarSettings.enabled &&
+                                resolveDeviceCalendars(deviceEventsCache) {}
+                                    .orEmpty()
+                                    .isNotEmpty(),
                         ) { FilledSettingsButton { showEventsSettingsDialog = true } }
                     }
-                    if (showEventsSettingsDialog) EventsSettingsDialog(deviceCalendarSettings, deviceEventsCache) {
-                        showEventsSettingsDialog = false
-                    }
+                    if (showEventsSettingsDialog)
+                        EventsSettingsDialog(deviceCalendarSettings, deviceEventsCache) {
+                            showEventsSettingsDialog = false
+                        }
                 },
             )
-            if (showPermissionDialog) AskForCalendarPermissionDialog {
-                showPermissionDialog = false
-            }
+            if (showPermissionDialog)
+                AskForCalendarPermissionDialog {
+                    showPermissionDialog = false
+                }
         }
         Box(Modifier.highlightItem(destination == PREF_MAIN_CALENDAR_KEY)) {
             CalendarOrderPreference(defaultOpen = destination == PREF_MAIN_CALENDAR_KEY) {
@@ -203,9 +210,10 @@ fun CalendarSettings(
                     preferences.edit { putString(PREF_HIJRI_OFFSET, DEFAULT_HIJRI_OFFSET.toString()) }
                 }
             }
-            val offset = remember(preferences, preferencesUpdateToken) {
-                preferences.readHijriOffset(Jdn.today())
-            }
+            val offset =
+                remember(preferences, preferencesUpdateToken) {
+                    preferences.readHijriOffset(Jdn.today())
+                }
             HijriOffsetChoice(offset, numeral) { value ->
                 preferences.edit { putString(PREF_HIJRI_OFFSET, value.toString()) }
             }
@@ -235,10 +243,11 @@ fun WeekOfYearSetting() {
 @Composable
 private fun FilledSettingsButton(onClick: () -> Unit) {
     val defaultColors = IconButtonDefaults.filledIconButtonColors()
-    val colors = defaultColors.copy(
-        containerColor = animateColor(defaultColors.containerColor).value,
-        contentColor = animateColor(defaultColors.contentColor).value,
-    )
+    val colors =
+        defaultColors.copy(
+            containerColor = animateColor(defaultColors.containerColor).value,
+            contentColor = animateColor(defaultColors.contentColor).value,
+        )
     FilledIconButton(colors = colors, onClick = onClick) {
         Icon(settingsIcon, contentDescription = stringResource(Res.string.settings))
     }
@@ -261,10 +270,11 @@ private fun EventsSettingsDialog(
     val idsToExclude = remember { settings.excludedIds.toMutableStateList() }
     val holidaysIds = remember { settings.holidayIds.toMutableStateList() }
     var showHolidaysToggles by rememberSaveable { mutableStateOf(holidaysIds.isNotEmpty()) }
-    val calendars = resolveDeviceCalendars(deviceEventsCache) {
-        showUnsupportedActionToast(context)
-        onDismissRequest()
-    }
+    val calendars =
+        resolveDeviceCalendars(deviceEventsCache) {
+            showUnsupportedActionToast(context)
+            onDismissRequest()
+        }
     var lastSuccessfulCalendars by remember {
         mutableStateOf<Map<String, List<CalendarsEntry>>?>(null)
     }
@@ -275,8 +285,13 @@ private fun EventsSettingsDialog(
     DisposableEffect(Unit) {
         onDispose {
             // A dismissed or failed initial load must not erase the saved calendar selection.
-            val shownIds = latestCalendars?.values?.flatten()?.map { it.id }?.toSet()
-                ?: return@onDispose
+            val shownIds =
+                latestCalendars
+                    ?.values
+                    ?.flatten()
+                    ?.map { it.id }
+                    ?.toSet()
+                    ?: return@onDispose
             context.preferences.edit {
                 putString(
                     PREF_CALENDARS_IDS_TO_EXCLUDE,
@@ -289,8 +304,11 @@ private fun EventsSettingsDialog(
             }
         }
     }
-    val holidayLabel = if (language.isArabicScript) holidayString
-    else holidayString.replaceFirstChar { it.uppercaseChar() }
+    val holidayLabel =
+        if (language.isArabicScript)
+            holidayString
+        else
+            holidayString.replaceFirstChar { it.uppercaseChar() }
     AppDialog(
         onDismissRequest = onDismissRequest,
         dismissButton = {
@@ -310,10 +328,11 @@ private fun EventsSettingsDialog(
             Row {
                 Text(
                     accountName,
-                    modifier = Modifier
-                        .alignByBaseline()
-                        .padding(start = 24.dp, bottom = 8.dp)
-                        .weight(1f),
+                    modifier =
+                        Modifier
+                            .alignByBaseline()
+                            .padding(start = 24.dp, bottom = 8.dp)
+                            .weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 AnimatedVisibility(i == 0 && showHolidaysToggles, Modifier.alignByBaseline()) {
@@ -323,8 +342,7 @@ private fun EventsSettingsDialog(
                         Modifier
                             .onSizeChanged {
                                 holidayTextWidth = with(density) { it.width.toDp() }
-                            }
-                            .padding(end = 16.dp),
+                            }.padding(end = 16.dp),
                     )
                 }
             }
@@ -333,27 +351,33 @@ private fun EventsSettingsDialog(
                 val isHoliday = entry.id in holidaysIds
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .toggleable(visibility, role = Role.Checkbox) {
-                            if (!it) idsToExclude += entry.id else {
-                                idsToExclude -= entry.id
-                                if (isHoliday) holidaysIds -= entry.id
-                            }
-                        }
-                        .height(42.dp),
+                    modifier =
+                        Modifier
+                            .toggleable(visibility, role = Role.Checkbox) {
+                                if (!it) {
+                                    idsToExclude += entry.id
+                                } else {
+                                    idsToExclude -= entry.id
+                                    if (isHoliday) holidaysIds -= entry.id
+                                }
+                            }.height(42.dp),
                 ) {
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
                             checked = visibility,
                             onCheckedChange = null,
                             modifier = Modifier.padding(start = 24.dp, end = 16.dp),
-                            colors = CheckboxDefaults.colors().let { colors ->
-                                if (entry.color != null) colors.copy(
-                                    checkedBorderColor = entry.color,
-                                    checkedBoxColor = entry.color,
-                                    uncheckedBorderColor = entry.color,
-                                ) else colors
-                            },
+                            colors =
+                                CheckboxDefaults.colors().let { colors ->
+                                    if (entry.color != null)
+                                        colors.copy(
+                                            checkedBorderColor = entry.color,
+                                            checkedBoxColor = entry.color,
+                                            uncheckedBorderColor = entry.color,
+                                        )
+                                    else
+                                        colors
+                                },
                         )
                         Text(entry.displayName)
                     }
@@ -363,9 +387,10 @@ private fun EventsSettingsDialog(
                             onCheckedChange = { value ->
                                 if (value) holidaysIds += entry.id else holidaysIds -= entry.id
                             },
-                            modifier = Modifier
-                                .width(holidayTextWidth)
-                                .padding(end = 16.dp),
+                            modifier =
+                                Modifier
+                                    .width(holidayTextWidth)
+                                    .padding(end = 16.dp),
                         )
                     }
                 }
@@ -380,40 +405,42 @@ private fun resolveDeviceCalendars(
     onFailure: (Throwable) -> Unit,
 ): Map<String, List<CalendarsEntry>>? {
     val context = LocalContext.current.applicationContext
-    val result = deviceEventsCache.rememberProviderQuery<Map<String, List<CalendarsEntry>>?>(
-        key = context,
-        empty = null,
-        permissionGranted = {
-            ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) ==
+    val result =
+        deviceEventsCache.rememberProviderQuery<Map<String, List<CalendarsEntry>>?>(
+            key = context,
+            empty = null,
+            permissionGranted = {
+                ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) ==
                     PackageManager.PERMISSION_GRANTED
-        },
-    ) { cancellationSignal ->
-        context.contentResolver.query(
-            CalendarContract.Calendars.CONTENT_URI,
-            arrayOf(
-                CalendarContract.Calendars._ID, // 0
-                CalendarContract.Calendars.ACCOUNT_NAME, // 1
-                CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, // 2
-                CalendarContract.Calendars.CALENDAR_COLOR, // 3
-                CalendarContract.Calendars.VISIBLE, // 4
-            ),
-            null, null, null, cancellationSignal,
-        )?.use { cursor ->
-            generateSequence {
-                cancellationSignal.throwIfCanceled()
-                if (cursor.moveToNext()) cursor else null
-            }.filter {
-                it.getString(4) == "1"
-            }.map {
-                CalendarsEntry(
-                    it.getLong(0),
-                    it.getString(1).orEmpty(),
-                    it.getString(2).orEmpty(),
-                    it.getIntOrNull(3)?.let(::Color),
-                )
-            }.groupBy { it.accountName }
+            },
+        ) { cancellationSignal ->
+            context.contentResolver
+                .query(
+                    CalendarContract.Calendars.CONTENT_URI,
+                    arrayOf(
+                        CalendarContract.Calendars._ID, // 0
+                        CalendarContract.Calendars.ACCOUNT_NAME, // 1
+                        CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, // 2
+                        CalendarContract.Calendars.CALENDAR_COLOR, // 3
+                        CalendarContract.Calendars.VISIBLE, // 4
+                    ),
+                    null, null, null, cancellationSignal,
+                )?.use { cursor ->
+                    generateSequence {
+                        cancellationSignal.throwIfCanceled()
+                        if (cursor.moveToNext()) cursor else null
+                    }.filter {
+                        it.getString(4) == "1"
+                    }.map {
+                        CalendarsEntry(
+                            it.getLong(0),
+                            it.getString(1).orEmpty(),
+                            it.getString(2).orEmpty(),
+                            it.getIntOrNull(3)?.let(::Color),
+                        )
+                    }.groupBy { it.accountName }
+                }
         }
-    }
     val latestOnFailure by rememberUpdatedState(onFailure)
     LaunchedEffect(result.error) {
         result.error?.let {

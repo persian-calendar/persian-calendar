@@ -50,23 +50,28 @@ fun MonthPrayerTimes(date: AbstractDate, close: () -> Unit, select: (Jdn) -> Uni
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val share = ShareFacilitator.create(stringResource(Res.string.calendar))
-    val report = MonthlyPrayerReport(
-        mainCalendar, date, calculationMethod.isJafari, numeral,
-        calculate = { location.calculatePrayTimes(it.toGregorianCalendar()) },
-        format = { Clock(it).toBasicFormatString() },
-    )
-    val title = listOfNotNull(
-        cityName, language.my.format(date.monthName, numeral.format(date.year)),
-    ).joinToString(spacedComma)
+    val report =
+        MonthlyPrayerReport(
+            mainCalendar, date, calculationMethod.isJafari, numeral,
+            calculate = { location.calculatePrayTimes(it.toGregorianCalendar()) },
+            format = { Clock(it).toBasicFormatString() },
+        )
+    val title =
+        listOfNotNull(
+            cityName, language.my.format(date.monthName, numeral.format(date.year)),
+        ).joinToString(spacedComma)
     PrayerReportDialog(report, title, close, printReport = {
         scope.launch { share.openHtmlInBrowser(prayTimeHtmlReport(resources, title, report)) }
     }, select = select)
 }
 
 private suspend fun prayTimeHtmlReport(resources: Resources, title: String, report: MonthlyPrayerReport): String {
-    val calculationMethodString = if (calculationMethod != language.preferredCalculationMethod) {
-        getString(calculationMethod.titleStringRes)
-    } else null
+    val calculationMethodString =
+        if (calculationMethod != language.preferredCalculationMethod) {
+            getString(calculationMethod.titleStringRes)
+        } else {
+            null
+        }
     val dayString = getString(Res.string.day)
     return createHTML().html {
         attributes["lang"] = language.language
@@ -75,13 +80,15 @@ private suspend fun prayTimeHtmlReport(resources: Resources, title: String, repo
             meta(charset = "utf8")
             style {
                 unsafe {
-                    +"""
+                    val css =
+                        """
                         body { font-family: system-ui }
                         th, td { padding: 0 .5em; text-align: center }
                         td { border-top: 1px solid lightgray; font-size: 95% }
                         h1 { text-align: center; font-size: 110% }
                         table { margin: 0 auto; }
-                    """.trimIndent()
+                        """.trimIndent()
+                    +css
                 }
             }
         }
@@ -103,14 +110,15 @@ private suspend fun prayTimeHtmlReport(resources: Resources, title: String, repo
                         }
                     }
                 }
-                if (calculationMethodString != null) tfoot {
-                    tr {
-                        td {
-                            colSpan = (report.columns.size + 1).toString()
-                            +calculationMethodString
+                if (calculationMethodString != null)
+                    tfoot {
+                        tr {
+                            td {
+                                colSpan = (report.columns.size + 1).toString()
+                                +calculationMethodString
+                            }
                         }
                     }
-                }
             }
             script { unsafe { +"print()" } }
         }

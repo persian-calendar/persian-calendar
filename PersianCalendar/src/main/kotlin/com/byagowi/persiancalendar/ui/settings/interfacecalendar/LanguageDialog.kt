@@ -19,10 +19,13 @@ fun LanguageDialog(
 ) {
     val currentLanguage = language
     val context = LocalContext.current
-    val languages = Language.entries.let {
-        if (TimeZone.getDefault()?.id in listOf(IRAN_TIMEZONE_ID, AFGHANISTAN_TIMEZONE_ID)) it
-        else it.sortedBy { item -> item.code }
-    }
+    val languages =
+        Language.entries.let {
+            if (TimeZone.getDefault()?.id in listOf(IRAN_TIMEZONE_ID, AFGHANISTAN_TIMEZONE_ID))
+                it
+            else
+                it.sortedBy { item -> item.code }
+        }
     LanguagePicker(languages.associateWith { it.nativeName }, currentLanguage, onDismissRequest, modifier) {
         context.preferences.saveLanguage(it)
     }

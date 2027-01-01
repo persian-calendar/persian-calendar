@@ -47,13 +47,16 @@ private data class SettingsScene(
     override val key = Pane.Categories
     override val previousEntries = emptyList<NavEntry<Pane>>()
     override val content: @Composable () -> Unit = {
-        if (fold != null) FoldPanes(
-            fold = fold,
-            first = { entries.first().Content() },
-            second = { entries.last().Content() },
-        ) else SettingsSplitLayout(
-            categories = { entries.first().Content() },
-            options = { entries.last().Content() },
-        )
+        if (fold != null)
+            FoldPanes(
+                fold = fold,
+                first = { entries.first().Content() },
+                second = { entries.last().Content() },
+            )
+        else
+            SettingsSplitLayout(
+                categories = { entries.first().Content() },
+                options = { entries.last().Content() },
+            )
     }
 }

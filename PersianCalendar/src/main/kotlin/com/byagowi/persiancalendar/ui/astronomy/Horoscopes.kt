@@ -31,10 +31,14 @@ fun HoroscopeDialog(
 ) {
     HoroscopeContent(
         Time.fromMillisecondsSince1970(timeInMillis), numeral, language.isArabicScript, coordinates,
-        dateLabel = buildString {
-            append(Date(timeInMillis).toGregorianCalendar(forceLocalTime = true).formatDateAndTime())
-            cityName?.let { append(spacedComma); append(it) }
-        },
+        dateLabel =
+            buildString {
+                append(Date(timeInMillis).toGregorianCalendar(forceLocalTime = true).formatDateAndTime())
+                cityName?.let {
+                    append(spacedComma)
+                    append(it)
+                }
+            },
         modifier = modifier,
         onDismissRequest = onDismissRequest,
     )
@@ -46,27 +50,34 @@ fun YearHoroscopeDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
-    val isUserLocatedInIranOrAfghanistan = when (TimeZone.getDefault()?.id) {
-        IRAN_TIMEZONE_ID, AFGHANISTAN_TIMEZONE_ID -> true
-        else -> false
-    }
+    val isUserLocatedInIranOrAfghanistan =
+        when (TimeZone.getDefault()?.id) {
+            IRAN_TIMEZONE_ID, AFGHANISTAN_TIMEZONE_ID -> true
+            else -> false
+        }
     val settingsCoordinates = coordinates
     val settingsCityName = cityName
-    val [coordinates, cityName] = when {
-        !isUserLocatedInIranOrAfghanistan && settingsCoordinates != null && settingsCityName != null && !language.isIranExclusive -> {
-            settingsCoordinates to settingsCityName
+    val [coordinates, cityName] =
+        when {
+            !isUserLocatedInIranOrAfghanistan && settingsCoordinates != null && settingsCityName != null && !language.isIranExclusive -> {
+                settingsCoordinates to settingsCityName
+            }
+
+            language.isAfghanistanExclusive -> {
+                kabulCoordinates to if (language.isArabicScript) "کابل" else "Kabul"
+            }
+            // So the user would be able to verify it with the calendar book published
+            else -> {
+                tehranCoordinates to if (language.isArabicScript) "تهران" else "Tehran"
+            }
         }
 
-        language.isAfghanistanExclusive -> kabulCoordinates to if (language.isArabicScript) "کابل" else "Kabul"
-        // So the user would be able to verify it with the calendar book published
-        else -> tehranCoordinates to if (language.isArabicScript) "تهران" else "Tehran"
-    }
-
-    val location = HoroscopeLocation(
-        coordinates, cityName,
-        formatDate = { Date(it).toGregorianCalendar().formatDateAndTime(withWeekDay = true) },
-        otherDates = { dateStringOfOtherCalendars(Jdn(Date(it).toGregorianCalendar().toCivilDate()), spacedComma) },
-    )
+    val location =
+        HoroscopeLocation(
+            coordinates, cityName,
+            formatDate = { Date(it).toGregorianCalendar().formatDateAndTime(withWeekDay = true) },
+            otherDates = { dateStringOfOtherCalendars(Jdn(Date(it).toGregorianCalendar().toCivilDate()), spacedComma) },
+        )
     YearHoroscopeContent(
         initialPersianYear, location, numeral, language.isArabicScript, language.isPersianOrDari,
         mainCalendar == Calendar.SHAMSI || language.isUserAbleToReadPersian, spacedComma,

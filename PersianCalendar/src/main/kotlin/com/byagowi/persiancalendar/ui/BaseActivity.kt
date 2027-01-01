@@ -45,7 +45,6 @@ import com.byagowi.persiancalendar.utils.updateAfterWidgetScaleChange
 
 abstract class BaseActivity : ComponentActivity(),
     SharedPreferences.OnSharedPreferenceChangeListener {
-
     @CallSuper
     override fun onCreate(savedInstanceState: Bundle?) {
         applyAppLanguage(this)
@@ -71,14 +70,28 @@ abstract class BaseActivity : ComponentActivity(),
             return
         }
         when (key) {
-            LAST_CHOSEN_TAB_KEY -> return // don't run the expensive update and etc on tab changes
-            PREF_CALCULATOR_INPUT -> return // nothing needs to be updated
-            PREF_LAST_APP_VISIT_VERSION -> return // nothing needs to be updated
-            EXPANDED_TIME_STATE_KEY -> return // nothing needs to be updated
-            LAST_PLAYED_ATHAN_JDN, LAST_PLAYED_ATHAN_KEY -> return // nothing needs to be updated
-            PREF_PRAY_TIME_METHOD -> this.preferences.edit { remove(PREF_MIDNIGHT_METHOD) }
-            PREF_HIJRI_OFFSET -> this.preferences.edit {
-                putJdn(PREF_HIJRI_OFFSET_SET_DATE, Jdn.today())
+            LAST_CHOSEN_TAB_KEY -> {
+                return // don't run the expensive update and etc on tab changes
+            }
+            PREF_CALCULATOR_INPUT -> {
+                return // nothing needs to be updated
+            }
+            PREF_LAST_APP_VISIT_VERSION -> {
+                return // nothing needs to be updated
+            }
+            EXPANDED_TIME_STATE_KEY -> {
+                return // nothing needs to be updated
+            }
+            LAST_PLAYED_ATHAN_JDN, LAST_PLAYED_ATHAN_KEY -> {
+                return // nothing needs to be updated
+            }
+            PREF_PRAY_TIME_METHOD -> {
+                this.preferences.edit { remove(PREF_MIDNIGHT_METHOD) }
+            }
+            PREF_HIJRI_OFFSET -> {
+                this.preferences.edit {
+                    putJdn(PREF_HIJRI_OFFSET_SET_DATE, Jdn.today())
+                }
             }
         }
 
@@ -95,7 +108,8 @@ abstract class BaseActivity : ComponentActivity(),
                 PREF_HOLIDAY_TYPES -> true
                 else -> false
             }
-        ) loadLanguageResources(this.resources)
+        )
+            loadLanguageResources(this.resources)
 
         update(this, true)
     }
@@ -111,9 +125,10 @@ abstract class BaseActivity : ComponentActivity(),
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && accessibilityService != null) {
             // Some runtimes report API 36 but lack the high contrast listener methods.
             runCatching {
-                val listener = AccessibilityManager.HighContrastTextStateChangeListener {
-                    accessibilityService.updateAccessibilityFlows()
-                }
+                val listener =
+                    AccessibilityManager.HighContrastTextStateChangeListener {
+                        accessibilityService.updateAccessibilityFlows()
+                    }
                 accessibilityService.addHighContrastTextStateChangeListener(mainExecutor, listener)
                 removeHighContrastListener = {
                     accessibilityService.removeHighContrastTextStateChangeListener(listener)

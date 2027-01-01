@@ -102,30 +102,36 @@ private fun Header(modifier: Modifier = Modifier) {
     var logoEffect by remember { mutableStateOf<RenderEffect?>(null) }
     LaunchedEffect(Unit) { logoAnimationAtEnd = !logoAnimationAtEnd }
 
-    val effectsGenerator = remember {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) createIconRandomEffects()
-        else null
-    }
+    val effectsGenerator =
+        remember {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                createIconRandomEffects()
+            else
+                null
+        }
 
     val interactionSource = remember { MutableInteractionSource() }
     AboutHeader(
-        version = buildString {
-            val version =
-                // Don't use local numeral if version name is multi-parted (debug and nightly builds)
-                if ("-" in BuildConfig.VERSION_NAME) BuildConfig.VERSION_NAME
-                else numeral.format(BuildConfig.VERSION_NAME, skipSeparators = true)
-            append(stringResource(Res.string.version, version))
-            if (language.isUserAbleToReadPersian || mainCalendar == Calendar.SHAMSI) {
-                appendLine()
-                append(
-                    stringResource(
-                        Res.string.year_version,
-                        numeral.format(supportedYearOfIranCalendar - 1),
-                        numeral.format(supportedYearOfIranCalendar),
-                    ),
-                )
-            }
-        },
+        version =
+            buildString {
+                val version =
+                    // Don't use local numeral if version name is multi-parted (debug and nightly builds)
+                    if ("-" in BuildConfig.VERSION_NAME)
+                        BuildConfig.VERSION_NAME
+                    else
+                        numeral.format(BuildConfig.VERSION_NAME, skipSeparators = true)
+                append(stringResource(Res.string.version, version))
+                if (language.isUserAbleToReadPersian || mainCalendar == Calendar.SHAMSI) {
+                    appendLine()
+                    append(
+                        stringResource(
+                            Res.string.year_version,
+                            numeral.format(supportedYearOfIranCalendar - 1),
+                            numeral.format(supportedYearOfIranCalendar),
+                        ),
+                    )
+                }
+            },
         modifier = modifier.indication(interactionSource = interactionSource, indication = ripple()),
     ) {
         Box(
@@ -138,9 +144,10 @@ private fun Header(modifier: Modifier = Modifier) {
             val image =
                 AnimatedImageVector.animatedVectorResource(R.drawable.splash_icon_animation)
             Image(
-                modifier = Modifier
-                    .graphicsLayer { renderEffect = logoEffect }
-                    .fillMaxSize(),
+                modifier =
+                    Modifier
+                        .graphicsLayer { renderEffect = logoEffect }
+                        .fillMaxSize(),
                 painter = rememberAnimatedVectorPainter(image, logoAnimationAtEnd),
                 contentDescription = stringResource(Res.string.app_name),
                 contentScale = ContentScale.Fit,

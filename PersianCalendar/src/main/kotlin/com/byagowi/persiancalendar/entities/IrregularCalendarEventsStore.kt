@@ -33,40 +33,44 @@ class IrregularCalendarEventsStore(private val eventsRepository: EventsRepositor
     fun <T : CalendarEvent<out AbstractDate>> getEvents(date: AbstractDate): List<T> =
         getEventsList<T>(date.year, date.calendar).filter { it.date == date }
 
-    private fun enabled(source: EventSource, holiday: Boolean) = when (source) {
-        EventSource.International -> eventsRepository.international
-        EventSource.Iran -> eventsRepository.iranOthers || (holiday && eventsRepository.iranHolidays)
-        EventSource.Afghanistan -> eventsRepository.afghanistanOthers || (holiday && eventsRepository.afghanistanHolidays)
-        EventSource.Nepal -> eventsRepository.nepalOthers || (holiday && eventsRepository.nepalHolidays)
-        EventSource.AncientIran -> eventsRepository.iranAncient
-        EventSource.IranFormer -> false
-    }
-
-    private fun generateEntry(year: Int, type: Calendar): List<CalendarEvent<*>> = buildList {
-        type.forEachRecurringEvent(year, ::enabled) { record, date ->
-            val title = "${record.title} (${numeral.format(year)})"
-            val source = record.source
-            val isHoliday = record.isHolidayFor(eventsRepository.iranHolidays, eventsRepository.afghanistanHolidays)
-            val metadata = record.metadata + (EventsRepository.ORIGINAL_TITLE to record.title)
-            when (date) {
-                is PersianDate -> {
-                    CalendarEvent.PersianCalendarEvent(title, isHoliday, date, source, metadata)
-                }
-
-                is IslamicDate -> {
-                    CalendarEvent.IslamicCalendarEvent(title, isHoliday, date, source, metadata)
-                }
-
-                is CivilDate -> {
-                    CalendarEvent.GregorianCalendarEvent(title, isHoliday, date, source, metadata)
-                }
-
-                is NepaliDate -> {
-                    CalendarEvent.NepaliCalendarEvent(title, isHoliday, date, source, metadata)
-                }
-
-                else -> null
-            }.debugAssertNotNull?.let(::add)
+    private fun enabled(source: EventSource, holiday: Boolean) =
+        when (source) {
+            EventSource.International -> eventsRepository.international
+            EventSource.Iran -> eventsRepository.iranOthers || (holiday && eventsRepository.iranHolidays)
+            EventSource.Afghanistan -> eventsRepository.afghanistanOthers || (holiday && eventsRepository.afghanistanHolidays)
+            EventSource.Nepal -> eventsRepository.nepalOthers || (holiday && eventsRepository.nepalHolidays)
+            EventSource.AncientIran -> eventsRepository.iranAncient
+            EventSource.IranFormer -> false
         }
-    }
+
+    private fun generateEntry(year: Int, type: Calendar): List<CalendarEvent<*>> =
+        buildList {
+            type.forEachRecurringEvent(year, ::enabled) { record, date ->
+                val title = "${record.title} (${numeral.format(year)})"
+                val source = record.source
+                val isHoliday = record.isHolidayFor(eventsRepository.iranHolidays, eventsRepository.afghanistanHolidays)
+                val metadata = record.metadata + (EventsRepository.ORIGINAL_TITLE to record.title)
+                when (date) {
+                    is PersianDate -> {
+                        CalendarEvent.PersianCalendarEvent(title, isHoliday, date, source, metadata)
+                    }
+
+                    is IslamicDate -> {
+                        CalendarEvent.IslamicCalendarEvent(title, isHoliday, date, source, metadata)
+                    }
+
+                    is CivilDate -> {
+                        CalendarEvent.GregorianCalendarEvent(title, isHoliday, date, source, metadata)
+                    }
+
+                    is NepaliDate -> {
+                        CalendarEvent.NepaliCalendarEvent(title, isHoliday, date, source, metadata)
+                    }
+
+                    else -> {
+                        null
+                    }
+                }.debugAssertNotNull?.let(::add)
+            }
+        }
 }

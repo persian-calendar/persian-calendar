@@ -91,6 +91,12 @@ import com.byagowi.persiancalendar.utils.monthName
 import com.byagowi.persiancalendar.utils.toGregorianCalendar
 import io.github.persiancalendar.calendar.PersianDate
 import io.github.persiancalendar.equinox.Equinox
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import java.util.Date
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -98,44 +104,45 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 @ReadOnlyComposable
 fun eventColor(event: CalendarEvent<*>): Color {
     return when {
-        event is CalendarEvent.DeviceCalendarEvent -> runCatching {
-            // should be turned to long then int otherwise gets stupid alpha
-            if (event.color.isEmpty()) null else Color(event.color.toLong())
-        }.onFailure(logException).getOrNull() ?: MaterialTheme.colorScheme.primary
+        event is CalendarEvent.DeviceCalendarEvent -> {
+            runCatching {
+                // should be turned to long then int otherwise gets stupid alpha
+                if (event.color.isEmpty()) null else Color(event.color.toLong())
+            }.onFailure(logException).getOrNull() ?: MaterialTheme.colorScheme.primary
+        }
 
-        event.isHoliday || event is CalendarEvent.EquinoxCalendarEvent -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.surfaceVariant
+        event.isHoliday || event is CalendarEvent.EquinoxCalendarEvent -> {
+            MaterialTheme.colorScheme.primary
+        }
+        else -> {
+            MaterialTheme.colorScheme.surfaceVariant
+        }
     }
 }
 
 fun eventTextColor(color: Int): Int = eventTextColor(Color(color)).toArgb()
 
 val String.directionality
-    get() = this.firstNotNullOfOrNull {
-        when (Character.getDirectionality(it)) {
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT -> LayoutDirection.Rtl
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> LayoutDirection.Rtl
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT_EMBEDDING -> LayoutDirection.Rtl
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT_OVERRIDE -> LayoutDirection.Rtl
+    get() =
+        this.firstNotNullOfOrNull {
+            when (Character.getDirectionality(it)) {
+                Character.DIRECTIONALITY_RIGHT_TO_LEFT -> LayoutDirection.Rtl
+                Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> LayoutDirection.Rtl
+                Character.DIRECTIONALITY_RIGHT_TO_LEFT_EMBEDDING -> LayoutDirection.Rtl
+                Character.DIRECTIONALITY_RIGHT_TO_LEFT_OVERRIDE -> LayoutDirection.Rtl
 
-            Character.DIRECTIONALITY_LEFT_TO_RIGHT -> LayoutDirection.Ltr
-            Character.DIRECTIONALITY_LEFT_TO_RIGHT_EMBEDDING -> LayoutDirection.Ltr
-            Character.DIRECTIONALITY_LEFT_TO_RIGHT_OVERRIDE -> LayoutDirection.Ltr
+                Character.DIRECTIONALITY_LEFT_TO_RIGHT -> LayoutDirection.Ltr
+                Character.DIRECTIONALITY_LEFT_TO_RIGHT_EMBEDDING -> LayoutDirection.Ltr
+                Character.DIRECTIONALITY_LEFT_TO_RIGHT_OVERRIDE -> LayoutDirection.Ltr
 
-            else -> null
+                else -> null
+            }
         }
-    }
 
 @Composable
 fun DayEvents(
@@ -190,15 +197,16 @@ private fun DayEventContent(
     compact: Boolean,
 ) {
     val tooltipState = rememberTooltipState(isPersistent = true)
-    val hasTooltip = when {
-        language.isPersianOrDari && event is CalendarEvent.DeviceCalendarEvent -> true
-        event.source == EventSource.Iran -> true
-        event.source == EventSource.IranFormer -> true
-        event.source == EventSource.AncientIran -> true
-        event.source == EventSource.International -> true
-        event.source == EventSource.Afghanistan -> true
-        else -> false
-    }
+    val hasTooltip =
+        when {
+            language.isPersianOrDari && event is CalendarEvent.DeviceCalendarEvent -> true
+            event.source == EventSource.Iran -> true
+            event.source == EventSource.IranFormer -> true
+            event.source == EventSource.AncientIran -> true
+            event.source == EventSource.International -> true
+            event.source == EventSource.Afghanistan -> true
+            else -> false
+        }
     CalendarEventCard(
         title = title,
         backgroundColor = backgroundColor,
@@ -207,9 +215,10 @@ private fun DayEventContent(
         onClick = {
             if (event is CalendarEvent.DeviceCalendarEvent) {
                 viewEvent(event)
-            } else if (hasTooltip) coroutineScope.launch {
-                if (tooltipState.isVisible) tooltipState.dismiss() else tooltipState.show()
-            }
+            } else if (hasTooltip)
+                coroutineScope.launch {
+                    if (tooltipState.isVisible) tooltipState.dismiss() else tooltipState.show()
+                }
         },
         extra = { contentColor ->
             if (event is CalendarEvent.EquinoxCalendarEvent) {
@@ -225,37 +234,47 @@ private fun DayEventContent(
             },
         ) {
             Icon(
-                if (event is CalendarEvent.EquinoxCalendarEvent) yardIcon
-                else openInNewIcon,
+                if (event is CalendarEvent.EquinoxCalendarEvent)
+                    yardIcon
+                else
+                    openInNewIcon,
                 contentDescription = null,
                 tint = contentColor,
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
         AnimatedVisibility(hasTooltip) {
-            val wikipediaEntry: String? = when {
-                BuildConfig.DEVELOPMENT || event.source == EventSource.AncientIran -> {
-                    event.metadata["wikipedia"] as? String
-                }
-
-                else -> null
-            }
-            val text = listOfNotNull(
+            val wikipediaEntry: String? =
                 when {
-                    event is CalendarEvent.DeviceCalendarEvent -> stringResource(Res.string.device_event_source)
-                    else -> event.source?.description(
-                        event.metadata[EventsRepository.ORIGINAL_TITLE]?.toString() ?: event.title,
-                    )
-                },
-                wikipediaEntry?.let {
-                    "دانشنامهٔ ویکی‌پدیا در این باره دارای مدخلی با نام «${
-                        wikipediaEntry.replace(
-                            "https://fa.wikipedia.org/wiki/",
-                            "",
-                        ).replace("_", " ")
-                    }» است."
-                },
-            ).joinToString("\n")
+                    BuildConfig.DEVELOPMENT || event.source == EventSource.AncientIran -> {
+                        event.metadata["wikipedia"] as? String
+                    }
+
+                    else -> {
+                        null
+                    }
+                }
+            val text =
+                listOfNotNull(
+                    when {
+                        event is CalendarEvent.DeviceCalendarEvent -> {
+                            stringResource(Res.string.device_event_source)
+                        }
+                        else -> {
+                            event.source?.description(
+                                event.metadata[EventsRepository.ORIGINAL_TITLE]?.toString() ?: event.title,
+                            )
+                        }
+                    },
+                    wikipediaEntry?.let {
+                        "دانشنامهٔ ویکی‌پدیا در این باره دارای مدخلی با نام «${
+                            wikipediaEntry.replace(
+                                "https://fa.wikipedia.org/wiki/",
+                                "",
+                            ).replace("_", " ")
+                        }» است."
+                    },
+                ).joinToString("\n")
             val uriHandler = LocalUriHandler.current
             EventSourcePopup(
                 source = event.source,
@@ -264,32 +283,42 @@ private fun DayEventContent(
                 shape = shape,
                 tooltipState = tooltipState,
                 originalLayoutDirection = originalLayoutDirection,
-                title = buildString {
-                    if (event is CalendarEvent.DeviceCalendarEvent) {
-                        append(stringResource(Res.string.show_device_calendar_events))
-                    } else if (event.source == EventSource.AncientIran && event.date is PersianDate) {
-                        append(HistoricalPersianDate(event.date, numeral).jalaliDayOfYearName)
-                    } else {
-                        if (event.date.year == EventsRepository.EVERY_YEAR) append(
-                            language.dm.format(
-                                numeral.format(event.date.dayOfMonth),
-                                event.date.monthName,
-                            ) + spacedComma,
-                        )
-                        append(stringResource(event.date.calendar.shortTitle))
-                    }
-                    if (event.isHoliday) append(spacedComma + holidayString)
-                },
-                text = text,
-                openSource = when {
-                    event is CalendarEvent.DeviceCalendarEvent -> ({ viewEvent(event) })
-                    event.source == EventSource.Iran -> ({ uriHandler.openUri(EventSource.Iran.link) })
-                    event.source == EventSource.IranFormer ->
-                        (event.metadata["endingPersianYearReference"] as? String)?.let { url ->
-                            { uriHandler.openUri(url) }
+                title =
+                    buildString {
+                        if (event is CalendarEvent.DeviceCalendarEvent) {
+                            append(stringResource(Res.string.show_device_calendar_events))
+                        } else if (event.source == EventSource.AncientIran && event.date is PersianDate) {
+                            append(HistoricalPersianDate(event.date, numeral).jalaliDayOfYearName)
+                        } else {
+                            if (event.date.year == EventsRepository.EVERY_YEAR)
+                                append(
+                                    language.dm.format(
+                                        numeral.format(event.date.dayOfMonth),
+                                        event.date.monthName,
+                                    ) + spacedComma,
+                                )
+                            append(stringResource(event.date.calendar.shortTitle))
                         }
-                    else -> null
-                },
+                        if (event.isHoliday) append(spacedComma + holidayString)
+                    },
+                text = text,
+                openSource =
+                    when {
+                        event is CalendarEvent.DeviceCalendarEvent -> {
+                            ({ viewEvent(event) })
+                        }
+                        event.source == EventSource.Iran -> {
+                            ({ uriHandler.openUri(EventSource.Iran.link) })
+                        }
+                        event.source == EventSource.IranFormer -> {
+                            (event.metadata["endingPersianYearReference"] as? String)?.let { url ->
+                                { uriHandler.openUri(url) }
+                            }
+                        }
+                        else -> {
+                            null
+                        }
+                    },
                 wikipedia = wikipediaEntry,
             ) {
                 navigateToHolidaysSettings(
@@ -300,12 +329,13 @@ private fun DayEventContent(
     }
 }
 
-private val countDownTimeParts = listOf(
-    Res.plurals.days to 1.days,
-    Res.plurals.hours to 1.hours,
-    Res.plurals.minutes to 1.minutes,
-    Res.plurals.seconds to 1.seconds,
-)
+private val countDownTimeParts =
+    listOf(
+        Res.plurals.days to 1.days,
+        Res.plurals.hours to 1.hours,
+        Res.plurals.minutes to 1.minutes,
+        Res.plurals.seconds to 1.seconds,
+    )
 
 @Composable
 private fun EquinoxCountDown(
@@ -317,27 +347,30 @@ private fun EquinoxCountDown(
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         EquinoxCountDownContent(contentColor, event, backgroundColor)
         var showHoroscopeDialog by rememberSaveable { mutableStateOf(false) }
-        if (showHoroscopeDialog) YearHoroscopeDialog(year) {
-            showHoroscopeDialog = false
-        }
-        if (isAstronomicalExtraFeaturesEnabled) @OptIn(ExperimentalMaterial3Api::class) TooltipBox(
-            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                TooltipAnchorPosition.Above,
-            ),
-            tooltip = { PlainTooltip { Text(stringResource(Res.string.horoscope)) } },
-            state = rememberTooltipState(),
-        ) {
-            Surface(
-                shape = CircleShape,
-                modifier = Modifier.clickable { showHoroscopeDialog = true },
-                color = contentColor.copy(alpha = .9f),
-                contentColor = backgroundColor,
+        if (showHoroscopeDialog)
+            YearHoroscopeDialog(year) {
+                showHoroscopeDialog = false
+            }
+        if (isAstronomicalExtraFeaturesEnabled)
+            @OptIn(ExperimentalMaterial3Api::class) TooltipBox(
+                positionProvider =
+                    TooltipDefaults.rememberTooltipPositionProvider(
+                        TooltipAnchorPosition.Above,
+                    ),
+                tooltip = { PlainTooltip { Text(stringResource(Res.string.horoscope)) } },
+                state = rememberTooltipState(),
             ) {
-                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                    Icon(astrologyIcon, stringResource(Res.string.horoscope))
+                Surface(
+                    shape = CircleShape,
+                    modifier = Modifier.clickable { showHoroscopeDialog = true },
+                    color = contentColor.copy(alpha = .9f),
+                    contentColor = backgroundColor,
+                ) {
+                    Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                        Icon(astrologyIcon, stringResource(Res.string.horoscope))
+                    }
                 }
             }
-        }
     }
 }
 
@@ -350,52 +383,63 @@ private fun EquinoxCountDownContent(
     var remainedTime = event.remainingMillis.milliseconds
     if (remainedTime !in Duration.ZERO..356.days) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val foldedCardBrush = if (isGradient) Brush.verticalGradient(
-            .25f to contentColor,
-            .499f to contentColor.copy(alpha = if (contentColor.isLight) .75f else .5f),
-            .5f to contentColor,
-        ) else Brush.verticalGradient(
-            .49f to contentColor,
-            .491f to Color.Transparent,
-            .509f to Color.Transparent,
-            .51f to contentColor,
-        )
-        countDownTimeParts.map { [pluralId, interval] ->
-            val x = (remainedTime / interval).toInt()
-            remainedTime -= interval * x
-            x to pluralStringResource(pluralId, x, numeral.format(x))
-        }.dropWhile { it.first == 0 }.let {
-            if (LocalLayoutDirection.current == LayoutDirection.Ltr) it else it.asReversed()
-        }.forEach { [_, x] ->
-            val parts = x.split(" ")
-            if (parts.size == 2 && parts[0].length <= 3 && !isTalkBackEnabled) Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        parts[0].padStart(2, numeral.format(0)[0]).forEach { digit ->
-                            Box(
-                                modifier = Modifier.background(
-                                    foldedCardBrush,
-                                    shape = MaterialTheme.shapes.extraSmall,
-                                ),
-                            ) {
-                                RollingDigit(
-                                    glyph = "$digit",
-                                    modifier = Modifier.defaultMinSize(minWidth = 24.dp),
-                                    style = MaterialTheme.typography.headlineSmall.copy(
-                                        color = backgroundColor,
-                                    ),
-                                )
+        val foldedCardBrush =
+            if (isGradient)
+                Brush.verticalGradient(
+                    .25f to contentColor,
+                    .499f to contentColor.copy(alpha = if (contentColor.isLight) .75f else .5f),
+                    .5f to contentColor,
+                )
+            else
+                Brush.verticalGradient(
+                    .49f to contentColor,
+                    .491f to Color.Transparent,
+                    .509f to Color.Transparent,
+                    .51f to contentColor,
+                )
+        countDownTimeParts
+            .map { [pluralId, interval] ->
+                val x = (remainedTime / interval).toInt()
+                remainedTime -= interval * x
+                x to pluralStringResource(pluralId, x, numeral.format(x))
+            }.dropWhile { it.first == 0 }
+            .let {
+                if (LocalLayoutDirection.current == LayoutDirection.Ltr) it else it.asReversed()
+            }.forEach { [_, x] ->
+                val parts = x.split(" ")
+                if (parts.size == 2 && parts[0].length <= 3 && !isTalkBackEnabled)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                parts[0].padStart(2, numeral.format(0)[0]).forEach { digit ->
+                                    Box(
+                                        modifier =
+                                            Modifier.background(
+                                                foldedCardBrush,
+                                                shape = MaterialTheme.shapes.extraSmall,
+                                            ),
+                                    ) {
+                                        RollingDigit(
+                                            glyph = "$digit",
+                                            modifier = Modifier.defaultMinSize(minWidth = 24.dp),
+                                            style =
+                                                MaterialTheme.typography.headlineSmall.copy(
+                                                    color = backgroundColor,
+                                                ),
+                                        )
+                                    }
+                                }
                             }
                         }
+                        Text(
+                            parts[1], color = contentColor, style = MaterialTheme.typography.bodyMedium,
+                        )
                     }
-                }
-                Text(
-                    parts[1], color = contentColor, style = MaterialTheme.typography.bodyMedium,
-                )
-            } else Text(x, color = contentColor, style = MaterialTheme.typography.bodyMedium)
-        }
+                else
+                    Text(x, color = contentColor, style = MaterialTheme.typography.bodyMedium)
+            }
     }
 }
 
@@ -413,43 +457,53 @@ fun readEventsWithEquinox(
         if ((jdn - nextYearJdn) in -1..<0) {
             val gregorianYear = (nextYearJdn - 1).toCivilDate().year
             val equinoxTime = Equinox.NorthwardEquinox of gregorianYear
-            val title = stringResource(
-                Res.string.spring_equinox,
-                numeral.format(
-                    when (mainCalendar) {
-                        Calendar.SHAMSI -> date.year + if (date.month == 12) 1 else 0
-                        else -> gregorianYear
-                    },
-                ),
-            ).let {
-                if (isAstronomicalExtraFeaturesEnabled) {
-                    val yearString = stringResource(Res.string.year)
-                    val zodiac = ChineseZodiac.fromPersianCalendar(nextPersianYearDate)
-                    val title = zodiac.format(withEmoji = false, isPersian = true)
-                    val symbol = zodiac.resolveEmoji(true)
-                    language.inParentheses.format(it, "$yearString $title $symbol")
-                } else it
-            } + "\n" + Date(equinoxTime).toGregorianCalendar().formatDateAndTime(
-                withWeekDay = true,
-                withSeconds = true,
-            )
+            val title =
+                stringResource(
+                    Res.string.spring_equinox,
+                    numeral.format(
+                        when (mainCalendar) {
+                            Calendar.SHAMSI -> date.year + if (date.month == 12) 1 else 0
+                            else -> gregorianYear
+                        },
+                    ),
+                ).let {
+                    if (isAstronomicalExtraFeaturesEnabled) {
+                        val yearString = stringResource(Res.string.year)
+                        val zodiac = ChineseZodiac.fromPersianCalendar(nextPersianYearDate)
+                        val title = zodiac.format(withEmoji = false, isPersian = true)
+                        val symbol = zodiac.resolveEmoji(true)
+                        language.inParentheses.format(it, "$yearString $title $symbol")
+                    } else {
+                        it
+                    }
+                } + "\n" +
+                    Date(equinoxTime).toGregorianCalendar().formatDateAndTime(
+                        withWeekDay = true,
+                        withSeconds = true,
+                    )
             var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
             val currentState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-            if (currentState.isAtLeast(Lifecycle.State.RESUMED)) LaunchedEffect(Unit) {
-                while (isActive) {
-                    now = System.currentTimeMillis()
-                    delay(1.seconds)
+            if (currentState.isAtLeast(Lifecycle.State.RESUMED))
+                LaunchedEffect(Unit) {
+                    while (isActive) {
+                        now = System.currentTimeMillis()
+                        delay(1.seconds)
+                    }
                 }
-            }
-            val event = CalendarEvent.EquinoxCalendarEvent(
-                title = title,
-                isHoliday = false,
-                date = date,
-                source = null,
-                metadata = emptyMap(),
-                remainingMillis = equinoxTime - now,
-            )
+            val event =
+                CalendarEvent.EquinoxCalendarEvent(
+                    title = title,
+                    isHoliday = false,
+                    date = date,
+                    source = null,
+                    metadata = emptyMap(),
+                    remainingMillis = equinoxTime - now,
+                )
             listOf(event) + events
-        } else events
-    } else events
+        } else {
+            events
+        }
+    } else {
+        events
+    }
 }

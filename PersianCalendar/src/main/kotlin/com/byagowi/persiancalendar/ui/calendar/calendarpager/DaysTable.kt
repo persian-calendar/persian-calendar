@@ -67,22 +67,23 @@ fun daysTable(
 
     val resources = LocalResources.current
     val context = LocalContext.current
-    val baseDayPainter = remember(
-        cellWidthPx, suggestedHeight, monthColors, resources, fontFile, isBoldFont,
-        secondaryCalendar, isRtl, language, mainCalendarNumeral, numeral, showMoonInScorpio,
-    ) {
-        DayPainter(
-            context = context,
-            resources = resources,
-            width = cellWidthPx,
-            height = cellHeightPx,
-            isRtl = isRtl,
-            colors = monthColors,
-            fontFile = fontFile,
-            isBoldFont = isBoldFont,
-            secondaryCalendar = secondaryCalendar,
-        )
-    }
+    val baseDayPainter =
+        remember(
+            cellWidthPx, suggestedHeight, monthColors, resources, fontFile, isBoldFont,
+            secondaryCalendar, isRtl, language, mainCalendarNumeral, numeral, showMoonInScorpio,
+        ) {
+            DayPainter(
+                context = context,
+                resources = resources,
+                width = cellWidthPx,
+                height = cellHeightPx,
+                isRtl = isRtl,
+                colors = monthColors,
+                fontFile = fontFile,
+                isBoldFont = isBoldFont,
+                secondaryCalendar = secondaryCalendar,
+            )
+        }
     return calendarDaysTable(
         mainCalendar = mainCalendar,
         mainCalendarNumeral = mainCalendarNumeral,
@@ -106,63 +107,78 @@ fun daysTable(
         onWeekClick = onWeekClick,
         isWeekMode = isWeekMode,
         dayDecoration = { day, deviceEvents ->
-            val events = remember(day, eventsRepository, deviceEvents) {
-                eventsRepository.getEvents(day, deviceEvents)
-            }
+            val events =
+                remember(day, eventsRepository, deviceEvents) {
+                    eventsRepository.getEvents(day, deviceEvents)
+                }
             val isHoliday = events.any { it.isHoliday } || day.weekDay in weekEnds
-            val dayPainter = remember(
-                baseDayPainter,
-                day,
-                events,
-                isHoliday,
-                secondaryCalendar,
-                shiftWorkSettings,
-                // titles is used inside the settings object
-                shiftWorkTitles,
-            ) {
-                baseDayPainter.copy().setDayOfMonthItem(
-                    isToday = false,
-                    isSelected = false,
-                    hasEvent = events.any { it !is CalendarEvent.DeviceCalendarEvent },
-                    hasAppointment = events.any { it is CalendarEvent.DeviceCalendarEvent },
-                    isHoliday = isHoliday,
-                    jdn = day,
-                    dayOfMonth = "",
-                    header = shiftWorkSettings.workTitle(day, true),
-                    secondaryCalendar = secondaryCalendar,
-                )
-            }
-            DayDecoration(isHoliday, Modifier.drawBehind {
-                drawIntoCanvas { dayPainter.drawDay(it.nativeCanvas) }
-            })
-        },
-        announceSelection = if (!isTalkBackEnabled) null else { selectedDay ->
-            Toast.makeText(
-                context,
-                getA11yDaySummary(
-                    resources = resources,
-                    jdn = selectedDay,
-                    isToday = false,
-                    deviceCalendarEvents = DeviceCalendarEventsStore.empty(),
-                    withZodiac = true,
-                    withOtherCalendars = true,
-                    withTitle = true,
-                ),
-                Toast.LENGTH_SHORT,
-            )?.show()
-        },
-        dayDescription = if (!isTalkBackEnabled) null else { day, isToday ->
-            getA11yDaySummary(
-                resources = resources,
-                jdn = day,
-                isToday = isToday,
-                deviceCalendarEvents = DeviceCalendarEventsStore.empty(),
-                withZodiac = isToday,
-                withOtherCalendars = false,
-                withTitle = true,
-                withWeekOfYear = false,
+            val dayPainter =
+                remember(
+                    baseDayPainter,
+                    day,
+                    events,
+                    isHoliday,
+                    secondaryCalendar,
+                    shiftWorkSettings,
+                    // titles is used inside the settings object
+                    shiftWorkTitles,
+                ) {
+                    baseDayPainter.copy().setDayOfMonthItem(
+                        isToday = false,
+                        isSelected = false,
+                        hasEvent = events.any { it !is CalendarEvent.DeviceCalendarEvent },
+                        hasAppointment = events.any { it is CalendarEvent.DeviceCalendarEvent },
+                        isHoliday = isHoliday,
+                        jdn = day,
+                        dayOfMonth = "",
+                        header = shiftWorkSettings.workTitle(day, true),
+                        secondaryCalendar = secondaryCalendar,
+                    )
+                }
+            DayDecoration(isHoliday,
+                Modifier.drawBehind {
+                    drawIntoCanvas { dayPainter.drawDay(it.nativeCanvas) }
+                }
             )
         },
+        announceSelection =
+            if (!isTalkBackEnabled) {
+                null
+            } else {
+                { selectedDay ->
+                    Toast
+                        .makeText(
+                            context,
+                            getA11yDaySummary(
+                                resources = resources,
+                                jdn = selectedDay,
+                                isToday = false,
+                                deviceCalendarEvents = DeviceCalendarEventsStore.empty(),
+                                withZodiac = true,
+                                withOtherCalendars = true,
+                                withTitle = true,
+                            ),
+                            Toast.LENGTH_SHORT,
+                        )?.show()
+                }
+            },
+        dayDescription =
+            if (!isTalkBackEnabled) {
+                null
+            } else {
+                { day, isToday ->
+                    getA11yDaySummary(
+                        resources = resources,
+                        jdn = day,
+                        isToday = isToday,
+                        deviceCalendarEvents = DeviceCalendarEventsStore.empty(),
+                        withZodiac = isToday,
+                        withOtherCalendars = false,
+                        withTitle = true,
+                        withWeekOfYear = false,
+                    )
+                }
+            },
     )
 }
 

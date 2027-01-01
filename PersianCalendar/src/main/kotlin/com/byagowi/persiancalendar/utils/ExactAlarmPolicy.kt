@@ -23,8 +23,10 @@ internal fun scheduleWithExactAlarmFallback(
             return
         }
     }.onFailure { exception ->
-        if (exception is SecurityException) onPermissionFailure(exception)
-        else logException(exception)
+        if (exception is SecurityException)
+            onPermissionFailure(exception)
+        else
+            logException(exception)
     }
     runCatching {
         scheduleInexact()
@@ -32,6 +34,8 @@ internal fun scheduleWithExactAlarmFallback(
         if (exception is SecurityException) {
             // Keep the WorkManager backup already enqueued by the caller, even on an OEM failure.
             onPermissionFailure(exception)
-        } else logException(exception)
+        } else {
+            logException(exception)
+        }
     }
 }

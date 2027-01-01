@@ -75,11 +75,12 @@ fun GlobeView(
 @Composable
 private fun CanvasGlobe(bitmap: Bitmap, zoom: MutableFloatState, modifier: Modifier = Modifier) {
     val shader = remember { RuntimeShader(globeCanvasShader) }
-    val texture = remember(bitmap) {
-        BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.CLAMP).apply {
-            filterMode = BitmapShader.FILTER_MODE_LINEAR
+    val texture =
+        remember(bitmap) {
+            BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.CLAMP).apply {
+                filterMode = BitmapShader.FILTER_MODE_LINEAR
+            }
         }
-    }
     val brush = remember(shader) { ShaderBrush(shader) }
     val matrix = remember { Matrix() }
     GlobeCanvas(zoom, modifier) { size, time, yaw, pitch, scale ->
@@ -100,11 +101,12 @@ private fun LegacyGlobe(bitmap: Bitmap, zoom: MutableFloatState, modifier: Modif
     // The GL thread may still be uploading when Compose replaces or removes the view.
     // Keep recycling and uploads under one owner, including EGL context recreation.
     val textureOwner = remember { GlobeTextureOwner(bitmap, Bitmap::recycle) }
-    val renderer = remember {
-        GLRenderer(onSurfaceCreated = { textureOwner.withTexture(it::loadTexture) }).also {
-            it.fragmentShader = globeFragmentShader
+    val renderer =
+        remember {
+            GLRenderer(onSurfaceCreated = { textureOwner.withTexture(it::loadTexture) }).also {
+                it.fragmentShader = globeFragmentShader
+            }
         }
-    }
 
     fun onDelta(dx: Float, dy: Float) {
         if (dx != 0f && renderer.overriddenTime == 0f)
@@ -130,9 +132,10 @@ private fun LegacyGlobe(bitmap: Bitmap, zoom: MutableFloatState, modifier: Modif
             }
         },
         onRelease = { textureOwner.close() },
-        modifier = modifier
-            .globeGestures(zoom, ::onDelta)
-            .fillMaxSize(),
+        modifier =
+            modifier
+                .globeGestures(zoom, ::onDelta)
+                .fillMaxSize(),
     )
 }
 

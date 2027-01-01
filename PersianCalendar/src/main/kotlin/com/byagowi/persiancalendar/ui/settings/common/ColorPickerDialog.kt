@@ -79,12 +79,14 @@ fun ColorPickerDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
-    val color = rememberSaveable(
-        saver = Saver(
-            save = { it.value.toArgb() },
-            restore = { Animatable(Color(it)) },
-        ),
-    ) { Animatable(initialColor) }
+    val color =
+        rememberSaveable(
+            saver =
+                Saver(
+                    save = { it.value.toArgb() },
+                    restore = { Animatable(Color(it)) },
+                ),
+        ) { Animatable(initialColor) }
     val isLandscape = isLandscape()
     AppDialog(
         title = { if (!isLandscape) Text(title) },
@@ -107,10 +109,11 @@ fun ColorPickerDialog(
         val background = with(LocalDensity.current) { createCheckerBoard(4.dp.toPx()) }
         val coroutineScope = rememberCoroutineScope()
         ColorBox(
-            modifier = Modifier
-                .padding(vertical = if (isLandscape) 0.dp else 16.dp)
-                .align(Alignment.CenterHorizontally)
-                .shadow(if (isLandscape) 0.dp else 16.dp),
+            modifier =
+                Modifier
+                    .padding(vertical = if (isLandscape) 0.dp else 16.dp)
+                    .align(Alignment.CenterHorizontally)
+                    .shadow(if (isLandscape) 0.dp else 16.dp),
             color = color.value,
             size = if (isLandscape) 64.dp else 120.dp,
             shape = MaterialTheme.shapes.large,
@@ -118,89 +121,104 @@ fun ColorPickerDialog(
             outlineWidth = 2.dp,
             onClick = { showEditor = !showEditor },
         ) {
-            if (showEditor) CompositionLocalProvider(
-                LocalLayoutDirection provides LayoutDirection.Ltr,
-            ) {
-                val textFieldState = remember {
-                    TextFieldState(
-                        initialText = "#%08X".format(Locale.ENGLISH, color.value.toArgb()),
+            if (showEditor)
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides LayoutDirection.Ltr,
+                ) {
+                    val textFieldState =
+                        remember {
+                            TextFieldState(
+                                initialText = "#%08X".format(Locale.ENGLISH, color.value.toArgb()),
+                            )
+                        }
+                    LaunchedEffect(textFieldState.text) {
+                        runCatching {
+                            val newColor = Color(textFieldState.text.toString().toColorInt())
+                            coroutineScope.launch {
+                                color.animateTo(newColor, appColorAnimationSpec)
+                            }
+                        }.onFailure(logException)
+                    }
+                    BasicTextField(
+                        state = textFieldState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        textStyle =
+                            TextStyle.Default.copy(
+                                textAlign = TextAlign.Center,
+                                color =
+                                    animateColor(
+                                        if (color.value.compositeOver(Color.White).isLight)
+                                            Color.Black
+                                        else
+                                            Color.White,
+                                    ).value,
+                                fontSize =
+                                    if (isLandscape)
+                                        MaterialTheme.typography.labelSmall.fontSize
+                                    else
+                                        TextStyle.Default.fontSize,
+                            ),
                     )
                 }
-                LaunchedEffect(textFieldState.text) {
-                    runCatching {
-                        val newColor = Color(textFieldState.text.toString().toColorInt())
-                        coroutineScope.launch {
-                            color.animateTo(newColor, appColorAnimationSpec)
-                        }
-                    }.onFailure(logException)
+        }
+        val states =
+            (0..4).map {
+                remember {
+                    SliderState(
+                        value =
+                            when (it) {
+                                0 -> color.value.red
+                                1 -> color.value.green
+                                2 -> color.value.blue
+                                else -> color.value.alpha
+                            },
+                    )
                 }
-                BasicTextField(
-                    state = textFieldState,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                    textStyle = TextStyle.Default.copy(
-                        textAlign = TextAlign.Center,
-                        color = animateColor(
-                            if (color.value.compositeOver(Color.White).isLight) Color.Black
-                            else Color.White,
-                        ).value,
-                        fontSize = if (isLandscape) MaterialTheme.typography.labelSmall.fontSize
-                        else TextStyle.Default.fontSize,
-                    ),
-                )
             }
-        }
-        val states = (0..4).map {
-            remember {
-                SliderState(
-                    value = when (it) {
-                        0 -> color.value.red
-                        1 -> color.value.green
-                        2 -> color.value.blue
-                        else -> color.value.alpha
-                    },
-                )
-            }
-        }
         states.take(if (isBackgroundPick) 4 else 3).forEachIndexed { index, state ->
             Slider(
                 state = state,
                 onValueChange = { value ->
                     state.value = value
-                    val newColor = when (index) {
-                        0 -> color.value.copy(red = value)
-                        1 -> color.value.copy(green = value)
-                        2 -> color.value.copy(blue = value)
-                        else -> color.value.copy(alpha = value)
-                    }
+                    val newColor =
+                        when (index) {
+                            0 -> color.value.copy(red = value)
+                            1 -> color.value.copy(green = value)
+                            2 -> color.value.copy(blue = value)
+                            else -> color.value.copy(alpha = value)
+                        }
                     coroutineScope.launch {
                         // TODO: Probably better to move away from Animatable object here
                         color.snapTo(newColor)
                     }
                 },
-                colors = when (index) {
-                    0 -> Color(0xFFFF1744)
-                    1 -> Color(0xFF00C853)
-                    2 -> Color(0xFF448AFF)
-                    else -> Color(0xFFA0A0A0)
-                }.let { tint ->
-                    SliderDefaults.colors().copy(
-                        activeTrackColor = tint, thumbColor = tint,
-                        inactiveTrackColor = tint.copy(alpha = .2f),
-                    )
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 32.dp)
-                    .then(if (isLandscape) Modifier.height(36.dp) else Modifier),
+                colors =
+                    when (index) {
+                        0 -> Color(0xFFFF1744)
+                        1 -> Color(0xFF00C853)
+                        2 -> Color(0xFF448AFF)
+                        else -> Color(0xFFA0A0A0)
+                    }.let { tint ->
+                        SliderDefaults.colors().copy(
+                            activeTrackColor = tint, thumbColor = tint,
+                            inactiveTrackColor = tint.copy(alpha = .2f),
+                        )
+                    },
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp)
+                        .then(if (isLandscape) Modifier.height(36.dp) else Modifier),
             )
         }
         Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
             (if (isBackgroundPick) backgroundColors else foregroundColors).forEach { entry ->
                 ColorBox(
-                    modifier = Modifier
-                        .padding(vertical = if (isLandscape) 0.dp else 16.dp, horizontal = 4.dp)
-                        .shadow(if (isLandscape) 0.dp else 4.dp),
+                    modifier =
+                        Modifier
+                            .padding(vertical = if (isLandscape) 0.dp else 16.dp, horizontal = 4.dp)
+                            .shadow(if (isLandscape) 0.dp else 4.dp),
                     color = entry,
                     size = if (isLandscape) 32.dp else 40.dp,
                     shape = MaterialTheme.shapes.small,
@@ -248,25 +266,26 @@ fun ColorBox(
                     .background(background)
                     .background(color)
                     .size(size),
-            )
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            ).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) { if (content != null) content() }
 }
 
-private val backgroundColors = listOf(
-    Color.Transparent,
-    Color(0x20000000),
-    Color(0x50000000),
-    Color.Black,
-)
+private val backgroundColors =
+    listOf(
+        Color.Transparent,
+        Color(0x20000000),
+        Color(0x50000000),
+        Color.Black,
+    )
 
-private val foregroundColors = listOf(
-    Color.White,
-    Color(0xFFE65100),
-    Color(0xFF00796B),
-    Color(0xFFFEF200),
-    Color(0xFF202020),
-)
+private val foregroundColors =
+    listOf(
+        Color.White,
+        Color(0xFFE65100),
+        Color(0xFF00796B),
+        Color(0xFFFEF200),
+        Color(0xFF202020),
+    )
 
 // https://stackoverflow.com/a/58471997
 private fun createCheckerBoard(tileSize: Float): ShaderBrush {

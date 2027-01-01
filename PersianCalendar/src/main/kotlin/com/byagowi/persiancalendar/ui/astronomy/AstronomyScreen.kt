@@ -44,11 +44,11 @@ import com.byagowi.persiancalendar.utils.toGregorianCalendar
 import com.byagowi.persiancalendar.utils.toObserver
 import com.byagowi.persiancalendar.utils.upcomingEclipses
 import io.github.cosinekitty.astronomy.Time
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Date
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @Composable
 fun SharedTransitionScope.AstronomyScreen(
@@ -77,31 +77,42 @@ fun SharedTransitionScope.AstronomyScreen(
             Jdn(date.toGregorianCalendar().toCivilDate())
         }
     }
-    val astronomyState = AstronomyState(
-        timeInMillis.longValue,
-        remember(coordinates) { coordinates?.toObserver() },
-    )
+    val astronomyState =
+        AstronomyState(
+            timeInMillis.longValue,
+            remember(coordinates) { coordinates?.toObserver() },
+        )
     val coroutineScope = rememberCoroutineScope()
 
     ChangesHapticFeedback(sampleMillis = 250) { timeInMillis.longValue / Jdn.dayMillis }
     var dialog by rememberSaveable { mutableStateOf<SkyAction?>(null) }
     val dismiss = { dialog = null }
     when (dialog) {
-        SkyAction.Horoscope -> HoroscopeDialog(timeInMillis = timeInMillis.longValue) { dismiss() }
-        SkyAction.YearHoroscope -> YearHoroscopeDialog(initialPersianYear = jdn.toPersianDate().year) { dismiss() }
-        SkyAction.PlanetaryHours -> coordinates?.let {
-            PlanetaryHoursDialog(coordinates = it, now = timeInMillis.longValue) { dismiss() }
+        SkyAction.Horoscope -> {
+            HoroscopeDialog(timeInMillis = timeInMillis.longValue) { dismiss() }
         }
-        SkyAction.MoonInScorpio -> MoonInScorpioDialog(Date(timeInMillis.longValue).toGregorianCalendar()) { dismiss() }
-        else -> Unit
+        SkyAction.YearHoroscope -> {
+            YearHoroscopeDialog(initialPersianYear = jdn.toPersianDate().year) { dismiss() }
+        }
+        SkyAction.PlanetaryHours -> {
+            coordinates?.let {
+                PlanetaryHoursDialog(coordinates = it, now = timeInMillis.longValue) { dismiss() }
+            }
+        }
+        SkyAction.MoonInScorpio -> {
+            MoonInScorpioDialog(Date(timeInMillis.longValue).toGregorianCalendar()) { dismiss() }
+        }
+        else -> {}
     }
 
     AstronomyPage(
         timeInMillis, jdn, today, astronomyState, mode, { mode = it }, isTropical, { isTropical = it },
         coordinates != null, spacedComma, numeral, isLandscape(),
         navigationIcon = {
-            if (noBackStackAction != null) NavigationNavigateUpIcon(noBackStackAction)
-            else NavigationOpenNavigationRailIcon(openNavigationRail)
+            if (noBackStackAction != null)
+                NavigationNavigateUpIcon(noBackStackAction)
+            else
+                NavigationOpenNavigationRailIcon(openNavigationRail)
         },
         action = {
             when (it) {
@@ -120,18 +131,19 @@ fun SharedTransitionScope.AstronomyScreen(
         AndroidOrbit(astronomyState, timeInMillis, shown, isTropical, isScaled, canvasModifier)
     }
 
-    if (isDatePickerDialogShown) DatePickerDialog(
-        today = today,
-        initialJdn = jdn,
-        onDismissRequest = { isDatePickerDialogShown = false },
-    ) { jdn ->
-        coroutineScope.launch {
-            animateToTime(
-                timeInMillis,
-                targetValue = Date(timeInMillis.longValue).toGregorianCalendar().millisOn(jdn),
-            )
+    if (isDatePickerDialogShown)
+        DatePickerDialog(
+            today = today,
+            initialJdn = jdn,
+            onDismissRequest = { isDatePickerDialogShown = false },
+        ) { jdn ->
+            coroutineScope.launch {
+                animateToTime(
+                    timeInMillis,
+                    targetValue = Date(timeInMillis.longValue).toGregorianCalendar().millisOn(jdn),
+                )
+            }
         }
-    }
 }
 
 @Composable
@@ -144,36 +156,39 @@ private fun Header(
     modifier: Modifier = Modifier,
 ) {
     val resources = LocalResources.current
-    val headerCache = remember(resources, language, coordinates) {
-        val observer = coordinates?.toObserver()
-        lruCache(
-            1024,
-            create = { jdn: Jdn ->
-                val time = Time.fromMillisecondsSince1970(jdn.toGregorianCalendar().timeInMillis)
-                upcomingEclipses(time, observer)
-            },
-        )
-    }
+    val headerCache =
+        remember(resources, language, coordinates) {
+            val observer = coordinates?.toObserver()
+            lruCache(
+                1024,
+                create = { jdn: Jdn ->
+                    val time = Time.fromMillisecondsSince1970(jdn.toGregorianCalendar().timeInMillis)
+                    upcomingEclipses(time, observer)
+                },
+            )
+        }
 
     val coroutineScope = rememberCoroutineScope()
     val persianYear = jdn.toPersianDate().year
-    val equinoxes = remember(persianYear, language, numeral, mainCalendar, clockIn24) {
-        seasonInstants(persianYear).map { time ->
-            time to Date(time).toGregorianCalendar().formatDateAndTime(withSeconds = true)
+    val equinoxes =
+        remember(persianYear, language, numeral, mainCalendar, clockIn24) {
+            seasonInstants(persianYear).map { time ->
+                time to Date(time).toGregorianCalendar().formatDateAndTime(withSeconds = true)
+            }
         }
-    }
     AstronomyDetails(
         astronomyState = astronomyState,
         mode = mode,
         isTropical = isTropical,
         eclipses = headerCache[jdn] ?: null.debugAssertNotNull ?: emptyList(),
         formatEclipse = { Date(it).toGregorianCalendar().formatDateAndTime() },
-        yearName = generateYearName(
-            jdn = jdn,
-            withOldEraName = language.isPersianOrDari,
-            withEmoji = true,
-            timeInMillis = timeInMillis.longValue,
-        ),
+        yearName =
+            generateYearName(
+                jdn = jdn,
+                withOldEraName = language.isPersianOrDari,
+                withEmoji = true,
+                timeInMillis = timeInMillis.longValue,
+            ),
         equinoxes = equinoxes,
         southernHemisphere = coordinates?.isSouthernHemisphere == true,
         spacedColon = spacedColon,

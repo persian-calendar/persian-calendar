@@ -9,9 +9,10 @@ import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 
 internal fun canScheduleExactAlarms(context: Context): Boolean =
-    Build.VERSION.SDK_INT < Build.VERSION_CODES.S || runCatching {
-        context.getSystemService<AlarmManager>()?.canScheduleExactAlarms() == true
-    }.onFailure(logException).getOrDefault(false)
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+        runCatching {
+            context.getSystemService<AlarmManager>()?.canScheduleExactAlarms() == true
+        }.onFailure(logException).getOrDefault(false)
 
 internal fun requestExactAlarmAccess(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return

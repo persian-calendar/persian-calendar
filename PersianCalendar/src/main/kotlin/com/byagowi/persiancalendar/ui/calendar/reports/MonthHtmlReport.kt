@@ -81,7 +81,9 @@ sup { font-size: x-small; position: absolute }
         (if (wholeYear) {
             val calendar = date.calendar
             (1..calendar.getYearMonths(date.year)).map { calendar.createDate(date.year, it, 1) }
-        } else listOf(date)).forEach {
+        } else {
+            listOf(date)
+        }).forEach {
             div("page") {
                 generateMonthPage(
                     it,
@@ -95,6 +97,7 @@ sup { font-size: x-small; position: absolute }
 
 private fun DIV.generateMonthPage(date: AbstractDate, deviceEvents: DeviceCalendarEventsStore) {
     val events = createMonthEventsList(date, deviceEvents)
+
     fun generateDayClasses(jdn: Jdn, weekEndsAsHoliday: Boolean): String {
         val dayEvents = events[jdn] ?: emptyList()
         return listOf(
@@ -115,35 +118,37 @@ private fun DIV.generateMonthPage(date: AbstractDate, deviceEvents: DeviceCalend
         val monthStartJdn = Jdn(date)
         val fixedStartingWeekDay = monthStartJdn.weekDay - weekStart
         val startOfYearJdn = Jdn(date.calendar, date.year, 1, 1)
-        (0..<6 * 7).map {
-            val index = it - fixedStartingWeekDay
-            if (index !in (0..<date.monthLength)) return@map null
-            (index + 1) to (monthStartJdn + index)
-        }.chunked(7).forEach { row ->
-            val firstJdnInWeek = row.firstNotNullOfOrNull { it?.second/*jdn*/ } ?: return@forEach
-            tr {
-                if (isShowWeekOfYearEnabled) {
-                    val weekOfYear = firstJdnInWeek.getWeekOfYear(startOfYearJdn, weekStart)
-                    th { sub { small { +numeral.format(weekOfYear) } } }
-                }
-                row.forEach { pair ->
-                    td {
-                        val [dayOfMonth, jdn] = pair ?: return@td
-                        span(generateDayClasses(jdn, true)) {
-                            +numeral.format(dayOfMonth)
+        (0..<6 * 7)
+            .map {
+                val index = it - fixedStartingWeekDay
+                if (index !in (0..<date.monthLength)) return@map null
+                (index + 1) to (monthStartJdn + index)
+            }.chunked(7)
+            .forEach { row ->
+                val firstJdnInWeek = row.firstNotNullOfOrNull { it?.second/*jdn*/ } ?: return@forEach
+                tr {
+                    if (isShowWeekOfYearEnabled) {
+                        val weekOfYear = firstJdnInWeek.getWeekOfYear(startOfYearJdn, weekStart)
+                        th { sub { small { +numeral.format(weekOfYear) } } }
+                    }
+                    row.forEach { pair ->
+                        td {
+                            val [dayOfMonth, jdn] = pair ?: return@td
+                            span(generateDayClasses(jdn, true)) {
+                                +numeral.format(dayOfMonth)
+                            }
+                            listOfNotNull(
+                                secondaryCalendar?.let {
+                                    val secondaryDateDay = (jdn on it).dayOfMonth
+                                    val numeral = getSecondaryCalendarNumeral(it)
+                                    numeral.format(secondaryDateDay)
+                                },
+                                shiftWorkSettings.workTitle(jdn),
+                            ).joinToString(" ").takeIf { it.isNotEmpty() }?.let { sup { +" $it" } }
                         }
-                        listOfNotNull(
-                            secondaryCalendar?.let {
-                                val secondaryDateDay = (jdn on it).dayOfMonth
-                                val numeral = getSecondaryCalendarNumeral(it)
-                                numeral.format(secondaryDateDay)
-                            },
-                            shiftWorkSettings.workTitle(jdn),
-                        ).joinToString(" ").takeIf { it.isNotEmpty() }?.let { sup { +" $it" } }
                     }
                 }
             }
-        }
     }
     table("events") {
         tr {
@@ -170,27 +175,36 @@ private fun DIV.generateMonthPage(date: AbstractDate, deviceEvents: DeviceCalend
 }
 
 private fun formatPrintEventsList(events: Map<Jdn, List<CalendarEvent<*>>>): List<Pair<Jdn, String>> {
-    return events.toList().sortedBy { [jdn, _] -> jdn.value }.mapNotNull { [jdn, events] ->
-        val holidays = getEventsTitle(
-            events,
-            holiday = true,
-            showDeviceCalendarEvents = true,
-            insertRLM = false,
-            addIsHoliday = true,
-        )
-        val nonHolidays = getEventsTitle(
-            events,
-            holiday = false,
-            showDeviceCalendarEvents = true,
-            insertRLM = false,
-            addIsHoliday = true,
-        )
-        if (holidays.isEmpty() && nonHolidays.isEmpty()) null else jdn to buildString {
-            if (holidays.isNotEmpty()) append(holidays)
-            if (nonHolidays.isNotEmpty()) {
-                if (holidays.isNotEmpty()) appendLine()
-                append(nonHolidays)
-            }
-        }
-    }.map { [jdn, title] -> jdn to title.replace("\n", " $EN_DASH ") }
+    return events
+        .toList()
+        .sortedBy { [jdn, _] -> jdn.value }
+        .mapNotNull { [jdn, events] ->
+            val holidays =
+                getEventsTitle(
+                    events,
+                    holiday = true,
+                    showDeviceCalendarEvents = true,
+                    insertRLM = false,
+                    addIsHoliday = true,
+                )
+            val nonHolidays =
+                getEventsTitle(
+                    events,
+                    holiday = false,
+                    showDeviceCalendarEvents = true,
+                    insertRLM = false,
+                    addIsHoliday = true,
+                )
+            if (holidays.isEmpty() && nonHolidays.isEmpty())
+                null
+            else
+                jdn to
+                    buildString {
+                        if (holidays.isNotEmpty()) append(holidays)
+                        if (nonHolidays.isNotEmpty()) {
+                            if (holidays.isNotEmpty()) appendLine()
+                            append(nonHolidays)
+                        }
+                    }
+        }.map { [jdn, title] -> jdn to title.replace("\n", " $EN_DASH ") }
 }

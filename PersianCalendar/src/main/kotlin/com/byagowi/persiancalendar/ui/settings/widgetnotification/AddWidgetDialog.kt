@@ -36,9 +36,10 @@ fun AddWidgetDialog(
     ) {
         val context = LocalContext.current
         val widgetManager = AppWidgetManager.getInstance(context)
-        val widgets = runCatching {
-            widgetManager?.getInstalledProvidersForPackage(context.packageName, null)
-        }.getOrNull().debugAssertNotNull ?: emptyList()
+        val widgets =
+            runCatching {
+                widgetManager?.getInstalledProvidersForPackage(context.packageName, null)
+            }.getOrNull().debugAssertNotNull ?: emptyList()
         widgets.forEach { widget ->
             fun addWidget() {
                 closeDialog()
@@ -47,16 +48,20 @@ fun AddWidgetDialog(
                 }.getOrNull().debugAssertNotNull
             }
             Spacer(Modifier.height(16.dp))
-            val description = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                widget.loadDescription(context).toString()
-            } else stringResource(Res.string.pref_widget)
+            val description =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    widget.loadDescription(context).toString()
+                } else {
+                    stringResource(Res.string.pref_widget)
+                }
             Image(
                 bitmap = ImageBitmap.imageResource(widget.previewImage),
                 contentDescription = description,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .clip(MaterialTheme.shapes.large)
-                    .clickable(onClick = ::addWidget),
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .clip(MaterialTheme.shapes.large)
+                        .clickable(onClick = ::addWidget),
             )
             TextButton(
                 onClick = ::addWidget,

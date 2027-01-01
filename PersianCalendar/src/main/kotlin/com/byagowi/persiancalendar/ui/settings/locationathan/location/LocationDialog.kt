@@ -23,10 +23,11 @@ fun LocationDialog(
     onDismissRequest: () -> Unit,
 ) {
     var showProvincesDialog by rememberSaveable { mutableStateOf(false) }
-    if (showProvincesDialog) return ProvincesDialog(
-        onDismissRequest = onDismissRequest,
-        navigateUp = { showProvincesDialog = false },
-    )
+    if (showProvincesDialog)
+        return ProvincesDialog(
+            onDismissRequest = onDismissRequest,
+            navigateUp = { showProvincesDialog = false },
+        )
     val cities = remember { citiesStore.values.sortCityNames }
     val context = LocalContext.current
     CityPicker(

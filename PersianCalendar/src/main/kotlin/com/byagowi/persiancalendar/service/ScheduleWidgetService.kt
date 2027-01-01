@@ -66,24 +66,30 @@ private class EventsViewFactory(
     val widthCells: Int,
 ) : RemoteViewsService.RemoteViewsFactory {
     // Today's event list cannot detect edits to the other thirteen days.
-    private val observer = object : ContentObserver(null) {
-        override fun onChange(selfChange: Boolean) {
-            calendarRevision.incrementAndGet()
+    private val observer =
+        object : ContentObserver(null) {
+            override fun onChange(selfChange: Boolean) {
+                calendarRevision.incrementAndGet()
+            }
         }
-    }
 
     override fun onCreate() {
-        if (deviceCalendarSettings.enabled) runCatching {
-            context.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, observer)
-        }.onFailure(logException)
+        if (deviceCalendarSettings.enabled)
+            runCatching {
+                context.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, observer)
+            }.onFailure(logException)
     }
 
     override fun onDestroy() {
         runCatching { context.contentResolver.unregisterContentObserver(observer) }.onFailure(logException)
     }
+
     override fun getLoadingView(): RemoteViews? = null
+
     override fun getViewTypeCount(): Int = 1
+
     override fun getItemId(position: Int): Long = position.toLong()
+
     override fun hasStableIds(): Boolean = true
 
     @Volatile
@@ -95,8 +101,10 @@ private class EventsViewFactory(
     }
 
     override fun getCount(): Int = rows?.count ?: 0
-    override fun getViewAt(position: Int) = rows?.viewAt(position, widthCells)
-        ?: RemoteViews(context.packageName, R.layout.widget_schedule_item)
+
+    override fun getViewAt(position: Int) =
+        rows?.viewAt(position, widthCells)
+            ?: RemoteViews(context.packageName, R.layout.widget_schedule_item)
 }
 
 internal const val maxInlineScheduleRows = 48
@@ -107,6 +115,7 @@ internal class ScheduleRows(
     deviceEvents: DeviceCalendarEventsStore,
 ) {
     private object Spacer
+
     private data class Header(
         val day: Jdn,
         val date: AbstractDate,
@@ -123,58 +132,71 @@ internal class ScheduleRows(
         val first: Boolean,
     )
 
-    private val items: List<Any> = run {
-        val nextPrayer = getNextEnabledTime(getEnabledAlarms(context))
-        val days = (today..<today + 14).toList()
-        val dates = days.map { it on mainCalendar }
-        val secondaryDates = secondaryCalendar?.let { calendar -> days.map { it on calendar } }
-        var monthChange = false
-        var secondaryMonthChange = false
-        days.map {
-            it to eventsRepository.getEvents(it, deviceEvents)
-        }.flatMapIndexed { i, [day, events] ->
-            val items = buildList {
-                val shiftWorkTitle = shiftWorkSettings.workTitle(day)
-                if (shiftWorkTitle != null) add(shiftWorkTitle)
-                if (events.isEmpty() && shiftWorkTitle == null && i == 0) {
-                    add(nothingScheduledString)
-                } else addAll(events)
-                if (nextPrayer != null && i == 0) add(nextPrayer)
-            }
-            val date = dates[i]
-            val secondaryDate = secondaryDates?.let { it[i] }
-            when {
-                i != 0 && items.isEmpty() -> emptyList()
-                dates[0].month != date.month && !monthChange -> {
-                    monthChange = true
-                    if (secondaryDates?.get(0)?.month != secondaryDate?.month) {
-                        secondaryMonthChange = true
-                    }
-                    listOf(Header(day, date, secondaryDate, true))
-                }
+    private val items: List<Any> =
+        run {
+            val nextPrayer = getNextEnabledTime(getEnabledAlarms(context))
+            val days = (today..<today + 14).toList()
+            val dates = days.map { it on mainCalendar }
+            val secondaryDates = secondaryCalendar?.let { calendar -> days.map { it on calendar } }
+            var monthChange = false
+            var secondaryMonthChange = false
+            days
+                .map {
+                    it to eventsRepository.getEvents(it, deviceEvents)
+                }.flatMapIndexed { i, [day, events] ->
+                    val items =
+                        buildList {
+                            val shiftWorkTitle = shiftWorkSettings.workTitle(day)
+                            if (shiftWorkTitle != null) add(shiftWorkTitle)
+                            if (events.isEmpty() && shiftWorkTitle == null && i == 0) {
+                                add(nothingScheduledString)
+                            } else {
+                                addAll(events)
+                            }
+                            if (nextPrayer != null && i == 0) add(nextPrayer)
+                        }
+                    val date = dates[i]
+                    val secondaryDate = secondaryDates?.let { it[i] }
+                    when {
+                        i != 0 && items.isEmpty() -> {
+                            emptyList()
+                        }
+                        dates[0].month != date.month && !monthChange -> {
+                            monthChange = true
+                            if (secondaryDates?.get(0)?.month != secondaryDate?.month) {
+                                secondaryMonthChange = true
+                            }
+                            listOf(Header(day, date, secondaryDate, true))
+                        }
 
-                secondaryDates?.get(0)?.month != secondaryDate?.month && !secondaryMonthChange -> {
-                    secondaryMonthChange = true
-                    listOf(Header(day, date, secondaryDate, true))
-                }
+                        secondaryDates?.get(0)?.month != secondaryDate?.month && !secondaryMonthChange -> {
+                            secondaryMonthChange = true
+                            listOf(Header(day, date, secondaryDate, true))
+                        }
 
-                else -> listOf(Header(day, date, secondaryDate, false))
-            } + items.mapIndexed { j, item -> Item(item, day, date, secondaryDate, i == 0, j == 0) }
-        }
-    } + listOf(Spacer)
+                        else -> {
+                            listOf(Header(day, date, secondaryDate, false))
+                        }
+                    } + items.mapIndexed { j, item -> Item(item, day, date, secondaryDate, i == 0, j == 0) }
+                }
+        } + listOf(Spacer)
 
     val count get() = items.size
 
     // Both widths share a Binder transaction. Shift names are user-defined and can repeat daily.
-    val canInline get() = count <= maxInlineScheduleRows && items.none {
-        it is Item && it.value is String && it.value.length > 512
-    }
+    val canInline get() =
+        count <= maxInlineScheduleRows &&
+            items.none {
+                it is Item && it.value is String && it.value.length > 512
+            }
 
     @RequiresApi(Build.VERSION_CODES.S_V2)
     fun collection(widthCells: Int): RemoteViews.RemoteCollectionItems {
-        val builder = RemoteViews.RemoteCollectionItems.Builder()
-            .setHasStableIds(true)
-            .setViewTypeCount(1)
+        val builder =
+            RemoteViews.RemoteCollectionItems
+                .Builder()
+                .setHasStableIds(true)
+                .setViewTypeCount(1)
         items.indices.forEach { builder.addItem(it.toLong(), viewAt(it, widthCells)) }
         return builder.build()
     }
@@ -192,21 +214,28 @@ internal class ScheduleRows(
         }
 
         (entry as? Header)?.let { header ->
-            val headerContent = run {
-                val headerFirstPart = if (widthCells < 3) {
-                    header.day.weekDay.shortTitle + spacedComma + language.dm.format(
-                        numeral.format(header.date.dayOfMonth),
-                        header.date.monthName,
-                    )
-                } else header.date.monthName
-                header.secondaryDate?.let {
-                    language.inParentheses.format(
-                        headerFirstPart,
-                        if (widthCells < 3) it.calendar.preferredNumeral.format(it.dayOfMonth)
-                        else it.monthName,
-                    )
-                } ?: headerFirstPart
-            }
+            val headerContent =
+                run {
+                    val headerFirstPart =
+                        if (widthCells < 3) {
+                            header.day.weekDay.shortTitle + spacedComma +
+                                language.dm.format(
+                                    numeral.format(header.date.dayOfMonth),
+                                    header.date.monthName,
+                                )
+                        } else {
+                            header.date.monthName
+                        }
+                    header.secondaryDate?.let {
+                        language.inParentheses.format(
+                            headerFirstPart,
+                            if (widthCells < 3)
+                                it.calendar.preferredNumeral.format(it.dayOfMonth)
+                            else
+                                it.monthName,
+                        )
+                    } ?: headerFirstPart
+                }
             if (position == 0) {
                 row.setViewVisibility(R.id.first_header, View.VISIBLE)
                 row.setViewVisibility(R.id.other_header, View.GONE)
@@ -228,38 +257,48 @@ internal class ScheduleRows(
 
         val item = (entry as? Item).debugAssertNotNull ?: return row
         val event = item.value as? CalendarEvent<*>
-        val backgroundColor = if (item.value is NextTime) {
-            val [title, color] = item.value
-            row.setTextViewText(R.id.event, title)
-            row.setViewVisibility(R.id.event_time, View.GONE)
-            color
-        } else {
-            val title = when {
-                event?.isHoliday == true -> "[$holidayString] ${event.title}"
-                event is CalendarEvent -> event.title
-                item.value is String -> item.value
-                else -> ""
-            }
-            row.setTextViewText(R.id.event, title)
-            (event as? CalendarEvent.DeviceCalendarEvent)?.time?.let {
-                row.setTextViewText(R.id.event_time, it)
-                row.setViewVisibility(R.id.event_time, View.VISIBLE)
-            } ?: row.setViewVisibility(R.id.event_time, View.GONE)
+        val backgroundColor =
+            if (item.value is NextTime) {
+                val [title, color] = item.value
+                row.setTextViewText(R.id.event, title)
+                row.setViewVisibility(R.id.event_time, View.GONE)
+                color
+            } else {
+                val title =
+                    when {
+                        event?.isHoliday == true -> "[$holidayString] ${event.title}"
+                        event is CalendarEvent -> event.title
+                        item.value is String -> item.value
+                        else -> ""
+                    }
+                row.setTextViewText(R.id.event, title)
+                (event as? CalendarEvent.DeviceCalendarEvent)?.time?.let {
+                    row.setTextViewText(R.id.event_time, it)
+                    row.setViewVisibility(R.id.event_time, View.VISIBLE)
+                } ?: row.setViewVisibility(R.id.event_time, View.GONE)
 
-            if (item.value is String) {
-                ContextCompat.getColor(context, R.color.widget_nothing_scheduled)
-            } else if (event is CalendarEvent<*>) {
-                if (event is CalendarEvent.DeviceCalendarEvent) {
-                    if (event.color.isEmpty()) Color.GRAY else event.color.toLong().toInt()
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    ContextCompat.getColor(
-                        context,
-                        if (event.isHoliday) android.R.color.system_accent1_200
-                        else android.R.color.system_accent1_100,
-                    )
-                } else if (event.isHoliday) 0xFFB0C6FF.toInt() else 0xFFD9E2FF.toInt()
-            } else null.debugAssertNotNull ?: Color.TRANSPARENT
-        }
+                if (item.value is String) {
+                    ContextCompat.getColor(context, R.color.widget_nothing_scheduled)
+                } else if (event is CalendarEvent<*>) {
+                    if (event is CalendarEvent.DeviceCalendarEvent) {
+                        if (event.color.isEmpty()) Color.GRAY else event.color.toLong().toInt()
+                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        ContextCompat.getColor(
+                            context,
+                            if (event.isHoliday)
+                                android.R.color.system_accent1_200
+                            else
+                                android.R.color.system_accent1_100,
+                        )
+                    } else if (event.isHoliday) {
+                        0xFFB0C6FF.toInt()
+                    } else {
+                        0xFFD9E2FF.toInt()
+                    }
+                } else {
+                    null.debugAssertNotNull ?: Color.TRANSPARENT
+                }
+            }
         row.setImageViewColorFilter(R.id.event_background, backgroundColor)
         val textColor = eventTextColor(backgroundColor)
         row.setTextColor(R.id.event, textColor)
@@ -302,25 +341,41 @@ internal class ScheduleRows(
                 row.setViewVisibility(R.id.day_wrapper, View.VISIBLE)
                 row.setTextViewText(
                     if (item.today) {
-                        if (item.secondaryDate == null) R.id.today_first_line
-                        else R.id.today_with_secondary_first_line
-                    } else R.id.day_first_line,
-                    item.day.weekDay.shortTitle + (item.secondaryDate?.let {
-                        "(${it.calendar.preferredNumeral.format(it.dayOfMonth)})"
-                    }.orEmpty()),
+                        if (item.secondaryDate == null)
+                            R.id.today_first_line
+                        else
+                            R.id.today_with_secondary_first_line
+                    } else {
+                        R.id.day_first_line
+                    },
+                    item.day.weekDay.shortTitle + (item.secondaryDate
+                        ?.let {
+                            "(${it.calendar.preferredNumeral.format(it.dayOfMonth)})"
+                        }.orEmpty()),
                 )
                 row.setTextViewText(
                     if (item.today) {
-                        if (item.secondaryDate == null) R.id.today_second_line
-                        else R.id.today_with_secondary_second_line
-                    } else R.id.day_second_line,
+                        if (item.secondaryDate == null)
+                            R.id.today_second_line
+                        else
+                            R.id.today_with_secondary_second_line
+                    } else {
+                        R.id.day_second_line
+                    },
                     numeral.format(item.date.dayOfMonth),
                 )
-            } else row.setViewVisibility(R.id.day_wrapper, View.INVISIBLE)
-        } else row.setViewVisibility(R.id.day_wrapper, View.GONE)
-        val clickIntent = if (event is CalendarEvent.DeviceCalendarEvent) {
-            Intent().putExtra(eventKey, event.id).withOccurrence(event)
-        } else Intent().putExtra(jdnActionKey, item.day.value)
+            } else {
+                row.setViewVisibility(R.id.day_wrapper, View.INVISIBLE)
+            }
+        } else {
+            row.setViewVisibility(R.id.day_wrapper, View.GONE)
+        }
+        val clickIntent =
+            if (event is CalendarEvent.DeviceCalendarEvent) {
+                Intent().putExtra(eventKey, event.id).withOccurrence(event)
+            } else {
+                Intent().putExtra(jdnActionKey, item.day.value)
+            }
         row.setOnClickFillInIntent(R.id.widget_schedule_item_root, clickIntent)
         return row
     }
@@ -336,12 +391,15 @@ internal fun getNextEnabledTime(enabledAlarms: Set<PrayTime>): NextTime? {
     repeat(2) {
         val times = location.calculatePrayTimes(date)
         val offset = date.prayTimeOffsetMillis()
-        val next = enabledAlarms.mapNotNull { prayer ->
-            val clock = times[prayer]
-            if (!clock.value.isFinite()) return@mapNotNull null
-            val instant = prayTimeInMillis(date, clock, offset)
-            if (instant > now) prayer to instant else null
-        }.minByOrNull { it.second }?.first
+        val next =
+            enabledAlarms
+                .mapNotNull { prayer ->
+                    val clock = times[prayer]
+                    if (!clock.value.isFinite()) return@mapNotNull null
+                    val instant = prayTimeInMillis(date, clock, offset)
+                    if (instant > now) prayer to instant else null
+                }.minByOrNull { it.second }
+                ?.first
         if (next != null) {
             val title =
                 prayTimesTitles[next].orEmpty() + spacedColon + times[next].toFormattedString()

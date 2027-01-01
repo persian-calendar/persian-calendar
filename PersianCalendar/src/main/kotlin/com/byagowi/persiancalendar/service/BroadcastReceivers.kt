@@ -35,20 +35,27 @@ class BroadcastReceivers : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED,
             TelephonyManager.ACTION_PHONE_STATE_CHANGED,
             BROADCAST_RESTART_APP,
-                -> startWorker(context)
+            -> {
+                startWorker(context)
+            }
 
             Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_TIME_CHANGED, Intent.ACTION_SCREEN_ON,
             BROADCAST_UPDATE_APP,
-                -> finishAfter(update(context, true, clockChanged = action == Intent.ACTION_TIME_CHANGED))
+            -> {
+                finishAfter(update(context, true, clockChanged = action == Intent.ACTION_TIME_CHANGED))
+            }
 
-            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED ->
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> {
                 finishAfter(rescheduleAlarmsWithExactAccess(context))
+            }
 
-            ADD_EVENT -> runCatching {
-                val addEventIntent = AddEventData.upcoming().asIntent()
-                context.startActivity(addEventIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }.onFailure(logException).onFailure { showUnsupportedActionToast(context) }
+            ADD_EVENT -> {
+                runCatching {
+                    val addEventIntent = AddEventData.upcoming().asIntent()
+                    context.startActivity(addEventIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }.onFailure(logException).onFailure { showUnsupportedActionToast(context) }
+            }
 
             BROADCAST_ALARM -> {
                 val key = PrayTime.fromName(intent.getStringExtra(KEY_EXTRA_PRAYER)) ?: return

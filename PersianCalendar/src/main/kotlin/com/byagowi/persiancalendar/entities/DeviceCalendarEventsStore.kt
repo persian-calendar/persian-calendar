@@ -12,12 +12,13 @@ class DeviceCalendarEventsStore(events: List<CalendarEvent.DeviceCalendarEvent>)
     fun getAllEvents(): List<CalendarEvent.DeviceCalendarEvent> = occurrences
 
     // CalendarEvent equality intentionally ignores provider timing and identity.
-    internal fun occurrenceKeys() = occurrences.map {
-        OccurrenceKey(
-            it.id, it.interval.beginMillis, it.interval.endMillis, it.isAllDay,
-            it.title, it.time, it.isHoliday, it.color,
-        )
-    }
+    internal fun occurrenceKeys() =
+        occurrences.map {
+            OccurrenceKey(
+                it.id, it.interval.beginMillis, it.interval.endMillis, it.isAllDay,
+                it.title, it.time, it.isHoliday, it.color,
+            )
+        }
 
     internal data class OccurrenceKey(
         val id: Long,

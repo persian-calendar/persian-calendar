@@ -22,7 +22,8 @@ abstract class SensorEventAnnouncer(initialState: Boolean = true) {
                     Toast.makeText(context, text, Toast.LENGTH_SHORT)?.show()
                 }
                 // https://stackoverflow.com/a/29423018
-                context.getSystemService<AudioManager>()
+                context
+                    .getSystemService<AudioManager>()
                     ?.playSoundEffect(AudioManager.FX_KEY_CLICK)
                 lastAnnounce = now
             }

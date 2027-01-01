@@ -23,13 +23,16 @@ fun PlanetaryHoursDialog(
 ) {
     val date = GregorianCalendar().also { it.timeInMillis = now }
     val day = Jdn(date.toCivilDate())
-    val rows = planetaryHours(day, Clock(date).value, isToday) { target ->
-        // Use the selected time of day for the zone offset on DST transition days.
-        coordinates.calculatePrayTimes(GregorianCalendar().apply {
-            timeInMillis = now
-            add(GregorianCalendar.DAY_OF_MONTH, target - day)
-        })
-    }
+    val rows =
+        planetaryHours(day, Clock(date).value, isToday) { target ->
+            // Use the selected time of day for the zone offset on DST transition days.
+            coordinates.calculatePrayTimes(
+                GregorianCalendar().apply {
+                    timeInMillis = now
+                    add(GregorianCalendar.DAY_OF_MONTH, target - day)
+                }
+            )
+        }
     PlanetaryHoursContent(
         formatDate(day on mainCalendar) + cityName?.let { spacedComma + it }.orEmpty(),
         rows, { Clock(it).toFormattedString() }, modifier, onDismissRequest = onDismissRequest,

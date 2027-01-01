@@ -12,7 +12,6 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.byagowi.persiancalendar.ui.theme.SystemTheme
 
 class PersianCalendarDreamService : DreamService(), SavedStateRegistryOwner {
-
     private val lifecycleRegistry = LifecycleRegistry(this)
     override val lifecycle get() = lifecycleRegistry
 

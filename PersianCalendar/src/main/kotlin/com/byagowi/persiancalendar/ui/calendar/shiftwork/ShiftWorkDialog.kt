@@ -77,11 +77,14 @@ fun ShiftWorkDialogContent(
         modifier = modifier,
     ) { startingDate, recurs, records ->
         context.preferences.edit {
-            val result = records.joinToString(",") {
-                "${it.type.replace("=", "").replace(",", "")}=${it.length}"
-            }
-            if (result.isEmpty()) remove(PREF_SHIFT_WORK_STARTING_JDN)
-            else putJdn(PREF_SHIFT_WORK_STARTING_JDN, startingDate)
+            val result =
+                records.joinToString(",") {
+                    "${it.type.replace("=", "").replace(",", "")}=${it.length}"
+                }
+            if (result.isEmpty())
+                remove(PREF_SHIFT_WORK_STARTING_JDN)
+            else
+                putJdn(PREF_SHIFT_WORK_STARTING_JDN, startingDate)
             putString(PREF_SHIFT_WORK_SETTING, result)
             putBoolean(PREF_SHIFT_WORK_RECURS, recurs)
         }
@@ -92,9 +95,13 @@ fun ShiftWorkDialogContent(
 // was once supposed to by removal the remove button
 @VisibleForTesting
 fun trimEmptyRows(state: MutableList<ShiftWorkRecord>): Boolean {
-    if (state.isNotEmpty() && state.filterIndexed { index, it ->
-            (it.length == 0 && it.type.isBlank()) xor (index + 1 == state.size)
-        }.isEmpty()) return false
+    if (state.isNotEmpty() &&
+        state
+            .filterIndexed { index, it ->
+                (it.length == 0 && it.type.isBlank()) xor (index + 1 == state.size)
+            }.isEmpty()
+    )
+        return false
     val newState = state.filterNot { it.length == 0 && it.type.isBlank() } + ShiftWorkRecord("", 0)
     state.clear()
     state.addAll(newState)

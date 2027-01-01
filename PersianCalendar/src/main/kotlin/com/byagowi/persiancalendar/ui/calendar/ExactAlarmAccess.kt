@@ -21,12 +21,13 @@ internal fun rememberExactAlarmAccess(): Boolean {
     var hasAccess by remember(context) { mutableStateOf(canScheduleExactAlarms(context)) }
     val monitor = remember(context) { ExactAlarmAccessMonitor(hasAccess) }
     DisposableEffect(context, lifecycle, monitor) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                hasAccess = canScheduleExactAlarms(context)
-                monitor.refresh(hasAccess) { rescheduleAlarmsWithExactAccess(context) }
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    hasAccess = canScheduleExactAlarms(context)
+                    monitor.refresh(hasAccess) { rescheduleAlarmsWithExactAccess(context) }
+                }
             }
-        }
         // addObserver also dispatches ON_RESUME when this screen is already resumed.
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }

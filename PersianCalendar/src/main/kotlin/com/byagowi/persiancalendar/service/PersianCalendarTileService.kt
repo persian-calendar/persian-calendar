@@ -22,13 +22,12 @@ import com.byagowi.persiancalendar.utils.monthName
  * Created by Alireza Afkar on 19/6/2018AD.
  */
 class PersianCalendarTileService : TileService() {
-
     override fun onClick() {
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 launchAppPendingIntent()?.let(::startActivityAndCollapse)
-            } else @Suppress("StartActivityAndCollapseDeprecated") {
-                @Suppress("DEPRECATION")
+            } else {
+                @Suppress("StartActivityAndCollapseDeprecated", "DEPRECATION")
                 startActivityAndCollapse(
                     Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
@@ -43,11 +42,12 @@ class PersianCalendarTileService : TileService() {
         tile.icon = Icon.createWithResource(this, getDayIconResource(today.dayOfMonth))
         val title = jdn.weekDay.title
         tile.label = title
-        tile.contentDescription = title + spacedComma + language.dmy.format(
-            today.dayOfMonth,
-            today.monthName,
-            today.year,
-        )
+        tile.contentDescription = title + spacedComma +
+            language.dmy.format(
+                today.dayOfMonth,
+                today.monthName,
+                today.year,
+            )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = language.my.format(today.monthName, numeral.format(today.year))
         }

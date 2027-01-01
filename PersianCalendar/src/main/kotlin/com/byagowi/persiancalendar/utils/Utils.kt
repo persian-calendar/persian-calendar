@@ -73,14 +73,15 @@ inline fun handleAngleWrappingDegrees(angleChange: Float): Float {
 }
 
 val PrayTime.stringResId
-    get() = when (this) {
-        PrayTime.IMSAK -> R.string.imsak
-        PrayTime.FAJR -> R.string.fajr
-        PrayTime.SUNRISE -> R.string.sunrise
-        PrayTime.DHUHR -> R.string.dhuhr
-        PrayTime.ASR -> R.string.asr
-        PrayTime.SUNSET -> R.string.sunset
-        PrayTime.MAGHRIB -> R.string.maghrib
-        PrayTime.ISHA -> R.string.isha
-        PrayTime.MIDNIGHT -> R.string.midnight
-    }
+    get() =
+        when (this) {
+            PrayTime.IMSAK -> R.string.imsak
+            PrayTime.FAJR -> R.string.fajr
+            PrayTime.SUNRISE -> R.string.sunrise
+            PrayTime.DHUHR -> R.string.dhuhr
+            PrayTime.ASR -> R.string.asr
+            PrayTime.SUNSET -> R.string.sunset
+            PrayTime.MAGHRIB -> R.string.maghrib
+            PrayTime.ISHA -> R.string.isha
+            PrayTime.MIDNIGHT -> R.string.midnight
+        }

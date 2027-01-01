@@ -25,9 +25,9 @@ operator fun PrayTimes.get(prayer: PrayTime) = Clock(hourOf(prayer))
 value class Clock(val value: Double/*A real number, usually [0-24), portion of a day*/) {
     constructor(date: GregorianCalendar) : this(
         (date[GregorianCalendar.HOUR_OF_DAY].hours +
-                date[GregorianCalendar.MINUTE].minutes +
-                date[GregorianCalendar.SECOND].seconds +
-                date[GregorianCalendar.MILLISECOND].milliseconds) / 1.hours,
+            date[GregorianCalendar.MINUTE].minutes +
+            date[GregorianCalendar.SECOND].seconds +
+            date[GregorianCalendar.MILLISECOND].milliseconds) / 1.hours,
     )
 
     fun toMillis() = if (value.isFinite()) value.hours.inWholeMilliseconds else 0L
@@ -65,12 +65,13 @@ value class Clock(val value: Double/*A real number, usually [0-24), portion of a
         if (clockIn24) return toBasicFormatString(withSeconds = withSeconds)
         val [hours, minutes] = toHoursAndMinutesPair()
         val fixedHours = (hours % 12).takeIf { it != 0 } ?: 12
-        val clockString = if (withSeconds) {
-            val [_, minutes, seconds] = toHoursMinutesSecondsTriplet()
-            linearFormat(fixedHours, minutes, seconds)
-        } else {
-            linearFormat(fixedHours, minutes)
-        }
+        val clockString =
+            if (withSeconds) {
+                val [_, minutes, seconds] = toHoursMinutesSecondsTriplet()
+                linearFormat(fixedHours, minutes, seconds)
+            } else {
+                linearFormat(fixedHours, minutes)
+            }
         if (!printAmPm) return clockString
         return language.clockAmPmOrder.format(
             clockString,
@@ -80,19 +81,25 @@ value class Clock(val value: Double/*A real number, usually [0-24), portion of a
 
     fun asRemainingTime(resources: Resources, short: Boolean = false): String {
         val [hours, minutes] = toHoursAndMinutesPair()
-        val pairs = listOf(R.plurals.hours to hours, R.plurals.minutes to minutes)
-            .filter { [_, n] -> n != 0 }
-            .ifEmpty { listOf(R.plurals.minutes to 0) }
+        val pairs =
+            listOf(R.plurals.hours to hours, R.plurals.minutes to minutes)
+                .filter { [_, n] -> n != 0 }
+                .ifEmpty { listOf(R.plurals.minutes to 0) }
         // if both present special casing the short form makes sense
-        return if (pairs.size == 2 && short) resources.getString(
-            R.string.n_hours_minutes, numeral.format(hours), numeral.format(minutes),
-        ) else pairs.joinToString(spacedAndInDates) { [@PluralsRes pluralId: Int, n: Int] ->
-            resources.getQuantityString(pluralId, n, numeral.format(n))
-        }
+        return if (pairs.size == 2 && short)
+            resources.getString(
+                R.string.n_hours_minutes, numeral.format(hours), numeral.format(minutes),
+            )
+        else
+            pairs.joinToString(spacedAndInDates) { [@PluralsRes pluralId: Int, n: Int] ->
+                resources.getQuantityString(pluralId, n, numeral.format(n))
+            }
     }
 
     operator fun compareTo(clock: Clock) = value compareTo clock.value
+
     operator fun minus(clock: Clock) = Clock(value - clock.value)
+
     operator fun plus(clock: Clock) = Clock(value + clock.value)
 
     val timeSlot get() = TimeSlot.entries.getOrNull(((value + 2).toInt() / 4) - 1) ?: TimeSlot.Dusk

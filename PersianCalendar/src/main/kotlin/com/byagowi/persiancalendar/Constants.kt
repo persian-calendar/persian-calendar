@@ -171,9 +171,10 @@ const val OWGHAT_KEY = "owghat"
 const val OWGHAT_LOCATION_KEY = "owghat_location"
 
 // A new one can't be added and should be default off unfortunately as users might have set it already
-val DEFAULT_WIDGET_CUSTOMIZATIONS = setOf(
-    OTHER_CALENDARS_KEY, NON_HOLIDAYS_EVENTS_KEY, OWGHAT_KEY, OWGHAT_LOCATION_KEY,
-)
+val DEFAULT_WIDGET_CUSTOMIZATIONS =
+    setOf(
+        OTHER_CALENDARS_KEY, NON_HOLIDAYS_EVENTS_KEY, OWGHAT_KEY, OWGHAT_LOCATION_KEY,
+    )
 
 val kabulCoordinates = Coordinates(34.53, 69.16, 0.0)
 val tehranCoordinates = Coordinates(35.68, 51.42, 0.0)
