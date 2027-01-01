@@ -123,7 +123,7 @@ fun <T> ChangesHapticFeedback(sampleMillis: Long? = null, block: () -> T) {
 // If the user has disabled all the other available calendars, this tries to return the default
 // where it makes more sense
 val enabledCalendarsWithDefault: List<Calendar>
-    @Composable get() {
+    @Composable @ReadOnlyComposable get() {
         return LocalCalendars.current.enabledCalendars.takeIf { it.size > 1 }
             ?: LocalCalendarText.current.language.defaultCalendars
     }

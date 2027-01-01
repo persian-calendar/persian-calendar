@@ -2,6 +2,7 @@ package com.byagowi.persiancalendar.ui.calendar.calendarpager
 
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -188,4 +189,4 @@ fun daysTable(
 }
 
 val todayCircleWidth: Dp
-    @Composable get() = (if (LocalAppearance.current.isBoldFont) 3 else 2).dp
+    @Composable @ReadOnlyComposable get() = (if (LocalAppearance.current.isBoldFont) 3 else 2).dp
