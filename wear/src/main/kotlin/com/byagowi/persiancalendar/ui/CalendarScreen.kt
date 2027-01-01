@@ -46,7 +46,7 @@ fun CalendarScreen(
     navigateToDay: (Jdn) -> Unit,
 ) {
     ScreenScaffold(modifier) {
-        val weekStartJdn = today - ((today.value + 2) % 7).toInt()
+        val weekStartJdn = today - today.weekDay.ordinal
         val initialItem = 100
         val state = rememberScalingLazyListState(initialItem)
         val focusedPersianDate = (if (state.centerItemIndex == initialItem) today
@@ -136,7 +136,7 @@ fun CalendarScreen(
             ) {
                 repeat(7) {
                     Text(
-                        localeUtils.narrowWeekdays[(it + 6) % 7 + 1],
+                        localeUtils.narrowWeekdays[it],
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.secondaryDim,

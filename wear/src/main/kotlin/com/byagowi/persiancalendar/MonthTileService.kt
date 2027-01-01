@@ -117,7 +117,7 @@ class MonthTileService : TileService() {
         val screenMinDp = resources.configuration.run { min(screenHeightDp, screenWidthDp) }
         val monthStartJdn = Jdn(PersianDate(persianDate.year, persianDate.month, 1))
         val monthLength = persianDate.monthLength
-        val startingDay = ((monthStartJdn.value + 2) % 7).toInt()
+        val startingDay = monthStartJdn.weekDay.ordinal
         repeat(1 + ceil((monthLength + startingDay) / 7f).toInt()) { y ->
             val row = LayoutElementBuilders.Row.Builder()
                 .setWidth(expand())
@@ -169,7 +169,7 @@ class MonthTileService : TileService() {
     ): LayoutElementBuilders.LayoutElement {
         val day = 7 - x + (y - 1) * 7 - 1 - startingDay
         val text = when {
-            y == 0 -> localeUtils.narrowWeekdays[((7 - x) + 5) % 7 + 1]
+            y == 0 -> localeUtils.narrowWeekdays[6 - x]
             day < 0 -> ""
             day < monthLength -> localeUtils.format(day + 1)
             else -> ""

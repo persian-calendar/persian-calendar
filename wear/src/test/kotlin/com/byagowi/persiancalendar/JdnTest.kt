@@ -10,6 +10,13 @@ import kotlin.test.assertTrue
 
 class JdnTest {
     @Test
+    fun weekdayLabelsFollowCalendarColumns() {
+        val names = arrayOf("", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat").inCalendarOrder()
+        assertEquals(listOf("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"), names)
+        assertEquals("Thu", names[Jdn(CivilDate(2025, 12, 18)).weekDay.ordinal])
+    }
+
+    @Test
     fun `test Jdn creation from CivilDate`() {
         val civilDate = CivilDate(2025, 12, 18)
         val jdn = Jdn(civilDate)
