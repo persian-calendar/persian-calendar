@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,7 +45,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.minutes
 import com.byagowi.persiancalendar.shared.generated.resources.n_hours_minutes
 import com.byagowi.persiancalendar.shared.generated.resources.pm
 import com.byagowi.persiancalendar.shared.generated.resources.remaining_daylight
-import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.shared.generated.resources.sunrise_sun_view
 import com.byagowi.persiancalendar.shared.generated.resources.sunset_sun_view
 import com.byagowi.persiancalendar.ui.RailDestination
@@ -57,8 +55,6 @@ import com.byagowi.persiancalendar.ui.calendar.DaylightGraph
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimeGrid
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimesPanel
 import com.byagowi.persiancalendar.ui.calendar.daylightProgress
-import com.byagowi.persiancalendar.ui.common.AppIconButton
-import com.byagowi.persiancalendar.ui.icons.material.filled.settingsIcon
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.cosinekitty.astronomy.Time
@@ -89,39 +85,36 @@ internal fun CalendarTimes(state: CalendarState) {
     val today = state.selected == state.current
     val jafari = state.method.isJafari
     val window = LocalWindowInfo.current.containerDpSize
-    Box {
-        PrayerTimesPanel(
-            expanded = expanded,
-            city = city,
-            methodLabel = if (state.method != CalculationMethod.Tehran) stringResource(state.method.titleStringRes) else null,
-            toggle = ::toggle,
-            openSettings = ::settings,
-            overview = {
-                val time = remember(now, state.selected) {
-                    Time.fromMillisecondsSince1970(now + (state.selected - state.current) * dayMillis)
-                }
-                if (today && hour.isFinite() && times.sunrise in 0.0..24.0 && times.sunset in 0.0..24.0 &&
-                    times.sunrise < times.sunset
-                ) {
-                    Daylight(times, hour, time, state.dark)
-                } else CalendarMoon(time, state.location[0] < 0, Modifier.padding(vertical = 15.dp).size(70.dp)
-                    .clickable { state.navigate(RailDestination.Astronomy) })
-            },
-            times = {
-                PrayerTimeGrid(
-                    expanded = expanded,
-                    times = times,
-                    isJafari = jafari,
-                    currentHour = if (today) hour else null,
-                    landscape = window.width > window.height,
-                    showAthan = expanded && state.language == "fa",
-                    nextColor = MaterialTheme.colorScheme.primary,
-                    format = { prayerTime(it) },
-                )
-            },
-        )
-        if (expanded) AppIconButton(settingsIcon, stringResource(Res.string.settings), onClick = ::settings)
-    }
+    PrayerTimesPanel(
+        expanded = expanded,
+        city = city,
+        methodLabel = if (state.method != CalculationMethod.Tehran) stringResource(state.method.titleStringRes) else null,
+        toggle = ::toggle,
+        openSettings = ::settings,
+        showSun = today && hour.isFinite() && times.sunrise in 0.0..24.0 &&
+            times.sunset in 0.0..24.0 && times.sunrise < times.sunset,
+        overview = { sun ->
+            val time = remember(now, state.selected) {
+                Time.fromMillisecondsSince1970(now + (state.selected - state.current) * dayMillis)
+            }
+            if (sun) {
+                Daylight(times, hour, time, state.dark)
+            } else CalendarMoon(time, state.location[0] < 0, Modifier.padding(vertical = 15.dp).size(70.dp)
+                .clickable { state.navigate(RailDestination.Astronomy) })
+        },
+        times = {
+            PrayerTimeGrid(
+                expanded = expanded,
+                times = times,
+                isJafari = jafari,
+                currentHour = if (today) hour else null,
+                landscape = window.width > window.height,
+                showAthan = expanded && state.language == "fa",
+                nextColor = MaterialTheme.colorScheme.primary,
+                format = { prayerTime(it) },
+            )
+        },
+    )
 }
 
 @Composable

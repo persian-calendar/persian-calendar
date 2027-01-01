@@ -1,12 +1,9 @@
 package com.byagowi.persiancalendar.ui.calendar.times
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -30,10 +27,7 @@ import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimesPanel
-import com.byagowi.persiancalendar.ui.calendar.TabEditButton
 import com.byagowi.persiancalendar.ui.common.MoonView
 import com.byagowi.persiancalendar.ui.theme.appSunViewColors
 import com.byagowi.persiancalendar.ui.theme.resolveAndroidCustomTypeface
@@ -65,27 +59,22 @@ fun SharedTransitionScope.TimesTab(
 
     val prayTimes = coordinates.calculatePrayTimes(selectedDay.toGregorianCalendar())
 
-    Box(modifier) {
-        val isToday = selectedDay == today
-        PrayerTimesPanel(
-            expanded = isExpanded,
-            city = cityName,
-            methodLabel = if (calculationMethod != language.preferredCalculationMethod) {
-                stringResource(calculationMethod.titleStringRes)
-            } else null,
-            toggle = { isExpanded = !isExpanded },
-            openSettings = navigateToSettingsLocationTab,
-            overview = {
-                AstronomicalOverview(selectedDay, prayTimes, now, isToday, navigateToAstronomy = navigateToAstronomy)
-            },
-            times = { Times(isExpanded, prayTimes, now, isToday) },
-        )
-        TabEditButton(
-            action = navigateToSettingsLocationTab,
-            title = stringResource(Res.string.settings),
-            visible = isExpanded,
-        )
-    }
+    val isToday = selectedDay == today
+    PrayerTimesPanel(
+        expanded = isExpanded,
+        city = cityName,
+        methodLabel = if (calculationMethod != language.preferredCalculationMethod) {
+            stringResource(calculationMethod.titleStringRes)
+        } else null,
+        toggle = { isExpanded = !isExpanded },
+        openSettings = navigateToSettingsLocationTab,
+        modifier = modifier,
+        showSun = isToday,
+        overview = { sun ->
+            AstronomicalOverview(selectedDay, prayTimes, now, sun, navigateToAstronomy = navigateToAstronomy)
+        },
+        times = { Times(isExpanded, prayTimes, now, isToday) },
+    )
 }
 
 // @Composable
@@ -101,42 +90,34 @@ private fun SharedTransitionScope.AstronomicalOverview(
     selectedDay: Jdn,
     prayTimes: PrayTimes,
     now: Long,
-    isToday: Boolean,
-    modifier: Modifier = Modifier,
+    showSun: Boolean,
     navigateToAstronomy: (Jdn) -> Unit,
 ) {
-    Crossfade(
-        targetState = isToday,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(100.dp),
-    ) { state ->
-        val sunViewColors = appSunViewColors()
-        val typeface = resolveAndroidCustomTypeface()
-        if (state) SunView(
-            prayTimes = prayTimes,
-            sunViewColors = sunViewColors,
-            now = now,
-            typeface = typeface,
-        ) else Box(Modifier.fillMaxSize()) {
-            MoonView(
-                jdn = selectedDay,
-                modifier = Modifier
-                    .size(70.dp)
-                    .align(Alignment.Center)
-                    .semantics { this.hideFromAccessibility() }
-                    .sharedBounds(
-                        sharedContentState = rememberSharedContentState(
-                            key = SHARED_CONTENT_KEY_MOON,
-                        ),
-                        animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                        boundsTransform = appBoundsTransform,
-                    )
-                    .clickable(
-                        indication = ripple(bounded = false),
-                        interactionSource = null,
-                    ) { navigateToAstronomy(selectedDay) },
-            )
-        }
+    val sunViewColors = appSunViewColors()
+    val typeface = resolveAndroidCustomTypeface()
+    if (showSun) SunView(
+        prayTimes = prayTimes,
+        sunViewColors = sunViewColors,
+        now = now,
+        typeface = typeface,
+    ) else Box(Modifier.fillMaxSize()) {
+        MoonView(
+            jdn = selectedDay,
+            modifier = Modifier
+                .size(70.dp)
+                .align(Alignment.Center)
+                .semantics { this.hideFromAccessibility() }
+                .sharedBounds(
+                    sharedContentState = rememberSharedContentState(
+                        key = SHARED_CONTENT_KEY_MOON,
+                    ),
+                    animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+                    boundsTransform = appBoundsTransform,
+                )
+                .clickable(
+                    indication = ripple(bounded = false),
+                    interactionSource = null,
+                ) { navigateToAstronomy(selectedDay) },
+        )
     }
 }

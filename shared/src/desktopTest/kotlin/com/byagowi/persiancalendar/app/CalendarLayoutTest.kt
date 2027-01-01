@@ -1,8 +1,10 @@
 package com.byagowi.persiancalendar.app
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.semantics.Role
@@ -10,11 +12,44 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.use
+import com.byagowi.persiancalendar.ui.calendar.PrayerTimeGrid
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class CalendarLayoutTest {
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
+    fun prayerMovesBetweenRowsDuringExpansionAndCollapse() {
+        val state = CalendarState()
+        val times = state.timesAt(state.selected)
+        val expanded = mutableStateOf(false)
+        ImageComposeScene(490, 400) {
+            PrayerTimeGrid(
+                expanded.value, times, isJafari = true, currentHour = null, landscape = false,
+                showAthan = false, nextColor = Color.Blue, format = { if (it == times.dhuhr) "Noon" else "-" },
+            )
+        }.use { scene ->
+            var frame = 0L
+            fun positions() = List(60) {
+                scene.render(frame++ * 16_000_000L).close()
+                scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(mergingEnabled = false) }
+                    .filter { it.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text == "Noon" }
+                    .map { it.positionInRoot.y }
+            }
+            val top = positions().last().single()
+            expanded.value = true
+            val opening = positions()
+            val bottom = opening.last().single()
+            assertTrue(bottom > top)
+            assertTrue(opening.flatten().any { it > top + 1 && it < bottom - 1 })
+            expanded.value = false
+            val closing = positions()
+            assertTrue(closing.flatten().any { it > top + 1 && it < bottom - 1 })
+            assertEquals(top, closing.last().single())
+        }
+    }
+
     @Test
     fun scheduleDayReturnsToCalendar() = checkDaySelection(CalendarView.Schedule)
 

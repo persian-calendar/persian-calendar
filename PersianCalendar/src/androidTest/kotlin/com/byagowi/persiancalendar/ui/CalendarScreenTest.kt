@@ -102,6 +102,7 @@ class CalendarScreenTest {
                 methodLabel = "Method",
                 toggle = { expanded.value = !expanded.value },
                 openSettings = { settings++ },
+                showSun = true,
                 overview = {},
                 times = { if (expanded.value) Text("Expanded") },
             )
