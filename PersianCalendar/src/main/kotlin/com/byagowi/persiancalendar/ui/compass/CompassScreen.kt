@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -32,7 +31,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalConfiguration
@@ -68,18 +66,15 @@ import com.byagowi.persiancalendar.shared.generated.resources.compass_not_found
 import com.byagowi.persiancalendar.shared.generated.resources.east
 import com.byagowi.persiancalendar.shared.generated.resources.north
 import com.byagowi.persiancalendar.shared.generated.resources.qibla
-import com.byagowi.persiancalendar.shared.generated.resources.show_sun_and_moon_path_in_24_hours
 import com.byagowi.persiancalendar.shared.generated.resources.south
 import com.byagowi.persiancalendar.shared.generated.resources.west
 import com.byagowi.persiancalendar.ui.common.AngleDisplay
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
-import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.NavigationOpenNavigationRailIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.StopButton
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
-import com.byagowi.persiancalendar.ui.icons.in24HoursIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.ui.theme.appSliderColor
 import com.byagowi.persiancalendar.ui.utils.ChangesHapticFeedback
@@ -95,7 +90,6 @@ import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun SharedTransitionScope.CompassScreen(
@@ -119,12 +113,11 @@ fun SharedTransitionScope.CompassScreen(
     }
     var sensorNotFound by remember { mutableStateOf(false) }
     val coordinates = coordinates
-    var stopSlideAnimation by remember { mutableStateOf(false) }
-    val sliderState = remember { SliderState(value = 0f, trackRange = 0f..24f) }
-    val isSliderShown = sliderState.value != 0f
+    val path = remember { CompassPath() }
+    val isSliderShown = path.slider.value != 0f
     val time = GregorianCalendar().also {
         it.timeInMillis = now
-        it.add(GregorianCalendar.MINUTE, (sliderState.value * 60f).roundToInt())
+        it.add(GregorianCalendar.MINUTE, (path.slider.value * 60f).roundToInt())
     }
     var isStopped by rememberSaveable { mutableStateOf(false) }
 
@@ -174,23 +167,7 @@ fun SharedTransitionScope.CompassScreen(
                     else NavigationOpenNavigationRailIcon(openNavigationRail)
                 },
                 actions = {
-                    if (coordinates != null) AppIconButton(
-                        icon = in24HoursIcon,
-                        title = stringResource(Res.string.show_sun_and_moon_path_in_24_hours),
-                        modifier = Modifier.rotate(sliderState.value / 24f * 360f),
-                    ) {
-                        if (sliderState.value != 0f) {
-                            stopSlideAnimation = true
-                            sliderState.value = 0f
-                        } else coroutineScope.launch {
-                            stopSlideAnimation = false
-                            animate(
-                                0f, 24f,
-                                animationSpec = tween(durationMillis = 10.seconds.inWholeMilliseconds.toInt()),
-                            ) { v, _ -> if (!stopSlideAnimation) sliderState.value = v }
-                            if (!stopSlideAnimation) sliderState.value = 0f
-                        }
-                    }
+                    if (coordinates != null) CompassPathButton(path)
                     if (coordinates != null) ThreeDotsDropdownMenu { closeMenu ->
                         CompassOptions(
                             trueNorth = showTrueNorth,
@@ -221,11 +198,7 @@ fun SharedTransitionScope.CompassScreen(
     ) { paddingValues ->
         ScreenSurface(Modifier.padding(top = paddingValues.calculateTopPadding())) {
             CompassContent(
-                slider = sliderState,
-                onSlide = {
-                    stopSlideAnimation = true
-                    sliderState.value = it
-                },
+                path = path,
                 sliderColors = appSliderColor(),
                 snackbar = snackbarHostState,
                 openLevel = navigateToLevel,

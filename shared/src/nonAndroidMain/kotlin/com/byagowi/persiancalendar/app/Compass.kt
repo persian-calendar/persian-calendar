@@ -1,12 +1,9 @@
 package com.byagowi.persiancalendar.app
 
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -19,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import com.byagowi.persiancalendar.entities.EarthPosition
@@ -37,22 +33,20 @@ import com.byagowi.persiancalendar.shared.generated.resources.level
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.qibla
 import com.byagowi.persiancalendar.shared.generated.resources.set_location
-import com.byagowi.persiancalendar.shared.generated.resources.show_sun_and_moon_path_in_24_hours
 import com.byagowi.persiancalendar.ui.RailDestination
-import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.StopButton
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
 import com.byagowi.persiancalendar.ui.compass.CompassCanvas
 import com.byagowi.persiancalendar.ui.compass.CompassContent
 import com.byagowi.persiancalendar.ui.compass.CompassOptions
+import com.byagowi.persiancalendar.ui.compass.CompassPath
+import com.byagowi.persiancalendar.ui.compass.CompassPathButton
 import com.byagowi.persiancalendar.ui.compass.CompassTitle
-import com.byagowi.persiancalendar.ui.icons.in24HoursIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import io.github.cosinekitty.astronomy.Observer
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.time.Clock
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -90,9 +84,8 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
     }
     val angle = orientation?.heading?.toFloat() ?: 0f
     val scope = rememberCoroutineScope()
-    var animation by remember { mutableStateOf<Job?>(null) }
-    val slider = remember { SliderState(value = 0f, trackRange = 0f..24f) }
-    val hours = slider.value
+    val path = remember { CompassPath() }
+    val hours = path.slider.value
     val instant = now + (hours * 60).roundToInt() * 60000L
     val local = instant + offset
     AppTopBar(
@@ -105,16 +98,7 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
         },
         actions = {
             if (position != null) {
-                AppIconButton(
-                    in24HoursIcon, stringResource(Res.string.show_sun_and_moon_path_in_24_hours),
-                    Modifier.rotate(hours * 15),
-                ) {
-                    animation?.cancel()
-                    if (hours != 0f) slider.value = 0f else animation = scope.launch {
-                        animate(0f, 24f, animationSpec = tween(10000)) { value, _ -> slider.value = value }
-                        slider.value = 0f
-                    }
-                }
+                CompassPathButton(path)
                 OverflowMenu { close ->
                     CompassOptions(
                         trueNorth, qibla,
@@ -147,11 +131,7 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
         val setLocation = stringResource(Res.string.set_location)
         val denied = stringResource(Res.string.denied)
         CompassContent(
-            slider = slider,
-            onSlide = {
-                animation?.cancel()
-                slider.value = it
-            },
+            path = path,
             snackbar = snackbar,
             openLevel = { state.openPage("level") },
             openMap = { state.openPage("map") },

@@ -37,7 +37,7 @@ import kotlin.math.min
 class OrientationProvider(
     context: Context,
     private val invalidate: () -> Unit,
-    private val setOrientation: (newOrientation: Orientation, newPitch: Float, newRoll: Float, newBalance: Float) -> Unit,
+    private val setOrientation: (LevelTilt) -> Unit,
 ) :
     SensorEventListener {
 
@@ -148,20 +148,7 @@ class OrientationProvider(
             }
         }
 
-        val orientation = when {
-            // top side up
-            pitch in -135.0..-45.0 -> Orientation.TOP
-            // bottom side up
-            pitch in 45.0..135.0 -> Orientation.BOTTOM
-            // right side up
-            roll > 45 -> Orientation.RIGHT
-            // left side up
-            roll < -45 -> Orientation.LEFT
-            // landing
-            else -> Orientation.LANDING
-        }
-        // propagation of the orientation
-        setOrientation(orientation, pitch, roll, balance)
+        setOrientation(LevelTilt(pitch.toDouble(), roll.toDouble(), balance.toDouble()))
     }
 
     companion object {

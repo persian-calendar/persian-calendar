@@ -42,9 +42,8 @@ fun Level(
         OrientationProvider(
             context,
             invalidate = { ++updateToken },
-        ) { newOrientation, newPitch, newRoll, newBalance ->
-            levelView.setOrientation(newOrientation, newPitch, newRoll, newBalance)
-        }
+            setOrientation = levelView::setOrientation,
+        )
     }
     val density = LocalDensity.current
     val levelString by rememberUpdatedState(stringResource(Res.string.level))
@@ -57,18 +56,11 @@ fun Level(
     LevelSensorEffect(
         isStopped = isStopped,
         start = {
-            var lastFeedback = -1L
-            var previouslyIsLevel = false
+            val feedback = LevelFeedback()
             levelView.onIsLevel = { isLevel ->
-                if (isLevel && !previouslyIsLevel) {
-                    val now = System.currentTimeMillis()
-                    if (now - lastFeedback > 2000L) { // 2 seconds
-                        view.performHapticFeedbackVirtualKey()
-                    }
-                    lastFeedback = now
-                    previouslyIsLevel = true
+                if (feedback.shouldVibrate(isLevel, android.os.SystemClock.elapsedRealtime())) {
+                    view.performHapticFeedbackVirtualKey()
                 }
-                if (!isLevel) previouslyIsLevel = false
                 announcer.check(context, isLevel)
             }
             orientationProvider.startListening()

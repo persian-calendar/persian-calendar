@@ -11,6 +11,8 @@ import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.ui.astronomy.zodiacAngleDelta
 import com.byagowi.persiancalendar.ui.calendar.daylightProgress
 import com.byagowi.persiancalendar.ui.converter.timeZoneLabel
+import com.byagowi.persiancalendar.ui.level.LevelFeedback
+import com.byagowi.persiancalendar.ui.level.LevelTilt
 import com.byagowi.persiancalendar.ui.map.drawWrappedBody
 import com.byagowi.persiancalendar.ui.map.forEachNightPixel
 import com.byagowi.persiancalendar.ui.map.globePitch
@@ -27,6 +29,19 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun levelFeedbackRequiresANewEntryAfterTwoQuietSeconds() {
+        val feedback = LevelFeedback()
+        assertTrue(feedback.shouldVibrate(true, 0))
+        assertFalse(feedback.shouldVibrate(true, 3000))
+        assertFalse(feedback.shouldVibrate(false, 3001))
+        assertTrue(feedback.shouldVibrate(true, 3002))
+        assertFalse(feedback.shouldVibrate(false, 3003))
+        assertFalse(feedback.shouldVibrate(true, 5002))
+        assertFalse(feedback.shouldVibrate(false, 5003))
+        assertFalse(feedback.shouldVibrate(true, 5004))
+    }
+
     @Test
     fun deviceEventsEndExclusivelyAndRespectLocalMidnight() {
         val day = Jdn.fromUtcMillis(0)
@@ -66,9 +81,19 @@ class DesktopTest {
     }
 
     @Test
+    fun bubbleStaysInsideTheCircleAndReversesOnOppositeEdges() {
+        val diagonal = LevelTilt(44.0, 44.0, 0.0)
+        assertTrue(kotlin.math.hypot(diagonal.x, diagonal.y) <= 1.0)
+        assertEquals(-LevelTilt(10.0, 80.0, 0.0).x, LevelTilt(10.0, -80.0, 0.0).x)
+        assertEquals(-LevelTilt(80.0, 0.0, 10.0).x, LevelTilt(-80.0, 0.0, 10.0).x)
+        assertTrue(LevelTilt(0.0, .8, 0.0).isLevel)
+        assertFalse(LevelTilt(0.0, .9, 0.0).isLevel)
+    }
+
+    @Test
     fun portraitGravityMatchesTheLevelAxes() {
-        fun tilt(x: Double, y: Double, z: Double): Tilt {
-            var result: Tilt? = null
+        fun tilt(x: Double, y: Double, z: Double): LevelTilt {
+            var result: LevelTilt? = null
             reportGravity(x, y, z, 90.0) { beta, gamma, heading, rotation ->
                 result = DeviceOrientation(beta, gamma, heading, rotation).levelTilt()
             }

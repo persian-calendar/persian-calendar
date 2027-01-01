@@ -28,14 +28,10 @@ import androidx.core.graphics.withRotation
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.ui.utils.dp
 import com.byagowi.persiancalendar.ui.utils.getDrawableOrFallback
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.acos
-import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 
 class LevelView(
     resources: Resources,
@@ -86,8 +82,6 @@ class LevelView(
     private var lastTimeShowAngle: Long = 0
     private var angleX = 0.0
     private var angleY = 0.0
-    private var speedX = 0.0
-    private var speedY = 0.0
     private var x = 0.0
     private var y = 0.0
 
@@ -154,57 +148,17 @@ class LevelView(
         )
     }
 
-    fun setOrientation(
-        newOrientation: Orientation, newPitch: Float, newRoll: Float, newBalance: Float,
-    ) {
-        if (orientation == null || orientation != newOrientation) {
-            onOrientationChange(newOrientation)
+    fun setOrientation(tilt: LevelTilt) {
+        if (orientation != tilt.orientation) {
+            onOrientationChange(tilt.orientation)
             x = (maxLevelX + minLevelX) / 2.0
             y = (maxLevelY + minLevelY) / 2.0
         }
-        when (orientation) {
-            Orientation.TOP, Orientation.BOTTOM -> {
-                angle1 = abs(newBalance)
-                angleX = sin(Math.toRadians(newBalance.toDouble())) / MAX_SINUS
-            }
-
-            Orientation.LANDING -> {
-                angle2 = abs(newRoll)
-                angleX = sin(Math.toRadians(newRoll.toDouble())) / MAX_SINUS
-                angle1 = abs(newPitch)
-                angleY = sin(Math.toRadians(newPitch.toDouble())) / MAX_SINUS
-                if (angle1 > 90) {
-                    angle1 = 180 - angle1
-                }
-            }
-
-            Orientation.RIGHT, Orientation.LEFT -> {
-                angle1 = abs(newPitch)
-                angleY = sin(Math.toRadians(newPitch.toDouble())) / MAX_SINUS
-                if (angle1 > 90) {
-                    angle1 = 180 - angle1
-                }
-            }
-
-            else -> Unit
-        }
-        // Correction of displayed angles
-        angle1 = angle1.coerceAtMost(99.9f)
-        angle2 = angle2.coerceAtMost(99.9f)
-        // Correction of aberrant angles
-        // to prevent the bubble from going off the screen
-        angleX = angleX.coerceIn(-1.0, 1.0)
-        angleY = angleY.coerceIn(-1.0, 1.0)
-        // Correction of flat angles
-        // the bubble must not go outside the level
-        if (orientation == Orientation.LANDING && angleX != 0.0 && angleY != 0.0) {
-            val n = hypot(angleX, angleY)
-            val teta = acos(abs(angleX) / n)
-            val l = 1 / max(abs(cos(teta)), abs(sin(teta)))
-            angleX /= l
-            angleY /= l
-        }
-        onIsLevel(newOrientation.isLevel(newPitch, newRoll, newBalance, .8f))
+        angle1 = abs(tilt.first).toFloat().coerceAtMost(99.9f)
+        angle2 = abs(tilt.second ?: 0.0).toFloat().coerceAtMost(99.9f)
+        angleX = tilt.x
+        angleY = tilt.y
+        onIsLevel(tilt.isLevel)
         invalidate()
     }
 
@@ -235,22 +189,13 @@ class LevelView(
             angleToShow2.floatValue = angle2
             lastTimeShowAngle = currentTime
         }
-        val posX = orientation.reverse * (2 * x - minLevelX - maxLevelX) / levelMinusBubbleWidth
-        when (orientation) {
-            Orientation.TOP, Orientation.BOTTOM ->
-                speedX = orientation.reverse * (angleX - posX) * viscosityValue
-
-            Orientation.LEFT, Orientation.RIGHT ->
-                speedX = orientation.reverse * (angleY - posX) * viscosityValue
-
-            Orientation.LANDING -> {
-                val posY = (2 * y - minLevelY - maxLevelY) / levelMinusBubbleHeight
-                speedX = (angleX - posX) * viscosityValue
-                speedY = (angleY - posY) * viscosityValue
-                y += speedY * timeDiff
-            }
+        if (levelMinusBubbleWidth <= 0 || (orientation == Orientation.LANDING && levelMinusBubbleHeight <= 0)) return
+        val posX = (2 * x - minLevelX - maxLevelX) / levelMinusBubbleWidth
+        if (orientation == Orientation.LANDING) {
+            val posY = (2 * y - minLevelY - maxLevelY) / levelMinusBubbleHeight
+            y += (angleY - posY) * viscosityValue * timeDiff
         }
-        x += speedX * timeDiff
+        x += (angleX - posX) * viscosityValue * timeDiff
         // In case of high latency
         // if the bubble has deviated too much
         // it is repositioned correctly
@@ -325,6 +270,5 @@ class LevelView(
         private const val BUBBLE_ASPECT_RATIO = 1.000
         private const val BUBBLE_CROPPING = 0.500
         private const val MARKER_GAP = BUBBLE_WIDTH + 0.020
-        private val MAX_SINUS = sin(PI / 4) // Angle max
     }
 }

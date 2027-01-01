@@ -2,6 +2,8 @@ package com.byagowi.persiancalendar.ui.compass
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -24,9 +26,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.above_ground
@@ -42,6 +46,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.north
 import com.byagowi.persiancalendar.shared.generated.resources.north_east
 import com.byagowi.persiancalendar.shared.generated.resources.north_west
 import com.byagowi.persiancalendar.shared.generated.resources.qibla
+import com.byagowi.persiancalendar.shared.generated.resources.show_sun_and_moon_path_in_24_hours
 import com.byagowi.persiancalendar.shared.generated.resources.south
 import com.byagowi.persiancalendar.shared.generated.resources.south_east
 import com.byagowi.persiancalendar.shared.generated.resources.south_west
@@ -51,11 +56,44 @@ import com.byagowi.persiancalendar.ui.common.AppBottomAppBar
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuCheckableItem
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.AppIconButton
+import com.byagowi.persiancalendar.ui.icons.in24HoursIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.infoIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.mapIcon
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+
+class CompassPath {
+    val slider = SliderState(value = 0f, trackRange = 0f..24f)
+    private var animation: Job? = null
+
+    fun seek(hour: Float) {
+        animation?.cancel()
+        slider.value = hour
+    }
+
+    fun toggle(scope: CoroutineScope) {
+        if (animation?.isActive == true || slider.value != 0f) return seek(0f)
+        animation = scope.launch {
+            animate(0f, 24f, animationSpec = tween(10_000)) { value, _ -> slider.value = value }
+            slider.value = 0f
+        }
+    }
+}
+
+@Composable
+fun CompassPathButton(path: CompassPath) {
+    val scope = rememberCoroutineScope()
+    AppIconButton(
+        icon = in24HoursIcon,
+        title = stringResource(Res.string.show_sun_and_moon_path_in_24_hours),
+        modifier = Modifier.rotate(path.slider.value * 15f),
+    ) { path.toggle(scope) }
+}
+
 @Composable
 fun CompassTitle(title: String, subtitle: String?, modifier: Modifier = Modifier) {
     Column(modifier) {
@@ -109,8 +147,7 @@ private fun TraditionalDirections(day: Int) {
 
 @Composable
 fun CompassContent(
-    slider: SliderState,
-    onSlide: (Float) -> Unit,
+    path: CompassPath,
     snackbar: SnackbarHostState,
     openLevel: () -> Unit,
     openMap: () -> Unit,
@@ -127,13 +164,13 @@ fun CompassContent(
         Box(Modifier.weight(1f, fill = false)) {
             dial()
             androidx.compose.animation.AnimatedVisibility(
-                visible = slider.value != 0f,
+                visible = path.slider.value != 0f,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically(),
             ) {
                 Slider(
-                    state = slider,
-                    onValueChange = onSlide,
+                    state = path.slider,
+                    onValueChange = path::seek,
                     colors = sliderColors,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )

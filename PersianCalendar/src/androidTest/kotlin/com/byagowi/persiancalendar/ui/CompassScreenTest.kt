@@ -9,6 +9,9 @@ import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.level
 import com.byagowi.persiancalendar.shared.generated.resources.map
+import com.byagowi.persiancalendar.shared.generated.resources.show_sun_and_moon_path_in_24_hours
+import com.byagowi.persiancalendar.ui.compass.CompassPath
+import com.byagowi.persiancalendar.ui.compass.CompassPathButton
 import com.byagowi.persiancalendar.ui.compass.CompassScreen
 import org.jetbrains.compose.resources.stringResource
 import org.junit.Rule
@@ -18,6 +21,28 @@ class CompassScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
     private val today = Jdn.today()
+
+    @Test
+    fun draggingStopsThePathAnimation() {
+        val path = CompassPath()
+        var description = ""
+        composeTestRule.setContent {
+            description = stringResource(Res.string.show_sun_and_moon_path_in_24_hours)
+            CompassPathButton(path)
+        }
+        composeTestRule.mainClock.autoAdvance = false
+        val button = composeTestRule.onNodeWithContentDescription(description)
+        button.performClick()
+        composeTestRule.mainClock.advanceTimeBy(1000)
+        composeTestRule.runOnUiThread {
+            check(path.slider.value > 0f)
+            path.seek(12f)
+        }
+        composeTestRule.mainClock.advanceTimeBy(1000)
+        composeTestRule.runOnUiThread { check(path.slider.value == 12f) }
+        button.performClick()
+        composeTestRule.runOnUiThread { check(path.slider.value == 0f) }
+    }
 
     @Test
     fun basicSmokeTest() {
