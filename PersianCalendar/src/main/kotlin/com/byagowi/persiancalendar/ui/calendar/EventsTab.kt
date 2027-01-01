@@ -8,22 +8,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.RichTooltip
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
@@ -45,16 +37,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.hideFromAccessibility
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -80,27 +67,21 @@ import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.days
 import com.byagowi.persiancalendar.shared.generated.resources.device_event_source
 import com.byagowi.persiancalendar.shared.generated.resources.horoscope
 import com.byagowi.persiancalendar.shared.generated.resources.hours
 import com.byagowi.persiancalendar.shared.generated.resources.minutes
 import com.byagowi.persiancalendar.shared.generated.resources.seconds
-import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
 import com.byagowi.persiancalendar.shared.generated.resources.spring_equinox
-import com.byagowi.persiancalendar.shared.generated.resources.view_source
 import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.astronomy.YearHoroscopeDialog
 import com.byagowi.persiancalendar.ui.common.RollingDigit
 import com.byagowi.persiancalendar.ui.icons.astrologyIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.openInBrowserIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.openInNewIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.settingsIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.yardIcon
-import com.byagowi.persiancalendar.ui.icons.wikipediaIcon
 import com.byagowi.persiancalendar.ui.utils.isLight
 import com.byagowi.persiancalendar.utils.HistoricalPersianDate
 import com.byagowi.persiancalendar.utils.calendar
@@ -252,212 +233,67 @@ private fun DayEventContent(
             )
         }
         AnimatedVisibility(hasTooltip) {
-            TooltipBox(
-                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                    TooltipAnchorPosition.Above,
-                ),
-                tooltip = {
-                    val wikipediaEntry: String? = when {
-                        BuildConfig.DEVELOPMENT || event.source == EventSource.AncientIran -> {
-                            event.metadata["wikipedia"] as? String
-                        }
-
-                        else -> null
-                    }
-                    val text = listOfNotNull(
-                        when {
-                            event is CalendarEvent.DeviceCalendarEvent -> stringResource(Res.string.device_event_source)
-                            else -> event.source?.description(
-                                event.metadata[EventsRepository.ORIGINAL_TITLE]?.toString() ?: event.title,
-                            )
-                        },
-                        wikipediaEntry?.let {
-                            "دانشنامهٔ ویکی‌پدیا در این باره دارای مدخلی با نام «${
-                                wikipediaEntry.replace(
-                                    "https://fa.wikipedia.org/wiki/",
-                                    "",
-                                ).replace("_", " ")
-                            }» است."
-                        },
-                    ).joinToString("\n")
-                    val uriHandler = LocalUriHandler.current
-                    RichTooltip(
-                        modifier = Modifier.clickable(
-                            onClickLabel = stringResource(Res.string.close),
-                            indication = null,
-                            interactionSource = null,
-                        ) { coroutineScope.launch { tooltipState.dismiss() } },
-                        maxWidth = 240.dp,
-                        tonalElevation = 12.dp,
-                        action = if (event.source == EventSource.Iran || event is CalendarEvent.DeviceCalendarEvent || "wikipedia" in event.metadata) ({
-                            CompositionLocalProvider(
-                                LocalLayoutDirection provides originalLayoutDirection,
-                            ) {
-                                Box(
-                                    Modifier
-                                        .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
-                                        .clearAndSetSemantics {}
-                                        .fillMaxWidth(),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Row {
-                                        val buttons = listOfNotNull(
-                                            if (when {
-                                                    event.source == EventSource.Iran || event.source == EventSource.IranFormer || event is CalendarEvent.DeviceCalendarEvent -> true
-                                                    else -> false
-                                                }
-                                            ) @Composable { shape: Shape ->
-                                                FilledTonalButton(
-                                                    onClick = {
-                                                        when {
-                                                            event.source == EventSource.Iran -> {
-                                                                uriHandler.openUri(event.source.link)
-                                                            }
-
-                                                            event.source == EventSource.IranFormer -> {
-                                                                (event.metadata["endingPersianYearReference"] as? String)?.also(
-                                                                    uriHandler::openUri,
-                                                                )
-                                                            }
-
-                                                            event is CalendarEvent.DeviceCalendarEvent -> {
-                                                                viewEvent(event)
-                                                            }
-                                                        }
-                                                    },
-                                                    shape = shape,
-                                                ) {
-                                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        Text(stringResource(Res.string.view_source))
-                                                        Icon(
-                                                            imageVector = when {
-                                                                event is CalendarEvent.DeviceCalendarEvent -> {
-                                                                    openInNewIcon
-                                                                }
-
-                                                                else -> openInBrowserIcon
-                                                            },
-                                                            contentDescription = null,
-                                                            modifier = Modifier.padding(start = 8.dp),
-                                                        )
-                                                    }
-                                                }
-                                            } else null,
-                                            wikipediaEntry?.let { wikipedia ->
-                                                @Composable { shape: Shape ->
-                                                    FilledTonalButton(
-                                                        onClick = { uriHandler.openUri(wikipedia) },
-                                                        shape = shape,
-                                                    ) {
-                                                        Icon(
-                                                            imageVector = wikipediaIcon,
-                                                            modifier = Modifier.requiredSize(24.dp),
-                                                            contentDescription = "Wikipedia",
-                                                        )
-                                                    }
-                                                }
-                                            },
-                                        )
-                                        buttons.forEachIndexed { i, button ->
-                                            if (i != 0) Spacer(Modifier.width(2.dp))
-                                            button(
-                                                SegmentedButtonDefaults.itemShape(
-                                                    index = i,
-                                                    count = buttons.size,
-                                                ),
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }) else null,
-                        title = {
-                            CompositionLocalProvider(
-                                LocalLayoutDirection provides if (event.source == EventSource.AncientIran) {
-                                    LocalLayoutDirection.current
-                                } else originalLayoutDirection,
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        buildString {
-                                            if (event is CalendarEvent.DeviceCalendarEvent) {
-                                                append(stringResource(Res.string.show_device_calendar_events))
-                                            } else if (event.source == EventSource.AncientIran && event.date is PersianDate) {
-                                                append(HistoricalPersianDate(event.date, numeral).jalaliDayOfYearName)
-                                            } else {
-                                                if (event.date.year == EventsRepository.EVERY_YEAR) append(
-                                                    language.dm.format(
-                                                        numeral.format(event.date.dayOfMonth),
-                                                        event.date.monthName,
-                                                    ) + spacedComma,
-                                                )
-                                                append(stringResource(event.date.calendar.shortTitle))
-                                            }
-                                            if (event.isHoliday) append(spacedComma + holidayString)
-                                        },
-                                        modifier = Modifier
-                                            .padding(start = 4.dp)
-                                            .weight(1f),
-                                    )
-                                    FilledIconButton(
-                                        modifier = Modifier.padding(
-                                            top = 8.dp,
-                                            start = 4.dp,
-                                            bottom = 8.dp,
-                                        ),
-                                        onClick = {
-                                            coroutineScope.launch {
-                                                tooltipState.dismiss()
-                                                navigateToHolidaysSettings(
-                                                    EventsRepository.keyFromDetails(
-                                                        event.source,
-                                                        event.isHoliday,
-                                                    ) ?: PREF_SHOW_DEVICE_CALENDAR_EVENTS,
-                                                )
-                                            }
-                                        },
-                                    ) {
-                                        Icon(
-                                            imageVector = settingsIcon,
-                                            contentDescription = stringResource(Res.string.settings),
-                                        )
-                                    }
-                                }
-                            }
-                        },
-                        caretShape = TooltipDefaults.caretShape(),
-                    ) {
-                        Text(
-                            text = text,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                },
-                enableUserInput = false,
-                state = tooltipState,
-            ) {
-                val isClickable = when {
-                    event.source == EventSource.Iran -> true
-                    event.source == EventSource.AncientIran -> true
-                    event.source == EventSource.International -> true
-                    event.source == EventSource.Afghanistan -> true
-                    event is CalendarEvent.DeviceCalendarEvent && language.isPersianOrDari -> true
-                    else -> false
+            val wikipediaEntry: String? = when {
+                BuildConfig.DEVELOPMENT || event.source == EventSource.AncientIran -> {
+                    event.metadata["wikipedia"] as? String
                 }
-                val clickModifier = if (isClickable) Modifier.clickable(
-                    onClickLabel = stringResource(Res.string.view_source),
-                ) {
-                    coroutineScope.launch {
-                        if (tooltipState.isVisible) tooltipState.dismiss() else tooltipState.show()
+
+                else -> null
+            }
+            val text = listOfNotNull(
+                when {
+                    event is CalendarEvent.DeviceCalendarEvent -> stringResource(Res.string.device_event_source)
+                    else -> event.source?.description(
+                        event.metadata[EventsRepository.ORIGINAL_TITLE]?.toString() ?: event.title,
+                    )
+                },
+                wikipediaEntry?.let {
+                    "دانشنامهٔ ویکی‌پدیا در این باره دارای مدخلی با نام «${
+                        wikipediaEntry.replace(
+                            "https://fa.wikipedia.org/wiki/",
+                            "",
+                        ).replace("_", " ")
+                    }» است."
+                },
+            ).joinToString("\n")
+            val uriHandler = LocalUriHandler.current
+            EventSourcePopup(
+                source = event.source,
+                holiday = event.isHoliday,
+                personal = event is CalendarEvent.DeviceCalendarEvent,
+                shape = shape,
+                tooltipState = tooltipState,
+                originalLayoutDirection = originalLayoutDirection,
+                title = buildString {
+                    if (event is CalendarEvent.DeviceCalendarEvent) {
+                        append(stringResource(Res.string.show_device_calendar_events))
+                    } else if (event.source == EventSource.AncientIran && event.date is PersianDate) {
+                        append(HistoricalPersianDate(event.date, numeral).jalaliDayOfYearName)
+                    } else {
+                        if (event.date.year == EventsRepository.EVERY_YEAR) append(
+                            language.dm.format(
+                                numeral.format(event.date.dayOfMonth),
+                                event.date.monthName,
+                            ) + spacedComma,
+                        )
+                        append(stringResource(event.date.calendar.shortTitle))
                     }
-                } else Modifier
-                CalendarEventSource(
-                    source = event.source,
-                    holiday = event.isHoliday,
-                    isPersonal = event is CalendarEvent.DeviceCalendarEvent,
-                    shape = shape,
-                    modifier = clickModifier,
+                    if (event.isHoliday) append(spacedComma + holidayString)
+                },
+                text = text,
+                openSource = when {
+                    event is CalendarEvent.DeviceCalendarEvent -> ({ viewEvent(event) })
+                    event.source == EventSource.Iran -> ({ uriHandler.openUri(EventSource.Iran.link) })
+                    event.source == EventSource.IranFormer ->
+                        (event.metadata["endingPersianYearReference"] as? String)?.let { url ->
+                            { uriHandler.openUri(url) }
+                        }
+                    else -> null
+                },
+                wikipedia = wikipediaEntry,
+            ) {
+                navigateToHolidaysSettings(
+                    EventsRepository.keyFromDetails(event.source, event.isHoliday) ?: PREF_SHOW_DEVICE_CALENDAR_EVENTS,
                 )
             }
         }

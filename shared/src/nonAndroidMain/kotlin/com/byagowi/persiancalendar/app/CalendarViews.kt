@@ -2,10 +2,8 @@ package com.byagowi.persiancalendar.app
 
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.columns
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,13 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -38,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextAlign
@@ -54,13 +48,14 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.day
 import com.byagowi.persiancalendar.shared.generated.resources.print
-import com.byagowi.persiancalendar.shared.generated.resources.view_source
+import com.byagowi.persiancalendar.ui.RailDestination
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventCard
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventSource
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventsRow
 import com.byagowi.persiancalendar.ui.calendar.CalendarHeading
 import com.byagowi.persiancalendar.ui.calendar.CalendarToolbarTitle
 import com.byagowi.persiancalendar.ui.calendar.DayEventList
+import com.byagowi.persiancalendar.ui.calendar.EventSourcePopup
 import com.byagowi.persiancalendar.ui.calendar.ScheduleScreenContent
 import com.byagowi.persiancalendar.ui.calendar.WeekScreenContent
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
@@ -264,28 +259,21 @@ internal fun CalendarState.EventCards(day: Jdn, events: List<Entry>, modifier: M
             }
         }) { _, shape ->
             val source = event.source
-            if (source != null) TooltipBox(
-                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                state = tooltip,
-                enableUserInput = false,
-                tooltip = {
-                    val uri = LocalUriHandler.current
-                    RichTooltip(
-                        modifier = Modifier.clickable { tooltip.dismiss() },
-                        action = {
-                            if (source.link.startsWith("https://")) TextButton({ uri.openUri(source.link) }) {
-                                Text(stringResource(Res.string.view_source))
-                            }
-                        },
-                    ) {
-                        val title = event.title.removeSurrounding(
-                            holidayTitle.substringBefore("%1\$s"), holidayTitle.substringAfter("%1\$s"),
-                        )
-                        Text(source.description(title) ?: title, textAlign = TextAlign.Center)
-                    }
-                },
-            ) { CalendarEventSource(source, event.holiday, false, shape) }
-            else if (event.hour != null || event.device != null) CalendarEventSource(null, false, true, shape)
+            if (source != null) {
+                val uri = LocalUriHandler.current
+                val title = event.title.removeSurrounding(
+                    holidayTitle.substringBefore("%1\$s"), holidayTitle.substringAfter("%1\$s"),
+                )
+                EventSourcePopup(
+                    source, event.holiday, false, shape, tooltip, LocalLayoutDirection.current,
+                    title = day.label(mainCalendar),
+                    text = source.description(title) ?: title,
+                    openSource = if (source.link.startsWith("https://")) ({ uri.openUri(source.link) }) else null,
+                ) {
+                    locationSettings = false
+                    navigate(RailDestination.Settings)
+                }
+            } else if (event.hour != null || event.device != null) CalendarEventSource(null, false, true, shape)
         }
     }
 }
