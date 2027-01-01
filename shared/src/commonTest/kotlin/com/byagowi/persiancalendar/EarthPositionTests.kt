@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class EarthPositionTests {
-
     private val cambridge = EarthPosition(52.205, .119)
     private val paris = EarthPosition(48.857, 2.351)
 

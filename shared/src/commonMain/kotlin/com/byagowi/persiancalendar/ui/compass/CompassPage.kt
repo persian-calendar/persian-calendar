@@ -91,17 +91,23 @@ fun CompassPage(
                     angle = heading, declination = declination, trueNorth = trueNorth,
                     qibla = bearing.takeIf { qibla }, observer = observer, timeInMillis = instant,
                     sunProgress = sunProgress, numeral = numeral, kaaba = kaaba, zoom = zoom,
-                    modifier = Modifier.fillMaxSize().detectZoom { zoom = (zoom * it).coerceIn(1f, 2f) }
-                        .pointerInput(Unit) {
-                            awaitPointerEventScope {
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    if (event.type == PointerEventType.Scroll) {
-                                        zoom = (zoom - event.changes.first().scrollDelta.y * .1f).coerceIn(1f, 2f)
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .detectZoom { zoom = (zoom * it).coerceIn(1f, 2f) }
+                            .pointerInput(Unit) {
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        val event = awaitPointerEvent()
+                                        if (event.type == PointerEventType.Scroll) {
+                                            zoom =
+                                                (zoom - event.changes
+                                                    .first()
+                                                    .scrollDelta.y * .1f).coerceIn(1f, 2f)
+                                        }
                                     }
                                 }
-                            }
-                        },
+                            },
                 )
             }
         }

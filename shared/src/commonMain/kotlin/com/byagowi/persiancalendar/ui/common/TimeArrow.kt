@@ -71,23 +71,25 @@ private fun TimeArrow(
         Icon(
             if (previous) keyboardArrowLeftIcon else keyboardArrowRightIcon,
             contentDescription = title,
-            modifier = modifier.screenElement(
-                if (previous) SHARED_CONTENT_PREVIOUS_ARROW else SHARED_CONTENT_NEXT_ARROW,
-            ).combinedClickable(
-                interactionSource = null,
-                indication = ripple(bounded = false, radius = 20.dp),
-                role = Role.Button,
-                onClick = {
-                    haptic.performLongPress()
-                    shift(step, false)
-                },
-                onClickLabel = title,
-                onLongClick = {
-                    haptic.performLongPress()
-                    shift(step, true)
-                },
-                onLongClickLabel = stringResource(direction, longUnit),
-            ).padding(horizontal = 12.dp, vertical = 11.dp),
+            modifier =
+                modifier
+                    .screenElement(
+                        if (previous) SHARED_CONTENT_PREVIOUS_ARROW else SHARED_CONTENT_NEXT_ARROW,
+                    ).combinedClickable(
+                        interactionSource = null,
+                        indication = ripple(bounded = false, radius = 20.dp),
+                        role = Role.Button,
+                        onClick = {
+                            haptic.performLongPress()
+                            shift(step, false)
+                        },
+                        onClickLabel = title,
+                        onLongClick = {
+                            haptic.performLongPress()
+                            shift(step, true)
+                        },
+                        onLongClickLabel = stringResource(direction, longUnit),
+                    ).padding(horizontal = 12.dp, vertical = 11.dp),
             tint = MaterialTheme.colorScheme.primary,
         )
     }

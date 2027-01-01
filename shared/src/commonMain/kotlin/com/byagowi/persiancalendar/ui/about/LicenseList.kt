@@ -51,43 +51,46 @@ import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 
 @Composable
 fun LicenseList(listState: LazyListState = rememberLazyListState()) {
-    val sections = remember {
-        credits.replace("\r\n", "\n").split("\n----\n").map {
-            val lines = it.trim().lines()
-            val parts = lines.first().split(" - ")
-            Triple(parts[0], parts.getOrNull(1), lines.drop(1).joinToString("\n").trim())
+    val sections =
+        remember {
+            credits.replace("\r\n", "\n").split("\n----\n").map {
+                val lines = it.trim().lines()
+                val parts = lines.first().split(" - ")
+                Triple(parts[0], parts.getOrNull(1), lines.drop(1).joinToString("\n").trim())
+            }
         }
-    }
     var expandedItem by rememberSaveable { mutableIntStateOf(-1) }
     val expandArrowSizeModifier = Modifier.size(with(LocalDensity.current) { 24.sp.toDp() })
     LazyColumn(
         state = listState,
-        contentPadding = WindowInsets.safeDrawing.only(
-            sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-        ).asPaddingValues(),
+        contentPadding =
+            WindowInsets.safeDrawing
+                .only(
+                    sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+                ).asPaddingValues(),
     ) {
         itemsIndexed(sections) { i, [title, license, text] ->
-            if (i > 0) HorizontalDivider(
-                modifier = Modifier.padding(start = 16.dp, end = 88.dp),
-                color = MaterialTheme.colorScheme.outline.copy(alpha = .5f),
-            )
+            if (i > 0)
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 16.dp, end = 88.dp),
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = .5f),
+                )
             val verticalPadding by animateDpAsState(
                 if (expandedItem == i) 6.dp else 4.dp,
                 animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
             )
             Column(
-                modifier = Modifier
-                    .toggleable(i == expandedItem) {
-                        expandedItem = if (it) i else -1
-                    }
-                    .padding(
-                        start = 16.dp,
-                        end = 88.dp,
-                        top = verticalPadding + if (i == 0) 12.dp else 0.dp,
-                        bottom = verticalPadding,
-                    )
-                    .fillMaxWidth()
-                    .animateContentSize(appContentSizeAnimationSpec),
+                modifier =
+                    Modifier
+                        .toggleable(i == expandedItem) {
+                            expandedItem = if (it) i else -1
+                        }.padding(
+                            start = 16.dp,
+                            end = 88.dp,
+                            top = verticalPadding + if (i == 0) 12.dp else 0.dp,
+                            bottom = verticalPadding,
+                        ).fillMaxWidth()
+                        .animateContentSize(appContentSizeAnimationSpec),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -104,26 +107,28 @@ fun LicenseList(listState: LazyListState = rememberLazyListState()) {
                         title,
                         modifier = Modifier.align(alignment = Alignment.CenterVertically),
                         maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(
-                            minFontSize = 11.sp,
-                            maxFontSize = LocalTextStyle.current.fontSize,
-                        ),
+                        autoSize =
+                            TextAutoSize.StepBased(
+                                minFontSize = 11.sp,
+                                maxFontSize = LocalTextStyle.current.fontSize,
+                            ),
                     )
-                    if (license != null) Text(
-                        // Maybe linkify them just like https://stackoverflow.com/q/66130513
-                        //  Linkify.addLinks(it, Linkify.WEB_URLS or Linkify.EMAIL_ADDRESSES)
-                        license,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .background(
-                                MaterialTheme.colorScheme.secondaryContainer,
-                                MaterialTheme.shapes.extraSmall,
-                            )
-                            .align(alignment = Alignment.CenterVertically)
-                            .padding(horizontal = 4.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
+                    if (license != null)
+                        Text(
+                            // Maybe linkify them just like https://stackoverflow.com/q/66130513
+                            //  Linkify.addLinks(it, Linkify.WEB_URLS or Linkify.EMAIL_ADDRESSES)
+                            license,
+                            maxLines = 1,
+                            modifier =
+                                Modifier
+                                    .background(
+                                        MaterialTheme.colorScheme.secondaryContainer,
+                                        MaterialTheme.shapes.extraSmall,
+                                    ).align(alignment = Alignment.CenterVertically)
+                                    .padding(horizontal = 4.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
                 }
                 AnimatedVisibility(visible = expandedItem == i) {
                     SelectionContainer { Text(text) }
@@ -151,7 +156,7 @@ fun LicenseSidebar(
         listOf("GPLv3", KotlinVersion.CURRENT.toString(), platform).forEachIndexed { i, title ->
             val click = clickHandler()
             WideNavigationRailItem(
-                railExpanded = false,                selected = selectedItem == i,
+                railExpanded = false, selected = selectedItem == i,
                 onClick = {
                     selectedItem = i
                     click()

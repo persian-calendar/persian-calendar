@@ -8,9 +8,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
-val LocalDialogSurfaceColor = staticCompositionLocalOf<@Composable () -> Color> {
-    { AlertDialogDefaults.containerColor }
-}
+val LocalDialogSurfaceColor =
+    staticCompositionLocalOf<@Composable () -> Color> {
+        { AlertDialogDefaults.containerColor }
+    }
 
 @Composable
 fun DialogSurface(

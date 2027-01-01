@@ -28,6 +28,7 @@ fun RowScope.YearActions(
     resetCalendar: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+
     fun jump(command: YearViewCommand) {
         scope.launch { command.execute(list, scale) }
     }

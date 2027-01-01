@@ -17,12 +17,16 @@ data class ShiftPlan(
         val elapsed = day - start
         if (elapsed < 0 || period <= 0 || (!recurs && elapsed >= period)) return null
         var offset = elapsed % period
-        return records.firstOrNull {
-            offset -= it.length
-            offset < 0
-        }?.type
+        return records
+            .firstOrNull {
+                offset -= it.length
+                offset < 0
+            }?.type
     }
 }
 
-fun String.abbreviatedShiftTitle(): String = if (length <= 2) this
-else split('/').mapNotNull { it.trim().firstOrNull() }.joinToString("/")
+fun String.abbreviatedShiftTitle(): String =
+    if (length <= 2)
+        this
+    else
+        split('/').mapNotNull { it.trim().firstOrNull() }.joinToString("/")

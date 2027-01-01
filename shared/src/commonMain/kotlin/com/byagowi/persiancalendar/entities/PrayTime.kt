@@ -37,18 +37,24 @@ enum class PrayTime(val stringRes: StringResource, val tint: Color = Color.Gray)
     // Used in days view
     // If something new should be added please update AthanNotification also
     val imageVector
-        get() = when (this) {
-            DHUHR, ASR -> brightness7Icon
-            else -> brightness4Icon
-        }
+        get() =
+            when (this) {
+                DHUHR, ASR -> brightness7Icon
+                else -> brightness4Icon
+            }
 
     // Used in times tab for items that are always shown
     fun isAlwaysShown(isJafari: Boolean): Boolean {
         return when (this) {
-            FAJR, DHUHR, MAGHRIB -> true
-            else -> !isJafari && when (this) {
-                ASR, ISHA -> true
-                else -> false
+            FAJR, DHUHR, MAGHRIB -> {
+                true
+            }
+            else -> {
+                !isJafari &&
+                    when (this) {
+                        ASR, ISHA -> true
+                        else -> false
+                    }
             }
         }
     }
@@ -92,14 +98,15 @@ enum class PrayTime(val stringRes: StringResource, val tint: Color = Color.Gray)
     }
 }
 
-fun PrayTimes.hourOf(prayer: PrayTime): Double = when (prayer) {
-    PrayTime.IMSAK -> imsak
-    PrayTime.FAJR -> fajr
-    PrayTime.SUNRISE -> sunrise
-    PrayTime.DHUHR -> dhuhr
-    PrayTime.ASR -> asr
-    PrayTime.SUNSET -> sunset
-    PrayTime.MAGHRIB -> maghrib
-    PrayTime.ISHA -> isha
-    PrayTime.MIDNIGHT -> midnight
-}
+fun PrayTimes.hourOf(prayer: PrayTime): Double =
+    when (prayer) {
+        PrayTime.IMSAK -> imsak
+        PrayTime.FAJR -> fajr
+        PrayTime.SUNRISE -> sunrise
+        PrayTime.DHUHR -> dhuhr
+        PrayTime.ASR -> asr
+        PrayTime.SUNSET -> sunset
+        PrayTime.MAGHRIB -> maghrib
+        PrayTime.ISHA -> isha
+        PrayTime.MIDNIGHT -> midnight
+    }

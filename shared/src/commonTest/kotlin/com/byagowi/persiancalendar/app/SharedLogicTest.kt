@@ -127,9 +127,10 @@ class SharedLogicTest {
 
     @Test
     fun globeIconsWrapOnlyWhenTheyCrossTheMapSeam() {
-        fun centers(x: Float) = buildList {
-            drawWrappedBody(Offset(x, 100f), 36f) { add(it) }
-        }
+        fun centers(x: Float) =
+            buildList {
+                drawWrappedBody(Offset(x, 100f), 36f) { add(it) }
+            }
         val width = worldMapWidth.toFloat()
         assertEquals(listOf(Offset(10f, 100f), Offset(width + 10f, 100f)), centers(10f))
         assertEquals(listOf(Offset(width - 10f, 100f), Offset(-10f, 100f)), centers(width - 10f))

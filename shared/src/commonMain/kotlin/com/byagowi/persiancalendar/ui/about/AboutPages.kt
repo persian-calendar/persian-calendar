@@ -60,8 +60,8 @@ import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.common.BaseAppDialog
 import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.common.appTransformable
-import kotlin.math.min
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.min
 
 @Composable
 fun AboutPage(
@@ -107,10 +107,12 @@ fun LicensesPage(
             LicenseList(listState)
             ScrollShadow(listState)
             Box(
-                modifier = Modifier.fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                    .semantics(mergeDescendants = true) { hideFromAccessibility() }
-                    .clearAndSetSemantics {},
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                        .semantics(mergeDescendants = true) { hideFromAccessibility() }
+                        .clearAndSetSemantics {},
                 contentAlignment = Alignment.CenterEnd,
             ) {
                 LicenseSidebar(platform, Modifier.padding(end = 8.dp, top = 12.dp), clickHandler)
@@ -148,15 +150,17 @@ fun FeedbackDialog(
             value = message,
             onValueChange = { message = it },
             singleLine = false,
-            modifier = Modifier
-                .defaultMinSize(minHeight = 200.dp)
-                .fillMaxWidth(),
+            modifier =
+                Modifier
+                    .defaultMinSize(minHeight = 200.dp)
+                    .fillMaxWidth(),
         )
         Text(
             text = numeral.format(message.length),
-            modifier = Modifier
-                .align(Alignment.End)
-                .padding(end = 8.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.End)
+                    .padding(end = 8.dp),
         )
     }
 }
@@ -209,32 +213,32 @@ fun PeriodicTableContent(
         val offsetX = rememberSaveable { mutableFloatStateOf(0f) }
         val offsetY = rememberSaveable { mutableFloatStateOf(0f) }
         Canvas(
-            modifier = Modifier
-                .fillMaxSize()
-                .appTransformable(
-                    scale = scale,
-                    offsetX = offsetX,
-                    offsetY = offsetY,
-                    scaleRange = 1f..64f,
-                    contentSize = { size ->
-                        val cellSize = min(size.width / 18, size.height / 9)
-                        Size(width = cellSize * 18, height = cellSize * 9)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .appTransformable(
+                        scale = scale,
+                        offsetX = offsetX,
+                        offsetY = offsetY,
+                        scaleRange = 1f..64f,
+                        contentSize = { size ->
+                            val cellSize = min(size.width / 18, size.height / 9)
+                            Size(width = cellSize * 18, height = cellSize * 9)
+                        },
+                        onClick = { x: Float, y: Float, canvasSize: Size ->
+                            val index = periodicCell(x, y, canvasSize)
+                            when (index) {
+                                144 -> playMusic = true
+                                161 -> showRawData = true
+                                else -> elementInfo(index)?.let { title = it }
+                            }
+                        },
+                    ).graphicsLayer {
+                        this.scaleX = scale.floatValue
+                        this.scaleY = scale.floatValue
+                        this.translationX = offsetX.floatValue
+                        this.translationY = offsetY.floatValue
                     },
-                    onClick = { x: Float, y: Float, canvasSize: Size ->
-                        val index = periodicCell(x, y, canvasSize)
-                        when (index) {
-                            144 -> playMusic = true
-                            161 -> showRawData = true
-                            else -> elementInfo(index)?.let { title = it }
-                        }
-                    },
-                )
-                .graphicsLayer {
-                    this.scaleX = scale.floatValue
-                    this.scaleY = scale.floatValue
-                    this.translationX = offsetX.floatValue
-                    this.translationY = offsetY.floatValue
-                },
         ) {
             drawPeriodicTable(textMeasurer, textStyle)
         }

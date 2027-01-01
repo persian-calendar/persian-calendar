@@ -45,8 +45,7 @@ fun StopButton(
                             progress = { progress },
                         )
                     },
-                )
-                .background(LocalContentColor.current),
+                ).background(LocalContentColor.current),
         )
     }
 }

@@ -36,8 +36,10 @@ fun AppDropdownMenu(
         onDismissRequest = onDismissRequest,
         modifier = modifier.defaultMinSize(minWidth = minWidth).verticalScroll(rememberScrollState()),
     ) {
-        if (grouped) content(onDismissRequest)
-        else DropdownMenuGroup(MenuDefaults.groupShapes()) { content(onDismissRequest) }
+        if (grouped)
+            content(onDismissRequest)
+        else
+            DropdownMenuGroup(MenuDefaults.groupShapes()) { content(onDismissRequest) }
     }
 }
 
@@ -66,13 +68,14 @@ fun AppDropdownMenuItem(
 }
 
 @Composable
-private fun menuSelectionColors() = with(WideNavigationRailItemDefaults.colors()) {
-    MenuDefaults.selectableItemColors(
-        selectedContainerColor = selectedIndicatorColor,
-        selectedTextColor = selectedTextColorStartIconPosition,
-        selectedTrailingContentColor = selectedIconColor,
-    )
-}
+private fun menuSelectionColors() =
+    with(WideNavigationRailItemDefaults.colors()) {
+        MenuDefaults.selectableItemColors(
+            selectedContainerColor = selectedIndicatorColor,
+            selectedTextColor = selectedTextColorStartIconPosition,
+            selectedTrailingContentColor = selectedIconColor,
+        )
+    }
 
 @Suppress("ComposableLambdaParameterNaming,ComposableLambdaParameterPosition")
 @Composable

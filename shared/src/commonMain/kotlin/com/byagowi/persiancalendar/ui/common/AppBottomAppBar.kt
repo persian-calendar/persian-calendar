@@ -28,10 +28,11 @@ fun AppBottomAppBar(
     val containerColor by animateColor(if (hideContainer) Color.Transparent else colors.toolbarContainerColor)
     HorizontalFloatingToolbar(
         expanded = true,
-        modifier = modifier
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .height(72.dp),
+        modifier =
+            modifier
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .height(72.dp),
         colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = containerColor),
     ) {
         Box(contentAlignment = Alignment.Center) {

@@ -83,10 +83,11 @@ class CompassPath {
 
     fun toggle(scope: CoroutineScope) {
         if (animation?.isActive == true || slider.value != 0f) return seek(0f)
-        animation = scope.launch {
-            animate(0f, 24f, animationSpec = tween(10_000)) { value, _ -> slider.value = value }
-            slider.value = 0f
-        }
+        animation =
+            scope.launch {
+                animate(0f, 24f, animationSpec = tween(10_000)) { value, _ -> slider.value = value }
+                slider.value = 0f
+            }
     }
 }
 
@@ -104,9 +105,10 @@ fun CompassPathButton(path: CompassPath) {
 fun CompassTitle(title: String, subtitle: String?, modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(title, style = MaterialTheme.typography.titleLarge)
-        if (subtitle != null) SelectionContainer {
-            Text(subtitle, style = MaterialTheme.typography.titleSmall)
-        }
+        if (subtitle != null)
+            SelectionContainer {
+                Text(subtitle, style = MaterialTheme.typography.titleSmall)
+            }
     }
 }
 
@@ -134,19 +136,25 @@ fun CompassOptions(
 private fun TraditionalDirections(day: Int) {
     var show by remember { mutableStateOf(false) }
     AppDropdownMenuItem(text = {
-        val directions = listOf(
-            Res.string.east, Res.string.north_east, Res.string.north, Res.string.north_west,
-            Res.string.west, Res.string.south_west, Res.string.south, Res.string.south_east,
-        )
-        val second = when (val index = (day - 1) % 10) {
-            8 -> Res.string.below_ground
-            9 -> Res.string.above_ground
-            else -> directions[(8 - index) % 8]
-        }
-        val label = if (show) stringResource(
-            Res.string.compass_traditional_directions_result, stringResource(directions[(day - 1) % 8]),
-            stringResource(second),
-        ) else stringResource(Res.string.compass_traditional_directions)
+        val directions =
+            listOf(
+                Res.string.east, Res.string.north_east, Res.string.north, Res.string.north_west,
+                Res.string.west, Res.string.south_west, Res.string.south, Res.string.south_east,
+            )
+        val second =
+            when (val index = (day - 1) % 10) {
+                8 -> Res.string.below_ground
+                9 -> Res.string.above_ground
+                else -> directions[(8 - index) % 8]
+            }
+        val label =
+            if (show)
+                stringResource(
+                    Res.string.compass_traditional_directions_result, stringResource(directions[(day - 1) % 8]),
+                    stringResource(second),
+                )
+            else
+                stringResource(Res.string.compass_traditional_directions)
         Crossfade(label, Modifier.animateContentSize(appContentSizeAnimationSpec)) { Text(it) }
     }) { show = !show }
 }

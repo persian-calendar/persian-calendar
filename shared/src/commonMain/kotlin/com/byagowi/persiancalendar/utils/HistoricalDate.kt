@@ -10,10 +10,11 @@ import io.github.persiancalendar.calendar.util.julianFromJdn
 // ابونصر فراهی در کتاب نصاب الصبیان اسامی ماه‌های رومی:
 //  دو تشرین و دو کانون و پس آنگه - شباط و آذر و نیسان، ایار است
 //  حزیران و تموز و آب و ایلول - نگه دارش که از من یادگار است
-private val seleucidMonths = listOf(
-    "تشرین اول", "تشرین آخر", "کانون اول", "کانون آخر", "شباط", "آذر",
-    "نیسان", "ایار", "حزیران", "تموز", "آب", "ایلول",
-)
+private val seleucidMonths =
+    listOf(
+        "تشرین اول", "تشرین آخر", "کانون اول", "کانون آخر", "شباط", "آذر",
+        "نیسان", "ایار", "حزیران", "تموز", "آب", "ایلول",
+    )
 
 // It's called رومی or اسکندری رومی by the different sources
 fun formatAsSeleucidDate(jdn: Jdn, numeral: Numeral = Numeral.PERSIAN): String {
@@ -57,17 +58,20 @@ enum class PersianDateEpoch(private val offset: Int, private val title: String) 
     );
 
     private fun formatYear(year: Int, numeral: Numeral) = numeral.format(year + offset)
+
     fun format(date: PersianDate) = format(date.year)
+
     fun format(year: Int?, numeral: Numeral = Numeral.PERSIAN) = (if (year == null) "" else formatYear(year, numeral) + " ") + title
 }
 
 fun alternativeEpochs(persianDate: PersianDate): String {
-    return PersianDateEpoch.entries.filter {
-        // Already displayed separately
-        it != PersianDateEpoch.Jalali
-    }.joinToString(persianDelimiter) {
-        it.format(persianDate)
-    }
+    return PersianDateEpoch.entries
+        .filter {
+            // Already displayed separately
+            it != PersianDateEpoch.Jalali
+        }.joinToString(persianDelimiter) {
+            it.format(persianDate)
+        }
 }
 
 const val persianDelimiter = " ــــ "

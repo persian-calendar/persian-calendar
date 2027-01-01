@@ -20,20 +20,24 @@ import androidx.compose.ui.util.lerp
 fun zodiacRanges(isTropical: Boolean): Pair<FloatArray, Float> {
     val tropicalFraction by animateFloatAsState(
         targetValue = if (isTropical) 1f else 0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow,
-        ),
+        animationSpec =
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessLow,
+            ),
     )
-    val zodiacRanges = remember { FloatArray(24) }.also { ranges ->
-        val tropicalRanges = remember {
-            FloatArray(24) { Zodiac.entries[it / 2].tropicalRange[it % 2].toFloat() }
+    val zodiacRanges =
+        remember { FloatArray(24) }.also { ranges ->
+            val tropicalRanges =
+                remember {
+                    FloatArray(24) { Zodiac.entries[it / 2].tropicalRange[it % 2].toFloat() }
+                }
+            val iauRanges =
+                remember {
+                    FloatArray(24) { Zodiac.entries[it / 2].iauRange[it % 2].toFloat() }
+                }
+            repeat(24) { ranges[it] = lerp(iauRanges[it], tropicalRanges[it], tropicalFraction) }
         }
-        val iauRanges = remember {
-            FloatArray(24) { Zodiac.entries[it / 2].iauRange[it % 2].toFloat() }
-        }
-        repeat(24) { ranges[it] = lerp(iauRanges[it], tropicalRanges[it], tropicalFraction) }
-    }
     return zodiacRanges to tropicalFraction
 }
 
@@ -78,14 +82,15 @@ inline fun DrawScope.drawZodiac(
             val start = zodiacRanges[index * 2]
             val end = zodiacRanges[index * 2 + 1]
             rotate(degrees = -end + 90) {
-                if (index % 2 == 0) drawArc(
-                    topLeft = arcTopLeft,
-                    size = arcSize,
-                    startAngle = -90f,
-                    sweepAngle = end - start,
-                    useCenter = true,
-                    color = zodiacForegroundColor,
-                )
+                if (index % 2 == 0)
+                    drawArc(
+                        topLeft = arcTopLeft,
+                        size = arcSize,
+                        startAngle = -90f,
+                        sweepAngle = end - start,
+                        useCenter = true,
+                        color = zodiacForegroundColor,
+                    )
                 drawLine(surfaceColor, lineStart, lineEnd, strokeWidth = unit)
             }
             rotate(degrees = -(start + end) / 2 + 90) {

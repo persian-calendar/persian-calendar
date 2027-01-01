@@ -101,9 +101,10 @@ fun CalendarHeading(
         Text(it, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     },
 ) {
-    if (title != null) Crossfade(title) {
-        Text(it, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
+    if (title != null)
+        Crossfade(title) {
+            Text(it, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     AnimatedVisibility(subtitle.isNotEmpty()) {
         Crossfade(subtitle) { subtitleContent(it) }
     }
@@ -119,27 +120,32 @@ fun CalendarPanes(
     modifier: Modifier = Modifier,
     gridVisible: Boolean = true,
 ) {
-    if (wide) Row(modifier) {
-        grid(Modifier.size(pagerSize))
-        details(Modifier.weight(1f).fillMaxHeight())
-    } else Column(modifier) {
-        val density = LocalDensity.current
-        var gridHeight by remember { mutableStateOf(pagerSize.height / 7 * 6) }
-        AnimatedVisibility(gridVisible) {
-            grid(
-                Modifier.onSizeChanged { gridHeight = with(density) { it.height.toDp() } }
-                    .animateContentSize(appContentSizeAnimationSpec),
-            )
+    if (wide)
+        Row(modifier) {
+            grid(Modifier.size(pagerSize))
+            details(Modifier.weight(1f).fillMaxHeight())
         }
-        details(Modifier.defaultMinSize(minHeight = (availableHeight - gridHeight).coerceAtLeast(0.dp)))
-    }
+    else
+        Column(modifier) {
+            val density = LocalDensity.current
+            var gridHeight by remember { mutableStateOf(pagerSize.height / 7 * 6) }
+            AnimatedVisibility(gridVisible) {
+                grid(
+                    Modifier
+                        .onSizeChanged { gridHeight = with(density) { it.height.toDp() } }
+                        .animateContentSize(appContentSizeAnimationSpec),
+                )
+            }
+            details(Modifier.defaultMinSize(minHeight = (availableHeight - gridHeight).coerceAtLeast(0.dp)))
+        }
 }
 
-fun Modifier.calendarEdgeSwipe(scroll: ScrollState, swipe: (Boolean) -> Unit): Modifier = detectSwipe {
-    val atTop = scroll.value == 0
-    val atEnd = scroll.value == scroll.maxValue
-    { up: Boolean -> if ((up && atEnd) || (!up && atTop)) swipe(up) }
-}
+fun Modifier.calendarEdgeSwipe(scroll: ScrollState, swipe: (Boolean) -> Unit): Modifier =
+    detectSwipe {
+        val atTop = scroll.value == 0
+        val atEnd = scroll.value == scroll.maxValue
+        { up: Boolean -> if ((up && atEnd) || (!up && atTop)) swipe(up) }
+    }
 
 @Composable
 fun CalendarAgenda(
@@ -158,6 +164,7 @@ fun CalendarAgenda(
     val current by rememberUpdatedState(selected)
     val swipe by rememberUpdatedState(onSwipe)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
     fun gestures(scroll: ScrollState): Modifier {
         val vertical = Modifier.calendarEdgeSwipe(scroll) { swipe(it) }
         if (headerScroll == null || tabs.size < 2) return vertical
@@ -194,11 +201,12 @@ fun CalendarDetails(
     tabsModifier: Modifier = Modifier,
     content: @Composable ColumnScope.(DetailsTab?) -> Unit,
 ) {
-    if (tabs.isNotEmpty()) CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            CalendarDetailTabs(tabs, selectedTab, onSelectedTabChange, tabsModifier)
+    if (tabs.isNotEmpty())
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                CalendarDetailTabs(tabs, selectedTab, onSelectedTabChange, tabsModifier)
+            }
         }
-    }
     AnimatedContent(
         targetState = selectedTab,
         transitionSpec = {
@@ -222,39 +230,41 @@ fun CalendarDetailPager(
 ) {
     if (tabs.isEmpty()) return
     Column {
-        val pagerState = key(tabs) {
-            rememberPagerState(
-                initialPage = tabs.indexOf(selectedTab).coerceAtLeast(0),
-            ) { tabs.size }
-        }
-        val coroutineScope = rememberCoroutineScope()
-        if (tabs.size > 1) PrimaryTabRow(
-            selectedTabIndex = pagerState.currentPage,
-            divider = {},
-            containerColor = Color.Transparent,
-            indicator = {
-                val offset = pagerState.currentPage
-                val tabIndicatorColor by animateColor(MaterialTheme.colorScheme.primary)
-                TabRowDefaults.PrimaryIndicator(
-                    modifier = Modifier.tabIndicatorOffset(selectedTabIndex = offset),
-                    color = tabIndicatorColor,
-                )
-            },
-        ) {
-            tabs.forEachIndexed { index, tab ->
-                Tab(
-                    text = { Text(stringResource(tab.title)) },
-                    modifier = Modifier.clip(MaterialTheme.shapes.large),
-                    selected = pagerState.currentPage == index,
-                    unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                    onClick = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(index)
-                        }
-                    },
-                )
+        val pagerState =
+            key(tabs) {
+                rememberPagerState(
+                    initialPage = tabs.indexOf(selectedTab).coerceAtLeast(0),
+                ) { tabs.size }
             }
-        }
+        val coroutineScope = rememberCoroutineScope()
+        if (tabs.size > 1)
+            PrimaryTabRow(
+                selectedTabIndex = pagerState.currentPage,
+                divider = {},
+                containerColor = Color.Transparent,
+                indicator = {
+                    val offset = pagerState.currentPage
+                    val tabIndicatorColor by animateColor(MaterialTheme.colorScheme.primary)
+                    TabRowDefaults.PrimaryIndicator(
+                        modifier = Modifier.tabIndicatorOffset(selectedTabIndex = offset),
+                        color = tabIndicatorColor,
+                    )
+                },
+            ) {
+                tabs.forEachIndexed { index, tab ->
+                    Tab(
+                        text = { Text(stringResource(tab.title)) },
+                        modifier = Modifier.clip(MaterialTheme.shapes.large),
+                        selected = pagerState.currentPage == index,
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurface,
+                        onClick = {
+                            coroutineScope.launch {
+                                pagerState.animateScrollToPage(index)
+                            }
+                        },
+                    )
+                }
+            }
 
         LaunchedEffect(pagerState.currentPage, tabs) {
             tabs.getOrNull(pagerState.currentPage)?.let {
@@ -292,11 +302,12 @@ fun SharedTransitionScope.WeekModeTransition(
 ) {
     AnimatedContent(week, modifier, transitionSpec = noTransitionSpec) { showWeek ->
         @Composable
-        fun bounds(key: String) = Modifier.sharedBounds(
-            sharedContentState = rememberSharedContentState(key),
-            animatedVisibilityScope = this@AnimatedContent,
-            boundsTransform = appBoundsTransform,
-        )
+        fun bounds(key: String) =
+            Modifier.sharedBounds(
+                sharedContentState = rememberSharedContentState(key),
+                animatedVisibilityScope = this@AnimatedContent,
+                boundsTransform = appBoundsTransform,
+            )
         content(showWeek, bounds(SHARED_CONTENT_KEY_DAYS_SCREEN_ICON), bounds(SHARED_CONTENT_KEY_DAYS_SCREEN_SURFACE_CONTENT))
     }
 }

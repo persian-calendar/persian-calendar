@@ -35,8 +35,8 @@ import com.byagowi.persiancalendar.shared.generated.resources.save
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.common.SwitchWithLabel
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
-import kotlin.math.abs
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
 
 @Composable
 fun CoordinateEditor(
@@ -52,12 +52,15 @@ fun CoordinateEditor(
     submit: (List<Double>, String, String) -> Unit,
     resolve: @Composable (Double?, Double?) -> Pair<String?, String?>? = { _, _ -> null },
 ) {
-    val fields = listOf(
-        stringResource(Res.string.latitude), stringResource(Res.string.longitude),
-        utcOffsetLabel ?: stringResource(Res.string.altitude),
-    )
+    val fields =
+        listOf(
+            stringResource(Res.string.latitude), stringResource(Res.string.longitude),
+            utcOffsetLabel ?: stringResource(Res.string.altitude),
+        )
     val state = initial.map { rememberSaveable { mutableStateOf(it.toString()) } }
+
     fun parseDouble(value: String): Double? = numeral.parseDouble(value.replace("°", ""))
+
     fun isValidPart(value: Double, i: Int): Boolean {
         return when (i) {
             0 -> abs(value) <= (if (utcOffsetLabel == null) 90 else 89) // Valid latitudes
@@ -66,10 +69,13 @@ fun CoordinateEditor(
         }
     }
 
-    val parts = state.mapIndexed { index, field ->
-        if (index == 2 && utcOffsetLabel == null && field.value.isEmpty()) 0.0
-        else parseDouble(field.value)?.takeIf { isValidPart(it, index) }
-    }
+    val parts =
+        state.mapIndexed { index, field ->
+            if (index == 2 && utcOffsetLabel == null && field.value.isEmpty())
+                0.0
+            else
+                parseDouble(field.value)?.takeIf { isValidPart(it, index) }
+        }
     val address = resolve(parts[0], parts[1])
     val cityName = address?.first
     val mapOnly = utcOffsetLabel != null && !saveCoordinates
@@ -85,10 +91,11 @@ fun CoordinateEditor(
                     },
                 ) { Text(stringResource(Res.string.map)) }
             }
-            if (toggleSaveCoordinates != null) SwitchWithLabel(
-                stringResource(Res.string.save),
-                checked = saveCoordinates,
-            ) { toggleSaveCoordinates(it) }
+            if (toggleSaveCoordinates != null)
+                SwitchWithLabel(
+                    stringResource(Res.string.save),
+                    checked = saveCoordinates,
+                ) { toggleSaveCoordinates(it) }
         },
         dismissButton = {
             TextButton(onClick = onDismissRequest) { Text(stringResource(Res.string.cancel)) }
@@ -111,9 +118,10 @@ fun CoordinateEditor(
             val uiDirection = LocalLayoutDirection.current
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 TextField(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 2.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 2.dp),
                     label = {
                         CompositionLocalProvider(LocalLayoutDirection provides uiDirection) {
                             Text(label, modifier = Modifier.fillMaxWidth())
@@ -121,26 +129,30 @@ fun CoordinateEditor(
                     },
                     enabled = i != 2 || !mapOnly,
                     isError = i in values.indices && parts[i] == null,
-                    value = numeral.format(fieldState.value, isInEdit = true).let {
-                        if (i == 2) it else it.replace("°", "") + "°"
-                    },
+                    value =
+                        numeral.format(fieldState.value, isInEdit = true).let {
+                            if (i == 2) it else it.replace("°", "") + "°"
+                        },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     onValueChange = { fieldState.value = it },
                 )
             }
         }
-        if (utcOffsetLabel == null) Text(
-            stringResource(Res.string.altitude_praytime),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-        )
+        if (utcOffsetLabel == null)
+            Text(
+                stringResource(Res.string.altitude_praytime),
+                style = MaterialTheme.typography.titleSmall,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+            )
         AnimatedVisibility(
             !cityName.isNullOrBlank(),
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(horizontal = 16.dp),
         ) {
             AnimatedContent(
                 targetState = cityName.orEmpty(),

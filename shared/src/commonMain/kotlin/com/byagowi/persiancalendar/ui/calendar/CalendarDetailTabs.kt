@@ -34,12 +34,13 @@ fun CalendarDetailTabs(
 ) {
     SingleChoiceSegmentedButtonRow(modifier) {
         val defaultColors = SegmentedButtonDefaults.colors()
-        val colors = defaultColors.copy(
-            inactiveContainerColor = animateColor(MaterialTheme.colorScheme.surfaceContainer).value,
-            inactiveContentColor = animateColor(defaultColors.inactiveContentColor).value,
-            activeContainerColor = animateColor(defaultColors.activeContainerColor).value,
-            activeContentColor = animateColor(defaultColors.activeContentColor).value,
-        )
+        val colors =
+            defaultColors.copy(
+                inactiveContainerColor = animateColor(MaterialTheme.colorScheme.surfaceContainer).value,
+                inactiveContentColor = animateColor(defaultColors.inactiveContentColor).value,
+                activeContainerColor = animateColor(defaultColors.activeContainerColor).value,
+                activeContentColor = animateColor(defaultColors.activeContentColor).value,
+            )
         tabs.forEachIndexed { index, button ->
             SegmentedButton(
                 modifier = Modifier.defaultMinSize(minHeight = 38.dp),
@@ -48,10 +49,11 @@ fun CalendarDetailTabs(
                 },
                 contentPadding = PaddingValues.Zero,
                 colors = colors,
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = animateColor(MaterialTheme.colorScheme.outlineVariant).value,
-                ),
+                border =
+                    BorderStroke(
+                        width = 1.dp,
+                        color = animateColor(MaterialTheme.colorScheme.outlineVariant).value,
+                    ),
                 selected = selectedTab == button,
                 icon = {},
                 shape = SegmentedButtonDefaults.itemShape(index, tabs.size),

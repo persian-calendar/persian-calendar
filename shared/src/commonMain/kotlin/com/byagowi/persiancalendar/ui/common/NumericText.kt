@@ -118,23 +118,18 @@ enum class RollDirection {
 data class NumericTextShape(
     /** How far a glyph travels, as a fraction of its line height. */
     val travelRatio: Float = NumericTextMotion.TRAVEL_RATIO,
-
     /** The size a glyph is born at and dies at. */
     val enterScale: Float = NumericTextMotion.ENTER_SCALE,
-
     /** Peak blur radius, as a fraction of the line height. */
     val blurRatio: Float = NumericTextMotion.BLUR_RATIO,
-
     /** Scales every blur radius; `0f` turns blur off entirely. */
     val blurIntensity: Float = 1f,
-
     /**
      * A ceiling on the blur radius. Blur is the expensive part of a transition, so
      * this is the knob that keeps large text from turning to soup and many columns
      * at once from costing too much.
      */
     val maxBlurRadius: Dp? = null,
-
     /**
      * Cut each glyph at its own box, so a rolling glyph cannot overlap whatever sits
      * above or below it. The references clip by default and apply the clip after the
@@ -174,12 +169,13 @@ class NumericTextSprings(
         const val EXIT_BLUR_SPEEDUP = 1.35f
 
         /** The measured transition: the direct fit, as shipped. */
-        val Measured = NumericTextSprings(
-            move = springSpec(dampingRatio = 0.55f, stiffness = stiffnessFor(0.353f)),
-            size = springSpec(dampingRatio = 1.00f, stiffness = stiffnessFor(0.278f)),
-            fade = springSpec(dampingRatio = 1.00f, stiffness = stiffnessFor(0.276f)),
-            blurIn = springSpec(dampingRatio = 0.91f, stiffness = stiffnessFor(0.398f)),
-        )
+        val Measured =
+            NumericTextSprings(
+                move = springSpec(dampingRatio = 0.55f, stiffness = stiffnessFor(0.353f)),
+                size = springSpec(dampingRatio = 1.00f, stiffness = stiffnessFor(0.278f)),
+                fade = springSpec(dampingRatio = 1.00f, stiffness = stiffnessFor(0.276f)),
+                blurIn = springSpec(dampingRatio = 0.91f, stiffness = stiffnessFor(0.398f)),
+            )
 
         /**
          * SwiftUI's `.spring(duration:bounce:)`, spread across the channels the way
@@ -198,10 +194,11 @@ class NumericTextSprings(
                 size = springSpec(dampingRatio = 1f, stiffness = stiffnessFor(0.34f * scale)),
                 fade = springSpec(dampingRatio = 1f, stiffness = stiffnessFor(0.28f * scale)),
                 blurIn = springSpec(dampingRatio = 0.91f, stiffness = stiffnessFor(0.4f * scale)),
-                blurOut = springSpec(
-                    dampingRatio = 0.91f,
-                    stiffness = stiffnessFor(0.4f / EXIT_BLUR_SPEEDUP * scale),
-                ),
+                blurOut =
+                    springSpec(
+                        dampingRatio = 0.91f,
+                        stiffness = stiffnessFor(0.4f / EXIT_BLUR_SPEEDUP * scale),
+                    ),
             )
         }
 
@@ -288,12 +285,13 @@ fun RollingDigit(
     val blurInProgress = remember { Animatable(1f) }
     val blurOutProgress = remember { Animatable(1f) }
 
-    val glyphHeight = with(LocalDensity.current) {
-        style.lineHeight.takeOrElse { style.fontSize }.let {
-            // round trip just to workaround lint
-            it.toPx().toDp()
+    val glyphHeight =
+        with(LocalDensity.current) {
+            style.lineHeight.takeOrElse { style.fontSize }.let {
+                // round trip just to workaround lint
+                it.toPx().toDp()
+            }
         }
-    }
     val entry = glyphHeight * shape.travelRatio
     // The direction the arriving glyph travels from: below it, for an upward roll.
     val travel = if (direction == RollDirection.Up) entry else -entry
@@ -395,9 +393,10 @@ fun NumericText(
     // each transition is planned against what it is actually replacing.
     var replaced by remember { mutableStateOf(glyphs) }
     var replacedValue by remember { mutableIntStateOf(value) }
-    val plan = remember(glyphs, cascadeMillis, direction, shape) {
-        planTransition(glyphs, replaced, replacedValue, value, direction, shape, cascadeMillis)
-    }
+    val plan =
+        remember(glyphs, cascadeMillis, direction, shape) {
+            planTransition(glyphs, replaced, replacedValue, value, direction, shape, cascadeMillis)
+        }
     LaunchedEffect(glyphs) {
         replaced = glyphs
         replacedValue = value
@@ -405,11 +404,12 @@ fun NumericText(
 
     // One node for the whole number: a reader should hear "12", not six layers of "1"
     // and "2", and a timer should not be read out on every tick unless asked.
-    val readable = modifier.clearAndSetSemantics {
-        text = AnnotatedString(glyphs.joinToString(""))
-        if (semanticsLabel != null) contentDescription = semanticsLabel
-        if (announceChanges) liveRegion = LiveRegionMode.Polite
-    }
+    val readable =
+        modifier.clearAndSetSemantics {
+            text = AnnotatedString(glyphs.joinToString(""))
+            if (semanticsLabel != null) contentDescription = semanticsLabel
+            if (announceChanges) liveRegion = LiveRegionMode.Polite
+        }
 
     // Digits keep their own order inside a right-to-left page.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -455,18 +455,20 @@ private fun planTransition(
     val structural = replaced.size != glyphs.size
     val changed = glyphs.indices.filter { replaced.getOrNull(it) != glyphs[it] }
     return TransitionPlan(
-        delays = IntArray(glyphs.size) { index ->
-            val order = changed.indexOf(index)
-            when {
-                structural || order < 0 -> 0
-                else -> cascadeDelay(order, changed.size, cascadeMillis)
-            }
-        },
-        direction = if (direction == RollDirection.Auto) {
-            RollDirection.forChange(replacedValue, value)
-        } else {
-            direction
-        },
+        delays =
+            IntArray(glyphs.size) { index ->
+                val order = changed.indexOf(index)
+                when {
+                    structural || order < 0 -> 0
+                    else -> cascadeDelay(order, changed.size, cascadeMillis)
+                }
+            },
+        direction =
+            if (direction == RollDirection.Auto) {
+                RollDirection.forChange(replacedValue, value)
+            } else {
+                direction
+            },
         shape = if (structural) shape.copy(travelRatio = 0f) else shape,
     )
 }
@@ -522,15 +524,16 @@ private fun Glyph(
     BasicText(
         text = text,
         style = style,
-        modifier = clipping
-            .graphicsLayer {
-                translationY = offset.toPx()
-                scaleX = size
-                scaleY = size
-                alpha = opacity
-            }
-            // Modifier.blur is a no-op below API 31; there the roll still reads,
-            // just flatter, because size and opacity carry it.
-            .blur(radius = radius, edgeTreatment = BlurredEdgeTreatment.Unbounded),
+        modifier =
+            clipping
+                .graphicsLayer {
+                    translationY = offset.toPx()
+                    scaleX = size
+                    scaleY = size
+                    alpha = opacity
+                }
+                // Modifier.blur is a no-op below API 31; there the roll still reads,
+                // just flatter, because size and opacity carry it.
+                .blur(radius = radius, edgeTreatment = BlurredEdgeTreatment.Unbounded),
     )
 }

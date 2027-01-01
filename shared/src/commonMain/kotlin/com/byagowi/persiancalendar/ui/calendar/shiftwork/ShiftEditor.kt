@@ -89,12 +89,14 @@ fun ShiftEditor(
     modifier: Modifier = Modifier,
     save: (Jdn, Boolean, List<ShiftWorkRecord>) -> Unit,
 ) {
-    val shiftWorks = rememberSaveable {
-        val items = initialRecords.takeIf { it.isNotEmpty() } ?: listOf(
-            ShiftWorkRecord(defaultType, 1),
-        )
-        mutableStateListOf<ShiftWorkRecord>().apply { addAll(items) }
-    }
+    val shiftWorks =
+        rememberSaveable {
+            val items =
+                initialRecords.takeIf { it.isNotEmpty() } ?: listOf(
+                    ShiftWorkRecord(defaultType, 1),
+                )
+            mutableStateListOf<ShiftWorkRecord>().apply { addAll(items) }
+        }
     var isFirstSetup by rememberSaveable { mutableStateOf(initialStart == null) }
     var startingDate by rememberSaveable {
         mutableStateOf(initialStart ?: selectedJdn)
@@ -105,8 +107,10 @@ fun ShiftEditor(
     Column(modifier) {
         Text(
             stringResource(
-                if (isFirstSetup) Res.string.shift_work_starting_date
-                else Res.string.shift_work_starting_date_edit,
+                if (isFirstSetup)
+                    Res.string.shift_work_starting_date
+                else
+                    Res.string.shift_work_starting_date_edit,
                 formatDate(startingDate),
             ),
             modifier = Modifier.padding(horizontal = 24.dp),
@@ -129,9 +133,10 @@ fun ShiftEditor(
                 isFirstSetup = true
                 shiftWorks.clear()
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         ) { Text(stringResource(Res.string.shift_work_reset_button)) }
 
         val lazyListState = rememberLazyListState()
@@ -147,23 +152,26 @@ fun ShiftEditor(
             LazyColumn(state = lazyListState) {
                 item {
                     @Suppress("SimplifiableCallChain") val summary =
-                        shiftWorks.filter { it.length != 0 }.map {
-                            pluralStringResource(
-                                Res.plurals.shift_work_record_title,
-                                it.length,
-                                numeral.format(it.length),
-                                shiftWorkKeyToString(it.type),
-                            )
-                        }.joinToString(spacedComma)
+                        shiftWorks
+                            .filter { it.length != 0 }
+                            .map {
+                                pluralStringResource(
+                                    Res.plurals.shift_work_record_title,
+                                    it.length,
+                                    numeral.format(it.length),
+                                    shiftWorkKeyToString(it.type),
+                                )
+                            }.joinToString(spacedComma)
                     Column {
                         AnimatedVisibility(summary.isNotEmpty()) {
                             AnimatedContent(summary, transitionSpec = appCrossfadeSpec) { state ->
                                 Text(
                                     state,
                                     textAlign = TextAlign.Center,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
                                 )
                             }
                         }
@@ -171,9 +179,10 @@ fun ShiftEditor(
                 }
                 itemsIndexed(shiftWorks) { position, [type, length] ->
                     Row(
-                        modifier = Modifier
-                            .height(48.dp)
-                            .fillMaxSize(),
+                        modifier =
+                            Modifier
+                                .height(48.dp)
+                                .fillMaxSize(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Spacer(Modifier.width(16.dp))
@@ -201,9 +210,10 @@ fun ShiftEditor(
                                 expanded = selectedTypeDropdownIndex == position,
                                 onDismissRequest = { selectedTypeDropdownIndex = -1 },
                                 minWidth = 40.dp,
-                                modifier = Modifier.semantics {
-                                    this.contentDescription = durationString
-                                },
+                                modifier =
+                                    Modifier.semantics {
+                                        this.contentDescription = durationString
+                                    },
                             ) {
                                 types.forEach { key ->
                                     AppDropdownMenuItem({ Text(shiftWorkKeyToString(key)) }) {
@@ -225,14 +235,15 @@ fun ShiftEditor(
                                     shiftWorks[position] =
                                         shiftWorks[position].copy(length = length)
                                 },
-                                modifier = Modifier
-                                    .onFocusChanged {
-                                        if (it.hasFocus) selectedLengthDropdownIndex = position
-                                        else if (selectedLengthDropdownIndex == position) {
-                                            selectedLengthDropdownIndex = -1
-                                        }
-                                    }
-                                    .focusRequester(focusRequester),
+                                modifier =
+                                    Modifier
+                                        .onFocusChanged {
+                                            if (it.hasFocus) {
+                                                selectedLengthDropdownIndex = position
+                                            } else if (selectedLengthDropdownIndex == position) {
+                                                selectedLengthDropdownIndex = -1
+                                            }
+                                        }.focusRequester(focusRequester),
                             )
                             AppDropdownMenu(
                                 expanded = selectedLengthDropdownIndex == position,

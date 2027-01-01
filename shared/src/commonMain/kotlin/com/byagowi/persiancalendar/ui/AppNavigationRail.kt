@@ -92,8 +92,10 @@ fun AppScaffold(
     content: @Composable RowScope.(WideNavigationRailState) -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val startPadding = WindowInsets.safeDrawing.asPaddingValues()
-        .calculateStartPadding(layoutDirection = LocalLayoutDirection.current)
+    val startPadding =
+        WindowInsets.safeDrawing
+            .asPaddingValues()
+            .calculateStartPadding(layoutDirection = LocalLayoutDirection.current)
     val persistent = LocalWindowInfo.current.containerDpSize.usePersistentRail
     val railState = rememberWideNavigationRailState()
     val expanded = !persistent || railState.targetValue == WideNavigationRailValue.Expanded
@@ -102,43 +104,55 @@ fun AppScaffold(
     Row(modifier) {
         ModalWideNavigationRail(
             hideOnCollapse = !persistent,
-            colors = run {
-                val colors = WideNavigationRailDefaults.colors()
-                colors.copy(
-                    containerColor = animateColor(colors.containerColor).value,
-                    contentColor = animateColor(colors.contentColor).value,
-                    modalContainerColor = animateColor(colors.modalContainerColor).value,
-                    modalScrimColor = animateColor(colors.modalScrimColor).value,
-                    modalContentColor = animateColor(colors.modalContentColor).value,
-                )
-            },
+            colors =
+                run {
+                    val colors = WideNavigationRailDefaults.colors()
+                    colors.copy(
+                        containerColor = animateColor(colors.containerColor).value,
+                        contentColor = animateColor(colors.contentColor).value,
+                        modalContainerColor = animateColor(colors.modalContainerColor).value,
+                        modalScrimColor = animateColor(colors.modalScrimColor).value,
+                        modalContentColor = animateColor(colors.modalContentColor).value,
+                    )
+                },
             state = railState,
             modifier = if (persistent) Modifier else Modifier.width(railWidth + startPadding),
-            contentPadding = if (persistent) PaddingValues(top = 8.dp)
-            else WideNavigationRailDefaults.ContentPadding,
-            windowInsets = if (persistent) WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)
-            else WindowInsets(),
+            contentPadding =
+                if (persistent)
+                    PaddingValues(top = 8.dp)
+                else
+                    WideNavigationRailDefaults.ContentPadding,
+            windowInsets =
+                if (persistent)
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)
+                else
+                    WindowInsets(),
         ) {
             val gradientHeight = if (persistent) WindowInsets.safeDrawing.getTop(LocalDensity.current) else null
             Column(railModifier(expanded, gradientHeight)) {
                 if (persistent) {
-                    val title = stringResource(
-                        if (expanded) Res.string.close else Res.string.open_navigation_rail,
-                    )
+                    val title =
+                        stringResource(
+                            if (expanded) Res.string.close else Res.string.open_navigation_rail,
+                        )
                     IconButton(
                         onClick = { coroutineScope.launch { railState.toggle() } },
-                        modifier = Modifier
-                            .padding(start = startPadding + 24.dp, bottom = 8.dp)
-                            .semantics { contentDescription = title },
+                        modifier =
+                            Modifier
+                                .padding(start = startPadding + 24.dp, bottom = 8.dp)
+                                .semantics { contentDescription = title },
                     ) {
                         DrawerArrowDrawable(fraction = arrowFraction.coerceIn(0f, 1f))
                     }
                 }
                 BoxWithConstraints {
                     // Material reserves 20 dp at the start, 32 dp inside the indicator and 32 dp for the icon and gap.
-                    val labelModifier = if (expanded) {
-                        Modifier.width((maxWidth - startPadding - 84.dp).coerceAtLeast(0.dp))
-                    } else Modifier
+                    val labelModifier =
+                        if (expanded) {
+                            Modifier.width((maxWidth - startPadding - 84.dp).coerceAtLeast(0.dp))
+                        } else {
+                            Modifier
+                        }
                     val scrollState = rememberScrollState()
                     Column(
                         Modifier
@@ -150,16 +164,17 @@ fun AppScaffold(
                             header()
                         }
                         val defaultColors = WideNavigationRailItemDefaults.colors()
-                        val colors = defaultColors.copy(
-                            selectedIconColor = animateColor(defaultColors.selectedIconColor).value,
-                            selectedTextColorTopIconPosition = animateColor(defaultColors.selectedTextColorTopIconPosition).value,
-                            selectedTextColorStartIconPosition = animateColor(defaultColors.selectedTextColorStartIconPosition).value,
-                            selectedIndicatorColor = animateColor(defaultColors.selectedIndicatorColor).value,
-                            unselectedIconColor = animateColor(defaultColors.unselectedIconColor).value,
-                            unselectedTextColor = animateColor(defaultColors.unselectedTextColor).value,
-                            disabledIconColor = animateColor(defaultColors.disabledIconColor).value,
-                            disabledTextColor = animateColor(defaultColors.disabledTextColor).value,
-                        )
+                        val colors =
+                            defaultColors.copy(
+                                selectedIconColor = animateColor(defaultColors.selectedIconColor).value,
+                                selectedTextColorTopIconPosition = animateColor(defaultColors.selectedTextColorTopIconPosition).value,
+                                selectedTextColorStartIconPosition = animateColor(defaultColors.selectedTextColorStartIconPosition).value,
+                                selectedIndicatorColor = animateColor(defaultColors.selectedIndicatorColor).value,
+                                unselectedIconColor = animateColor(defaultColors.unselectedIconColor).value,
+                                unselectedTextColor = animateColor(defaultColors.unselectedTextColor).value,
+                                disabledIconColor = animateColor(defaultColors.disabledIconColor).value,
+                                disabledTextColor = animateColor(defaultColors.disabledTextColor).value,
+                            )
                         destinations.forEach { screen ->
                             WideNavigationRailItem(
                                 icon = { Icon(imageVector = screen.icon, contentDescription = null) },
@@ -171,18 +186,22 @@ fun AppScaffold(
                                         modifier = labelModifier,
                                         maxLines = 1,
                                         fontSize = LocalTextStyle.current.fontSize,
-                                        autoSize = TextAutoSize.StepBased(
-                                            minFontSize = 6.sp,
-                                            maxFontSize = LocalTextStyle.current.fontSize,
-                                        ),
+                                        autoSize =
+                                            TextAutoSize.StepBased(
+                                                minFontSize = 6.sp,
+                                                maxFontSize = LocalTextStyle.current.fontSize,
+                                            ),
                                     )
                                 },
                                 selected = selected(screen),
                                 onClick = {
-                                    if (screen == RailDestination.Exit) onSelect(screen) else coroutineScope.launch {
-                                        railState.collapse()
+                                    if (screen == RailDestination.Exit)
                                         onSelect(screen)
-                                    }
+                                    else
+                                        coroutineScope.launch {
+                                            railState.collapse()
+                                            onSelect(screen)
+                                        }
                                 },
                             )
                         }

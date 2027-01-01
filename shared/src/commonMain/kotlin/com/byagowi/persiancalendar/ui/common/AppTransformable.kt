@@ -48,6 +48,7 @@ fun Modifier.appTransformable(
             val size = this@pointerInput.size.toSize()
             var xBound = Float.POSITIVE_INFINITY
             var yBound = Float.POSITIVE_INFINITY
+
             fun updateBounds(scale: Float) {
                 if (disableVerticalLimit && disableHorizontalLimit) return
                 val contentSize = contentSize?.invoke(size) ?: size
@@ -113,7 +114,8 @@ fun Modifier.appTransformable(
 
             val upPosition = lastEvent.changes.firstOrNull()?.position ?: downPosition
             val upTime = lastEvent.changes.firstOrNull()?.uptimeMillis ?: downTime
-            if (onClick != null && !hasMoved && run {
+            if (onClick != null && !hasMoved &&
+                run {
                     (upPosition - downPosition).getDistance() <= viewConfiguration.touchSlop
                 } && upTime - downTime < viewConfiguration.longPressTimeoutMillis) {
                 val centerX = size.width / 2f

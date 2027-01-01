@@ -62,10 +62,10 @@ import com.byagowi.persiancalendar.ui.icons.material.outlined.locationOnOutlined
 import com.byagowi.persiancalendar.ui.icons.material.outlined.paletteOutlinedIcon
 import com.byagowi.persiancalendar.ui.icons.material.outlined.widgetsOutlinedIcon
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
-import kotlin.math.abs
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
 
 enum class SettingsCategory(
     private val outlinedIcon: ImageVector,
@@ -95,9 +95,10 @@ enum class SettingsCategory(
     @Composable
     fun Title(modifier: Modifier = Modifier) {
         Text(
-            stringResource(firstTitle) + stringResource(Res.string.spaced_and) + stringResource(
-                secondTitle,
-            ),
+            stringResource(firstTitle) + stringResource(Res.string.spaced_and) +
+                stringResource(
+                    secondTitle,
+                ),
             modifier = modifier,
         )
     }
@@ -130,20 +131,22 @@ fun SettingsCategories(
                 drawRoundRect(color, rect.topLeft, rect.size, CornerRadius(rect.height / 2))
             },
     ) {
-        val colors = NavigationDrawerItemDefaults.colors(
-            selectedContainerColor = Color.Transparent,
-            unselectedTextColor = LocalContentColor.current,
-            unselectedIconColor = LocalContentColor.current,
-        )
+        val colors =
+            NavigationDrawerItemDefaults.colors(
+                selectedContainerColor = Color.Transparent,
+                unselectedTextColor = LocalContentColor.current,
+                unselectedIconColor = LocalContentColor.current,
+            )
         categories.forEachIndexed { index, tab ->
             val selected = selectedIndex == index
             NavigationDrawerItem(
                 label = { tab.Title() },
                 icon = { tab.Icon(selected) },
                 selected = selected,
-                modifier = Modifier.onPlaced {
-                    bounds[index] = Rect(it.positionInParent(), it.size.toSize())
-                },
+                modifier =
+                    Modifier.onPlaced {
+                        bounds[index] = Rect(it.positionInParent(), it.size.toSize())
+                    },
                 colors = colors,
                 onClick = { selectTab(index) },
             )
@@ -174,27 +177,31 @@ fun SettingsTabs(
         categories.forEachIndexed { index, tab ->
             val tabModifier = Modifier.clip(MaterialTheme.shapes.large)
             val isSelected = selectedIndex == index
+
             fun onClick() {
                 selectTab(index)
             }
-            if (landscape) Tab(
-                text = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        tab.Icon(isSelected)
-                        Spacer(Modifier.width(8.dp))
-                        tab.Title()
-                    }
-                },
-                modifier = tabModifier,
-                selected = isSelected,
-                onClick = ::onClick,
-            ) else Tab(
-                icon = { tab.Icon(isSelected) },
-                text = { tab.Title() },
-                modifier = tabModifier,
-                selected = isSelected,
-                onClick = ::onClick,
-            )
+            if (landscape)
+                Tab(
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            tab.Icon(isSelected)
+                            Spacer(Modifier.width(8.dp))
+                            tab.Title()
+                        }
+                    },
+                    modifier = tabModifier,
+                    selected = isSelected,
+                    onClick = ::onClick,
+                )
+            else
+                Tab(
+                    icon = { tab.Icon(isSelected) },
+                    text = { tab.Title() },
+                    modifier = tabModifier,
+                    selected = isSelected,
+                    onClick = ::onClick,
+                )
         }
     }
 }
@@ -228,6 +235,7 @@ fun SettingsPager(
     val scope = rememberCoroutineScope()
     if (expanded) {
         val slideFraction = remember { Animatable(0f) }
+
         fun select(index: Int) {
             if (index == state.currentPage) return
             scope.launch {
@@ -239,18 +247,22 @@ fun SettingsPager(
         panes(::select) {
             surface {
                 HorizontalPager(state) { page ->
-                    Box(Modifier.graphicsLayer {
-                        val fraction = slideFraction.value
-                        translationY = 16.dp.toPx() * fraction
-                        alpha = 1f - .25f * abs(fraction)
-                    }) { content(page) }
+                    Box(
+                        Modifier.graphicsLayer {
+                            val fraction = slideFraction.value
+                            translationY = 16.dp.toPx() * fraction
+                            alpha = 1f - .25f * abs(fraction)
+                        }
+                    ) { content(page) }
                 }
             }
         }
-    } else Column {
-        SettingsTabs(categories, state.currentPage, landscape) { index ->
-            scope.launch { state.animateScrollToPage(index) }
+    } else {
+        Column {
+            SettingsTabs(categories, state.currentPage, landscape) { index ->
+                scope.launch { state.animateScrollToPage(index) }
+            }
+            surface { HorizontalPager(state) { content(it) } }
         }
-        surface { HorizontalPager(state) { content(it) } }
     }
 }

@@ -51,59 +51,66 @@ fun Calculator(
     var input by rememberSaveable { mutableStateOf(initialInput.ifEmpty { "1d 2h 3m 4s + 4h 5s - 2030s + 28h" }) }
     onResetButtonVisibilityChange(input.isNotEmpty())
     DisposableEffect(Unit) { onDispose { saveInput(input) } }
-    val result = runCatching {
-        // running this inside a runCatching block is absolutely important
-        eval(input)
-    }.getOrElse { it.message }.orEmpty()
+    val result =
+        runCatching {
+            // running this inside a runCatching block is absolutely important
+            eval(input)
+        }.getOrElse { it.message }.orEmpty()
     LaunchedEffect(result) {
         onShareActionChange { shareFacilitator -> shareFacilitator.shareText(result) }
         onResetActionChange { input = "" }
     }
     val defaultTextFieldColors = TextFieldDefaults.colors()
-    val textFieldColors = defaultTextFieldColors.copy(
-        focusedContainerColor = animateColor(defaultTextFieldColors.focusedContainerColor).value,
-        unfocusedContainerColor = animateColor(defaultTextFieldColors.unfocusedContainerColor).value,
-    )
-    if (landscape) Row(Modifier.padding(horizontal = 24.dp)) {
-        TextField(
-            value = input,
-            onValueChange = { input = it },
-            minLines = 6,
-            modifier = Modifier.weight(1f),
-            colors = textFieldColors,
+    val textFieldColors =
+        defaultTextFieldColors.copy(
+            focusedContainerColor = animateColor(defaultTextFieldColors.focusedContainerColor).value,
+            unfocusedContainerColor = animateColor(defaultTextFieldColors.unfocusedContainerColor).value,
         )
-        Crossfade(targetState = result, modifier = Modifier.weight(1f)) {
-            SelectionContainer {
-                Text(
-                    it,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                )
+    if (landscape)
+        Row(Modifier.padding(horizontal = 24.dp)) {
+            TextField(
+                value = input,
+                onValueChange = { input = it },
+                minLines = 6,
+                modifier = Modifier.weight(1f),
+                colors = textFieldColors,
+            )
+            Crossfade(targetState = result, modifier = Modifier.weight(1f)) {
+                SelectionContainer {
+                    Text(
+                        it,
+                        textAlign = TextAlign.Center,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 12.dp),
+                    )
+                }
             }
         }
-    } else Column(Modifier.padding(horizontal = 24.dp)) {
-        TextField(
-            value = input,
-            onValueChange = { input = it },
-            minLines = 10,
-            modifier = Modifier.fillMaxWidth(),
-            colors = textFieldColors,
-        )
-        Spacer(Modifier.height(16.dp))
-        Crossfade(targetState = result) {
-            SelectionContainer {
-                Text(
-                    it,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                )
+    else
+        Column(Modifier.padding(horizontal = 24.dp)) {
+            TextField(
+                value = input,
+                onValueChange = { input = it },
+                minLines = 10,
+                modifier = Modifier.fillMaxWidth(),
+                colors = textFieldColors,
+            )
+            Spacer(Modifier.height(16.dp))
+            Crossfade(targetState = result) {
+                SelectionContainer {
+                    Text(
+                        it,
+                        textAlign = TextAlign.Center,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 12.dp),
+                    )
+                }
             }
         }
-    }
 }
 
 @Composable
@@ -125,18 +132,27 @@ fun QrCode(
         var clickCount by remember { mutableIntStateOf(1) }
         OutlinedButton(
             onClick = {
-                input = when (clickCount++ % 4) {
-                    0 -> "https://example.com"
-                    1 -> "WIFI:S:MySSID;T:WPA;P:MyPassWord;;"
-                    2 -> "MECARD:N:Smith,John;TEL:123123123;EMAIL:user@example.com;;"
-                    else -> """BEGIN:VEVENT
-                        |SUMMARY:Event title
-                        |DTSTART:20201011T173000Z
-                        |DTEND:20201011T173000Z
-                        |LOCATION:Location name
-                        |DESCRIPTION:Event description
-                        |END:VEVENT""".trimMargin()
-                }
+                input =
+                    when (clickCount++ % 4) {
+                        0 -> {
+                            "https://example.com"
+                        }
+                        1 -> {
+                            "WIFI:S:MySSID;T:WPA;P:MyPassWord;;"
+                        }
+                        2 -> {
+                            "MECARD:N:Smith,John;TEL:123123123;EMAIL:user@example.com;;"
+                        }
+                        else -> {
+                            """BEGIN:VEVENT
+SUMMARY:Event title
+DTSTART:20201011T173000Z
+DTEND:20201011T173000Z
+LOCATION:Location name
+DESCRIPTION:Event description
+END:VEVENT""".trimMargin()
+                        }
+                    }
             },
             modifier = modifier.padding(top = 16.dp),
         ) {
@@ -151,41 +167,47 @@ fun QrCode(
         val fits =
             remember(input) { input.length <= 2953 && input.encodeToByteArray().size <= 2953 }
         LaunchedEffect(fits) { onCapacityChange(fits) }
-        if (fits) Crossfade(targetState = input) { text ->
-            QrView(text, onShareActionChange = onShareActionChange)
-        } else CompositionLocalProvider(LocalLayoutDirection provides originalLayoutDirection) {
-            Text(stringResource(Res.string.qr_input_too_long))
-        }
+        if (fits)
+            Crossfade(targetState = input) { text ->
+                QrView(text, onShareActionChange = onShareActionChange)
+            }
+        else
+            CompositionLocalProvider(LocalLayoutDirection provides originalLayoutDirection) {
+                Text(stringResource(Res.string.qr_input_too_long))
+            }
     }
 
-    if (landscape) Row(Modifier.padding(horizontal = 24.dp)) {
-        Column(modifier = Modifier.weight(1f)) {
+    if (landscape)
+        Row(Modifier.padding(horizontal = 24.dp)) {
+            Column(modifier = Modifier.weight(1f)) {
+                TextField(
+                    value = input,
+                    onValueChange = { input = it },
+                    minLines = 6,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
+                SampleInputButton(Modifier.align(Alignment.CenterHorizontally))
+            }
+            Spacer(Modifier.width(24.dp))
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(maxHorizontalHeight),
+                contentAlignment = Alignment.TopCenter,
+            ) { Qr() }
+        }
+    else
+        Column(Modifier.padding(horizontal = 24.dp)) {
             TextField(
                 value = input,
                 onValueChange = { input = it },
-                minLines = 6,
+                minLines = 10,
                 modifier = Modifier.fillMaxWidth(),
             )
+            Spacer(Modifier.height(24.dp))
+            Qr()
             Spacer(Modifier.height(8.dp))
             SampleInputButton(Modifier.align(Alignment.CenterHorizontally))
         }
-        Spacer(Modifier.width(24.dp))
-        Box(
-            Modifier
-                .weight(1f)
-                .height(maxHorizontalHeight),
-            contentAlignment = Alignment.TopCenter,
-        ) { Qr() }
-    } else Column(Modifier.padding(horizontal = 24.dp)) {
-        TextField(
-            value = input,
-            onValueChange = { input = it },
-            minLines = 10,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(24.dp))
-        Qr()
-        Spacer(Modifier.height(8.dp))
-        SampleInputButton(Modifier.align(Alignment.CenterHorizontally))
-    }
 }

@@ -54,71 +54,92 @@ fun CalendarToolbarTitle(
             .clickable(
                 indication = null,
                 interactionSource = null,
-                onClickLabel = stringResource(
-                    when {
-                        canToggleCalendarPager -> Res.string.day_view
-                        isYearView && !yearViewIsInYearSelection -> Res.string.select_year
-                        else -> Res.string.year_view
-                    },
-                ),
+                onClickLabel =
+                    stringResource(
+                        when {
+                            canToggleCalendarPager -> Res.string.day_view
+                            isYearView && !yearViewIsInYearSelection -> Res.string.select_year
+                            else -> Res.string.year_view
+                        },
+                    ),
                 onClick = onClick,
-            )
-            .then(
+            ).then(
                 // Toolbar height might not exist if screen rotated while being in year view
                 if (isYearView && hasToolbarHeight) Modifier.fillMaxSize() else Modifier,
             ),
         verticalArrangement = Arrangement.Center,
     ) {
         val density = LocalDensity.current
-        if (isYearView && mainCalendar != null) AppModesDropDown(
-            value = yearViewCalendar ?: mainCalendar,
-            onValueChange = onYearViewCalendarChange,
-            onHapticFeedback = onHapticFeedback,
-            items = enabledCalendarsWithDefault.associateWith {
-                stringResource(
-                    if (useFullNames && density.fontScale == 1f) {
-                        it.title
-                    } else it.shortTitle,
-                )
-            },
-            small = subtitle.isNotEmpty(),
-            modifier = Modifier.graphicsLayer {
-                alpha = backFraction().coerceIn(0f, 1f)
-            },
-        )
+        if (isYearView && mainCalendar != null)
+            AppModesDropDown(
+                value = yearViewCalendar ?: mainCalendar,
+                onValueChange = onYearViewCalendarChange,
+                onHapticFeedback = onHapticFeedback,
+                items =
+                    enabledCalendarsWithDefault.associateWith {
+                        stringResource(
+                            if (useFullNames && density.fontScale == 1f) {
+                                it.title
+                            } else {
+                                it.shortTitle
+                            },
+                        )
+                    },
+                small = subtitle.isNotEmpty(),
+                modifier =
+                    Modifier.graphicsLayer {
+                        alpha = backFraction().coerceIn(0f, 1f)
+                    },
+            )
         CalendarHeading(if (isYearView) null else title, subtitle) { subtitle ->
             val fraction by animateFloatAsState(if (isYearView) 1f else 0f)
-            val subtitleStyle = lerp(
-                start = MaterialTheme.typography.titleMedium,
-                stop = MaterialTheme.typography.titleLarge,
-                fraction = fraction,
-            )
+            val subtitleStyle =
+                lerp(
+                    start = MaterialTheme.typography.titleMedium,
+                    stop = MaterialTheme.typography.titleLarge,
+                    fraction = fraction,
+                )
             Text(
-                if (isTalkBackEnabled && isYearView) "$subtitle ${
-                    stringResource(Res.string.year_view)
-                }"
-                else subtitle,
+                if (isTalkBackEnabled && isYearView)
+                    "$subtitle ${
+                        stringResource(Res.string.year_view)
+                    }"
+                else
+                    subtitle,
                 style = subtitleStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = if (isYearView) null else TextAutoSize.StepBased(
-                    minFontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                    maxFontSize = subtitleStyle.fontSize,
-                ),
-                modifier = if (isYearView) Modifier else when (yearViewCalendar) {
-                    null, mainCalendar, secondaryCalendar -> Modifier
-                    else -> Modifier
-                        .clip(MaterialTheme.shapes.extraLarge)
-                        .background(LocalContentColor.current.copy(alpha = .175f))
-                        .clickable(
-                            onClickLabel = buildString {
-                                append(stringResource(Res.string.cancel))
-                                append(" ")
-                                append(stringResource(Res.string.year_view))
-                            },
-                        ) { onYearViewCalendarChange(null) }
-                        .padding(horizontal = 8.dp)
-                },
+                autoSize =
+                    if (isYearView)
+                        null
+                    else
+                        TextAutoSize.StepBased(
+                            minFontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                            maxFontSize = subtitleStyle.fontSize,
+                        ),
+                modifier =
+                    if (isYearView)
+                        Modifier
+                    else
+                        when (yearViewCalendar) {
+                            null, mainCalendar, secondaryCalendar -> {
+                                Modifier
+                            }
+                            else -> {
+                                Modifier
+                                    .clip(MaterialTheme.shapes.extraLarge)
+                                    .background(LocalContentColor.current.copy(alpha = .175f))
+                                    .clickable(
+                                        onClickLabel =
+                                            buildString {
+                                                append(stringResource(Res.string.cancel))
+                                                append(" ")
+                                                append(stringResource(Res.string.year_view))
+                                            },
+                                    ) { onYearViewCalendarChange(null) }
+                                    .padding(horizontal = 8.dp)
+                            }
+                        },
             )
         }
     }

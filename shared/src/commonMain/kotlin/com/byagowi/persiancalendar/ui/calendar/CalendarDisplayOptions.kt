@@ -64,12 +64,14 @@ fun CalendarMenuItems(
     AppDropdownMenuGroup(index = 0, count = 3) {
         AppDropdownMenuItem({ Text(stringResource(Res.string.select_date)) }) { select(selectDate) }
         AppDropdownMenuItem({ Text(stringResource(Res.string.shift_work_settings)) }) { select(shiftWork) }
-        if (monthPrayers != null) AppDropdownMenuItem({ Text(stringResource(Res.string.month_pray_times)) }) {
-            select(monthPrayers)
-        }
-        if (planetaryHours != null) AppDropdownMenuItem({ Text(stringResource(Res.string.planetary_hours)) }) {
-            select(planetaryHours)
-        }
+        if (monthPrayers != null)
+            AppDropdownMenuItem({ Text(stringResource(Res.string.month_pray_times)) }) {
+                select(monthPrayers)
+            }
+        if (planetaryHours != null)
+            AppDropdownMenuItem({ Text(stringResource(Res.string.planetary_hours)) }) {
+                select(planetaryHours)
+            }
     }
     AppDropdownMenuGroup(index = 1, count = 3) {
         @Composable
@@ -86,8 +88,14 @@ fun CalendarMenuItems(
     AppDropdownMenuGroup(index = 2, count = 3) {
         CalendarDisplayOptions(
             weekNumbers, calendars, secondaryCalendar,
-            onWeekNumbersChange = { onWeekNumbersChange(it); close() },
-            onSecondaryCalendarChange = { onSecondaryCalendarChange(it); close() },
+            onWeekNumbersChange = {
+                onWeekNumbersChange(it)
+                close()
+            },
+            onSecondaryCalendarChange = {
+                onSecondaryCalendarChange(it)
+                close()
+            },
         )
     }
 }
@@ -103,10 +111,11 @@ private fun CalendarSwipeMenuItem(
     AppDropdownMenuItem(
         text = { Text(stringResource(title)) },
         trailingIcon = {
-            if (swipeIcon != null) Box(Modifier.clickable(null, ripple(bounded = false), onClick = onToggle)) {
-                val alpha by animateFloatAsState(if (preferred) 1f else .2f)
-                Icon(swipeIcon, contentDescription = null, tint = LocalContentColor.current.copy(alpha = alpha))
-            }
+            if (swipeIcon != null)
+                Box(Modifier.clickable(null, ripple(bounded = false), onClick = onToggle)) {
+                    val alpha by animateFloatAsState(if (preferred) 1f else .2f)
+                    Icon(swipeIcon, contentDescription = null, tint = LocalContentColor.current.copy(alpha = alpha))
+                }
         },
         onClick = onClick,
     )

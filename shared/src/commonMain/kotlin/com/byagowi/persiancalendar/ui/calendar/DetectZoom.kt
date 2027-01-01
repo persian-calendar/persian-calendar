@@ -10,14 +10,15 @@ import androidx.compose.ui.util.fastAny
 fun Modifier.detectZoom(
     onRelease: () -> Unit = {},
     onZoom: (Float) -> Unit,
-) = this then Modifier.pointerInput(Unit) {
-    /** This is reduced from [androidx.compose.foundation.gestures.detectTransformGestures] */
-    awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false)
-        do {
-            val event = awaitPointerEvent()
-            onZoom(event.calculateZoom())
-        } while (event.changes.fastAny { it.pressed })
-        onRelease()
+) = this then
+    Modifier.pointerInput(Unit) {
+        /** This is reduced from [androidx.compose.foundation.gestures.detectTransformGestures] */
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false)
+            do {
+                val event = awaitPointerEvent()
+                onZoom(event.calculateZoom())
+            } while (event.changes.fastAny { it.pressed })
+            onRelease()
+        }
     }
-}

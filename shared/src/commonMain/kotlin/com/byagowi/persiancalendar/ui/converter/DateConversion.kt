@@ -65,9 +65,10 @@ fun DateConversion(
                 }
             },
         )
-        if (compatibility != null) AnimatedVisibility(distance && (selected != today || other != today)) {
-            TextWithSlideAnimation(compatibility())
-        }
+        if (compatibility != null)
+            AnimatedVisibility(distance && (selected != today || other != today)) {
+                TextWithSlideAnimation(compatibility())
+            }
     }
 }
 
@@ -89,12 +90,15 @@ fun TimeZoneConverter(
     var first by rememberSaveable { mutableStateOf(localZone) }
     var second by rememberSaveable { mutableStateOf("UTC") }
     val offsets = remember(millis, zones) { mutableMapOf<String, Int>() }
+
     fun offset(zone: String) = offsets.getOrPut(zone) { offsetMinutes(zone, millis) }
+
     fun minutes(zone: String) = (millis.floorDiv(60_000L) + offset(zone)).mod(1440)
 
     @Composable
     fun Wheels(zone: String, modifier: Modifier, select: (String) -> Unit) {
         val time = minutes(zone)
+
         fun adjust(after: Int) {
             feedback()
             millis = setTime(zone, millis, minutes(zone), after)
@@ -103,7 +107,10 @@ fun TimeZoneConverter(
             numeral, zones.size, zones.indexOf(zone).coerceAtLeast(0),
             zoneLabel = { timeZoneLabel(zones[it], offset(zones[it])) },
             hour = time / 60, minute = time % 60,
-            onZone = { feedback(); select(zones[it]) },
+            onZone = {
+                feedback()
+                select(zones[it])
+            },
             onHour = { adjust(it * 60 + minutes(zone) % 60) },
             onMinute = { adjust(minutes(zone) / 60 * 60 + it) },
             pendingConfirms = pendingConfirms,
@@ -112,18 +119,20 @@ fun TimeZoneConverter(
     }
     val difference = formatDifference(abs(offset(first) - offset(second)))
     val changed = timeZonesNeedReset(millis, Clock.System.now().toEpochMilliseconds(), first != localZone || second != "UTC")
-    val reset = remember(localZone) {
-        {
-            first = localZone
-            second = "UTC"
-            millis = Clock.System.now().toEpochMilliseconds()
+    val reset =
+        remember(localZone) {
+            {
+                first = localZone
+                second = "UTC"
+                millis = Clock.System.now().toEpochMilliseconds()
+            }
         }
-    }
-    val share = remember(first, second, millis, numeral) {
-        { facilitator: ShareFacilitator ->
-            facilitator.shareText(listOf(first, second).joinToString("\n") { formatZone(it, millis, minutes(it)) })
+    val share =
+        remember(first, second, millis, numeral) {
+            { facilitator: ShareFacilitator ->
+                facilitator.shareText(listOf(first, second).joinToString("\n") { formatZone(it, millis, minutes(it)) })
+            }
         }
-    }
     SideEffect { updateActions(changed, reset, share) }
     TimeZonePanes(landscape, difference, { Wheels(first, it) { first = it } }, { Wheels(second, it) { second = it } })
 }

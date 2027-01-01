@@ -44,38 +44,52 @@ fun CityPicker(
     select: (CityItem) -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val visible = remember(cities, query, cityName) {
-        if (query.isBlank()) cities else cities.filter {
-            query in it.fa || it.en.contains(query, true) || cityName(it).contains(query, true)
+    val visible =
+        remember(cities, query, cityName) {
+            if (query.isBlank())
+                cities
+            else
+                cities.filter {
+                    query in it.fa || it.en.contains(query, true) || cityName(it).contains(query, true)
+                }
         }
-    }
     AppDialogWithLazyColumn(
         modifier = modifier,
         onDismissRequest = close,
         title = {
-            if (searchLabel == null) Text(stringResource(Res.string.location))
-            else TextField(query, { query = it }, singleLine = true, label = { Text(searchLabel) })
+            if (searchLabel == null)
+                Text(stringResource(Res.string.location))
+            else
+                TextField(query, { query = it }, singleLine = true, label = { Text(searchLabel) })
         },
-        confirmButton = if (more == null) null else ({
-            TextButton(modifier = Modifier.fillMaxWidth(), onClick = more) {
-                Text(stringResource(Res.string.more), Modifier.padding(8.dp))
-            }
-        }),
-        dismissButton = if (searchLabel == null) null else ({
-            TextButton(close) { Text(stringResource(Res.string.cancel)) }
-        }),
+        confirmButton =
+            if (more == null)
+                null
+            else
+                ({
+                    TextButton(modifier = Modifier.fillMaxWidth(), onClick = more) {
+                        Text(stringResource(Res.string.more), Modifier.padding(8.dp))
+                    }
+                }),
+        dismissButton =
+            if (searchLabel == null)
+                null
+            else
+                ({
+                    TextButton(close) { Text(stringResource(Res.string.cancel)) }
+                }),
     ) {
         items(visible, key = { it.key }) { city ->
             Box(
                 contentAlignment = Alignment.CenterStart,
-                modifier = Modifier
-                    .defaultMinSize(minHeight = SettingsItemHeight.dp)
-                    .fillMaxWidth()
-                    .clickable {
-                        close()
-                        select(city)
-                    }
-                    .padding(horizontal = SettingsHorizontalPaddingItem.dp),
+                modifier =
+                    Modifier
+                        .defaultMinSize(minHeight = SettingsItemHeight.dp)
+                        .fillMaxWidth()
+                        .clickable {
+                            close()
+                            select(city)
+                        }.padding(horizontal = SettingsHorizontalPaddingItem.dp),
             ) {
                 Text(
                     buildAnnotatedString {

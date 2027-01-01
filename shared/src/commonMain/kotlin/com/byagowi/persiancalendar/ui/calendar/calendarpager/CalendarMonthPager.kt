@@ -47,14 +47,15 @@ fun CalendarPagerState.monthArrows(): PageArrowAction {
 
 // With zero width and no spacing, PagerMeasure can compose every remaining page
 // because each measured page advances the viewport offset by zero.
-fun Modifier.skipZeroWidthPager() = layout { measurable, constraints ->
-    if (constraints.maxWidth == 0) {
-        layout(0, constraints.minHeight) {}
-    } else {
-        val pager = measurable.measure(constraints)
-        layout(pager.width, pager.height) { pager.place(0, 0) }
+fun Modifier.skipZeroWidthPager() =
+    layout { measurable, constraints ->
+        if (constraints.maxWidth == 0) {
+            layout(0, constraints.minHeight) {}
+        } else {
+            val pager = measurable.measure(constraints)
+            layout(pager.width, pager.height) { pager.place(0, 0) }
+        }
     }
-}
 
 typealias CalendarPagerState = PagerState
 

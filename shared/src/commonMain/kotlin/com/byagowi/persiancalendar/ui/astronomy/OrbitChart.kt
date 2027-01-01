@@ -59,24 +59,32 @@ fun OrbitChart(
         modifier.then(if (mode == AstronomyMode.EARTH) Modifier.zodiacDrag(time, isScaled) else Modifier),
     ) {
         val r = center.x
+
         fun DrawScope.label(text: String, y: Float, scale: Float, color: Color, font: FontFamily? = style.fontFamily) {
             val line = measure.measure(text, style.copy(fontFamily = font, fontSize = (r * scale).toSp(), color = color))
             drawText(line, topLeft = Offset(r - line.size.width / 2f, y - line.firstBaseline))
         }
+
         fun DrawScope.arc(text: String, radius: Float, scale: Float, color: Color, below: Boolean = false) {
-            if (drawArcText != null) drawArcText(text, radius, r * scale, color, below)
-            else label(text, if (below) r + radius else r - radius, scale, color)
+            if (drawArcText != null)
+                drawArcText(text, radius, r * scale, color, below)
+            else
+                label(text, if (below) r + radius else r - radius, scale, color)
         }
         if (mode == AstronomyMode.EARTH) {
             drawZodiac(ranges, fraction, surface, triangle) { index ->
                 arc(labels[index], r * .88f, 1f / 14, Color.Gray)
                 label(Zodiac.entries[index].symbol, r * .25f, 1f / 7, Color(0x38808080), symbolFont)
             }
-            if (drawSolarBody != null) drawSolarBody(false, r, r / 12)
-            else earth?.let { body(it, r, r / 12) }
+            if (drawSolarBody != null)
+                drawSolarBody(false, r, r / 12)
+            else
+                earth?.let { body(it, r, r / 12) }
             drawZodiacBodies(sky, triangle, moon) { y, radius ->
-                if (drawSolarBody != null) drawSolarBody(true, y, radius)
-                else sun?.let { body(it, y, radius) }
+                if (drawSolarBody != null)
+                    drawSolarBody(true, y, radius)
+                else
+                    sun?.let { body(it, y, radius) }
             }
             drawGeocentricLabels(sky) { i ->
                 val radius = r / 9 * (1 + geocentricDistances[i]) * .95f

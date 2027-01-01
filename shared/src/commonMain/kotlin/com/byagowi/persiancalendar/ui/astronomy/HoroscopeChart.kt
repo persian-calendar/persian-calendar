@@ -76,6 +76,7 @@ fun formatAngle(value: Double, isAbjad: Boolean, numeral: Numeral): String {
     val degrees = rounded / 60
     val minutes = rounded - degrees * 60
     if (isAbjad) return toAbjad(degrees) + " " + toAbjad(minutes)
+
     fun digits(n: Int) = n.toString().padStart(2, '0')
     return numeral.format("\u200e${digits(degrees)}°:${digits(minutes)}’\u200e")
 }
@@ -96,31 +97,42 @@ fun PlanetDistances(time: Time, numeral: Numeral, isArabicScript: Boolean) {
         }
 
         val text = @Suppress("SimplifiableCallChain") when (mode) {
-            AstronomyMode.EARTH -> geocentricDistanceBodies.map { body ->
-                val [longitude, distance] = geocentricLongitudeAndDistanceOfBody(body, time)
-                format(body, longitude, distance)
-            }.joinToString("\n")
+            AstronomyMode.EARTH -> {
+                geocentricDistanceBodies
+                    .map { body ->
+                        val [longitude, distance] = geocentricLongitudeAndDistanceOfBody(body, time)
+                        format(body, longitude, distance)
+                    }.joinToString("\n")
+            }
 
-            AstronomyMode.SUN -> heliocentricDistanceBodies.map { body ->
-                val [longitude, distance] = helioVector(body, time).let {
-                    // See also eclipticLongitude of the astronomy library
-                    equatorialToEcliptic(it).elon to it.length()
-                }
-                format(body, longitude, distance)
-            }.joinToString("\n")
+            AstronomyMode.SUN -> {
+                heliocentricDistanceBodies
+                    .map { body ->
+                        val [longitude, distance] =
+                            helioVector(body, time).let {
+                                // See also eclipticLongitude of the astronomy library
+                                equatorialToEcliptic(it).elon to it.length()
+                            }
+                        format(body, longitude, distance)
+                    }.joinToString("\n")
+            }
 
-            else -> ""
+            else -> {
+                ""
+            }
         }
         Text(
             text,
             maxLines = text.lines().size,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = 9.sp,
-                maxFontSize = LocalTextStyle.current.fontSize,
-            ),
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 24.dp),
+            autoSize =
+                TextAutoSize.StepBased(
+                    minFontSize = 9.sp,
+                    maxFontSize = LocalTextStyle.current.fontSize,
+                ),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(start = 24.dp),
         )
         Column {
             listOf(AstronomyMode.EARTH, AstronomyMode.SUN).forEach {
@@ -142,20 +154,21 @@ fun PlanetDistances(time: Time, numeral: Numeral, isArabicScript: Boolean) {
     }
 }
 
-private val easternHoroscopePositions = listOf(
-    /* 1*/1f / 2 - 1f / 6 to 1f / 2 - 1f / 3,
-    /* 2*/1f / 2 - 1f / 6 - 1f / 6 to 1f / 2 - 1f / 3 - 1f / 6,
-    /* 3*/1f / 2 - 1f / 3 - 1f / 6 to 1f / 2 - 1f / 3,
-    /* 4*/1f / 2 - 1f / 3 to 1f / 2 - 1f / 6,
-    /* 5*/1f / 2 - 1f / 3 - 1f / 6 to 1f / 2,
-    /* 6*/1f / 2 - 1f / 3 to 1f / 2 + 1f / 6,
-    /* 7*/1f / 2 - 1f / 6 to 1f / 2,
-    /* 8*/1f / 2 to 1f / 2 + 1f / 6,
-    /* 9*/1f / 2 - 1f / 6 + 1f / 3 to 1f / 2,
-    /*10*/1f / 2 to 1f / 2 - 1f / 3 + 1f / 6,
-    /*11*/1f / 2 - 1f / 6 + 1f / 3 to 1f / 2 - 1f / 3,
-    /*12*/1f / 2 to 1f / 2 - 1f / 3 - 1f / 6,
-)
+private val easternHoroscopePositions =
+    listOf(
+        /* 1*/1f / 2 - 1f / 6 to 1f / 2 - 1f / 3,
+        /* 2*/1f / 2 - 1f / 6 - 1f / 6 to 1f / 2 - 1f / 3 - 1f / 6,
+        /* 3*/1f / 2 - 1f / 3 - 1f / 6 to 1f / 2 - 1f / 3,
+        /* 4*/1f / 2 - 1f / 3 to 1f / 2 - 1f / 6,
+        /* 5*/1f / 2 - 1f / 3 - 1f / 6 to 1f / 2,
+        /* 6*/1f / 2 - 1f / 3 to 1f / 2 + 1f / 6,
+        /* 7*/1f / 2 - 1f / 6 to 1f / 2,
+        /* 8*/1f / 2 to 1f / 2 + 1f / 6,
+        /* 9*/1f / 2 - 1f / 6 + 1f / 3 to 1f / 2,
+        /*10*/1f / 2 to 1f / 2 - 1f / 3 + 1f / 6,
+        /*11*/1f / 2 - 1f / 6 + 1f / 3 to 1f / 2 - 1f / 3,
+        /*12*/1f / 2 to 1f / 2 - 1f / 3 - 1f / 6,
+    )
 
 @Composable
 fun EasternHoroscopePattern(
@@ -173,13 +186,13 @@ fun EasternHoroscopePattern(
             easternHoroscopePositions.forEachIndexed { i, [x, y] ->
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .absoluteOffset(this.maxWidth * x, this.maxHeight * y)
-                        .semantics {
-                            this.traversalIndex = i + 1f
-                            this.isTraversalGroup = true
-                        }
-                        .size(this.maxWidth / 3),
+                    modifier =
+                        Modifier
+                            .absoluteOffset(this.maxWidth * x, this.maxHeight * y)
+                            .semantics {
+                                this.traversalIndex = i + 1f
+                                this.isTraversalGroup = true
+                            }.size(this.maxWidth / 3),
                 ) { CompositionLocalProvider(LocalLayoutDirection provides textDirection) { cell(i) } }
             }
             Canvas(Modifier.fillMaxSize()) {
@@ -204,19 +217,22 @@ fun EasternHoroscopePattern(
     }
 }
 
-private val geocentricDistanceBodies = listOf(
-    Body.Sun, Body.Moon, Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter,
-    Body.Saturn, Body.Uranus, Body.Neptune, Body.Pluto,
-)
+private val geocentricDistanceBodies =
+    listOf(
+        Body.Sun, Body.Moon, Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter,
+        Body.Saturn, Body.Uranus, Body.Neptune, Body.Pluto,
+    )
 
-private val heliocentricDistanceBodies = listOf(
-    Body.Mercury, Body.Venus, Body.Earth, Body.Moon, Body.Mars, Body.Jupiter,
-    Body.Saturn, Body.Uranus, Body.Neptune, Body.Pluto,
-)
+private val heliocentricDistanceBodies =
+    listOf(
+        Body.Mercury, Body.Venus, Body.Earth, Body.Moon, Body.Mars, Body.Jupiter,
+        Body.Saturn, Body.Uranus, Body.Neptune, Body.Pluto,
+    )
 
-private val ascendantBodies = listOf(
-    Body.Sun, Body.Moon, Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn,
-)
+private val ascendantBodies =
+    listOf(
+        Body.Sun, Body.Moon, Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn,
+    )
 
 @Composable
 fun AscendantZodiac(
@@ -227,25 +243,29 @@ fun AscendantZodiac(
     modifier: Modifier = Modifier,
     progress: Float = 1f,
 ) {
-    val bodiesZodiac = ascendantBodies.map { body ->
-        body to ((geocentricLongitudeAndDistanceOfBody(body, time).first * 60).roundToInt() / 60.0)
-    }.sortedBy { [_, longitude] -> longitude }.groupBy { [_, longitude] ->
-        Zodiac.fromTropical(longitude)
-    }
+    val bodiesZodiac =
+        ascendantBodies
+            .map { body ->
+                body to ((geocentricLongitudeAndDistanceOfBody(body, time).first * 60).roundToInt() / 60.0)
+            }.sortedBy { [_, longitude] -> longitude }
+            .groupBy { [_, longitude] ->
+                Zodiac.fromTropical(longitude)
+            }
     val houses = houses(coordinates.latitude, coordinates.longitude, time)
     val ascendantZodiac = Zodiac.fromTropical(houses[0])
     val ascendingNode = meanAscendingNode(time)
-    val extras = listOf(
-        meanApogee(time) to stringResource(Res.string.black_moon),
-        // North Node / Dragon's Head (ascending node, Rāhu) — Moon crosses going north
-        ascendingNode to stringResource(Res.string.astronomy_rahu),
-        // South Node / Dragon's Tail (descending node, Ketu) — Moon crosses going south
-        (ascendingNode + 180).mod(360f) to stringResource(Res.string.astronomy_ketu),
-        // Hatysa (ι Orionis Aa) = نير السيف "Bright one of the Sword"
-        nairAlSaif(time) to stringResource(Res.string.astronomy_hatysa),
-        // Alula Borealis (ν UMa) = الأولى الشمالية "The First Northern [Spring]"
-        alulaBorealis(time) to stringResource(Res.string.astronomy_alula_borealis),
-    ).map { [longitude, title] -> Triple(Zodiac.fromTropical(longitude), longitude, title) }
+    val extras =
+        listOf(
+            meanApogee(time) to stringResource(Res.string.black_moon),
+            // North Node / Dragon's Head (ascending node, Rāhu) — Moon crosses going north
+            ascendingNode to stringResource(Res.string.astronomy_rahu),
+            // South Node / Dragon's Tail (descending node, Ketu) — Moon crosses going south
+            (ascendingNode + 180).mod(360f) to stringResource(Res.string.astronomy_ketu),
+            // Hatysa (ι Orionis Aa) = نير السيف "Bright one of the Sword"
+            nairAlSaif(time) to stringResource(Res.string.astronomy_hatysa),
+            // Alula Borealis (ν UMa) = الأولى الشمالية "The First Northern [Spring]"
+            alulaBorealis(time) to stringResource(Res.string.astronomy_alula_borealis),
+        ).map { [longitude, title] -> Triple(Zodiac.fromTropical(longitude), longitude, title) }
 
     fun StringBuilder.appendAngle(title: String, value: Double) {
         append(title).append('\u00a0').append(formatAngle(value % 30, abjad, numeral))
@@ -259,37 +279,45 @@ fun AscendantZodiac(
                 .alpha(1 - progress * .9f),
             fontSize = 40.sp,
         )
-        @Suppress("SimplifiableCallChain") val house = setOf(
-            zodiac, Zodiac.fromTropical(houses[i]),
-        ).map { it.shortTitle }.joinToString("/")
-        val text = buildString {
-            appendAngle(
-                title = when (i) {
-                    0 -> stringResource(Res.string.astronomy_ascendant) + "\n"
-                    6 -> stringResource(Res.string.astronomy_descendant) + "\n"
-                    else -> ""
-                } + house,
-                value = houses[i],
-            )
-            val bodies = bodiesZodiac[zodiac] ?: emptyList()
-            bodies.forEach { [body, longitude] ->
-                appendLine()
-                appendAngle(stringResource(body.titleStringRes), longitude)
+        @Suppress("SimplifiableCallChain") val house =
+            setOf(
+                zodiac, Zodiac.fromTropical(houses[i]),
+            ).map { it.shortTitle }.joinToString("/")
+        val text =
+            buildString {
+                appendAngle(
+                    title =
+                        when (i) {
+                            0 -> stringResource(Res.string.astronomy_ascendant) + "\n"
+                            6 -> stringResource(Res.string.astronomy_descendant) + "\n"
+                            else -> ""
+                        } + house,
+                    value = houses[i],
+                )
+                val bodies = bodiesZodiac[zodiac] ?: emptyList()
+                bodies.forEach { [body, longitude] ->
+                    appendLine()
+                    appendAngle(stringResource(body.titleStringRes), longitude)
+                }
+                extras.filter { [sign] -> zodiac == sign }.forEach { [_, value, title] ->
+                    appendLine()
+                    appendAngle(title, value)
+                }
             }
-            extras.filter { [sign] -> zodiac == sign }.forEach { [_, value, title] ->
-                appendLine()
-                appendAngle(title, value)
-            }
-        }
         Text(
             text,
             textAlign = TextAlign.Center,
             modifier = Modifier.alpha(progress),
-            style = LocalTextStyle.current.copy(
-                lineHeight = with(LocalDensity.current) {
-                    LocalTextStyle.current.lineHeight.toDp().coerceAtMost(20.dp).toSp()
-                },
-            ),
+            style =
+                LocalTextStyle.current.copy(
+                    lineHeight =
+                        with(LocalDensity.current) {
+                            LocalTextStyle.current.lineHeight
+                                .toDp()
+                                .coerceAtMost(20.dp)
+                                .toSp()
+                        },
+                ),
             softWrap = false,
             maxLines = text.count { it == '\n' } + 1,
         )
@@ -343,8 +371,11 @@ fun meanAscendingNode(time: Time): Double {
     var prevTt = Double.NaN
     moonNodesAfter(time.addDays(-16.0)).forEach { event ->
         val moonLon = eclipticGeoMoon(event.time).lon
-        val nodeLon = if (event.kind == NodeEventKind.Ascending) moonLon
-        else (moonLon - 180.0).mod(360.0)
+        val nodeLon =
+            if (event.kind == NodeEventKind.Ascending)
+                moonLon
+            else
+                (moonLon - 180.0).mod(360.0)
         if (event.time.tt > time.tt) {
             if (prevLon.isNaN()) return@forEach
             val fraction = (time.tt - prevTt) / (event.time.tt - prevTt)
@@ -368,12 +399,13 @@ fun meanAscendingNode(time: Time): Double {
 //         .time
 // ).lon
 
-private val abjadMap = mapOf(
-    1 to "ا", 2 to "ب", 3 to "ج", 4 to "د", 5 to "ه", 6 to "و", 7 to "ز", 8 to "ح", 9 to "ط",
-    10 to "ی", 20 to "ک", 30 to "ل", 40 to "م", 50 to "ن", 60 to "س", 70 to "ع", 80 to "ف",
-    90 to "ص", 100 to "ق", 200 to "ر", 300 to "ش", 400 to "ت", 500 to "ث", 600 to "خ", 700 to "ذ",
-    800 to "ض", 900 to "ظ", 1000 to "غ", 1000_000 to "غ غ",
-).entries.reversed()
+private val abjadMap =
+    mapOf(
+        1 to "ا", 2 to "ب", 3 to "ج", 4 to "د", 5 to "ه", 6 to "و", 7 to "ز", 8 to "ح", 9 to "ط",
+        10 to "ی", 20 to "ک", 30 to "ل", 40 to "م", 50 to "ن", 60 to "س", 70 to "ع", 80 to "ف",
+        90 to "ص", 100 to "ق", 200 to "ر", 300 to "ش", 400 to "ت", 500 to "ث", 600 to "خ", 700 to "ذ",
+        800 to "ض", 900 to "ظ", 1000 to "غ", 1000_000 to "غ غ",
+    ).entries.reversed()
 
 fun toAbjad(number: Int): String {
     if (number == 0) return "۰" // It is like this though https://imgur.com/a/0eMBO2c

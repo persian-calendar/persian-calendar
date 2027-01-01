@@ -59,14 +59,14 @@ fun CalendarSearchBar(
     SearchBar(
         state = searchBarState,
         inputField = inputField,
-        modifier = Modifier
-            .windowInsetsPadding(
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-            )
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .widthIn(max = 600.dp)
-            .fillMaxWidth()
-            .height(54.dp),
+        modifier =
+            Modifier
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                ).padding(horizontal = 16.dp, vertical = 6.dp)
+                .widthIn(max = 600.dp)
+                .fillMaxWidth()
+                .height(54.dp),
     )
 
     ExpandedFullScreenSearchBar(state = searchBarState, inputField = inputField) { content() }

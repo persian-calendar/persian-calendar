@@ -46,9 +46,10 @@ class MonthlyPrayerReport(
     private val format: (Double) -> String,
 ) {
     val columns = PrayTime.allTimes(isJafari)
-    val days = List(calendar.getMonthLength(date.year, date.month)) {
-        Jdn(calendar, date.year, date.month, it + 1)
-    }
+    val days =
+        List(calendar.getMonthLength(date.year, date.month)) {
+            Jdn(calendar, date.year, date.month, it + 1)
+        }
 
     fun row(index: Int): List<String> {
         val times = calculate(days[index])
@@ -70,9 +71,10 @@ fun PrayerReportDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AppIconButton(arrowBackIcon, stringResource(Res.string.close), onClick = close)
                     Text(stringResource(Res.string.month_pray_times) + " " + month, Modifier.weight(1f))
-                    if (printReport != null) TextButton(onClick = printReport) {
-                        Text(stringResource(Res.string.print))
-                    }
+                    if (printReport != null)
+                        TextButton(onClick = printReport) {
+                            Text(stringResource(Res.string.print))
+                        }
                 }
                 PrayerTable(report, select)
             }

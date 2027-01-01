@@ -90,28 +90,31 @@ fun AutoSizedBodyText(
     contentDescriptionOverride: String? = null,
 ) {
     Box(
-        modifier = Modifier
-            .padding(top = topPadding, start = 24.dp, end = 24.dp)
-            .fillMaxWidth(),
+        modifier =
+            Modifier
+                .padding(top = topPadding, start = 24.dp, end = 24.dp)
+                .fillMaxWidth(),
         contentAlignment = Alignment.Center,
     ) {
         SelectionContainer {
             Text(
                 text = text,
                 style = textStyle,
-                modifier = Modifier
-                    .animateContentSize(appContentSizeAnimationSpec)
-                    .semantics {
-                        if (contentDescriptionOverride != null) {
-                            this.contentDescription = contentDescriptionOverride
-                        }
-                    },
+                modifier =
+                    Modifier
+                        .animateContentSize(appContentSizeAnimationSpec)
+                        .semantics {
+                            if (contentDescriptionOverride != null) {
+                                this.contentDescription = contentDescriptionOverride
+                            }
+                        },
                 maxLines = 1,
                 softWrap = false,
-                autoSize = TextAutoSize.StepBased(
-                    minFontSize = MaterialTheme.typography.labelSmall.fontSize,
-                    maxFontSize = textStyle.fontSize,
-                ),
+                autoSize =
+                    TextAutoSize.StepBased(
+                        minFontSize = MaterialTheme.typography.labelSmall.fontSize,
+                        maxFontSize = textStyle.fontSize,
+                    ),
             )
         }
     }
@@ -156,28 +159,30 @@ fun CalendarsFlow(
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .clickable(
-                            interactionSource = null,
-                            indication = ripple(bounded = false),
-                        ) {
-                            copyDate(formatDate(date))
-                        }
-                        .semantics { this.contentDescription = formatDate(date) },
+                    modifier =
+                        Modifier
+                            .clickable(
+                                interactionSource = null,
+                                indication = ripple(bounded = false),
+                            ) {
+                                copyDate(formatDate(date))
+                            }.semantics { this.contentDescription = formatDate(date) },
                 ) {
                     Text(
                         numeral.format(date.dayOfMonth),
                         style = MaterialTheme.typography.displayMedium,
-                        modifier = Modifier
-                            .animateContentSize(appContentSizeAnimationSpec)
-                            .semantics { this.hideFromAccessibility() },
+                        modifier =
+                            Modifier
+                                .animateContentSize(appContentSizeAnimationSpec)
+                                .semantics { this.hideFromAccessibility() },
                     )
                     HandleSacredMonth(highlightSacredMonths, date) {
                         Text(
                             monthName(date),
-                            modifier = Modifier
-                                .animateContentSize(appContentSizeAnimationSpec)
-                                .semantics { this.hideFromAccessibility() },
+                            modifier =
+                                Modifier
+                                    .animateContentSize(appContentSizeAnimationSpec)
+                                    .semantics { this.hideFromAccessibility() },
                         )
                     }
                 }
@@ -202,8 +207,10 @@ private fun HandleSacredMonth(
     val displaySacredness =
         isExpanded && date is IslamicDate && date.isSacredMonths
     val backgroundColor by animateColor(
-        if (displaySacredness) MaterialTheme.colorScheme.error.copy(alpha = .1f)
-        else Color.Transparent,
+        if (displaySacredness)
+            MaterialTheme.colorScheme.error.copy(alpha = .1f)
+        else
+            Color.Transparent,
     )
     val tooltipState = rememberTooltipState()
     val coroutine = rememberCoroutineScope()
@@ -212,26 +219,29 @@ private fun HandleSacredMonth(
         tooltip = { PlainTooltip { Text(stringResource(Res.string.sacred_month)) } },
         state = tooltipState,
         enableUserInput = false,
-        modifier = Modifier
-            .background(color = backgroundColor, shape = MaterialTheme.shapes.small)
-            .then(
-                if (displaySacredness) {
-                    Modifier
-                        .clip(shape = MaterialTheme.shapes.small)
-                        .clickable { coroutine.launch { tooltipState.show() } }
-                } else Modifier,
-            )
-            .padding(horizontal = 4.dp),
+        modifier =
+            Modifier
+                .background(color = backgroundColor, shape = MaterialTheme.shapes.small)
+                .then(
+                    if (displaySacredness) {
+                        Modifier
+                            .clip(shape = MaterialTheme.shapes.small)
+                            .clickable { coroutine.launch { tooltipState.show() } }
+                    } else {
+                        Modifier
+                    },
+                ).padding(horizontal = 4.dp),
         content = content,
     )
 }
 
 // https://en.wikipedia.org/wiki/Sacred_months
 private val IslamicDate.isSacredMonths
-    get() = when (this.month) {
-        1, 7, 11, 12 -> true
-        else -> false
-    }
+    get() =
+        when (this.month) {
+            1, 7, 11, 12 -> true
+            else -> false
+        }
 
 @Composable
 fun ColumnScope.CalendarProgress(
@@ -247,31 +257,34 @@ fun ColumnScope.CalendarProgress(
     val endOfYearJdn = Jdn(selectedCalendar, date.year + 1, 1, 1) - 1
     val currentWeek = jdn.getWeekOfYear(startOfYearJdn, weekStart)
     val weeksCount = endOfYearJdn.getWeekOfYear(startOfYearJdn, weekStart)
-    val progresses = remember(jdn, selectedCalendar, weekStart) {
-        val [passedDaysInSeason, totalSeasonDays] = jdn.getPositionInSeason()
-        val monthLength = selectedCalendar.getMonthLength(date.year, date.month)
-        listOf(
-            Triple(Res.string.week, jdn.weekDay - weekStart + 1, 7),
-            Triple(Res.string.month, date.dayOfMonth, monthLength),
-            Triple(Res.string.season, passedDaysInSeason, totalSeasonDays),
-            Triple(Res.string.year, jdn - startOfYearJdn, endOfYearJdn - startOfYearJdn),
-        )
-    }
+    val progresses =
+        remember(jdn, selectedCalendar, weekStart) {
+            val [passedDaysInSeason, totalSeasonDays] = jdn.getPositionInSeason()
+            val monthLength = selectedCalendar.getMonthLength(date.year, date.month)
+            listOf(
+                Triple(Res.string.week, jdn.weekDay - weekStart + 1, 7),
+                Triple(Res.string.month, date.dayOfMonth, monthLength),
+                Triple(Res.string.season, passedDaysInSeason, totalSeasonDays),
+                Triple(Res.string.year, jdn - startOfYearJdn, endOfYearJdn - startOfYearJdn),
+            )
+        }
 
     var amplitude by remember(isExpanded) { mutableFloatStateOf(1f) }
-    if (isExpanded) LaunchedEffect(jdn) {
-        val animationSpec = tween<Float>(1_000)
-        animate(.75f, 0f, animationSpec = animationSpec) { value, _ ->
-            amplitude = value
+    if (isExpanded)
+        LaunchedEffect(jdn) {
+            val animationSpec = tween<Float>(1_000)
+            animate(.75f, 0f, animationSpec = animationSpec) { value, _ ->
+                amplitude = value
+            }
         }
-    }
 
     AnimatedVisibility(isExpanded) {
         Row(
             horizontalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .padding(top = 4.dp)
-                .fillMaxWidth(),
+            modifier =
+                Modifier
+                    .padding(top = 4.dp)
+                    .fillMaxWidth(),
         ) {
             val indicatorColor = animateColor(ProgressIndicatorDefaults.circularColor).value
             val indicatorTrackColor =
@@ -280,19 +293,20 @@ fun ColumnScope.CalendarProgress(
                 val title = stringResource(stringId)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .focusable(true)
-                        .semantics {
-                            this.contentDescription = "$title$spacedColon$current / $max"
-                        }
-                        .padding(all = 8.dp),
+                    modifier =
+                        Modifier
+                            .focusable(true)
+                            .semantics {
+                                this.contentDescription = "$title$spacedColon$current / $max"
+                            }.padding(all = 8.dp),
                 ) {
                     val progress by animateFloatAsState(
                         targetValue = current.toFloat() / max,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessLow,
-                        ),
+                        animationSpec =
+                            spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessLow,
+                            ),
                     )
                     CircularWavyProgressIndicator(
                         modifier = Modifier.semantics { this.hideFromAccessibility() },

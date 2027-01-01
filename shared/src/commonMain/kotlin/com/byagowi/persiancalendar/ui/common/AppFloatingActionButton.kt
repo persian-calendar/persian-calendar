@@ -23,11 +23,15 @@ fun AppFloatingActionButton(
         contentColor = animateColor(contentColor).value,
         modifier = modifier,
         content = content,
-        elevation = if (!isGradient) FloatingActionButtonDefaults.elevation(
-            defaultElevation = 0.dp,
-            pressedElevation = 0.dp,
-            focusedElevation = 0.dp,
-            hoveredElevation = 0.dp,
-        ) else FloatingActionButtonDefaults.elevation(),
+        elevation =
+            if (!isGradient)
+                FloatingActionButtonDefaults.elevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp,
+                    focusedElevation = 0.dp,
+                    hoveredElevation = 0.dp,
+                )
+            else
+                FloatingActionButtonDefaults.elevation(),
     )
 }

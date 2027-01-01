@@ -81,9 +81,10 @@ fun CalendarDateDialog(
                         val description = stringResource(Res.string.select_date)
                         Text(
                             title,
-                            modifier = Modifier.semantics {
-                                this.contentDescription = description
-                            },
+                            modifier =
+                                Modifier.semantics {
+                                    this.contentDescription = description
+                                },
                         )
                     }
                 }
@@ -117,47 +118,52 @@ fun CalendarDateDialog(
         wheels(calendar, jdn, pendingConfirms) { jdn = it }
         var showNumberEdit by remember { mutableStateOf(false) }
         Crossfade(targetState = showNumberEdit) { isInNumberEdit ->
-            if (isInNumberEdit) NumberEdit(
-                numeral = numeral,
-                dismissNumberEdit = { showNumberEdit = false },
-                initialValue = jdn - today,
-                isValid = { it in -99_999..99_999 },
-                modifier = Modifier.fillMaxWidth(),
-                pendingConfirms = pendingConfirms,
-            ) { jdn = today + it } else AnimatedVisibility(jdn != today) {
-                AnimatedContent(
-                    targetState = stringResource(Res.string.days_distance) + distance(jdn, calendar),
-                    transitionSpec = {
-                        slideIntoContainer(
-                            towards = AnimatedContentTransitionScope.SlideDirection.Up,
-                            animationSpec = tween(500),
-                        ) togetherWith slideOutOfContainer(
-                            towards = AnimatedContentTransitionScope.SlideDirection.Up,
-                            animationSpec = tween(500),
-                        )
-                    },
-                ) { state ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(
-                                indication = null,
-                                interactionSource = null,
-                                onClickLabel = stringResource(Res.string.days_distance),
-                            ) { showNumberEdit = true },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        SelectionContainer {
-                            Text(
-                                text = state,
-                                modifier = Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.bodySmall,
-                                textAlign = TextAlign.Center,
-                            )
+            if (isInNumberEdit)
+                NumberEdit(
+                    numeral = numeral,
+                    dismissNumberEdit = { showNumberEdit = false },
+                    initialValue = jdn - today,
+                    isValid = { it in -99_999..99_999 },
+                    modifier = Modifier.fillMaxWidth(),
+                    pendingConfirms = pendingConfirms,
+                ) { jdn = today + it }
+            else
+                AnimatedVisibility(jdn != today) {
+                    AnimatedContent(
+                        targetState = stringResource(Res.string.days_distance) + distance(jdn, calendar),
+                        transitionSpec = {
+                            slideIntoContainer(
+                                towards = AnimatedContentTransitionScope.SlideDirection.Up,
+                                animationSpec = tween(500),
+                            ) togetherWith
+                                slideOutOfContainer(
+                                    towards = AnimatedContentTransitionScope.SlideDirection.Up,
+                                    animationSpec = tween(500),
+                                )
+                        },
+                    ) { state ->
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable(
+                                        indication = null,
+                                        interactionSource = null,
+                                        onClickLabel = stringResource(Res.string.days_distance),
+                                    ) { showNumberEdit = true },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            SelectionContainer {
+                                Text(
+                                    text = state,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
                         }
                     }
                 }
-            }
         }
     }
 }

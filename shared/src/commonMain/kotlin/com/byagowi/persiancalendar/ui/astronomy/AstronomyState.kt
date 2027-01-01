@@ -45,15 +45,16 @@ class AstronomyState(timeInMillis: Long, private val observer: Observer?) {
     }
 
     companion object {
-        val heliocentricPlanetsList = listOf(
-            Body.Mercury,
-            Body.Venus,
-            Body.Earth,
-            Body.Mars,
-            Body.Jupiter,
-            Body.Saturn,
-            Body.Uranus,
-            Body.Neptune,
-        )
+        val heliocentricPlanetsList =
+            listOf(
+                Body.Mercury,
+                Body.Venus,
+                Body.Earth,
+                Body.Mars,
+                Body.Jupiter,
+                Body.Saturn,
+                Body.Uranus,
+                Body.Neptune,
+            )
     }
 }

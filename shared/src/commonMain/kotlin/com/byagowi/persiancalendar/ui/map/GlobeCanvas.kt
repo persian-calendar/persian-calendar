@@ -37,20 +37,25 @@ import kotlinx.coroutines.launch
 import kotlin.math.PI
 
 // Android RuntimeShader and Skia RuntimeEffect both accept the float vector spelling.
-val globeCanvasShader = globeRuntimeShader
-    .replace("vec2", "float2").replace("vec3", "float3").replace("vec4", "float4")
-    .replace("mat3", "float3x3")
-    .replace("xy.x / 3.0", "xy.x / 4.0").replace("xy.y / 3.0", "xy.y / 4.0")
+val globeCanvasShader =
+    globeRuntimeShader
+        .replace("vec2", "float2")
+        .replace("vec3", "float3")
+        .replace("vec4", "float4")
+        .replace("mat3", "float3x3")
+        .replace("xy.x / 3.0", "xy.x / 4.0")
+        .replace("xy.y / 3.0", "xy.y / 4.0")
 
 @Composable
 fun rememberGlobeZoom(): MutableFloatState {
     val zoom = rememberSaveable { mutableFloatStateOf(1f) }
     LaunchedEffect(Unit) {
-        if (zoom.floatValue == 1f) animate(
-            initialValue = .25f,
-            targetValue = 1f,
-            animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow),
-        ) { value, _ -> zoom.floatValue = value }
+        if (zoom.floatValue == 1f)
+            animate(
+                initialValue = .25f,
+                targetValue = 1f,
+                animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow),
+            ) { value, _ -> zoom.floatValue = value }
     }
     return zoom
 }
@@ -134,11 +139,13 @@ fun GlobeCanvas(
         val start = withFrameNanos { it }
         while (true) withFrameNanos { elapsed = (it - start) / 1e9f }
     }
-    Canvas(modifier.fillMaxSize().globeGestures(zoom) { dx, dy ->
-        val speed = zoom.floatValue.coerceAtLeast(.05f) * 200
-        if (dx != 0f) yaw = (yaw ?: elapsed) + dx / speed
-        pitch = globePitch(pitch, dy / speed)
-    }) {
+    Canvas(
+        modifier.fillMaxSize().globeGestures(zoom) { dx, dy ->
+            val speed = zoom.floatValue.coerceAtLeast(.05f) * 200
+            if (dx != 0f) yaw = (yaw ?: elapsed) + dx / speed
+            pitch = globePitch(pitch, dy / speed)
+        }
+    ) {
         drawRect(projection(size, elapsed, yaw ?: elapsed, pitch, zoom.floatValue))
     }
 }

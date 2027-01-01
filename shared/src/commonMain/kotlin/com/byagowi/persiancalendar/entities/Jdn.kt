@@ -36,20 +36,26 @@ value class Jdn(val value: Long) : CommonParcelable {
 
     val weekDay: WeekDay get() = WeekDay.entries[((value + 2L) % 7L).toInt()]
 
-    infix fun on(calendar: Calendar): AbstractDate = when (calendar) {
-        Calendar.ISLAMIC -> toIslamicDate()
-        Calendar.GREGORIAN -> toCivilDate()
-        Calendar.SHAMSI -> toPersianDate()
-        Calendar.NEPALI -> toNepaliDate()
-    }
+    infix fun on(calendar: Calendar): AbstractDate =
+        when (calendar) {
+            Calendar.ISLAMIC -> toIslamicDate()
+            Calendar.GREGORIAN -> toCivilDate()
+            Calendar.SHAMSI -> toPersianDate()
+            Calendar.NEPALI -> toNepaliDate()
+        }
 
     fun toIslamicDate() = IslamicDate(value)
+
     fun toCivilDate() = CivilDate(value)
+
     fun toPersianDate() = PersianDate(value)
+
     fun toNepaliDate() = NepaliDate(value)
 
     operator fun compareTo(other: Jdn) = value compareTo other.value
+
     operator fun plus(other: Int): Jdn = Jdn(value + other)
+
     operator fun minus(other: Int): Jdn = Jdn(value - other)
 
     // Difference of two Jdn values in days

@@ -60,13 +60,18 @@ fun <T> EventSearchContent(
     val textFieldState = rememberTextFieldState()
     val searchTerm = textFieldState.text.toString()
     val personal = personalResults(searchTerm)
-    val items = remember(searchTerm, personal, events) {
-        if (searchTerm.isBlank()) return@remember emptyList()
-        val regex = createSearchRegex(searchTerm)
-        personal + events.asSequence().filter {
-            regex.containsMatchIn(titleOf(it)) || aliasOf(it)?.let(regex::containsMatchIn) == true
-        }.take(50).toList()
-    }
+    val items =
+        remember(searchTerm, personal, events) {
+            if (searchTerm.isBlank()) return@remember emptyList()
+            val regex = createSearchRegex(searchTerm)
+            personal +
+                events
+                    .asSequence()
+                    .filter {
+                        regex.containsMatchIn(titleOf(it)) || aliasOf(it)?.let(regex::containsMatchIn) == true
+                    }.take(50)
+                    .toList()
+        }
 
     val search = stringResource(Res.string.search_in_events)
     val searchBarState = rememberSearchBarState()
@@ -86,9 +91,11 @@ fun <T> EventSearchContent(
                 val lazyListState = rememberLazyListState()
                 LazyColumn(
                     state = lazyListState,
-                    contentPadding = WindowInsets.safeDrawing.only(
-                        sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-                    ).asPaddingValues(),
+                    contentPadding =
+                        WindowInsets.safeDrawing
+                            .only(
+                                sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+                            ).asPaddingValues(),
                 ) {
                     items(items) {
                         Box(
@@ -97,8 +104,7 @@ fun <T> EventSearchContent(
                                     coroutineScope.launch { searchBarState.animateToCollapsed() }
                                     onClose()
                                     onSelect(it)
-                                }
-                                .fillMaxWidth()
+                                }.fillMaxWidth()
                                 .padding(vertical = 20.dp, horizontal = 24.dp),
                             contentAlignment = Alignment.Center,
                         ) {

@@ -8,14 +8,15 @@ import kotlin.test.assertTrue
 class FeedbackMessageTest {
     @Test
     fun requiresTextBesidesDeviceInformation() {
-        val report = """
+        val report =
+            """
             ===Device Information===
             Manufacturer: Google
             Model: Pixel
             Android Version: 15
             App Version Code: com.byagowi.persiancalendar 123
             Standby Bucket: Active
-        """.trimIndent()
+            """.trimIndent()
         assertFalse(hasFeedbackMessage(""))
         assertFalse(hasFeedbackMessage(" \t\n "))
         assertFalse(hasFeedbackMessage(" ===Device Information=== "))

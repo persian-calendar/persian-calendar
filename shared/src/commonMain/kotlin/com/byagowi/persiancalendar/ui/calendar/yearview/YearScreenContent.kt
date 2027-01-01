@@ -45,10 +45,10 @@ import com.byagowi.persiancalendar.ui.calendar.detectHorizontalSwipe
 import com.byagowi.persiancalendar.ui.calendar.detectZoom
 import com.byagowi.persiancalendar.ui.common.AppTooltip
 import io.github.persiancalendar.calendar.AbstractDate
-import kotlin.math.abs
-import kotlin.math.floor
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import kotlin.math.floor
 
 @Composable
 fun <T> YearScreenContent(
@@ -80,40 +80,45 @@ fun <T> YearScreenContent(
     val shape =
         MaterialTheme.shapes.large.copy(CornerSize(16.dp * scale.floatValue))
 
-    val titleHeight = with(LocalDensity.current) {
-        (height / 10).coerceAtLeast(20.dp).toSp() / 1.6f
-    }
+    val titleHeight =
+        with(LocalDensity.current) {
+            (height / 10).coerceAtLeast(20.dp).toSp() / 1.6f
+        }
     val titleLineHeight = titleHeight * 1.6f
     val padding = 4.dp
 
     val coroutineScope = rememberCoroutineScope()
-    val detectZoom = Modifier.detectZoom {
-        scale.floatValue = (scale.floatValue * it).coerceIn(
-            yearSelectionModeScale,
-            horizontalDivisions.toFloat(),
-        )
-    }
+    val detectZoom =
+        Modifier.detectZoom {
+            scale.floatValue =
+                (scale.floatValue * it).coerceIn(
+                    yearSelectionModeScale,
+                    horizontalDivisions.toFloat(),
+                )
+        }
     LazyColumn(
         state = lazyListState,
-        modifier = modifier
-            .then(detectZoom)
-            .detectHorizontalSwipe(calendar) {
-                { isLeft ->
-                    val index = calendars.indexOf(calendar) + if (isLeft xor isRtl) 1 else -1
-                    onYearViewCalendarChange(calendars[index.mod(calendars.size)])
-                }
-            },
+        modifier =
+            modifier
+                .then(detectZoom)
+                .detectHorizontalSwipe(calendar) {
+                    { isLeft ->
+                        val index = calendars.indexOf(calendar) + if (isLeft xor isRtl) 1 else -1
+                        onYearViewCalendarChange(calendars[index.mod(calendars.size)])
+                    }
+                },
     ) {
         items(halfPages * 2) {
             val yearOffset = it - halfPages
 
             Column(Modifier.fillMaxWidth()) {
                 if (scale.floatValue != yearSelectionModeScale) {
-                    val yearStartJdn = Jdn(
-                        calendar.createDate(
-                            (today on calendar).year + yearOffset, 1, 1,
-                        ),
-                    )
+                    val yearStartJdn =
+                        Jdn(
+                            calendar.createDate(
+                                (today on calendar).year + yearOffset, 1, 1,
+                            ),
+                        )
                     val events = yearEvents(yearStartJdn)
                     FlowRow(
                         horizontalArrangement = Arrangement.SpaceAround,
@@ -130,14 +135,16 @@ fun <T> YearScreenContent(
                                     .then(detectZoom)
                                     .clickable(onClickLabel = stringResource(Res.string.select_month)) {
                                         selectMonth(offset)
-                                    }
-                                    .background(LocalContentColor.current.copy(alpha = .1f))
+                                    }.background(LocalContentColor.current.copy(alpha = .1f))
                                     .then(
-                                        if (offset != selectedMonthOffset) Modifier else Modifier.border(
-                                            width = 2.dp,
-                                            color = LocalContentColor.current.copy(alpha = .15f),
-                                            shape = shape,
-                                        ),
+                                        if (offset != selectedMonthOffset)
+                                            Modifier
+                                        else
+                                            Modifier.border(
+                                                width = 2.dp,
+                                                color = LocalContentColor.current.copy(alpha = .15f),
+                                                shape = shape,
+                                            ),
                                     ),
                             ) {
                                 Text(
@@ -155,39 +162,42 @@ fun <T> YearScreenContent(
                 val space = bottomPadding * scale.floatValue.coerceIn(.4f, 1f)
                 val alpha = (.15f * (1 - scale.floatValue)).coerceIn(0f, .15f)
                 Spacer(Modifier.height(space))
-                if (yearOffset != halfPages - 1) Box(Modifier.align(Alignment.CenterHorizontally)) {
-                    val yearViewYear = yearOffset + todayDate.year + 1
+                if (yearOffset != halfPages - 1)
+                    Box(Modifier.align(Alignment.CenterHorizontally)) {
+                        val yearViewYear = yearOffset + todayDate.year + 1
 
-                    @Suppress("SimplifiableCallChain") val tooltip =
-                        enabledCalendars.let { if (it.size > 1) it - calendar else it }
-                            .map { otherCalendar ->
-                                otherCalendarFormat(
-                                    yearViewYear,
-                                    calendar,
-                                    otherCalendar, numeral,
-                                ) + " " + stringResource(otherCalendar.title)
-                            }.joinToString("\n")
-                    AppTooltip(tooltip) {
-                        Text(
-                            numeral.format(yearViewYear),
-                            style = MaterialTheme.typography.headlineMedium,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(LocalContentColor.current.copy(alpha = alpha))
-                                .padding((32 * alpha).dp)
-                                .then(detectZoom)
-                                .clickable(onClickLabel = stringResource(Res.string.select_year)) {
-                                    coroutineScope.launch {
-                                        if (scale.floatValue == yearSelectionModeScale) {
-                                            scale.floatValue = 1f
-                                        }
-                                        lazyListState.animateScrollToItem(halfPages + yearOffset + 1)
-                                    }
-                                },
-                        )
+                        @Suppress("SimplifiableCallChain") val tooltip =
+                            enabledCalendars
+                                .let { if (it.size > 1) it - calendar else it }
+                                .map { otherCalendar ->
+                                    otherCalendarFormat(
+                                        yearViewYear,
+                                        calendar,
+                                        otherCalendar, numeral,
+                                    ) + " " + stringResource(otherCalendar.title)
+                                }.joinToString("\n")
+                        AppTooltip(tooltip) {
+                            Text(
+                                numeral.format(yearViewYear),
+                                style = MaterialTheme.typography.headlineMedium,
+                                textAlign = TextAlign.Center,
+                                modifier =
+                                    Modifier
+                                        .clip(MaterialTheme.shapes.medium)
+                                        .background(LocalContentColor.current.copy(alpha = alpha))
+                                        .padding((32 * alpha).dp)
+                                        .then(detectZoom)
+                                        .clickable(onClickLabel = stringResource(Res.string.select_year)) {
+                                            coroutineScope.launch {
+                                                if (scale.floatValue == yearSelectionModeScale) {
+                                                    scale.floatValue = 1f
+                                                }
+                                                lazyListState.animateScrollToItem(halfPages + yearOffset + 1)
+                                            }
+                                        },
+                            )
+                        }
                     }
-                }
             }
         }
     }
@@ -207,10 +217,12 @@ fun yearViewLazyListState(
 ): LazyListState {
     return rememberLazyListState(
         remember {
-            val yearOffsetInMonths = calendar.getMonthStartFromMonthsDistance(
-                baseJdn = today,
-                monthsDistance = selectedMonthOffset,
-            ).year - (today on calendar).year
+            val yearOffsetInMonths =
+                calendar
+                    .getMonthStartFromMonthsDistance(
+                        baseJdn = today,
+                        monthsDistance = selectedMonthOffset,
+                    ).year - (today on calendar).year
             halfPages + yearOffsetInMonths
         },
     )
@@ -218,8 +230,11 @@ fun yearViewLazyListState(
 
 sealed interface YearViewCommand {
     object NextMonth : YearViewCommand
+
     object PreviousMonth : YearViewCommand
+
     object TodayMonth : YearViewCommand
+
     object ToggleYearSelection : YearViewCommand
 
     suspend fun execute(
@@ -229,7 +244,9 @@ sealed interface YearViewCommand {
         val lazyListState = yearViewLazyListState ?: return
         val scale = yearViewScale ?: return
         when (this) {
-            ToggleYearSelection -> scale.floatValue = if (scale.floatValue > .5f) yearSelectionModeScale else 1f
+            ToggleYearSelection -> {
+                scale.floatValue = if (scale.floatValue > .5f) yearSelectionModeScale else 1f
+            }
 
             PreviousMonth -> {
                 lazyListState.animateScrollToItem(
@@ -247,7 +264,9 @@ sealed interface YearViewCommand {
                 }
                 if (abs(lazyListState.firstVisibleItemIndex - halfPages) > 2) {
                     lazyListState.scrollToItem(halfPages)
-                } else lazyListState.animateScrollToItem(halfPages)
+                } else {
+                    lazyListState.animateScrollToItem(halfPages)
+                }
             }
         }
     }

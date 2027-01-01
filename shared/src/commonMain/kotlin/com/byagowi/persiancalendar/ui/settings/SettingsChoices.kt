@@ -30,9 +30,10 @@ fun SettingsClickable(
 ) {
     var showDialog by rememberSaveable { mutableStateOf(defaultOpen) }
     SettingsLayout(
-        modifier = modifier
-            .clickable { showDialog = true }
-            .highlightItem(defaultOpen, showDialog),
+        modifier =
+            modifier
+                .clickable { showDialog = true }
+                .highlightItem(defaultOpen, showDialog),
         title = title,
         summary = summary,
     )

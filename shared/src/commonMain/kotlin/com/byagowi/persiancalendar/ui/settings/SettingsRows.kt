@@ -98,21 +98,25 @@ fun SettingsLayout(
         modifier = Modifier.padding(vertical = 1.dp).then(modifier),
         shapes = ListItemDefaults.shapes(shape = MaterialTheme.shapes.extraSmall),
         colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        supportingContent = summary?.let {
-            {
-                AnimatedContent(it, transitionSpec = appCrossfadeSpec) { state ->
-                    Text(state, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.alpha(AppBlendAlpha))
+        supportingContent =
+            summary?.let {
+                {
+                    AnimatedContent(it, transitionSpec = appCrossfadeSpec) { state ->
+                        Text(state, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.alpha(AppBlendAlpha))
+                    }
                 }
-            }
-        },
-        trailingContent = if (extraWidget == null) widget else {
-            {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    extraWidget()
-                    widget?.invoke()
+            },
+        trailingContent =
+            if (extraWidget == null) {
+                widget
+            } else {
+                {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        extraWidget()
+                        widget?.invoke()
+                    }
                 }
-            }
-        },
+            },
     ) {
         AnimatedContent(title, transitionSpec = appCrossfadeSpec) { state ->
             Text(state, style = MaterialTheme.typography.bodyLarge)
@@ -127,15 +131,24 @@ fun SettingsChoiceRow(
     multiple: Boolean,
     onSelect: () -> Unit,
 ) {
-    val action = if (multiple) Modifier.toggleable(checked, role = Role.Checkbox) { onSelect() }
-    else Modifier.selectable(checked, role = Role.RadioButton, onClick = onSelect)
+    val action =
+        if (multiple)
+            Modifier.toggleable(checked, role = Role.Checkbox) { onSelect() }
+        else
+            Modifier.selectable(checked, role = Role.RadioButton, onClick = onSelect)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = SettingsItemHeight.dp)
-            .then(action).padding(horizontal = SettingsHorizontalPaddingItem.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = SettingsItemHeight.dp)
+                .then(action)
+                .padding(horizontal = SettingsHorizontalPaddingItem.dp),
     ) {
-        if (multiple) Checkbox(checked, onCheckedChange = null)
-        else RadioButton(checked, onClick = null)
+        if (multiple)
+            Checkbox(checked, onCheckedChange = null)
+        else
+            RadioButton(checked, onClick = null)
         Spacer(Modifier.width(SettingsHorizontalPaddingItem.dp))
         Text(title)
     }

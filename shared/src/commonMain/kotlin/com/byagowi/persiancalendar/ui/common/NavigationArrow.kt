@@ -39,9 +39,10 @@ fun NavigationArrow(
     action: () -> Unit,
 ) {
     if (fraction == 0f && LocalWindowInfo.current.containerDpSize.usePersistentRail) return
-    val title = stringResource(
-        if (fraction == 0f) Res.string.open_navigation_rail else Res.string.navigate_up,
-    )
+    val title =
+        stringResource(
+            if (fraction == 0f) Res.string.open_navigation_rail else Res.string.navigate_up,
+        )
     AppTooltip(title, modifier) {
         IconButton(
             onClick = action,
@@ -67,19 +68,23 @@ fun NavigationArrow(
                 }
             }
             val iconModifier = Modifier.screenElement(SHARED_CONTENT_KEY_MENU_ARROW_ICON)
-            val endpointIcon = when (fraction) {
-                0f -> menuIcon
-                1f -> arrowBackIcon
-                else -> null
-            }
-            if (endpointIcon == null || isPageTransition) DrawerArrowDrawable(
-                fraction = if (isPageTransition) animatedFraction.coerceIn(0f..1f) else fraction,
-                modifier = iconModifier,
-            ) else Icon(
-                imageVector = endpointIcon,
-                contentDescription = null,
-                modifier = iconModifier,
-            )
+            val endpointIcon =
+                when (fraction) {
+                    0f -> menuIcon
+                    1f -> arrowBackIcon
+                    else -> null
+                }
+            if (endpointIcon == null || isPageTransition)
+                DrawerArrowDrawable(
+                    fraction = if (isPageTransition) animatedFraction.coerceIn(0f..1f) else fraction,
+                    modifier = iconModifier,
+                )
+            else
+                Icon(
+                    imageVector = endpointIcon,
+                    contentDescription = null,
+                    modifier = iconModifier,
+                )
         }
     }
 }

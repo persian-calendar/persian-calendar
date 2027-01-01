@@ -92,19 +92,26 @@ private fun LazyListScope.settingsSection(
     subtitle: @Composable () -> String? = { null },
     content: @Composable () -> Unit,
 ) {
-    if (disableStickyHeader) item {
-        SettingsSectionLayout(title = title, subtitle = subtitle())
-    } else stickyHeader {
-        Box(
-            if (canScrollBackward) Modifier.background(
-                Brush.verticalGradient(
-                    .75f to animateColor(
-                        MaterialTheme.colorScheme.surface.copy(alpha = .9f),
-                    ).value,
-                    1f to Color.Transparent,
-                ),
-            ) else Modifier,
-        ) { SettingsSectionLayout(title = title, subtitle = subtitle()) }
-    }
+    if (disableStickyHeader)
+        item {
+            SettingsSectionLayout(title = title, subtitle = subtitle())
+        }
+    else
+        stickyHeader {
+            Box(
+                if (canScrollBackward)
+                    Modifier.background(
+                        Brush.verticalGradient(
+                            .75f to
+                                animateColor(
+                                    MaterialTheme.colorScheme.surface.copy(alpha = .9f),
+                                ).value,
+                            1f to Color.Transparent,
+                        ),
+                    )
+                else
+                    Modifier,
+            ) { SettingsSectionLayout(title = title, subtitle = subtitle()) }
+        }
     item { SettingsGroup(content) }
 }

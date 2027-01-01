@@ -43,10 +43,11 @@ fun TextWithSlideAnimation(
                 slideIntoContainer(
                     towards = AnimatedContentTransitionScope.SlideDirection.Up,
                     animationSpec = tween(500),
-                ) togetherWith slideOutOfContainer(
-                    towards = AnimatedContentTransitionScope.SlideDirection.Up,
-                    animationSpec = tween(500),
-                )
+                ) togetherWith
+                    slideOutOfContainer(
+                        towards = AnimatedContentTransitionScope.SlideDirection.Up,
+                        animationSpec = tween(500),
+                    )
             },
         ) {
             SelectionContainer {
@@ -66,24 +67,28 @@ fun TimeZonePanes(
     first: @Composable (Modifier) -> Unit,
     second: @Composable (Modifier) -> Unit,
 ) {
-    if (landscape) Column {
-        Row(Modifier.padding(horizontal = 24.dp)) {
-            first(Modifier.weight(1f))
-            Spacer(Modifier.width(8.dp))
-            second(Modifier.weight(1f))
+    if (landscape)
+        Column {
+            Row(Modifier.padding(horizontal = 24.dp)) {
+                first(Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                second(Modifier.weight(1f))
+            }
+            TextWithSlideAnimation(difference, modifier = Modifier.padding(top = 4.dp))
         }
-        TextWithSlideAnimation(difference, modifier = Modifier.padding(top = 4.dp))
-    } else Column(Modifier.padding(horizontal = 24.dp)) {
-        first(Modifier)
-        TextWithSlideAnimation(difference, modifier = Modifier.padding(vertical = 4.dp))
-        second(Modifier)
-    }
+    else
+        Column(Modifier.padding(horizontal = 24.dp)) {
+            first(Modifier)
+            TextWithSlideAnimation(difference, modifier = Modifier.padding(vertical = 4.dp))
+            second(Modifier)
+        }
 }
 
 fun timeZoneLabel(id: String, offsetMinutes: Int): String {
     val name = id.substringAfterLast('/').replace('_', ' ')
     val sign = if (offsetMinutes < 0) "-" else "+"
     val minutes = abs(offsetMinutes)
+
     fun Int.pad() = toString().padStart(2, '0')
     return "$name ($sign${(minutes / 60).pad()}:${(minutes % 60).pad()})"
 }

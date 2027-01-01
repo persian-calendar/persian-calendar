@@ -16,15 +16,17 @@ fun CalendarPickerContent(
     betterToUseShortCalendarName: Boolean = false,
     onValueChange: (Calendar) -> Unit,
 ) {
-    if (items.size >= 2) SegmentedButtonItemsPicker(
-        value = value,
-        items = items.associateWith {
-            stringResource(if (betterToUseShortCalendarName) it.shortTitle else it.title)
-        },
-        backgroundColor = backgroundColor,
-        height = calendarPickerHeight(),
-        modifier = modifier,
-        isGradient = isGradient,
-        onValueChange = onValueChange,
-    )
+    if (items.size >= 2)
+        SegmentedButtonItemsPicker(
+            value = value,
+            items =
+                items.associateWith {
+                    stringResource(if (betterToUseShortCalendarName) it.shortTitle else it.title)
+                },
+            backgroundColor = backgroundColor,
+            height = calendarPickerHeight(),
+            modifier = modifier,
+            isGradient = isGradient,
+            onValueChange = onValueChange,
+        )
 }

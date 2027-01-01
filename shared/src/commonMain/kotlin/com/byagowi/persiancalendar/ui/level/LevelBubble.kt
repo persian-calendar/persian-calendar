@@ -48,11 +48,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.ui.common.AngleDisplay
+import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 
 @Composable
 internal fun LevelAngles(tilt: LevelTilt, font: FontFamily) {
@@ -85,11 +85,12 @@ internal fun LevelBubble(tilt: LevelTilt) {
     val x by animateFloatAsState(tilt.x.toFloat(), spring(stiffness = 45f))
     val y by animateFloatAsState(tilt.y.toFloat(), spring(stiffness = 45f))
     Canvas(Modifier.fillMaxSize()) {
-        val width = when {
-            tilt.second != null -> min(size.minDimension, size.maxDimension - 10.dp.toPx())
-            abs(tilt.rotation) == 90f -> size.height
-            else -> size.width
-        }
+        val width =
+            when {
+                tilt.second != null -> min(size.minDimension, size.maxDimension - 10.dp.toPx())
+                abs(tilt.rotation) == 90f -> size.height
+                else -> size.width
+            }
         val radius = width / 2
         val border = 5.dp.toPx()
         val bubble = (width * .075f).toInt().toFloat()
@@ -107,8 +108,10 @@ internal fun LevelBubble(tilt: LevelTilt) {
             repeat(4) { i ->
                 rotate(i * 90f) { drawLine(Color.Black, center + Offset(marker, 0f), center + Offset(radius, 0f)) }
             }
-        } else rotate(tilt.rotation) {
-            drawEdge(radius, bubble, marker, thickness, border, x * travel)
+        } else {
+            rotate(tilt.rotation) {
+                drawEdge(radius, bubble, marker, thickness, border, x * travel)
+            }
         }
     }
 }
@@ -118,9 +121,11 @@ private fun DrawScope.drawEdge(radius: Float, bubble: Float, marker: Float, thic
     val bottom = center.y + bubble
     val left = center.x - radius
     val right = center.x + radius
-    fun glass(dark: Color, light: Color) = Brush.verticalGradient(
-        0f to dark, .34f to light, 1f to dark, startY = top, endY = bottom,
-    )
+
+    fun glass(dark: Color, light: Color) =
+        Brush.verticalGradient(
+            0f to dark, .34f to light, 1f to dark, startY = top, endY = bottom,
+        )
     val frame = glass(Color.Black, Color(0xff666666))
     drawRect(frame, Offset(left, top), Size(radius * 2, bubble * 2))
     clipRect(left + border, top, right - border, bottom) {

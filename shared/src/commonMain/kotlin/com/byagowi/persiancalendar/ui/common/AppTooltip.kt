@@ -33,15 +33,18 @@ internal fun AppTooltip(
     val state = rememberTooltipState(isPersistent = altPressed != null)
     // Time arrows own their long press even on native touch platforms.
     val manual = hoverOnly || altPressed != null
-    val anchor = if (manual) {
-        val interactions = remember { MutableInteractionSource() }
-        val hovered by interactions.collectIsHoveredAsState()
-        val show = hovered && altPressed != false
-        LaunchedEffect(show) {
-            if (show) state.show() else state.dismiss()
+    val anchor =
+        if (manual) {
+            val interactions = remember { MutableInteractionSource() }
+            val hovered by interactions.collectIsHoveredAsState()
+            val show = hovered && altPressed != false
+            LaunchedEffect(show) {
+                if (show) state.show() else state.dismiss()
+            }
+            modifier.hoverable(interactions)
+        } else {
+            modifier
         }
-        modifier.hoverable(interactions)
-    } else modifier
     TooltipBox(
         modifier = anchor,
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),

@@ -13,6 +13,7 @@ class Graph(verticesCount: Int) {
 
     fun connectedComponents(): List<List<Int>> {
         val visited = mutableSetOf<Int>()
+
         suspend fun SequenceScope<Int>.dfs(vertex: Int): Unit =
             adjacency[vertex.also { yield(it) }].forEach { if (it !in visited) dfs(it) }
         return adjacency.indices.mapNotNull {

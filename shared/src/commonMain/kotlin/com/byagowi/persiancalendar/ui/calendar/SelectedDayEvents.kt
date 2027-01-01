@@ -40,10 +40,10 @@ import com.byagowi.persiancalendar.shared.generated.resources.no_event
 import com.byagowi.persiancalendar.shared.generated.resources.spaced_colon
 import com.byagowi.persiancalendar.shared.generated.resources.spaced_comma
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.milliseconds
 
 /** A new date never animates through an empty result or another date's event titles. */
 @Composable
@@ -72,31 +72,39 @@ fun SelectedDayEvents(
         contentAlignment = Alignment.TopCenter,
     ) {
         if (isLoading) {
-            if (showProgress) CircularProgressIndicator(
-                modifier = Modifier
-                    .padding(12.dp)
-                    .size(24.dp),
-                strokeWidth = 2.dp,
-            )
-        } else key(jdn) {
-            val opacity = remember { Animatable(0f) }
-            LaunchedEffect(Unit) {
-                opacity.animateTo(1f, animationSpec = tween(durationMillis = 300))
-            }
-            // DayEvents animates title edits. A different day must start fresh, so its rows
-            // cannot inherit the previous day's positional AnimatedContent/tooltip state.
-            Box(
-                Modifier
-                    .onSizeChanged { contentHeight = it.height }
-                    .graphicsLayer { alpha = opacity.value },
-            ) {
-                if (empty) Text(
-                    text = stringResource(Res.string.no_event),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .padding(vertical = 8.dp, horizontal = 24.dp)
-                        .fillMaxWidth(),
-                ) else content(Modifier.padding(top = 6.dp, bottom = 8.dp, start = 24.dp, end = 24.dp))
+            if (showProgress)
+                CircularProgressIndicator(
+                    modifier =
+                        Modifier
+                            .padding(12.dp)
+                            .size(24.dp),
+                    strokeWidth = 2.dp,
+                )
+        } else {
+            key(jdn) {
+                val opacity = remember { Animatable(0f) }
+                LaunchedEffect(Unit) {
+                    opacity.animateTo(1f, animationSpec = tween(durationMillis = 300))
+                }
+                // DayEvents animates title edits. A different day must start fresh, so its rows
+                // cannot inherit the previous day's positional AnimatedContent/tooltip state.
+                Box(
+                    Modifier
+                        .onSizeChanged { contentHeight = it.height }
+                        .graphicsLayer { alpha = opacity.value },
+                ) {
+                    if (empty)
+                        Text(
+                            text = stringResource(Res.string.no_event),
+                            textAlign = TextAlign.Center,
+                            modifier =
+                                Modifier
+                                    .padding(vertical = 8.dp, horizontal = 24.dp)
+                                    .fillMaxWidth(),
+                        )
+                    else
+                        content(Modifier.padding(top = 6.dp, bottom = 8.dp, start = 24.dp, end = 24.dp))
+                }
             }
         }
     }
@@ -156,9 +164,11 @@ private fun shiftDistance(today: Jdn, jdn: Jdn, numeral: Numeral, workTitle: (Jd
     if (shiftWorksInDaysDistance.size < 2 || null in shiftWorksInDaysDistance) return null
     val spacedColon = stringResource(Res.string.spaced_colon)
     val spacedComma = stringResource(Res.string.spaced_comma)
-    return stringResource(Res.string.days_distance) + spacedColon + shiftWorksInDaysDistance.entries.map { [title, days] ->
-        pluralStringResource(
-            Res.plurals.days, days.size, numeral.format(days.size),
-        ) + " " + title
-    }.joinToString(spacedComma)
+    return stringResource(Res.string.days_distance) + spacedColon +
+        shiftWorksInDaysDistance.entries
+            .map { [title, days] ->
+                pluralStringResource(
+                    Res.plurals.days, days.size, numeral.format(days.size),
+                ) + " " + title
+            }.joinToString(spacedComma)
 }

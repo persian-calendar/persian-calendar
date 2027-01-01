@@ -78,7 +78,7 @@ fun DrawScope.drawWorldMap(
             drawWrappedBody(layer.moon, moonRadius) { drawBody(false, it, moonRadius) }
             drawWrappedBody(layer.sun, sunRadius) { drawBody(true, it, sunRadius) }
         }
-        else -> Unit
+        else -> {}
     }
     decorations()
     if (displayLocation && origin != null) {
@@ -95,11 +95,12 @@ fun DrawScope.drawWorldMap(
         for (i in 1..<route.size) {
             val a = route[i - 1]
             val b = route[i]
-            val shift = when {
-                a.x - b.x > worldMapWidth / 2 -> Offset(worldMapWidth.toFloat(), 0f)
-                b.x - a.x > worldMapWidth / 2 -> Offset(-worldMapWidth.toFloat(), 0f)
-                else -> Offset.Zero
-            }
+            val shift =
+                when {
+                    a.x - b.x > worldMapWidth / 2 -> Offset(worldMapWidth.toFloat(), 0f)
+                    b.x - a.x > worldMapWidth / 2 -> Offset(-worldMapWidth.toFloat(), 0f)
+                    else -> Offset.Zero
+                }
             val color = lerp(Color.Black, Color.Red, (i - 1f) / route.size)
             drawLine(color, a, b + shift, worldMapWidth * .002f)
             if (shift != Offset.Zero) drawLine(color, a - shift, b, worldMapWidth * .002f)

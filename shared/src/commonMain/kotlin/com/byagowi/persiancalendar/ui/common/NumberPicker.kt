@@ -68,9 +68,10 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-val LocalNumberEditEffects = staticCompositionLocalOf<@Composable (Boolean, () -> Unit) -> Unit> {
-    { _, _ -> }
-}
+val LocalNumberEditEffects =
+    staticCompositionLocalOf<@Composable (Boolean, () -> Unit) -> Unit> {
+        { _, _ -> }
+    }
 
 // The following is brought from
 // https://github.com/ChargeMap/Compose-NumberPicker and customized to support number edits
@@ -110,145 +111,169 @@ fun NumberPicker(
 
     val focusManager = LocalFocusManager.current
     Layout(
-        modifier = modifier
-            .draggable(
-                orientation = Orientation.Vertical,
-                state = rememberDraggableState { deltaY ->
-                    coroutineScope.launch {
-                        animatedOffset.snapTo(
-                            animatedOffset.value + deltaY,
-                        )
-                    }
-                },
-                onDragStarted = { focusManager.clearFocus() },
-                onDragStopped = { velocity ->
-                    coroutineScope.launch {
-                        val endValue = animatedOffset.fling(
-                            initialVelocity = velocity,
-                            animationSpec = exponentialDecay(frictionMultiplier = 20f),
-                            adjustTarget = { target ->
-                                val coercedTarget = target % halfNumbersColumnHeightPx
-                                val coercedAnchors = listOf(
-                                    -halfNumbersColumnHeightPx, 0f, halfNumbersColumnHeightPx,
+        modifier =
+            modifier
+                .draggable(
+                    orientation = Orientation.Vertical,
+                    state =
+                        rememberDraggableState { deltaY ->
+                            coroutineScope.launch {
+                                animatedOffset.snapTo(
+                                    animatedOffset.value + deltaY,
                                 )
-                                val coercedPoint =
-                                    coercedAnchors.minByOrNull { abs(it - coercedTarget) } ?: 0f
-                                val base =
-                                    halfNumbersColumnHeightPx * (target / halfNumbersColumnHeightPx).toInt()
-                                coercedPoint + base
-                            },
-                        ).endState.value
+                            }
+                        },
+                    onDragStarted = { focusManager.clearFocus() },
+                    onDragStopped = { velocity ->
+                        coroutineScope.launch {
+                            val endValue =
+                                animatedOffset
+                                    .fling(
+                                        initialVelocity = velocity,
+                                        animationSpec = exponentialDecay(frictionMultiplier = 20f),
+                                        adjustTarget = { target ->
+                                            val coercedTarget = target % halfNumbersColumnHeightPx
+                                            val coercedAnchors =
+                                                listOf(
+                                                    -halfNumbersColumnHeightPx, 0f, halfNumbersColumnHeightPx,
+                                                )
+                                            val coercedPoint =
+                                                coercedAnchors.minByOrNull { abs(it - coercedTarget) } ?: 0f
+                                            val base =
+                                                halfNumbersColumnHeightPx * (target / halfNumbersColumnHeightPx).toInt()
+                                            coercedPoint + base
+                                        },
+                                    ).endState.value
 
-                        onValueChange(
-                            range.first + getItemIndexForOffset(
-                                range,
-                                value,
-                                endValue,
-                                halfNumbersColumnHeightPx,
-                            ),
-                        )
-                        animatedOffset.snapTo(0f)
-                    }
-                },
-            )
-            .padding(vertical = numbersColumnHeight / 3 + verticalMargin * 2),
+                            onValueChange(
+                                range.first +
+                                    getItemIndexForOffset(
+                                        range,
+                                        value,
+                                        endValue,
+                                        halfNumbersColumnHeightPx,
+                                    ),
+                            )
+                            animatedOffset.snapTo(0f)
+                        }
+                    },
+                ).padding(vertical = numbersColumnHeight / 3 + verticalMargin * 2),
         content = {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Box(
-                modifier = Modifier
-                    .padding(vertical = verticalMargin)
-                    .offset { IntOffset(x = 0, y = coercedAnimatedOffset.roundToInt()) },
+                modifier =
+                    Modifier
+                        .padding(vertical = verticalMargin)
+                        .offset { IntOffset(x = 0, y = coercedAnimatedOffset.roundToInt()) },
             ) {
                 fun previousItemExists() = indexOfElement > 0
+
                 fun nextItemExists() = indexOfElement < range.last - range.first
-                if (previousItemExists()) Label(
-                    text = label(range.first + indexOfElement - 1),
-                    modifier = Modifier
-                        .height(numbersColumnHeight / 3)
-                        .offset(y = -halfNumbersColumnHeight)
-                        .alpha(
-                            maxOf(minimumAlpha, coercedAnimatedOffset / halfNumbersColumnHeightPx),
-                        )
-                        .clickable(
-                            onClickLabel = onPreviousLabel,
-                            indication = null,
-                            interactionSource = null,
-                        ) {
-                            if (pendingConfirms.isEmpty()) onValueChange(value - 1)
-                            else pendingConfirms.forEach { it() }
-                        }
-                        .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
-                        .clearAndSetSemantics {},
-                )
-                var showTextEdit by remember { mutableStateOf(false) }
-                Crossfade(targetState = showTextEdit) { isInNumberEdit ->
-                    if (isInNumberEdit) NumberEdit(
-                        numeral,
-                        dismissNumberEdit = { showTextEdit = false },
-                        modifier = Modifier.height(numbersColumnHeight / 3),
-                        pendingConfirms = pendingConfirms,
-                        isValid = { it in range },
-                        initialValue = value,
-                        onValueChange = onValueChange,
-                    ) else Label(
-                        text = label(range.first + indexOfElement),
-                        modifier = Modifier
-                            .semantics {
-                                this.role = Role.ValuePicker
-                                this.customActions = listOfNotNull(
-                                    onPreviousLabel?.takeIf { previousItemExists() }?.let {
-                                        CustomAccessibilityAction(it) { onValueChange(value - 1); true }
-                                    },
-                                    onNextLabel?.takeIf { nextItemExists() }?.let {
-                                        CustomAccessibilityAction(it) { onValueChange(value + 1); true }
-                                    },
-                                )
-                            }
-                            .height(numbersColumnHeight / 3)
-                            .alpha(
-                                maxOf(
-                                    minimumAlpha,
-                                    1 - abs(coercedAnimatedOffset) / halfNumbersColumnHeightPx,
-                                ),
-                            )
-                            .then(
-                                if (disableEdit) Modifier else Modifier.clickable(
+                if (previousItemExists())
+                    Label(
+                        text = label(range.first + indexOfElement - 1),
+                        modifier =
+                            Modifier
+                                .height(numbersColumnHeight / 3)
+                                .offset(y = -halfNumbersColumnHeight)
+                                .alpha(
+                                    maxOf(minimumAlpha, coercedAnimatedOffset / halfNumbersColumnHeightPx),
+                                ).clickable(
+                                    onClickLabel = onPreviousLabel,
                                     indication = null,
                                     interactionSource = null,
-                                    onClickLabel = onClickLabel,
-                                ) { showTextEdit = true },
-                            ),
+                                ) {
+                                    if (pendingConfirms.isEmpty())
+                                        onValueChange(value - 1)
+                                    else
+                                        pendingConfirms.forEach { it() }
+                                }.semantics(mergeDescendants = true) { this.hideFromAccessibility() }
+                                .clearAndSetSemantics {},
                     )
-                }
-                if (nextItemExists()) Label(
-                    text = label(range.first + indexOfElement + 1),
-                    modifier = Modifier
-                        .height(numbersColumnHeight / 3)
-                        .offset(y = halfNumbersColumnHeight)
-                        .alpha(
-                            maxOf(minimumAlpha, -coercedAnimatedOffset / halfNumbersColumnHeightPx),
+                var showTextEdit by remember { mutableStateOf(false) }
+                Crossfade(targetState = showTextEdit) { isInNumberEdit ->
+                    if (isInNumberEdit)
+                        NumberEdit(
+                            numeral,
+                            dismissNumberEdit = { showTextEdit = false },
+                            modifier = Modifier.height(numbersColumnHeight / 3),
+                            pendingConfirms = pendingConfirms,
+                            isValid = { it in range },
+                            initialValue = value,
+                            onValueChange = onValueChange,
                         )
-                        .clickable(
-                            onClickLabel = onNextLabel,
-                            indication = null,
-                            interactionSource = null,
-                        ) {
-                            if (pendingConfirms.isEmpty()) onValueChange(value + 1)
-                            else pendingConfirms.forEach { it() }
-                        }
-                        .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
-                        .clearAndSetSemantics {},
-                )
+                    else
+                        Label(
+                            text = label(range.first + indexOfElement),
+                            modifier =
+                                Modifier
+                                    .semantics {
+                                        this.role = Role.ValuePicker
+                                        this.customActions =
+                                            listOfNotNull(
+                                                onPreviousLabel?.takeIf { previousItemExists() }?.let {
+                                                    CustomAccessibilityAction(it) {
+                                                        onValueChange(value - 1)
+                                                        true
+                                                    }
+                                                },
+                                                onNextLabel?.takeIf { nextItemExists() }?.let {
+                                                    CustomAccessibilityAction(it) {
+                                                        onValueChange(value + 1)
+                                                        true
+                                                    }
+                                                },
+                                            )
+                                    }.height(numbersColumnHeight / 3)
+                                    .alpha(
+                                        maxOf(
+                                            minimumAlpha,
+                                            1 - abs(coercedAnimatedOffset) / halfNumbersColumnHeightPx,
+                                        ),
+                                    ).then(
+                                        if (disableEdit)
+                                            Modifier
+                                        else
+                                            Modifier.clickable(
+                                                indication = null,
+                                                interactionSource = null,
+                                                onClickLabel = onClickLabel,
+                                            ) { showTextEdit = true },
+                                    ),
+                        )
+                }
+                if (nextItemExists())
+                    Label(
+                        text = label(range.first + indexOfElement + 1),
+                        modifier =
+                            Modifier
+                                .height(numbersColumnHeight / 3)
+                                .offset(y = halfNumbersColumnHeight)
+                                .alpha(
+                                    maxOf(minimumAlpha, -coercedAnimatedOffset / halfNumbersColumnHeightPx),
+                                ).clickable(
+                                    onClickLabel = onNextLabel,
+                                    indication = null,
+                                    interactionSource = null,
+                                ) {
+                                    if (pendingConfirms.isEmpty())
+                                        onValueChange(value + 1)
+                                    else
+                                        pendingConfirms.forEach { it() }
+                                }.semantics(mergeDescendants = true) { this.hideFromAccessibility() }
+                                .clearAndSetSemantics {},
+                    )
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
         },
     ) { measurables, constraints ->
         val placeables = measurables.map { measurable -> measurable.measure(constraints) }
         layout(constraints.maxWidth, placeables.sumOf { it.height }) {
-            placeables.fold(0) { yPosition, placeable ->
-                placeable.placeRelative(x = 0, y = yPosition)
-                yPosition + placeable.height
-            }.let {}
+            placeables
+                .fold(0) { yPosition, placeable ->
+                    placeable.placeRelative(x = 0, y = yPosition)
+                    yPosition + placeable.height
+                }.let {}
         }
     }
 }
@@ -265,13 +290,14 @@ fun NumberEdit(
 ) {
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
-    val textFieldState = key(numeral) {
-        val initialFormatted = numeral.format(initialValue)
-        rememberTextFieldState(
-            initialText = initialFormatted,
-            initialSelection = TextRange(0, initialFormatted.length),
-        )
-    }
+    val textFieldState =
+        key(numeral) {
+            val initialFormatted = numeral.format(initialValue)
+            rememberTextFieldState(
+                initialText = initialFormatted,
+                initialSelection = TextRange(0, initialFormatted.length),
+            )
+        }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
     var isCapturedOnce by remember { mutableStateOf(false) }
 
@@ -280,22 +306,33 @@ fun NumberEdit(
     if (isFocused && !isCapturedOnce) isCapturedOnce = true
     if (!isFocused && isCapturedOnce) dismissNumberEdit()
 
-    val clearFocus = remember(focusManager, dismissNumberEdit) {
-        { focusManager.clearFocus(); dismissNumberEdit() }
-    }
+    val clearFocus =
+        remember(focusManager, dismissNumberEdit) {
+            {
+                focusManager.clearFocus()
+                dismissNumberEdit()
+            }
+        }
 
     DisposableEffect(clearFocus) {
         pendingConfirms += clearFocus
         onDispose { pendingConfirms -= clearFocus }
     }
-    fun resolveValue() = textFieldState.text.toString().toIntOrNull()?.takeIf(isValid)
+
+    fun resolveValue() =
+        textFieldState.text
+            .toString()
+            .toIntOrNull()
+            ?.takeIf(isValid)
 
     Box(modifier, contentAlignment = Alignment.Center) {
         val inError = resolveValue() == null
         LocalNumberEditEffects.current(textFieldState.text.isNotEmpty() && inError, clearFocus)
         val textBackground by animateColor(
-            if (inError) MaterialTheme.colorScheme.error.copy(alpha = .1f)
-            else Color.Transparent,
+            if (inError)
+                MaterialTheme.colorScheme.error.copy(alpha = .1f)
+            else
+                Color.Transparent,
         )
         BasicTextField(
             state = textFieldState,
@@ -305,23 +342,26 @@ fun NumberEdit(
                 pendingConfirms.clear()
                 clearFocus()
             },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Done,
-            ),
-            textStyle = LocalTextStyle.current.copy(
-                textAlign = TextAlign.Center,
-                color = LocalContentColor.current,
-                background = textBackground,
-            ),
-            modifier = Modifier
-                .focusRequester(focusRequester)
-                .onFocusChanged {
-                    if (!it.isFocused) {
-                        pendingConfirms -= clearFocus
-                        resolveValue()?.let(onValueChange)
-                    }
-                },
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done,
+                ),
+            textStyle =
+                LocalTextStyle.current.copy(
+                    textAlign = TextAlign.Center,
+                    color = LocalContentColor.current,
+                    background = textBackground,
+                ),
+            modifier =
+                Modifier
+                    .focusRequester(focusRequester)
+                    .onFocusChanged {
+                        if (!it.isFocused) {
+                            pendingConfirms -= clearFocus
+                            resolveValue()?.let(onValueChange)
+                        }
+                    },
         )
     }
 }
@@ -347,10 +387,11 @@ private fun Label(
             style = LocalTextStyle.current,
             maxLines = 1,
             softWrap = false,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = MaterialTheme.typography.labelSmall.fontSize,
-                maxFontSize = LocalTextStyle.current.fontSize,
-            ),
+            autoSize =
+                TextAutoSize.StepBased(
+                    minFontSize = MaterialTheme.typography.labelSmall.fontSize,
+                    maxFontSize = LocalTextStyle.current.fontSize,
+                ),
         )
     }
 }

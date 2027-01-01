@@ -68,11 +68,14 @@ fun RowScope.ConverterActions(
     content: @Composable () -> Unit,
 ) {
     val editing = pendingConfirms.isNotEmpty()
-    if (mode.backspaceReset) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        AnimatedVisibility(resetVisible) {
-            AppIconButton(backspaceIcon, stringResource(Res.string.return_to_today), onClick = onReset)
+    if (mode.backspaceReset)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            AnimatedVisibility(resetVisible) {
+                AppIconButton(backspaceIcon, stringResource(Res.string.return_to_today), onClick = onReset)
+            }
         }
-    } else TodayActionButton(visible = resetVisible && !editing, onClick = onReset)
+    else
+        TodayActionButton(visible = resetVisible && !editing, onClick = onReset)
     AnimatedVisibility(editing) {
         AppIconButton(doneIcon, stringResource(Res.string.accept)) {
             // Losing focus removes the handler from the live list.
@@ -102,7 +105,10 @@ fun ConverterContent(
         val bottom = bottomInset.coerceAtLeast(24.dp)
         val availableHeight = maxHeight - top - bottom
         Column(
-            Modifier.fillMaxSize().imePadding().verticalScroll(scroll)
+            Modifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(scroll)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         ) {
             Spacer(Modifier.height(top))
@@ -154,21 +160,24 @@ fun ConverterPanes(
     overview: @Composable (Modifier) -> Unit,
     distancePicker: @Composable () -> Unit,
 ) {
-    if (landscape) Row {
-        Column(Modifier.weight(1f)) {
-            controls()
-        }
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f)) {
-            AnimatedVisibility(
-                visible = !distance,
-                modifier = Modifier
-                    .clip(MaterialTheme.shapes.extraLarge)
-                    .clickable { toggleExpanded() }
-                    .padding(bottom = 12.dp),
-            ) { overview(Modifier) }
-            AnimatedVisibility(visible = distance) {
-                distancePicker()
+    if (landscape) {
+        Row {
+            Column(Modifier.weight(1f)) {
+                controls()
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                AnimatedVisibility(
+                    visible = !distance,
+                    modifier =
+                        Modifier
+                            .clip(MaterialTheme.shapes.extraLarge)
+                            .clickable { toggleExpanded() }
+                            .padding(bottom = 12.dp),
+                ) { overview(Modifier) }
+                AnimatedVisibility(visible = distance) {
+                    distancePicker()
+                }
             }
         }
     } else {
@@ -180,12 +189,13 @@ fun ConverterPanes(
                 elevation = CardDefaults.cardElevation(if (isGradient) 8.dp else 0.dp),
                 onClick = { toggleExpanded() },
                 modifier = Modifier.padding(top = 16.dp),
-                colors = cardColors.copy(
-                    containerColor = animateColor(cardColors.containerColor).value,
-                    contentColor = animateColor(cardColors.contentColor).value,
-                    disabledContainerColor = animateColor(cardColors.disabledContainerColor).value,
-                    disabledContentColor = animateColor(cardColors.disabledContentColor).value,
-                ),
+                colors =
+                    cardColors.copy(
+                        containerColor = animateColor(cardColors.containerColor).value,
+                        contentColor = animateColor(cardColors.contentColor).value,
+                        disabledContainerColor = animateColor(cardColors.disabledContainerColor).value,
+                        disabledContentColor = animateColor(cardColors.disabledContentColor).value,
+                    ),
             ) { overview(Modifier.padding(top = 8.dp, bottom = 12.dp)) }
         }
         AnimatedVisibility(visible = distance) {

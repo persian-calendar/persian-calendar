@@ -32,24 +32,32 @@ enum class Orientation(val reverse: Int, val rotation: Int) {
     BOTTOM(-1, 180),
     LEFT(-1, -90);
 
-    fun isLevel(pitch: Float, roll: Float, balance: Float, sensibility: Float) = when (this) {
-        BOTTOM, TOP -> balance <= sensibility && balance >= -sensibility
-        LANDING -> roll <= sensibility && roll >= -sensibility &&
-                (abs(pitch) <= sensibility || abs(pitch) >= 180 - sensibility)
+    fun isLevel(pitch: Float, roll: Float, balance: Float, sensibility: Float) =
+        when (this) {
+            BOTTOM, TOP -> {
+                balance <= sensibility && balance >= -sensibility
+            }
+            LANDING -> {
+                roll <= sensibility && roll >= -sensibility &&
+                    (abs(pitch) <= sensibility || abs(pitch) >= 180 - sensibility)
+            }
 
-        LEFT, RIGHT -> abs(pitch) <= sensibility || abs(pitch) >= 180 - sensibility
-    }
+            LEFT, RIGHT -> {
+                abs(pitch) <= sensibility || abs(pitch) >= 180 - sensibility
+            }
+        }
 }
 
 // Identical accelerometer samples must not invalidate Compose state.
 data class LevelTilt(private val pitch: Double, private val roll: Double, private val balance: Double) {
-    val orientation = when {
-        pitch in -135.0..-45.0 -> Orientation.TOP
-        pitch in 45.0..135.0 -> Orientation.BOTTOM
-        roll > 45 -> Orientation.RIGHT
-        roll < -45 -> Orientation.LEFT
-        else -> Orientation.LANDING
-    }
+    val orientation =
+        when {
+            pitch in -135.0..-45.0 -> Orientation.TOP
+            pitch in 45.0..135.0 -> Orientation.BOTTOM
+            roll > 45 -> Orientation.RIGHT
+            roll < -45 -> Orientation.LEFT
+            else -> Orientation.LANDING
+        }
     val first = if (orientation == Orientation.TOP || orientation == Orientation.BOTTOM) balance else pitch
     val second = roll.takeIf { orientation == Orientation.LANDING }
     val rotation = orientation.rotation.toFloat()

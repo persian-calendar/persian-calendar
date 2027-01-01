@@ -49,21 +49,25 @@ fun WorldMapCanvas(
     drawMap: DrawScope.(Float) -> Unit,
 ) {
     val tap by rememberUpdatedState(onTap)
-    Canvas(modifier.fillMaxSize().wheelZoom { factor, focus, size ->
-        val next = (zoom.floatValue * factor).coerceIn(1f, 512f)
-        val ratio = next / zoom.floatValue
-        val bound = ((min(size.width / 2f, size.height) * next - size.height) / 2).coerceAtLeast(0f)
-        dx.floatValue = focus.x + (dx.floatValue - focus.x) * ratio
-        dy.floatValue = (focus.y + (dy.floatValue - focus.y) * ratio).coerceIn(-bound, bound)
-        zoom.floatValue = next
-    }.appTransformable(zoom, dx, dy, disableHorizontalLimit = true,
-        contentSize = { Size(it.width, min(it.width / 2, it.height)) }, scaleRange = 1f..512f,
-        onClick = { x, y, size ->
-            val px = min(size.width / 360, size.height / 180)
-            val lat = (size.height / 2 - y) / px
-            val lon = (x - size.width / 2) / px
-            if (abs(lat) <= 90) tap(EarthPosition(lat.toDouble(), (lon + 180).mod(360f) - 180.0))
-        })) {
+    Canvas(
+        modifier
+            .fillMaxSize()
+            .wheelZoom { factor, focus, size ->
+                val next = (zoom.floatValue * factor).coerceIn(1f, 512f)
+                val ratio = next / zoom.floatValue
+                val bound = ((min(size.width / 2f, size.height) * next - size.height) / 2).coerceAtLeast(0f)
+                dx.floatValue = focus.x + (dx.floatValue - focus.x) * ratio
+                dy.floatValue = (focus.y + (dy.floatValue - focus.y) * ratio).coerceIn(-bound, bound)
+                zoom.floatValue = next
+            }.appTransformable(zoom, dx, dy, disableHorizontalLimit = true,
+                contentSize = { Size(it.width, min(it.width / 2, it.height)) }, scaleRange = 1f..512f,
+                onClick = { x, y, size ->
+                    val px = min(size.width / 360, size.height / 180)
+                    val lat = (size.height / 2 - y) / px
+                    val lon = (x - size.width / 2) / px
+                    if (abs(lat) <= 90) tap(EarthPosition(lat.toDouble(), (lon + 180).mod(360f) - 180.0))
+                })
+    ) {
         val px = min(size.width / 360, size.height / 180) * zoom.floatValue
         val width = px * 360
         val top = center.y + dy.floatValue - width / 4
@@ -81,18 +85,19 @@ fun WorldMapCanvas(
     }
 }
 
-fun Modifier.wheelZoom(change: (Float, Offset, Size) -> Unit) = pointerInput(Unit) {
-    awaitPointerEventScope {
-        while (true) {
-            val event = awaitPointerEvent()
-            if (event.type != PointerEventType.Scroll) continue
-            val pointer = event.changes.first()
-            val viewport = Size(size.width.toFloat(), size.height.toFloat())
-            change(if (pointer.scrollDelta.y > 0) .8f else 1.25f, pointer.position - viewport.center, viewport)
-            pointer.consume()
+fun Modifier.wheelZoom(change: (Float, Offset, Size) -> Unit) =
+    pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent()
+                if (event.type != PointerEventType.Scroll) continue
+                val pointer = event.changes.first()
+                val viewport = Size(size.width.toFloat(), size.height.toFloat())
+                change(if (pointer.scrollDelta.y > 0) .8f else 1.25f, pointer.position - viewport.center, viewport)
+                pointer.consume()
+            }
         }
     }
-}
 
 @Composable
 fun <T> MapLayerTransition(layer: T, draw: @Composable (T) -> Unit) {
@@ -136,21 +141,27 @@ fun <T> MapViewport(
     }
 
     val density = LocalDensity.current
-    val texture = remember(layer, drawMap, textureHeight, density) {
-        runCatching {
-            val image = ImageBitmap(2048, textureHeight)
-            val factor = image.width.toFloat() / worldMapWidth
-            val size = Size(worldMapWidth.toFloat(), worldMapHeight.toFloat())
-            CanvasDrawScope().draw(density, LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(image), size) {
-                scale(factor, image.height / size.height, pivot = Offset.Zero) { drawMap(layer, factor) }
+    val texture =
+        remember(layer, drawMap, textureHeight, density) {
+            runCatching {
+                val image = ImageBitmap(2048, textureHeight)
+                val factor = image.width.toFloat() / worldMapWidth
+                val size = Size(worldMapWidth.toFloat(), worldMapHeight.toFloat())
+                CanvasDrawScope().draw(density, LayoutDirection.Ltr,
+                    androidx.compose.ui.graphics
+                        .Canvas(image),
+                    size) {
+                    scale(factor, image.height / size.height, pivot = Offset.Zero) { drawMap(layer, factor) }
+                }
+                image
             }
-            image
         }
-    }
     val image = texture.getOrNull()
-    if (image != null) content(image)
-    else LaunchedEffect(texture) {
-        texture.onFailure(logException)
-        closeGlobe()
-    }
+    if (image != null)
+        content(image)
+    else
+        LaunchedEffect(texture) {
+            texture.onFailure(logException)
+            closeGlobe()
+        }
 }

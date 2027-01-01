@@ -63,8 +63,10 @@ fun DrawScope.drawMoon(
     val width = (cos(degrees * PI / 180) * r).toFloat()
     path.rewind()
     path.moveTo(0f, r)
-    if (abs(width) < .001f) path.lineTo(0f, -r)
-    else path.arcTo(Rect(-abs(width), -r, abs(width), r), 90f, if (width > 0) 180f else -180f, false)
+    if (abs(width) < .001f)
+        path.lineTo(0f, -r)
+    else
+        path.arcTo(Rect(-abs(width), -r, abs(width), r), 90f, if (width > 0) 180f else -180f, false)
     path.arcTo(Rect(-r, -r, r, r), 270f, 180f, false)
     path.close()
     translate(position.x, position.y) {

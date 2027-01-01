@@ -61,11 +61,11 @@ import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.PersianDate
 import io.github.persiancalendar.equinox.Equinox
 import io.github.persiancalendar.praytimes.Coordinates
-import kotlin.math.abs
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun HoroscopeContent(
@@ -89,10 +89,11 @@ fun HoroscopeContent(
                 text = dateLabel,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 maxLines = 1,
-                autoSize = TextAutoSize.StepBased(
-                    maxFontSize = LocalTextStyle.current.fontSize,
-                    minFontSize = 9.sp,
-                ),
+                autoSize =
+                    TextAutoSize.StepBased(
+                        maxFontSize = LocalTextStyle.current.fontSize,
+                        minFontSize = 9.sp,
+                    ),
             )
             HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
             AscendantZodiac(numeral = numeral, time = time, coordinates = it, abjad = false)
@@ -158,40 +159,50 @@ fun YearHoroscopeContent(
                         val targetPage = it + yearPages / 2 - initialPersianYear
                         if (abs(targetPage - state.currentPage) > 5) {
                             state.requestScrollToPage(targetPage)
-                        } else state.animateScrollToPage(targetPage)
+                        } else {
+                            state.animateScrollToPage(targetPage)
+                        }
                     }
                 },
             )
         }
-        val action = when {
-            pendingConfirms.isNotEmpty() -> FooterAction.Confirm
-            state.currentPage != yearPages / 2 -> FooterAction.Reset
-            arabicScript -> FooterAction.Abjad
-            else -> FooterAction.None
-        }
+        val action =
+            when {
+                pendingConfirms.isNotEmpty() -> FooterAction.Confirm
+                state.currentPage != yearPages / 2 -> FooterAction.Reset
+                arabicScript -> FooterAction.Abjad
+                else -> FooterAction.None
+            }
         Crossfade(
             targetState = action,
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .animateContentSize(),
+            modifier =
+                Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .animateContentSize(),
         ) {
             when (it) {
-                FooterAction.Confirm -> AppIconButton(
-                    icon = doneIcon,
-                    title = stringResource(Res.string.accept),
-                    onClick = { pendingConfirms.forEach { it() } },
-                )
+                FooterAction.Confirm -> {
+                    AppIconButton(
+                        icon = doneIcon,
+                        title = stringResource(Res.string.accept),
+                        onClick = { pendingConfirms.forEach { it() } },
+                    )
+                }
 
-                FooterAction.Abjad -> Column(Modifier.align(Alignment.CenterHorizontally)) {
-                    AnimatedVisibility(animationProgress.value != 0f) {
-                        FilledTonalIconToggleButton(abjad, { abjad = it }) {
-                            Text("ابجد")
+                FooterAction.Abjad -> {
+                    Column(Modifier.align(Alignment.CenterHorizontally)) {
+                        AnimatedVisibility(animationProgress.value != 0f) {
+                            FilledTonalIconToggleButton(abjad, { abjad = it }) {
+                                Text("ابجد")
+                            }
                         }
                     }
                 }
 
-                FooterAction.Reset -> TodayActionButton {
-                    coroutineScope.launch { state.animateScrollToPage(yearPages / 2) }
+                FooterAction.Reset -> {
+                    TodayActionButton {
+                        coroutineScope.launch { state.animateScrollToPage(yearPages / 2) }
+                    }
                 }
 
                 FooterAction.None -> {}
@@ -222,33 +233,43 @@ private fun YearHoroscopeDialogContent(
 ) {
     Column(modifier) {
         val coroutineScope = rememberCoroutineScope()
-        val clickableModifier = Modifier.clickable(
-            indication = null,
-            interactionSource = null,
-        ) {
-            coroutineScope.launch {
-                animationProgress.animateTo(if (animationProgress.value > .5f) 0f else 1f)
+        val clickableModifier =
+            Modifier.clickable(
+                indication = null,
+                interactionSource = null,
+            ) {
+                coroutineScope.launch {
+                    animationProgress.animateTo(if (animationProgress.value > .5f) 0f else 1f)
+                }
             }
-        }
         val horoscopeString = stringResource(Res.string.horoscope)
         val yearNameString = stringResource(Res.string.year_name)
-        val yearNameModifier = if (isTalkBackEnabled) Modifier.semantics {
-            this.contentDescription = yearNameString
-            this.isTraversalGroup = true
-        } else clickableModifier
-        val planetaryModifier = if (isTalkBackEnabled) Modifier.semantics {
-            this.contentDescription = horoscopeString
-            this.isTraversalGroup = true
-        } else clickableModifier
+        val yearNameModifier =
+            if (isTalkBackEnabled)
+                Modifier.semantics {
+                    this.contentDescription = yearNameString
+                    this.isTraversalGroup = true
+                }
+            else
+                clickableModifier
+        val planetaryModifier =
+            if (isTalkBackEnabled)
+                Modifier.semantics {
+                    this.contentDescription = horoscopeString
+                    this.isTraversalGroup = true
+                }
+            else
+                clickableModifier
         EasternHoroscopePattern(yearNameModifier) { i ->
             val date = PersianDate(persianYear + i, 1, 1)
             val chineseZodiac = ChineseZodiac.fromPersianCalendar(date)
             Text(
                 chineseZodiac.resolveEmoji(persian),
                 fontSize = 40.sp,
-                modifier = Modifier
-                    .semantics { this.hideFromAccessibility() }
-                    .alpha(1 - animationProgress.value * .8f),
+                modifier =
+                    Modifier
+                        .semantics { this.hideFromAccessibility() }
+                        .alpha(1 - animationProgress.value * .8f),
             )
             Text(
                 chineseZodiac.formatForHoroscope(persian),
@@ -260,59 +281,70 @@ private fun YearHoroscopeDialogContent(
         val gregorianYear = CivilDate(PersianDate(persianYear, 1, 1)).year
         val coordinates = location.coordinates
         val cityName = location.cityName
-        val timeInMillis = when {
-            coordinates.latitude < 0 -> Equinox.SouthwardEquinox
-            else -> Equinox.NorthwardEquinox
-        } of gregorianYear
+        val timeInMillis =
+            when {
+                coordinates.latitude < 0 -> Equinox.SouthwardEquinox
+                else -> Equinox.NorthwardEquinox
+            } of gregorianYear
         val time = Time.fromMillisecondsSince1970(timeInMillis)
         var showTextEdit by remember { mutableStateOf(false) }
         Crossfade(targetState = showTextEdit) { state ->
             Box(contentAlignment = Alignment.Center) {
-                if (state) NumberEdit(
-                    numeral = numeral,
-                    dismissNumberEdit = { showTextEdit = false },
-                    pendingConfirms = pendingConfirms,
-                    modifier = Modifier.fillMaxWidth(),
-                    isValid = { it in validRange },
-                    initialValue = persianYear,
-                    onValueChange = onPagerValueChange,
-                )
-                val lines = listOfNotNull(
-                    if (showPersianYear) {
-                        val zodiac = ChineseZodiac.fromPersianCalendar(
-                            PersianDate(persianYear, 1, 1),
-                        ).format(withEmoji = true, isPersian = true)
-                        stringResource(
-                            Res.string.persian_year_equinox,
-                            numeral.format(persianYear),
-                            zodiac,
-                            cityName,
-                        )
-                    } else stringResource(
-                        Res.string.march_equinox_in_city,
-                        cityName,
-                        numeral.format(gregorianYear),
-                    ),
-                    location.formatDate(timeInMillis) + run {
-                        if (eclipticGeoMoon(time).lon in Zodiac.scorpioRange) spacedComma + stringResource(Res.string.moon_in_scorpio)
-                        else ""
-                    },
-                    location.otherDates(timeInMillis),
-                )
+                if (state)
+                    NumberEdit(
+                        numeral = numeral,
+                        dismissNumberEdit = { showTextEdit = false },
+                        pendingConfirms = pendingConfirms,
+                        modifier = Modifier.fillMaxWidth(),
+                        isValid = { it in validRange },
+                        initialValue = persianYear,
+                        onValueChange = onPagerValueChange,
+                    )
+                val lines =
+                    listOfNotNull(
+                        if (showPersianYear) {
+                            val zodiac =
+                                ChineseZodiac
+                                    .fromPersianCalendar(
+                                        PersianDate(persianYear, 1, 1),
+                                    ).format(withEmoji = true, isPersian = true)
+                            stringResource(
+                                Res.string.persian_year_equinox,
+                                numeral.format(persianYear),
+                                zodiac,
+                                cityName,
+                            )
+                        } else {
+                            stringResource(
+                                Res.string.march_equinox_in_city,
+                                cityName,
+                                numeral.format(gregorianYear),
+                            )
+                        },
+                        location.formatDate(timeInMillis) +
+                            run {
+                                if (eclipticGeoMoon(time).lon in Zodiac.scorpioRange)
+                                    spacedComma + stringResource(Res.string.moon_in_scorpio)
+                                else
+                                    ""
+                            },
+                        location.otherDates(timeInMillis),
+                    )
                 Text(
                     lines.joinToString("\n"),
                     textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClickLabel = stringResource(Res.string.select_year)) {
-                            showTextEdit = true
-                        }
-                        .then(if (state) Modifier.alpha(.0f) else Modifier),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(onClickLabel = stringResource(Res.string.select_year)) {
+                                showTextEdit = true
+                            }.then(if (state) Modifier.alpha(.0f) else Modifier),
                     maxLines = lines.size,
-                    autoSize = TextAutoSize.StepBased(
-                        maxFontSize = LocalTextStyle.current.fontSize,
-                        minFontSize = 9.sp,
-                    ),
+                    autoSize =
+                        TextAutoSize.StepBased(
+                            maxFontSize = LocalTextStyle.current.fontSize,
+                            minFontSize = 9.sp,
+                        ),
                 )
             }
         }

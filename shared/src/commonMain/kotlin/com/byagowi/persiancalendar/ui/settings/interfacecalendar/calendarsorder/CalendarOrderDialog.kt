@@ -62,9 +62,10 @@ fun CalendarOrderDialog(
     val moveUp = stringResource(Res.string.move_up)
     val moveDown = stringResource(Res.string.move_down)
     val enabledCalendars = rememberSaveable { initial.toMutableStateList() }
-    val calendars = rememberSaveable {
-        (initial.filter { it in available } + (available - initial.toSet())).toMutableStateList()
-    }
+    val calendars =
+        rememberSaveable {
+            (initial.filter { it in available } + (available - initial.toSet())).toMutableStateList()
+        }
     val coroutineScope = rememberCoroutineScope()
     var isInRotation by rememberSaveable { mutableStateOf(false) }
     if (isInRotation) return
@@ -78,15 +79,18 @@ fun CalendarOrderDialog(
                 enabled = rotate != null || calendars.any { it in enabledCalendars },
                 onClick = {
                     val result = calendars.filter { it in enabledCalendars }
-                    if (result.isEmpty() && rotate != null) coroutineScope.launch {
-                        isInRotation = true
-                        val [from, to] = listOf(0f to 360f, 360f to 0f).random()
-                        val animation = runCatching {
-                            animate(from, to, animationSpec = tween(3_000)) { value, _ -> rotate(value) }
+                    if (result.isEmpty() && rotate != null) {
+                        coroutineScope.launch {
+                            isInRotation = true
+                            val [from, to] = listOf(0f to 360f, 360f to 0f).random()
+                            val animation =
+                                runCatching {
+                                    animate(from, to, animationSpec = tween(3_000)) { value, _ -> rotate(value) }
+                                }
+                            rotate(0f)
+                            animation.getOrThrow()
+                            onDismissRequest()
                         }
-                        rotate(0f)
-                        animation.getOrThrow()
-                        onDismissRequest()
                     } else if (result.isNotEmpty()) {
                         save(result)
                         onDismissRequest()
@@ -98,6 +102,7 @@ fun CalendarOrderDialog(
         modifier = modifier,
     ) {
         var dragStarted by remember { mutableStateOf(false) }
+
         fun onSettle(fromIndex: Int, toIndex: Int): Unit =
             calendars.add(toIndex, element = calendars.removeAt(fromIndex))
         ReorderableColumn(
@@ -113,40 +118,40 @@ fun CalendarOrderDialog(
                 val interactionSource = remember(key1 = calendar) { MutableInteractionSource() }
                 val checked = calendar in enabledCalendars
                 Row(
-                    modifier = Modifier
-                        .blur(if (dragStarted && !isDragging) blur else 0.dp)
-                        .toggleable(
-                            value = checked,
-                            interactionSource = interactionSource,
-                            indication = ripple(),
-                            role = Role.Checkbox,
-                        ) { if (it) enabledCalendars += calendar else enabledCalendars -= calendar }
-                        .semantics {
-                            customActions = listOfNotNull(
-                                CustomAccessibilityAction(moveUp) {
-                                    onSettle(i, i - 1)
-                                    true
-                                }.takeIf { i > 0 },
-                                CustomAccessibilityAction(moveDown) {
-                                    onSettle(i, i + 1)
-                                    true
-                                }.takeIf { i < calendars.size - 1 },
-                            )
-                        }
-                        .draggableHandle(
-                            interactionSource = interactionSource,
-                            onDragStarted = {
-                                dragStarted = true
-                                onStart()
-                            },
-                            onDragStopped = {
-                                dragStarted = false
-                                onStop()
-                            },
-                        )
-                        .defaultMinSize(minHeight = SettingsItemHeight.dp)
-                        .padding(horizontal = SettingsHorizontalPaddingItem.dp)
-                        .fillMaxSize(),
+                    modifier =
+                        Modifier
+                            .blur(if (dragStarted && !isDragging) blur else 0.dp)
+                            .toggleable(
+                                value = checked,
+                                interactionSource = interactionSource,
+                                indication = ripple(),
+                                role = Role.Checkbox,
+                            ) { if (it) enabledCalendars += calendar else enabledCalendars -= calendar }
+                            .semantics {
+                                customActions =
+                                    listOfNotNull(
+                                        CustomAccessibilityAction(moveUp) {
+                                            onSettle(i, i - 1)
+                                            true
+                                        }.takeIf { i > 0 },
+                                        CustomAccessibilityAction(moveDown) {
+                                            onSettle(i, i + 1)
+                                            true
+                                        }.takeIf { i < calendars.size - 1 },
+                                    )
+                            }.draggableHandle(
+                                interactionSource = interactionSource,
+                                onDragStarted = {
+                                    dragStarted = true
+                                    onStart()
+                                },
+                                onDragStopped = {
+                                    dragStarted = false
+                                    onStop()
+                                },
+                            ).defaultMinSize(minHeight = SettingsItemHeight.dp)
+                            .padding(horizontal = SettingsHorizontalPaddingItem.dp)
+                            .fillMaxSize(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Checkbox(checked = checked, onCheckedChange = null)

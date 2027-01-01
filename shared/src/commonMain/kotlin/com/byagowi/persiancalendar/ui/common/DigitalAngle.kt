@@ -29,8 +29,11 @@ fun AngleDisplay(value: String, font: FontFamily, modifier: Modifier = Modifier,
     val glass = Brush.verticalGradient(0f to Color(0xff666666), .34f to Color.Black, 1f to Color.Black)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(
-            modifier.clearAndSetSemantics { contentDescription = "$value°" }
-                .height(36.dp).border(1.dp, Color(0xff333333), shape).background(glass, shape)
+            modifier
+                .clearAndSetSemantics { contentDescription = "$value°" }
+                .height(36.dp)
+                .border(1.dp, Color(0xff333333), shape)
+                .background(glass, shape)
                 .padding(horizontal = 8.dp),
             contentAlignment = Alignment.Center,
         ) {

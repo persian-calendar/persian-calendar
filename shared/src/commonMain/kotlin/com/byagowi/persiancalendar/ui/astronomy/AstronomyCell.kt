@@ -35,33 +35,43 @@ fun AstronomyCell(
     ) {
         Text(
             title,
-            modifier = Modifier
-                .background(
-                    color = color,
-                    shape = MaterialTheme.shapes.small,
-                )
-                .align(alignment = Alignment.CenterVertically)
-                .padding(vertical = 4.dp, horizontal = 8.dp),
+            modifier =
+                Modifier
+                    .background(
+                        color = color,
+                        shape = MaterialTheme.shapes.small,
+                    ).align(alignment = Alignment.CenterVertically)
+                    .padding(vertical = 4.dp, horizontal = 8.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White,
-            fontSize = with(receiver = LocalDensity.current) {
-                MaterialTheme.typography.bodyMedium.fontSize.toDp().coerceAtMost(18.dp).toSp()
-            },
+            fontSize =
+                with(receiver = LocalDensity.current) {
+                    MaterialTheme.typography.bodyMedium.fontSize
+                        .toDp()
+                        .coerceAtMost(18.dp)
+                        .toSp()
+                },
         )
         SelectionContainer {
             Text(
                 value,
-                style = LocalTextStyle.current.copy(
-                    lineHeight = with(LocalDensity.current) {
-                        LocalTextStyle.current.lineHeight.toDp().coerceAtMost(28.dp).toSp()
-                    },
-                ),
+                style =
+                    LocalTextStyle.current.copy(
+                        lineHeight =
+                            with(LocalDensity.current) {
+                                LocalTextStyle.current.lineHeight
+                                    .toDp()
+                                    .coerceAtMost(28.dp)
+                                    .toSp()
+                            },
+                    ),
                 modifier = Modifier.padding(start = 8.dp, end = 4.dp),
                 maxLines = if (LocalDensity.current.fontScale > 1) 2 else 1,
-                autoSize = TextAutoSize.StepBased(
-                    minFontSize = 9.sp,
-                    maxFontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                ),
+                autoSize =
+                    TextAutoSize.StepBased(
+                        minFontSize = 9.sp,
+                        maxFontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                    ),
             )
         }
     }

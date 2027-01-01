@@ -79,6 +79,7 @@ fun AstronomyPage(
 ) {
     val coroutineScope = rememberCoroutineScope()
     var movement by remember { mutableStateOf<Job?>(null) }
+
     fun moveTo(target: Long) {
         movement?.cancel()
         movement = coroutineScope.launch { animateToTime(timeInMillis, target) }
@@ -104,10 +105,11 @@ fun AstronomyPage(
             animateToValue(
                 state = scale,
                 targetValue = 1f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioLowBouncy,
-                    stiffness = Spring.StiffnessLow,
-                ),
+                animationSpec =
+                    spring(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessLow,
+                    ),
             )
         }
         coroutineScope.launch { animateToValue(offsetX, 0f) }
@@ -125,17 +127,19 @@ fun AstronomyPage(
                     Text(
                         stringResource(Res.string.astronomy),
                         maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(
-                            maxFontSize = LocalTextStyle.current.fontSize,
-                            minFontSize = 10.sp,
-                        ),
+                        autoSize =
+                            TextAutoSize.StepBased(
+                                maxFontSize = LocalTextStyle.current.fontSize,
+                                minFontSize = 10.sp,
+                            ),
                     )
                 },
                 navigationIcon = { navigationIcon() },
                 actions = {
                     TodayActionButton(
-                        visible = jdn != today || (isScaled && !initialAnimation) ||
-                            offsetX.floatValue != 0f || offsetY.floatValue != 0f,
+                        visible =
+                            jdn != today || (isScaled && !initialAnimation) ||
+                                offsetX.floatValue != 0f || offsetY.floatValue != 0f,
                     ) { resetButtonAction() }
                     TropicalSwitch(mode, isTropical, setTropical)
                     OverflowMenu { close ->
@@ -169,25 +173,29 @@ fun AstronomyPage(
                         AstronomyModes(mode, selectMode, astronomyState.phase)
                         val map = stringResource(Res.string.map)
                         NavigationRailItem(
-                            modifier = Modifier
-                                .size(56.dp)
-                                .align(Alignment.CenterEnd)
-                                .screenBounds(SHARED_CONTENT_KEY_MAP),
+                            modifier =
+                                Modifier
+                                    .size(56.dp)
+                                    .align(Alignment.CenterEnd)
+                                    .screenBounds(SHARED_CONTENT_KEY_MAP),
                             selected = false,
                             onClick = { action(SkyAction.Map) },
                             icon = { Text("🗺", modifier = Modifier.semantics { this.contentDescription = map }) },
                         )
-                        val canvasModifier = Modifier
-                            .aspectRatio(1f)
-                            .graphicsLayer {
-                                this.scaleX = scale.floatValue
-                                this.scaleY = scale.floatValue
-                                this.translationX = offsetX.floatValue
-                                this.translationY = offsetY.floatValue
-                            }
+                        val canvasModifier =
+                            Modifier
+                                .aspectRatio(1f)
+                                .graphicsLayer {
+                                    this.scaleX = scale.floatValue
+                                    this.scaleY = scale.floatValue
+                                    this.translationX = offsetX.floatValue
+                                    this.translationY = offsetY.floatValue
+                                }
                         AstronomyModeContent(mode) { mode ->
-                            if (mode == AstronomyMode.MOON) MoonDisplay(astronomyState, numeral, canvasModifier)
-                            else drawMode(mode, canvasModifier, isScaled)
+                            if (mode == AstronomyMode.MOON)
+                                MoonDisplay(astronomyState, numeral, canvasModifier)
+                            else
+                                drawMode(mode, canvasModifier, isScaled)
                         }
                     }
                 },
@@ -195,12 +203,13 @@ fun AstronomyPage(
                     AstronomyTimeBar(
                         time = timeInMillis,
                         label = label,
-                        labelModifier = Modifier.fillMaxWidth().combinedClickable(
-                            onClick = { action(SkyAction.DatePicker) },
-                            onClickLabel = stringResource(Res.string.select_date),
-                            onLongClick = resetButtonAction,
-                            onLongClickLabel = stringResource(Res.string.today),
-                        ),
+                        labelModifier =
+                            Modifier.fillMaxWidth().combinedClickable(
+                                onClick = { action(SkyAction.DatePicker) },
+                                onClickLabel = stringResource(Res.string.select_date),
+                                onLongClick = resetButtonAction,
+                                onLongClickLabel = stringResource(Res.string.today),
+                            ),
                     ) { previous -> AstronomyTimeArrow(previous) { moveTo(shiftDays(it)) } }
                 },
             )

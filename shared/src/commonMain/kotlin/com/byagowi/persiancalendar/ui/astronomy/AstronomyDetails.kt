@@ -39,10 +39,11 @@ import io.github.persiancalendar.calendar.PersianDate
 import io.github.persiancalendar.equinox.Equinox
 import org.jetbrains.compose.resources.stringResource
 
-fun seasonInstants(persianYear: Int) = (1..4).map { quarter ->
-    val year = CivilDate(PersianDate(persianYear, quarter * 3, 29)).year
-    Equinox.entries[quarter % 4] of year
-}
+fun seasonInstants(persianYear: Int) =
+    (1..4).map { quarter ->
+        val year = CivilDate(PersianDate(persianYear, quarter * 3, 29)).year
+        Equinox.entries[quarter % 4] of year
+    }
 
 @Composable
 fun AstronomyDetails(
@@ -60,10 +61,16 @@ fun AstronomyDetails(
     modifier: Modifier = Modifier,
     grayscale: Boolean = false,
 ) {
-    val sunZodiac = if (isTropical) Zodiac.fromTropical(astronomyState.sun.elon)
-    else Zodiac.fromIau(astronomyState.sun.elon)
-    val moonZodiac = if (isTropical) Zodiac.fromTropical(astronomyState.moon.lon)
-    else Zodiac.fromIau(astronomyState.moon.lon)
+    val sunZodiac =
+        if (isTropical)
+            Zodiac.fromTropical(astronomyState.sun.elon)
+        else
+            Zodiac.fromIau(astronomyState.sun.elon)
+    val moonZodiac =
+        if (isTropical)
+            Zodiac.fromTropical(astronomyState.moon.lon)
+        else
+            Zodiac.fromIau(astronomyState.moon.lon)
 
     Column(modifier) {
         eclipses.forEach { [isSolar, kind, peak] ->
@@ -84,12 +91,12 @@ fun AstronomyDetails(
                         val title = stringResource(titleRes)
                         val value = stringResource(zodiac.titleRes)
                         AstronomyCell(
-                            modifier = Modifier
-                                .semantics(mergeDescendants = true) {
-                                    this.contentDescription = title + spacedColon + value
-                                }
-                                .clearAndSetSemantics {}
-                                .align(Alignment.Center),
+                            modifier =
+                                Modifier
+                                    .semantics(mergeDescendants = true) {
+                                        this.contentDescription = title + spacedColon + value
+                                    }.clearAndSetSemantics {}
+                                    .align(Alignment.Center),
                             color = if (grayscale) Color(0xCC808080) else color,
                             title = title,
                             value = zodiac.symbol + " " + value,
@@ -109,11 +116,14 @@ private fun Seasons(
     grayscale: Boolean,
     onSeason: (Long) -> Unit,
 ) {
-    val seasonsOrder = remember(southernHemisphere) {
-        if (southernHemisphere) {
-            listOf(Season.WINTER, Season.SPRING, Season.SUMMER, Season.AUTUMN)
-        } else listOf(Season.SUMMER, Season.AUTUMN, Season.WINTER, Season.SPRING)
-    }
+    val seasonsOrder =
+        remember(southernHemisphere) {
+            if (southernHemisphere) {
+                listOf(Season.WINTER, Season.SPRING, Season.SUMMER, Season.AUTUMN)
+            } else {
+                listOf(Season.SUMMER, Season.AUTUMN, Season.WINTER, Season.SPRING)
+            }
+        }
     repeat(2) { row ->
         Row(Modifier.padding(top = 8.dp)) {
             repeat(2) { cell ->
@@ -121,15 +131,14 @@ private fun Seasons(
                     val title = stringResource(seasonsOrder[cell + row * 2].nameStringRes)
                     val [time, formattedTime] = equinoxes[cell + row * 2] ?: return@Box
                     AstronomyCell(
-                        modifier = Modifier
-                            .clip(MaterialTheme.shapes.small)
-                            .semantics(true) {
-                                this.contentDescription = title + spacedComma + formattedTime
-                            }
-                            .clickable(onClickLabel = stringResource(Res.string.select_date)) {
-                                onSeason(time)
-                            }
-                            .clearAndSetSemantics {},
+                        modifier =
+                            Modifier
+                                .clip(MaterialTheme.shapes.small)
+                                .semantics(true) {
+                                    this.contentDescription = title + spacedComma + formattedTime
+                                }.clickable(onClickLabel = stringResource(Res.string.select_date)) {
+                                    onSeason(time)
+                                }.clearAndSetSemantics {},
                         color = if (grayscale) Color(0xCC808080) else seasonsOrder[cell + row * 2].color,
                         title = title,
                         value = formattedTime,

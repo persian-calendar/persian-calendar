@@ -32,8 +32,10 @@ fun calendarPagerSize(
         val width = (maxWidth * 45 / 100).coerceAtMost(400.dp)
         val height = 400.dp.coerceAtMost(maxHeight - bottomPadding).coerceAtLeast(10.dp)
         DpSize(width, height)
-    } else DpSize(
-        maxWidth,
-        (maxHeight / 2f).coerceIn(280.dp, 440.dp).let { if (twoRows) it / 7 * 2 else it },
-    )
+    } else {
+        DpSize(
+            maxWidth,
+            (maxHeight / 2f).coerceIn(280.dp, 440.dp).let { if (twoRows) it / 7 * 2 else it },
+        )
+    }
 }

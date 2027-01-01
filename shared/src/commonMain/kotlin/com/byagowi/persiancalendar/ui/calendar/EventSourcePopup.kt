@@ -65,45 +65,55 @@ fun EventSourcePopup(
         tooltip = {
             val uri = LocalUriHandler.current
             RichTooltip(
-                modifier = Modifier.clickable(
-                    onClickLabel = stringResource(Res.string.close),
-                    indication = null,
-                    interactionSource = null,
-                ) { tooltipState.dismiss() },
+                modifier =
+                    Modifier.clickable(
+                        onClickLabel = stringResource(Res.string.close),
+                        indication = null,
+                        interactionSource = null,
+                    ) { tooltipState.dismiss() },
                 maxWidth = 240.dp,
                 tonalElevation = 12.dp,
-                action = if (openSource == null && wikipedia == null) null else ({
-                    CompositionLocalProvider(LocalLayoutDirection provides originalLayoutDirection) {
-                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Row {
-                                val count = if (openSource != null && wikipedia != null) 2 else 1
-                                if (openSource != null) FilledTonalButton(
-                                    onClick = openSource,
-                                    shape = SegmentedButtonDefaults.itemShape(0, count),
-                                ) {
-                                    Text(stringResource(Res.string.view_source))
-                                    Icon(
-                                        if (personal) openInNewIcon else openInBrowserIcon,
-                                        contentDescription = null,
-                                        modifier = Modifier.padding(start = 8.dp),
-                                    )
-                                }
-                                if (count == 2) Spacer(Modifier.width(2.dp))
-                                if (wikipedia != null) FilledTonalButton(
-                                    onClick = { uri.openUri(wikipedia) },
-                                    shape = SegmentedButtonDefaults.itemShape(count - 1, count),
-                                ) {
-                                    Icon(wikipediaIcon, "Wikipedia", Modifier.requiredSize(24.dp))
+                action =
+                    if (openSource == null && wikipedia == null)
+                        null
+                    else
+                        ({
+                            CompositionLocalProvider(LocalLayoutDirection provides originalLayoutDirection) {
+                                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    Row {
+                                        val count = if (openSource != null && wikipedia != null) 2 else 1
+                                        if (openSource != null)
+                                            FilledTonalButton(
+                                                onClick = openSource,
+                                                shape = SegmentedButtonDefaults.itemShape(0, count),
+                                            ) {
+                                                Text(stringResource(Res.string.view_source))
+                                                Icon(
+                                                    if (personal) openInNewIcon else openInBrowserIcon,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.padding(start = 8.dp),
+                                                )
+                                            }
+                                        if (count == 2) Spacer(Modifier.width(2.dp))
+                                        if (wikipedia != null)
+                                            FilledTonalButton(
+                                                onClick = { uri.openUri(wikipedia) },
+                                                shape = SegmentedButtonDefaults.itemShape(count - 1, count),
+                                            ) {
+                                                Icon(wikipediaIcon, "Wikipedia", Modifier.requiredSize(24.dp))
+                                            }
+                                    }
                                 }
                             }
-                        }
-                    }
-                }),
+                        }),
                 title = {
                     CompositionLocalProvider(
-                        LocalLayoutDirection provides if (source == EventSource.AncientIran) {
-                            LocalLayoutDirection.current
-                        } else originalLayoutDirection,
+                        LocalLayoutDirection provides
+                            if (source == EventSource.AncientIran) {
+                                LocalLayoutDirection.current
+                            } else {
+                                originalLayoutDirection
+                            },
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(title, modifier = Modifier.padding(start = 4.dp).weight(1f))

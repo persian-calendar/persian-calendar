@@ -66,21 +66,25 @@ enum class ChineseZodiac(
         withEmoji: Boolean,
         isPersian: Boolean,
         withOldEraName: Boolean = false,
-    ): String = buildString {
-        if (withEmoji) append("${resolveEmoji(isPersian)} ")
-        append(resolveTitle(isPersian))
-        if (withOldEraName) append(" «$oldEraPersianName»")
-    }
+    ): String =
+        buildString {
+            if (withEmoji) append("${resolveEmoji(isPersian)} ")
+            append(resolveTitle(isPersian))
+            if (withOldEraName) append(" «$oldEraPersianName»")
+        }
 
     @Composable
-    fun formatForHoroscope(isPersian: Boolean): String = buildString {
-        val resolvedName = resolveTitle(isPersian)
-        if (isPersian) {
-            appendLine(if (this@ChineseZodiac == MONKEY) "$resolvedName (شادی)" else resolvedName)
-            appendLine(oldEraPersianName)
-            append(arabicNameToUseInPersian)
-        } else append(resolvedName)
-    }
+    fun formatForHoroscope(isPersian: Boolean): String =
+        buildString {
+            val resolvedName = resolveTitle(isPersian)
+            if (isPersian) {
+                appendLine(if (this@ChineseZodiac == MONKEY) "$resolvedName (شادی)" else resolvedName)
+                appendLine(oldEraPersianName)
+                append(arabicNameToUseInPersian)
+            } else {
+                append(resolvedName)
+            }
+        }
 
     fun resolveEmoji(isPersian: Boolean): String =
         persianSpecificEmoji.takeIf { isPersian } ?: emoji
@@ -92,12 +96,18 @@ enum class ChineseZodiac(
     // https://en.wikipedia.org/wiki/Chinese_zodiac#Compatibility
     infix fun compatibilityWith(other: ChineseZodiac): Compatibility {
         return when ((ordinal - other.ordinal + 12) % 12) {
-            4, 8 -> Compatibility.BEST
-            6 -> Compatibility.WORSE
-            else -> when ((ordinal + other.ordinal) % 12) {
-                1 -> Compatibility.BETTER
-                7 -> Compatibility.WORST
-                else -> Compatibility.NEUTRAL
+            4, 8 -> {
+                Compatibility.BEST
+            }
+            6 -> {
+                Compatibility.WORSE
+            }
+            else -> {
+                when ((ordinal + other.ordinal) % 12) {
+                    1 -> Compatibility.BETTER
+                    7 -> Compatibility.WORST
+                    else -> Compatibility.NEUTRAL
+                }
             }
         }
     }
@@ -123,9 +133,10 @@ enum class ChineseZodiac(
     val trin get() = (ordinal % 4) + 1
 
     companion object {
-        private val zodiacToElement = listOf(
-            WATER, EARTH, WOOD, WOOD, EARTH, FIRE, FIRE, EARTH, METAL, METAL, EARTH, WATER,
-        )
+        private val zodiacToElement =
+            listOf(
+                WATER, EARTH, WOOD, WOOD, EARTH, FIRE, FIRE, EARTH, METAL, METAL, EARTH, WATER,
+            )
 
         fun fromPersianCalendar(persianDate: PersianDate): ChineseZodiac =
             entries[(persianDate.year + 5).mod(12)]
@@ -148,14 +159,16 @@ fun zodiacYearName(
     withOldEraName: Boolean,
     inParentheses: (String, String) -> String,
 ): String {
-    val persian = inParentheses(
-        ChineseZodiac.fromPersianCalendar(persianDate).format(withEmoji, isPersian, withOldEraName),
-        stringResource(Res.string.persian_calendar_short),
-    )
-    val chinese = inParentheses(
-        ChineseZodiac.fromChineseCalendar(chineseYear).format(withEmoji, isPersian = false),
-        stringResource(Res.string.chinese) + spacedComma + numeral.format(chineseYear),
-    )
+    val persian =
+        inParentheses(
+            ChineseZodiac.fromPersianCalendar(persianDate).format(withEmoji, isPersian, withOldEraName),
+            stringResource(Res.string.persian_calendar_short),
+        )
+    val chinese =
+        inParentheses(
+            ChineseZodiac.fromChineseCalendar(chineseYear).format(withEmoji, isPersian = false),
+            stringResource(Res.string.chinese) + spacedComma + numeral.format(chineseYear),
+        )
     val names = if (persianFirst) "$persian $chinese" else "$chinese $persian"
     return stringResource(Res.string.year_name) + spacedColon + names
 }

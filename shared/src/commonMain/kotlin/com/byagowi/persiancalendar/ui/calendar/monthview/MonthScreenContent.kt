@@ -122,13 +122,15 @@ fun <E> MonthScreenContent(
     val focusedDate = focusedJdn on mainCalendar
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
-    if (picking) datePicker?.invoke(focusedJdn, { picking = false }) {
-        origin = it
-        coroutineScope.launch { state.scrollToItem(initialItem) }
-    }
+    if (picking)
+        datePicker?.invoke(focusedJdn, { picking = false }) {
+            origin = it
+            coroutineScope.launch { state.scrollToItem(initialItem) }
+        }
     Scaffold(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = .15f)),
+        modifier =
+            modifier
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = .15f)),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = Color.Transparent,
         topBar = {
@@ -149,9 +151,10 @@ fun <E> MonthScreenContent(
                 navigationIcon = navigationIcon,
                 actions = {
                     TodayActionButton(
-                        visible = remember {
-                            derivedStateOf { state.firstVisibleItemIndex != initialItem }
-                        }.value,
+                        visible =
+                            remember {
+                                derivedStateOf { state.firstVisibleItemIndex != initialItem }
+                            }.value,
                     ) { coroutineScope.launch { state.animateScrollToItem(index = initialItem) } }
                     AppIconButton(
                         icon = keyboardArrowDownIcon,
@@ -163,10 +166,11 @@ fun <E> MonthScreenContent(
                     }
                     AppIconButton(
                         icon = keyboardArrowUpIcon,
-                        title = stringResource(
-                            Res.string.previous_x,
-                            stringResource(Res.string.week),
-                        ),
+                        title =
+                            stringResource(
+                                Res.string.previous_x,
+                                stringResource(Res.string.week),
+                            ),
                     ) {
                         coroutineScope.launch {
                             state.animateScrollToItem(index = (state.firstVisibleItemIndex - 1).coerceAtLeast(0))
@@ -186,9 +190,10 @@ fun <E> MonthScreenContent(
             val diameter = min(cellWidth, cellHeight)
 
             Column(
-                modifier = Modifier
-                    .padding(top = paddingValues.calculateTopPadding())
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                modifier =
+                    Modifier
+                        .padding(top = paddingValues.calculateTopPadding())
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
             ) {
                 val defaultWidthReduction = 2.dp
                 val weekOfYearWeight = .625f
@@ -197,21 +202,24 @@ fun <E> MonthScreenContent(
                     repeat(7) { column ->
                         Box(
                             contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(diameter)
-                                .weight(1f),
+                            modifier =
+                                Modifier
+                                    .size(diameter)
+                                    .weight(1f),
                         ) {
                             val weekDay = weekStart + column
-                            val description = stringResource(
-                                Res.string.week_days_name_column,
-                                weekTitle(weekDay),
-                            )
+                            val description =
+                                stringResource(
+                                    Res.string.week_days_name_column,
+                                    weekTitle(weekDay),
+                                )
                             Text(
                                 shortTitle(weekDay),
                                 fontSize = with(density) { (diameter * .6f).toSp() },
-                                modifier = Modifier
-                                    .alpha(AppBlendAlpha)
-                                    .semantics { this.contentDescription = description },
+                                modifier =
+                                    Modifier
+                                        .alpha(AppBlendAlpha)
+                                        .semantics { this.contentDescription = description },
                             )
                         }
                     }
@@ -235,9 +243,10 @@ fun <E> MonthScreenContent(
                             },
                             horizontalPadding = 0.dp,
                             defaultWidthReduction = defaultWidthReduction,
-                            itemsTextStyle = MaterialTheme.typography.labelSmall.copy(
-                                textDirection = TextDirection.Content,
-                            ),
+                            itemsTextStyle =
+                                MaterialTheme.typography.labelSmall.copy(
+                                    textDirection = TextDirection.Content,
+                                ),
                             itemHeight = itemHeight,
                             defaultItems = 7,
                             shape = MaterialTheme.shapes.extraSmall,
@@ -248,19 +257,22 @@ fun <E> MonthScreenContent(
                                         mainCalendar.createDate(dayDate.year, dayDate.month, 1)
                                     val startOfYearJdn =
                                         Jdn(mainCalendar, monthStartDate.year, 1, 1)
-                                    val formattedWeekNumber = numeral.format(
-                                        weekJdn.getWeekOfYear(startOfYearJdn, weekStart),
-                                    )
-                                    val description = stringResource(
-                                        Res.string.nth_week_of_year,
-                                        formattedWeekNumber,
-                                    )
+                                    val formattedWeekNumber =
+                                        numeral.format(
+                                            weekJdn.getWeekOfYear(startOfYearJdn, weekStart),
+                                        )
+                                    val description =
+                                        stringResource(
+                                            Res.string.nth_week_of_year,
+                                            formattedWeekNumber,
+                                        )
                                     Box(
-                                        modifier = Modifier
-                                            .padding(top = 6.dp)
-                                            .alpha(AppBlendAlpha)
-                                            .semantics { this.contentDescription = description }
-                                            .weight(weekOfYearWeight),
+                                        modifier =
+                                            Modifier
+                                                .padding(top = 6.dp)
+                                                .alpha(AppBlendAlpha)
+                                                .semantics { this.contentDescription = description }
+                                                .weight(weekOfYearWeight),
                                         contentAlignment = Alignment.TopCenter,
                                     ) {
                                         Text(
@@ -278,50 +290,57 @@ fun <E> MonthScreenContent(
                             val isToday = jdn == today
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier
-                                    .defaultMinSize(minHeight = 2.dp + itemHeight * 3 + diameter)
-                                    .fillMaxSize()
-                                    .clickable { select(jdn) },
+                                modifier =
+                                    Modifier
+                                        .defaultMinSize(minHeight = 2.dp + itemHeight * 3 + diameter)
+                                        .fillMaxSize()
+                                        .clickable { select(jdn) },
                             ) {
                                 Box(
                                     contentAlignment = Alignment.Center,
-                                    modifier = Modifier
-                                        .size(diameter)
-                                        .aspectRatio(1f)
-                                        .alpha(
-                                            animateFloatAsState(
-                                                if (focusedDate.month == dayDate.month && focusedDate.year == dayDate.year) 1f
-                                                else outOfMonthAlpha,
-                                            ).value,
-                                        )
-                                        .then(
-                                            if (isToday) Modifier.border(
-                                                width = todayCircleWidth,
-                                                color = todayOutlineColor,
-                                                shape = CircleShape,
-                                            ) else Modifier,
-                                        )
-                                        .clip(CircleShape)
-                                        .background(
-                                            when {
-                                                isHoliday && initiallySelectedDay == jdn && !isToday -> holidaysColor
-                                                initiallySelectedDay == jdn && !isToday -> indicatorFillColor
-                                                isHoliday -> holidaysFillColor
-                                                else -> Color.Transparent
-                                            },
-                                        ),
+                                    modifier =
+                                        Modifier
+                                            .size(diameter)
+                                            .aspectRatio(1f)
+                                            .alpha(
+                                                animateFloatAsState(
+                                                    if (focusedDate.month == dayDate.month && focusedDate.year == dayDate.year)
+                                                        1f
+                                                    else
+                                                        outOfMonthAlpha,
+                                                ).value,
+                                            ).then(
+                                                if (isToday)
+                                                    Modifier.border(
+                                                        width = todayCircleWidth,
+                                                        color = todayOutlineColor,
+                                                        shape = CircleShape,
+                                                    )
+                                                else
+                                                    Modifier,
+                                            ).clip(CircleShape)
+                                            .background(
+                                                when {
+                                                    isHoliday && initiallySelectedDay == jdn && !isToday -> holidaysColor
+                                                    initiallySelectedDay == jdn && !isToday -> indicatorFillColor
+                                                    isHoliday -> holidaysFillColor
+                                                    else -> Color.Transparent
+                                                },
+                                            ),
                                 ) {
                                     Text(
                                         mainCalendarNumeral.format(dayDate.dayOfMonth),
-                                        color = when {
-                                            initiallySelectedDay == jdn && !isToday -> MaterialTheme.colorScheme.background
-                                            isHoliday -> holidaysColor
-                                            else -> LocalContentColor.current
-                                        },
+                                        color =
+                                            when {
+                                                initiallySelectedDay == jdn && !isToday -> MaterialTheme.colorScheme.background
+                                                isHoliday -> holidaysColor
+                                                else -> LocalContentColor.current
+                                            },
                                         style = MaterialTheme.typography.titleLarge,
-                                        modifier = Modifier.semantics {
-                                            dayDescription(jdn)?.let { contentDescription = it }
-                                        },
+                                        modifier =
+                                            Modifier.semantics {
+                                                dayDescription(jdn)?.let { contentDescription = it }
+                                            },
                                     )
                                 }
                                 content()

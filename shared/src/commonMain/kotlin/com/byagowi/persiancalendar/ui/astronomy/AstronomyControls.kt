@@ -49,16 +49,16 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.tropical
 import com.byagowi.persiancalendar.ui.common.SwitchWithLabel
 import com.byagowi.persiancalendar.ui.common.screenBounds
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sign
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun BoxScope.AstronomyModes(
@@ -80,12 +80,14 @@ fun BoxScope.AstronomyModes(
                         Canvas(modifier.screenBounds(SHARED_CONTENT_KEY_MOON).size(24.dp).semantics { contentDescription = title }) {
                             renderer.draw(this, phase)
                         }
-                    } else Icon(
-                        imageVector = vectorResource(it.icon),
-                        modifier = Modifier.size(24.dp),
-                        contentDescription = stringResource(it.title),
-                        tint = Color.Unspecified,
-                    )
+                    } else {
+                        Icon(
+                            imageVector = vectorResource(it.icon),
+                            modifier = Modifier.size(24.dp),
+                            contentDescription = stringResource(it.title),
+                            tint = Color.Unspecified,
+                        )
+                    }
                 },
             )
         }
@@ -102,36 +104,36 @@ fun RowScope.AstronomyTimeSlider(timeInMillis: MutableLongState) {
         timeInMillis.longValue += (oneMinute * velocity).toInt()
     }
     Box(
-        modifier = Modifier
-            .padding(horizontal = 4.dp)
-            .height(46.dp)
-            .weight(weight = 1f)
-            .draggable(
-                orientation = Orientation.Horizontal,
-                state = rememberDraggableState(onDelta),
-                onDragStopped = { velocity ->
-                    animateDecay(
-                        initialValue = 0f,
-                        initialVelocity = velocity,
-                        animationSpec = SplineBasedFloatDecayAnimationSpec(density),
-                    ) { _, velocity -> if (velocity.isFinite()) onDelta(velocity / 20) }
+        modifier =
+            Modifier
+                .padding(horizontal = 4.dp)
+                .height(46.dp)
+                .weight(weight = 1f)
+                .draggable(
+                    orientation = Orientation.Horizontal,
+                    state = rememberDraggableState(onDelta),
+                    onDragStopped = { velocity ->
+                        animateDecay(
+                            initialValue = 0f,
+                            initialVelocity = velocity,
+                            animationSpec = SplineBasedFloatDecayAnimationSpec(density),
+                        ) { _, velocity -> if (velocity.isFinite()) onDelta(velocity / 20) }
+                    },
+                ).drawWithContent {
+                    val space = 10.dp.toPx()
+                    val linesCount = this.size.width.toInt() / space.roundToInt()
+                    repeat(linesCount) {
+                        val x = it * space + timeInMillis.longValue / oneMinute % space
+                        val deviation = 2 * (it - linesCount / 2f) / linesCount
+                        drawLine(
+                            color = primary,
+                            start = Offset(x = x, y = 0f),
+                            end = Offset(x = x, y = this.size.height),
+                            strokeWidth = 2.dp.toPx(),
+                            alpha = cos(deviation * PI.toFloat() / 2),
+                        )
+                    }
                 },
-            )
-            .drawWithContent {
-                val space = 10.dp.toPx()
-                val linesCount = this.size.width.toInt() / space.roundToInt()
-                repeat(linesCount) {
-                    val x = it * space + timeInMillis.longValue / oneMinute % space
-                    val deviation = 2 * (it - linesCount / 2f) / linesCount
-                    drawLine(
-                        color = primary,
-                        start = Offset(x = x, y = 0f),
-                        end = Offset(x = x, y = this.size.height),
-                        strokeWidth = 2.dp.toPx(),
-                        alpha = cos(deviation * PI.toFloat() / 2),
-                    )
-                }
-            },
     )
 }
 
@@ -150,59 +152,63 @@ fun Modifier.zodiacDrag(timeInMillis: MutableLongState, isScaled: Boolean = fals
     val density = LocalDensity.current
     return pointerInput(timeInMillis, isScaled) {
         var fling: Job? = null
-        if (!isScaled) awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false)
-            fling?.cancel()
-            val velocityTracker = VelocityTracker()
-            val centerX = size.width / 2f
-            val centerY = size.height / 2f
-            var previousAngle = atan2(down.position.y - centerY, down.position.x - centerX)
+        if (!isScaled)
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                fling?.cancel()
+                val velocityTracker = VelocityTracker()
+                val centerX = size.width / 2f
+                val centerY = size.height / 2f
+                var previousAngle = atan2(down.position.y - centerY, down.position.x - centerX)
 
-            // Determine rotation speed based on touch position (outer = sun orbit, inner = moon orbit)
-            val touchDistance = hypot(down.position.x - centerX, down.position.y - centerY)
-            val isSunRotation = touchDistance > size.width / 4f
-            val rotationSpeed = if (isSunRotation) {
-                525949 // minutes in solar year
-            } else {
-                39341 // 27.32 days in minutes, https://en.wikipedia.org/wiki/Orbit_of_the_Moon
-            }
-
-            var rotationDirection = 0
-
-            do {
-                val event = awaitPointerEvent()
-                val change = event.changes.singleOrNull() ?: return@awaitEachGesture
-
-                if (change.pressed && change.position != change.previousPosition) {
-                    change.consume()
-                    val currentAngle =
-                        atan2(change.position.y - centerY, change.position.x - centerX)
-                    val angleChange = zodiacAngleDelta(currentAngle - previousAngle)
-                    val minutesChange = -angleChange * rotationSpeed / PI.toFloat() / 2
-                    rotationDirection = minutesChange.sign.toInt()
-
-                    timeInMillis.longValue += (minutesChange * oneMinute).toLong()
-                    velocityTracker.addPointerInputChange(change)
-
-                    previousAngle = currentAngle
-                }
-            } while (event.changes.any { it.pressed })
-
-            val velocity = velocityTracker.calculateVelocity()
-            val velocityMagnitude = hypot(velocity.x, velocity.y) * rotationSpeed
-
-            if (velocityMagnitude > 0) fling = coroutineScope.launch {
-                animateDecay(
-                    initialValue = 0f,
-                    initialVelocity = rotationDirection * velocityMagnitude / if (isSunRotation) 1_500_000 else 600_000,
-                    animationSpec = SplineBasedFloatDecayAnimationSpec(density),
-                ) { _, velocity ->
-                    if (velocity.isFinite()) {
-                        timeInMillis.longValue += (velocity * 1.5f * oneMinute).toLong()
+                // Determine rotation speed based on touch position (outer = sun orbit, inner = moon orbit)
+                val touchDistance = hypot(down.position.x - centerX, down.position.y - centerY)
+                val isSunRotation = touchDistance > size.width / 4f
+                val rotationSpeed =
+                    if (isSunRotation) {
+                        525949 // minutes in solar year
+                    } else {
+                        39341 // 27.32 days in minutes, https://en.wikipedia.org/wiki/Orbit_of_the_Moon
                     }
-                }
+
+                var rotationDirection = 0
+
+                do {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.singleOrNull() ?: return@awaitEachGesture
+
+                    if (change.pressed && change.position != change.previousPosition) {
+                        change.consume()
+                        val currentAngle =
+                            atan2(change.position.y - centerY, change.position.x - centerX)
+                        val angleChange = zodiacAngleDelta(currentAngle - previousAngle)
+                        val minutesChange = -angleChange * rotationSpeed / PI.toFloat() / 2
+                        rotationDirection = minutesChange.sign.toInt()
+
+                        timeInMillis.longValue += (minutesChange * oneMinute).toLong()
+                        velocityTracker.addPointerInputChange(change)
+
+                        previousAngle = currentAngle
+                    }
+                } while (event.changes.any { it.pressed })
+
+                val velocity = velocityTracker.calculateVelocity()
+                val velocityMagnitude = hypot(velocity.x, velocity.y) * rotationSpeed
+
+                if (velocityMagnitude > 0)
+                    fling =
+                        coroutineScope.launch {
+                            animateDecay(
+                                initialValue = 0f,
+                                initialVelocity = rotationDirection * velocityMagnitude / if (isSunRotation) 1_500_000 else 600_000,
+                                animationSpec = SplineBasedFloatDecayAnimationSpec(density),
+                            ) { _, velocity ->
+                                if (velocity.isFinite()) {
+                                    timeInMillis.longValue += (velocity * 1.5f * oneMinute).toLong()
+                                }
+                            }
+                        }
             }
-        }
     }
 }
 

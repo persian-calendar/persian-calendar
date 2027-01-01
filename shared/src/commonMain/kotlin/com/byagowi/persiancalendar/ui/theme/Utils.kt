@@ -18,10 +18,13 @@ fun appSwitchColors(useUncheckedBorderColorForChecked: Boolean = false): SwitchC
     return defaultColors.copy(
         checkedThumbColor = animateColor(defaultColors.checkedThumbColor).value,
         checkedTrackColor = animateColor(defaultColors.checkedTrackColor).value,
-        checkedBorderColor = animateColor(
-            if (useUncheckedBorderColorForChecked) defaultColors.uncheckedBorderColor
-            else defaultColors.checkedBorderColor,
-        ).value,
+        checkedBorderColor =
+            animateColor(
+                if (useUncheckedBorderColorForChecked)
+                    defaultColors.uncheckedBorderColor
+                else
+                    defaultColors.checkedBorderColor,
+            ).value,
         checkedIconColor = animateColor(defaultColors.checkedIconColor).value,
         uncheckedThumbColor = animateColor(defaultColors.uncheckedThumbColor).value,
         uncheckedTrackColor = animateColor(defaultColors.uncheckedTrackColor).value,

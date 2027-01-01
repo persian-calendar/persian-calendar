@@ -44,18 +44,22 @@ private fun NavigationRailSeasonsPager(actualSeason: Int, isDynamicGrayscale: Bo
     val pagerState = rememberPagerState(pageSize / 2 + actualSeason, pageCount = { pageSize })
     LaunchedEffect(actualSeason) { pagerState.animateScrollToPage(pageSize / 2 + actualSeason) }
 
-    val imageFilter = remember(isDynamicGrayscale) {
-        // Match Android 14 grayscale themes. See https://stackoverflow.com/a/75698731
-        if (!isDynamicGrayscale) null
-        else ColorFilter.colorMatrix(ColorMatrix().also { it.setToSaturation(0f) })
-    }
+    val imageFilter =
+        remember(isDynamicGrayscale) {
+            // Match Android 14 grayscale themes. See https://stackoverflow.com/a/75698731
+            if (!isDynamicGrayscale)
+                null
+            else
+                ColorFilter.colorMatrix(ColorMatrix().also { it.setToSaturation(0f) })
+        }
 
     HorizontalPager(
         state = pagerState,
-        modifier = Modifier
-            .clearAndSetSemantics { hideFromAccessibility() }
-            .padding(top = 10.dp, bottom = 10.dp, start = 20.dp)
-            .clip(MaterialTheme.shapes.extraLarge),
+        modifier =
+            Modifier
+                .clearAndSetSemantics { hideFromAccessibility() }
+                .padding(top = 10.dp, bottom = 10.dp, start = 20.dp)
+                .clip(MaterialTheme.shapes.extraLarge),
         pageSpacing = 8.dp,
     ) {
         val season = Season.entries[it % 4]
@@ -64,9 +68,10 @@ private fun NavigationRailSeasonsPager(actualSeason: Int, isDynamicGrayscale: Bo
             contentScale = ContentScale.FillWidth,
             contentDescription = null,
             colorFilter = imageFilter,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.extraLarge),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.extraLarge),
         )
     }
 }
@@ -80,26 +85,26 @@ fun NavigationRailHeader(
 ) = Box {
     NavigationRailSeasonsPager(season.ordinal, isDynamicGrayscale)
     if (isDark == null) return@Box
-    val action = stringResource(
-        if (isDark) Res.string.switch_to_light_theme else Res.string.switch_to_dark_theme,
-    )
+    val action =
+        stringResource(
+            if (isDark) Res.string.switch_to_light_theme else Res.string.switch_to_dark_theme,
+        )
     Crossfade(
         targetState = if (isDark) lightModeOutlinedIcon else modeNightIcon,
-        modifier = Modifier
-            .padding(bottom = 20.dp, end = 8.dp)
-            .align(Alignment.BottomEnd)
-            .semantics { contentDescription = action }
-            .clickable(
-                role = Role.Button,
-                indication = ripple(bounded = false),
-                interactionSource = null,
-                onClick = { onToggle(isDark) },
-            )
-            .background(
-                animateColor(MaterialTheme.colorScheme.surface.copy(alpha = .5f)).value,
-                MaterialTheme.shapes.extraLarge,
-            )
-            .padding(8.dp),
+        modifier =
+            Modifier
+                .padding(bottom = 20.dp, end = 8.dp)
+                .align(Alignment.BottomEnd)
+                .semantics { contentDescription = action }
+                .clickable(
+                    role = Role.Button,
+                    indication = ripple(bounded = false),
+                    interactionSource = null,
+                    onClick = { onToggle(isDark) },
+                ).background(
+                    animateColor(MaterialTheme.colorScheme.surface.copy(alpha = .5f)).value,
+                    MaterialTheme.shapes.extraLarge,
+                ).padding(8.dp),
     ) {
         val tint by animateColor(MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) .9f else .6f))
         Icon(it, contentDescription = null, tint = tint)

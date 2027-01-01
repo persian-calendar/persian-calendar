@@ -14,10 +14,13 @@ import kotlin.math.min
 const val electronConfiguration = "1s2 | 2s2 2p6 | 3s2 3p6 | 3d10 4s2 4p6 | 4d10 5s2 5p6 | 4f14 5d10 6s2 6p6 | 5f14 6d10 7s2 7p6"
 
 fun periodicTableData() =
-    elements.asReversed().mapIndexed { index, s -> "${elements.size - index},$s" }
+    elements
+        .asReversed()
+        .mapIndexed { index, s -> "${elements.size - index},$s" }
         .joinToString("\n")
 
 private fun cellSize(canvasSize: Size) = min(canvasSize.width / 18, canvasSize.height / 9)
+
 private fun canvasTop(canvasSize: Size, cellSize: Float = cellSize(canvasSize)) =
     (canvasSize.height - cellSize * 9).coerceAtLeast(0f) / 2
 
@@ -51,25 +54,29 @@ fun DrawScope.drawPeriodicTable(textMeasurer: TextMeasurer, textStyle: TextStyle
                 val color = elementsColor.getValue(index)
                 drawRect(color, rectTopLeft, rectSize)
                 textMeasurer.measure(text = details[0], textStyle).also {
-                    val topLeft = Offset(
-                        x = cellSize / 2f - it.size.width / 2f,
-                        y = cellSize * .27f - it.size.height / 2f,
-                    )
+                    val topLeft =
+                        Offset(
+                            x = cellSize / 2f - it.size.width / 2f,
+                            y = cellSize * .27f - it.size.height / 2f,
+                        )
                     drawText(textLayoutResult = it, Color.Black, topLeft)
                 }
                 textMeasurer.measure(text = index.toString(), textStyle).also {
-                    val topLeft = Offset(
-                        x = cellSize / 2f - it.size.width / 2f,
-                        y = cellSize * .6f - it.size.height / 2f,
-                    )
+                    val topLeft =
+                        Offset(
+                            x = cellSize / 2f - it.size.width / 2f,
+                            y = cellSize * .6f - it.size.height / 2f,
+                        )
                     drawText(textLayoutResult = it, Color.Black, topLeft)
                 }
-                textMeasurer.measure(text = details[1], textFullNameStyle)
+                textMeasurer
+                    .measure(text = details[1], textFullNameStyle)
                     .also {
-                        val topLeft = Offset(
-                            x = cellSize / 2f - it.size.width / 2f,
-                            y = cellSize * .87f - it.size.height / 2f,
-                        )
+                        val topLeft =
+                            Offset(
+                                x = cellSize / 2f - it.size.width / 2f,
+                                y = cellSize * .87f - it.size.height / 2f,
+                            )
                         drawText(textLayoutResult = it, Color.Black, topLeft)
                     }
             }
@@ -77,48 +84,51 @@ fun DrawScope.drawPeriodicTable(textMeasurer: TextMeasurer, textStyle: TextStyle
     }
 }
 
-private val elementsColor = buildMap {
-    listOf(3, 11, 19, 37, 55, 87).forEach { put(it, Color(0xffff9d9d)) } // Alkali metals
-    listOf(4, 12, 20, 38, 56, 88).forEach { put(it, Color(0xffffdead)) } // Alkaline earth metals
-    (57..71).forEach { put(it, Color(0xffffbfff)) } // Lanthanides
-    (89..103).forEach { put(it, Color(0xffff99cc)) } // Actinides
-    listOf(1, 6, 7, 8, 15, 16, 34).forEach { put(it, Color(0xffa0ffa0)) } // Other nonmetals
-    listOf(5, 14, 32, 33, 51, 52).forEach { put(it, Color(0xffcccc99)) } // Metalloids
-    // Other nonmetals
-    listOf(13, 31, 49, 50, 81, 82, 83, 84, 113, 114, 115, 116).forEach {
-        put(it, Color(0xffcccccc))
-    }
-    listOf(9, 17, 35, 53, 85, 117).forEach { put(it, Color(0xffffff99)) } // Halogens
-    listOf(2, 10, 18, 36, 54, 86, 118).forEach { put(it, Color(0xffc0ffff)) } // Noble gases
-}.withDefault { Color(0xffffc0c0) } // Transition metals
+private val elementsColor =
+    buildMap {
+        listOf(3, 11, 19, 37, 55, 87).forEach { put(it, Color(0xffff9d9d)) } // Alkali metals
+        listOf(4, 12, 20, 38, 56, 88).forEach { put(it, Color(0xffffdead)) } // Alkaline earth metals
+        (57..71).forEach { put(it, Color(0xffffbfff)) } // Lanthanides
+        (89..103).forEach { put(it, Color(0xffff99cc)) } // Actinides
+        listOf(1, 6, 7, 8, 15, 16, 34).forEach { put(it, Color(0xffa0ffa0)) } // Other nonmetals
+        listOf(5, 14, 32, 33, 51, 52).forEach { put(it, Color(0xffcccc99)) } // Metalloids
+        // Other nonmetals
+        listOf(13, 31, 49, 50, 81, 82, 83, 84, 113, 114, 115, 116).forEach {
+            put(it, Color(0xffcccccc))
+        }
+        listOf(9, 17, 35, 53, 85, 117).forEach { put(it, Color(0xffffff99)) } // Halogens
+        listOf(2, 10, 18, 36, 54, 86, 118).forEach { put(it, Color(0xffc0ffff)) } // Noble gases
+    }.withDefault { Color(0xffffc0c0) } // Transition metals
 
-private val elementsIndices = buildList {
-    var i = 1
-    add(i++)
-    addAll(arrayOfNulls(16))
-    add(i++)
-    repeat(2) {
-        addAll(List(2) { i++ })
-        addAll(arrayOfNulls(10))
-        addAll(List(6) { i++ })
+private val elementsIndices =
+    buildList {
+        var i = 1
+        add(i++)
+        addAll(arrayOfNulls(16))
+        add(i++)
+        repeat(2) {
+            addAll(List(2) { i++ })
+            addAll(arrayOfNulls(10))
+            addAll(List(6) { i++ })
+        }
+        repeat(2) { addAll(List(18) { i++ }) }
+        repeat(2) {
+            addAll(List(2) { i++ })
+            i += 14
+            addAll(List(16) { i++ })
+        }
+        repeat(2) {
+            i = if (it == 0) 57 else 89
+            addAll(arrayOfNulls(2))
+            addAll(List(14) { i++ })
+            addAll(arrayOfNulls(2))
+        }
     }
-    repeat(2) { addAll(List(18) { i++ }) }
-    repeat(2) {
-        addAll(List(2) { i++ })
-        i += 14
-        addAll(List(16) { i++ })
-    }
-    repeat(2) {
-        i = if (it == 0) 57 else 89
-        addAll(arrayOfNulls(2))
-        addAll(List(14) { i++ })
-        addAll(arrayOfNulls(2))
-    }
-}
 
 // Based on https://en.wikipedia.org/wiki/Template:Infobox_element/symbol-to-electron-configuration
 // Algorithmic atomic configuration won't be perfect, see also https://github.com/xanecs/aufbau-principle
-private val elements = """
+private val elements =
+    """
 H,Hydrogen,1s1
 He,Helium,1s2
 Li,Lithium,[He] 2s1

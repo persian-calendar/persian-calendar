@@ -53,18 +53,20 @@ fun <E> CalendarEventsRow(
     content: @Composable ColumnScope.(i: Int, content: @Composable () -> Unit) -> Unit = { _, content -> content() },
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
-    val clickToExpandModifier = Modifier.clickable(
-        onClickLabel = stringResource(Res.string.more),
-        interactionSource = null,
-        indication = null,
-    ) { isExpanded = !isExpanded }
+    val clickToExpandModifier =
+        Modifier.clickable(
+            onClickLabel = stringResource(Res.string.more),
+            interactionSource = null,
+            indication = null,
+        ) { isExpanded = !isExpanded }
     val maxEventsCount = events.maxOf { it.size }
     Box {
         Row(
             verticalAlignment = Alignment.Bottom,
-            modifier = modifier.then(
-                if (maxEventsCount > defaultItems) clickToExpandModifier else Modifier,
-            ),
+            modifier =
+                modifier.then(
+                    if (maxEventsCount > defaultItems) clickToExpandModifier else Modifier,
+                ),
         ) {
             Row(
                 Modifier
@@ -87,8 +89,7 @@ fun <E> CalendarEventsRow(
                                                 bottom = 2.dp,
                                                 start = defaultWidthReduction / 2,
                                                 end = defaultWidthReduction / 2,
-                                            )
-                                            .clip(shape)
+                                            ).clip(shape)
                                             .background(color)
                                             .clickable { onEventClick(column, event) },
                                         contentAlignment = Alignment.CenterStart,
@@ -100,14 +101,16 @@ fun <E> CalendarEventsRow(
                                             color = eventTextColor(color),
                                         )
                                     }
-                                } else if (i == defaultItems - 1) Text(
-                                    " +" + numeral.format(dayEvents.size - defaultItems + 1),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(bottom = 4.dp),
-                                    maxLines = 1,
-                                    style = itemsTextStyle,
-                                )
+                                } else if (i == defaultItems - 1)
+                                    Text(
+                                        " +" + numeral.format(dayEvents.size - defaultItems + 1),
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .padding(bottom = 4.dp),
+                                        maxLines = 1,
+                                        style = itemsTextStyle,
+                                    )
                             }
                         }
                     }

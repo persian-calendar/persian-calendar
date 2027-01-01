@@ -28,9 +28,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.byagowi.persiancalendar.ui.utils.SettingsHorizontalPaddingItem
 
-val LocalDialogProperties = staticCompositionLocalOf<@Composable (Boolean) -> DialogProperties> {
-    { DialogProperties(usePlatformDefaultWidth = it) }
-}
+val LocalDialogProperties =
+    staticCompositionLocalOf<@Composable (Boolean) -> DialogProperties> {
+        { DialogProperties(usePlatformDefaultWidth = it) }
+    }
 
 @Composable
 fun BaseAppDialog(
@@ -112,9 +113,10 @@ fun AppDialog(
         modifier = modifier,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(scrollState),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(scrollState),
             content = content,
         )
         ScrollShadow(scrollState)

@@ -53,9 +53,9 @@ import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import io.github.persiancalendar.calendar.AbstractDate
-import kotlin.math.abs
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
 
 @Composable
 fun <T> ScheduleScreenContent(
@@ -88,8 +88,11 @@ fun <T> ScheduleScreenContent(
     val preloadRange by remember {
         derivedStateOf {
             val first = (listState.firstVisibleItemIndex - PRELOAD_DAYS).coerceAtLeast(0)
-            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
-                ?: listState.firstVisibleItemIndex
+            val lastVisible =
+                listState.layoutInfo.visibleItemsInfo
+                    .lastOrNull()
+                    ?.index
+                    ?: listState.firstVisibleItemIndex
             val last = (lastVisible + PRELOAD_DAYS).coerceAtMost(ITEMS_COUNT - 1)
             indexToJdn(baseJdn, first) to (last - first + 1)
         }
@@ -130,7 +133,9 @@ fun <T> ScheduleScreenContent(
                             val destination = ITEMS_COUNT / 2
                             if (abs(listState.firstVisibleItemIndex - destination) < 30) {
                                 listState.animateScrollToItem(ITEMS_COUNT / 2)
-                            } else listState.scrollToItem(ITEMS_COUNT / 2)
+                            } else {
+                                listState.scrollToItem(ITEMS_COUNT / 2)
+                            }
                         }
                     }
 
@@ -161,23 +166,27 @@ fun <T> ScheduleScreenContent(
             preload(preloadRange.first, preloadRange.second)
             LazyColumn(
                 state = listState,
-                contentPadding = WindowInsets.safeDrawing.only(
-                    sides = WindowInsetsSides.Horizontal,
-                ).asPaddingValues(),
+                contentPadding =
+                    WindowInsets.safeDrawing
+                        .only(
+                            sides = WindowInsetsSides.Horizontal,
+                        ).asPaddingValues(),
             ) {
                 items(ITEMS_COUNT) { index ->
                     val jdn = indexToJdn(baseJdn, index)
-                    if (index == 0 || index == ITEMS_COUNT - 1) return@items MoreButton(
-                        title = stringResource(Res.string.more),
-                        modifier = Modifier.padding(
-                            top = if (index == 0) 20.dp else 16.dp,
-                            bottom = if (index == 0) 8.dp else paddingValues.calculateBottomPadding(),
-                            start = 24.dp,
-                        ),
-                    ) {
-                        baseJdn = jdn
-                        coroutineScope.launch { listState.scrollToItem(ITEMS_COUNT / 2) }
-                    }
+                    if (index == 0 || index == ITEMS_COUNT - 1)
+                        return@items MoreButton(
+                            title = stringResource(Res.string.more),
+                            modifier =
+                                Modifier.padding(
+                                    top = if (index == 0) 20.dp else 16.dp,
+                                    bottom = if (index == 0) 8.dp else paddingValues.calculateBottomPadding(),
+                                    start = 24.dp,
+                                ),
+                        ) {
+                            baseJdn = jdn
+                            coroutineScope.launch { listState.scrollToItem(ITEMS_COUNT / 2) }
+                        }
                     val events = eventsFor(jdn)
                     Column {
                         // Give pending days a size so LazyColumn does not enqueue hundreds of
@@ -186,53 +195,65 @@ fun <T> ScheduleScreenContent(
                             Spacer(Modifier.height(64.dp))
                         }
                         val date = jdn on calendar
-                        if (!events.isNullOrEmpty()) Row(
-                            Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp),
-                        ) {
-                            Box(
-                                Modifier
-                                    .clickable(
-                                        interactionSource = null,
-                                        indication = ripple(bounded = false),
-                                    ) {
-                                        select(jdn)
-                                    }
-                                    .size(32.dp)
-                                    .background(
-                                        when {
-                                            jdn < today -> MaterialTheme.colorScheme.primaryContainer.copy(
-                                                alpha = .6f,
-                                            )
-
-                                            jdn > today -> MaterialTheme.colorScheme.primaryContainer
-                                            else -> MaterialTheme.colorScheme.primary
-                                        },
-                                        CircleShape,
-                                    ),
-                                contentAlignment = Alignment.Center,
+                        if (!events.isNullOrEmpty())
+                            Row(
+                                Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp),
                             ) {
-                                Text(
-                                    text = numeral.format(date.dayOfMonth),
-                                    style = circleTextStyle,
-                                    color = if (jdn == today) MaterialTheme.colorScheme.onPrimary
-                                    else MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.semantics {
-                                        dayDescription(jdn)?.let { contentDescription = it }
-                                    },
-                                )
+                                Box(
+                                    Modifier
+                                        .clickable(
+                                            interactionSource = null,
+                                            indication = ripple(bounded = false),
+                                        ) {
+                                            select(jdn)
+                                        }.size(32.dp)
+                                        .background(
+                                            when {
+                                                jdn < today -> {
+                                                    MaterialTheme.colorScheme.primaryContainer.copy(
+                                                        alpha = .6f,
+                                                    )
+                                                }
+
+                                                jdn > today -> {
+                                                    MaterialTheme.colorScheme.primaryContainer
+                                                }
+                                                else -> {
+                                                    MaterialTheme.colorScheme.primary
+                                                }
+                                            },
+                                            CircleShape,
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = numeral.format(date.dayOfMonth),
+                                        style = circleTextStyle,
+                                        color =
+                                            if (jdn == today)
+                                                MaterialTheme.colorScheme.onPrimary
+                                            else
+                                                MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier =
+                                            Modifier.semantics {
+                                                dayDescription(jdn)?.let { contentDescription = it }
+                                            },
+                                    )
+                                }
+                                eventCards(jdn, events, Modifier.padding(start = 8.dp))
                             }
-                            eventCards(jdn, events, Modifier.padding(start = 8.dp))
-                        }
                         if (date.dayOfMonth == calendar.getMonthLength(date.year, date.month)) {
                             val next = jdn + 1
                             val nextMonth = next on calendar
                             Text(
                                 if (nextMonth.month == 1) newYearTitle(nextMonth) else monthName(nextMonth),
                                 fontSize = 24.sp,
-                                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp)
-                                    .clickable(interactionSource = null, indication = ripple(bounded = false)) {
-                                        select(next)
-                                    },
+                                modifier =
+                                    Modifier
+                                        .padding(start = 24.dp, end = 24.dp, top = 24.dp)
+                                        .clickable(interactionSource = null, indication = ripple(bounded = false)) {
+                                            select(next)
+                                        },
                             )
                         }
                     }
@@ -245,4 +266,5 @@ fun <T> ScheduleScreenContent(
 
 private const val ITEMS_COUNT = 365 * 2
 private const val PRELOAD_DAYS = 12
+
 private fun indexToJdn(baseJdn: Jdn, index: Int) = baseJdn + index - ITEMS_COUNT / 2

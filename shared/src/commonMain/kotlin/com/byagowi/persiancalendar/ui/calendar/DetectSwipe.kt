@@ -17,24 +17,25 @@ fun Modifier.detectSwipe(
     // threshold, this is needed for a screen with its own scrollable content and state.
     // In retrospect maybe this could be implemented based on Modifier.nestedScroll also.
     detector: () -> ((isUp: Boolean) -> Unit),
-) = this then Modifier.pointerInput(Unit) {
-    val thresholdPx = threshold.toPx()
-    awaitEachGesture {
-        var disable = false
-        var yAccumulation = 0f
-        // Don't inline the following line into verticalDrag, detector should be instanced
-        // right after the first down
-        val downId = awaitFirstDown(requireUnconsumed = false).id
-        val detectorInstance = detector()
-        verticalDrag(downId) {
-            yAccumulation += it.positionChange().y
-            if (!disable && abs(yAccumulation) > thresholdPx) {
-                detectorInstance(yAccumulation < 0f)
-                disable = true
+) = this then
+    Modifier.pointerInput(Unit) {
+        val thresholdPx = threshold.toPx()
+        awaitEachGesture {
+            var disable = false
+            var yAccumulation = 0f
+            // Don't inline the following line into verticalDrag, detector should be instanced
+            // right after the first down
+            val downId = awaitFirstDown(requireUnconsumed = false).id
+            val detectorInstance = detector()
+            verticalDrag(downId) {
+                yAccumulation += it.positionChange().y
+                if (!disable && abs(yAccumulation) > thresholdPx) {
+                    detectorInstance(yAccumulation < 0f)
+                    disable = true
+                }
             }
         }
     }
-}
 
 fun Modifier.detectHorizontalSwipe(
     key1: Any = Unit,
@@ -43,22 +44,23 @@ fun Modifier.detectHorizontalSwipe(
     // threshold, this is needed for a screen with its own scrollable content and state.
     // In retrospect maybe this could be implemented based on Modifier.nestedScroll also.
     detector: () -> ((isLeft: Boolean) -> Unit),
-) = this then Modifier.pointerInput(key1 = key1) {
-    val thresholdPx = threshold.toPx()
-    awaitEachGesture {
-        var disable = false
-        var xAccumulation = 0f
-        // Don't inline the following line into horizontalDrag, detector should be instanced
-        // right after the first down
-        val downId = awaitFirstDown(requireUnconsumed = false).id
-        val detectorInstance = detector()
-        horizontalDrag(downId) {
-            xAccumulation += it.positionChange().x
-            if (!disable && abs(xAccumulation) > thresholdPx) {
-                it.consume()
-                detectorInstance(xAccumulation < 0f)
-                disable = true
+) = this then
+    Modifier.pointerInput(key1 = key1) {
+        val thresholdPx = threshold.toPx()
+        awaitEachGesture {
+            var disable = false
+            var xAccumulation = 0f
+            // Don't inline the following line into horizontalDrag, detector should be instanced
+            // right after the first down
+            val downId = awaitFirstDown(requireUnconsumed = false).id
+            val detectorInstance = detector()
+            horizontalDrag(downId) {
+                xAccumulation += it.positionChange().x
+                if (!disable && abs(xAccumulation) > thresholdPx) {
+                    it.consume()
+                    detectorInstance(xAccumulation < 0f)
+                    disable = true
+                }
             }
         }
     }
-}

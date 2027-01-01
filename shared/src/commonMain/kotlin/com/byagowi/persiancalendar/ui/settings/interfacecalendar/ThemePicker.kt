@@ -62,26 +62,27 @@ fun <T> ThemePicker(
         options.forEach { (entry, title) ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        onDismissRequest()
-                        select(entry)
-                    }
-                    .padding(start = SettingsHorizontalPaddingItem.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onDismissRequest()
+                            select(entry)
+                        }.padding(start = SettingsHorizontalPaddingItem.dp),
             ) {
                 Spacer(Modifier.height(SettingsItemHeight.dp))
                 RadioButton(selected = entry == selected, onClick = null)
                 Spacer(Modifier.width(SettingsHorizontalPaddingItem.dp))
                 Column(Modifier.padding(end = 16.dp)) {
                     Text(title)
-                    if (!showMore) summary(entry)?.let {
-                        Text(
-                            text = it,
-                            color = LocalContentColor.current.copy(alpha = AppBlendAlpha),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
+                    if (!showMore)
+                        summary(entry)?.let {
+                            Text(
+                                text = it,
+                                color = LocalContentColor.current.copy(alpha = AppBlendAlpha),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                 }
                 AnimatedVisibility(visible = showMore) { advanced(entry) }
             }

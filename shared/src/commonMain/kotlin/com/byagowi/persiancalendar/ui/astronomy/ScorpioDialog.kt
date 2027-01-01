@@ -55,9 +55,9 @@ import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.NumberEdit
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.doneIcon
-import kotlin.math.abs
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
 
 data class Entry(
     val startClock: String,
@@ -84,10 +84,11 @@ fun ScorpioDialog(
     feedback: () -> Unit = {},
     onDismissRequest: () -> Unit,
 ) {
-    val types = listOf(
-        stringResource(Res.string.zodiac_sign) to Zodiac.SCORPIO.tropicalRange,
-        stringResource(Res.string.constellation) to Zodiac.SCORPIO.iauRange,
-    )
+    val types =
+        listOf(
+            stringResource(Res.string.zodiac_sign) to Zodiac.SCORPIO.tropicalRange,
+            stringResource(Res.string.constellation) to Zodiac.SCORPIO.iauRange,
+        )
     val yearPagerState = rememberPagerState(initialPage = yearPages / 2, pageCount = { yearPages })
     val pendingConfirms = remember { mutableStateListOf<() -> Unit>() }
     if (remember { derivedStateOf { yearPagerState.currentPageOffsetFraction != 0f } }.value) {
@@ -100,28 +101,35 @@ fun ScorpioDialog(
         title = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Crossfade(
-                    targetState = when {
-                        pendingConfirms.isNotEmpty() -> HeaderAction.Confirm
-                        yearPagerState.currentPage != yearPages / 2 -> HeaderAction.Reset
-                        else -> HeaderAction.DialogIcon
-                    },
+                    targetState =
+                        when {
+                            pendingConfirms.isNotEmpty() -> HeaderAction.Confirm
+                            yearPagerState.currentPage != yearPages / 2 -> HeaderAction.Reset
+                            else -> HeaderAction.DialogIcon
+                        },
                 ) { action ->
                     when (action) {
-                        HeaderAction.Confirm -> AppIconButton(
-                            icon = doneIcon,
-                            title = stringResource(Res.string.accept),
-                            onClick = { pendingConfirms.forEach { it() } },
-                        )
-
-                        HeaderAction.Reset -> TodayActionButton {
-                            coroutineScope.launch { yearPagerState.animateScrollToPage(yearPages / 2) }
+                        HeaderAction.Confirm -> {
+                            AppIconButton(
+                                icon = doneIcon,
+                                title = stringResource(Res.string.accept),
+                                onClick = { pendingConfirms.forEach { it() } },
+                            )
                         }
 
-                        HeaderAction.DialogIcon -> Text(
-                            Zodiac.SCORPIO.symbol,
-                            fontFamily = symbolFont,
-                            fontSize = 20.sp,
-                        )
+                        HeaderAction.Reset -> {
+                            TodayActionButton {
+                                coroutineScope.launch { yearPagerState.animateScrollToPage(yearPages / 2) }
+                            }
+                        }
+
+                        HeaderAction.DialogIcon -> {
+                            Text(
+                                Zodiac.SCORPIO.symbol,
+                                fontFamily = symbolFont,
+                                fontSize = 20.sp,
+                            )
+                        }
                     }
                 }
                 HorizontalPager(yearPagerState) { page ->
@@ -129,37 +137,43 @@ fun ScorpioDialog(
                     var showTextEdit by remember { mutableStateOf(false) }
                     Crossfade(targetState = showTextEdit) { state ->
                         Box(contentAlignment = Alignment.Center) {
-                            if (state) NumberEdit(
-                                numeral = numeral,
-                                dismissNumberEdit = { showTextEdit = false },
-                                pendingConfirms = pendingConfirms,
-                                modifier = Modifier.fillMaxWidth(),
-                                isValid = {
-                                    it in (currentYear - yearPages / 2..<currentYear + yearPages / 2)
-                                },
-                                initialValue = year,
-                            ) {
-                                coroutineScope.launch {
-                                    val targetPage = it + yearPages / 2 - currentYear
-                                    if (abs(targetPage - yearPagerState.currentPage) > 5) {
-                                        yearPagerState.requestScrollToPage(targetPage)
-                                    } else yearPagerState.animateScrollToPage(targetPage)
+                            if (state)
+                                NumberEdit(
+                                    numeral = numeral,
+                                    dismissNumberEdit = { showTextEdit = false },
+                                    pendingConfirms = pendingConfirms,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    isValid = {
+                                        it in (currentYear - yearPages / 2..<currentYear + yearPages / 2)
+                                    },
+                                    initialValue = year,
+                                ) {
+                                    coroutineScope.launch {
+                                        val targetPage = it + yearPages / 2 - currentYear
+                                        if (abs(targetPage - yearPagerState.currentPage) > 5) {
+                                            yearPagerState.requestScrollToPage(targetPage)
+                                        } else {
+                                            yearPagerState.animateScrollToPage(targetPage)
+                                        }
+                                    }
                                 }
-                            }
                             Text(
-                                stringResource(Res.string.moon_in_scorpio) + spacedComma + numeral.format(
-                                    year,
-                                ),
+                                stringResource(Res.string.moon_in_scorpio) + spacedComma +
+                                    numeral.format(
+                                        year,
+                                    ),
                                 maxLines = 1,
-                                modifier = Modifier
-                                    .alpha(if (state) 0f else 1f)
-                                    .fillMaxWidth()
-                                    .clickable { showTextEdit = true },
+                                modifier =
+                                    Modifier
+                                        .alpha(if (state) 0f else 1f)
+                                        .fillMaxWidth()
+                                        .clickable { showTextEdit = true },
                                 textAlign = TextAlign.Center,
-                                autoSize = TextAutoSize.StepBased(
-                                    minFontSize = 9.sp,
-                                    maxFontSize = LocalTextStyle.current.fontSize,
-                                ),
+                                autoSize =
+                                    TextAutoSize.StepBased(
+                                        minFontSize = 9.sp,
+                                        maxFontSize = LocalTextStyle.current.fontSize,
+                                    ),
                             )
                         }
                     }
@@ -194,9 +208,10 @@ fun ScorpioDialog(
         }
         HorizontalPager(state = pagerState, modifier = Modifier.animateContentSize()) { page ->
             val year = yearPagerState.currentPage - yearPages / 2 + currentYear
-            val entries = remember(currentYear, year) {
-                loadEntries(year, types[page].second, year == currentYear)
-            }
+            val entries =
+                remember(currentYear, year) {
+                    loadEntries(year, types[page].second, year == currentYear)
+                }
             SelectionContainer {
                 Column {
                     @Composable
@@ -204,10 +219,11 @@ fun ScorpioDialog(
                         Text(
                             text = text,
                             maxLines = 1,
-                            autoSize = TextAutoSize.StepBased(
-                                minFontSize = 5.sp,
-                                maxFontSize = LocalTextStyle.current.fontSize,
-                            ),
+                            autoSize =
+                                TextAutoSize.StepBased(
+                                    minFontSize = 5.sp,
+                                    maxFontSize = LocalTextStyle.current.fontSize,
+                                ),
                             textAlign = TextAlign.Center,
                             modifier = Modifier.weight(weight),
                         )
@@ -232,16 +248,19 @@ fun ScorpioDialog(
                             HorizontalDivider()
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 8.dp)
-                                    .then(
-                                        if (entry.upcoming) Modifier.background(
-                                            MaterialTheme.colorScheme.surfaceContainerLowest,
-                                            MaterialTheme.shapes.medium,
-                                        ) else Modifier,
-                                    )
-                                    .padding(vertical = 2.dp, horizontal = 4.dp),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 8.dp)
+                                        .then(
+                                            if (entry.upcoming)
+                                                Modifier.background(
+                                                    MaterialTheme.colorScheme.surfaceContainerLowest,
+                                                    MaterialTheme.shapes.medium,
+                                                )
+                                            else
+                                                Modifier,
+                                        ).padding(vertical = 2.dp, horizontal = 4.dp),
                             ) {
                                 Cell(entry.startClock, 1f)
                                 Cell(entry.startDate, 2f)
@@ -281,7 +300,8 @@ fun scorpioEntries(
                 var endDay = day
                 var endClock = crossing(endDay, rangeEnd)
                 while (endClock == null) {
-                    endDay += 1; endClock = crossing(endDay, rangeEnd)
+                    endDay += 1
+                    endClock = crossing(endDay, rangeEnd)
                 }
                 val upcoming = firstComing && today <= startDay
                 if (upcoming) firstComing = false

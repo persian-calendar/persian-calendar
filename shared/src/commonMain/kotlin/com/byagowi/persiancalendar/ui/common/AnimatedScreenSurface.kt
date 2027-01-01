@@ -51,13 +51,14 @@ fun AnimatedScreenSurface(
                     modifier = if (disableSharedContent) Modifier else Modifier.screenElement(SHARED_CONTENT_KEY_CARD),
                 ) {
                     val size = this.size
-                    if (showHandle) drawRoundRect(
-                        outlineColor,
-                        Offset(size.width / 2f - 24.dp.toPx(), -6.dp.toPx()),
-                        Size(48.dp.toPx(), 4.dp.toPx()),
-                        CornerRadius(4.dp.toPx()),
-                        alpha = .375f,
-                    )
+                    if (showHandle)
+                        drawRoundRect(
+                            outlineColor,
+                            Offset(size.width / 2f - 24.dp.toPx(), -6.dp.toPx()),
+                            Size(48.dp.toPx(), 4.dp.toPx()),
+                            CornerRadius(4.dp.toPx()),
+                            alpha = .375f,
+                        )
                     run {
                         val outline = shape.createOutline(size, this.layoutDirection, density)
                         drawOutline(outline, surfaceColor)

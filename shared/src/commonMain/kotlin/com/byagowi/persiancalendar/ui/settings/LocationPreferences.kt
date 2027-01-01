@@ -26,11 +26,12 @@ fun LocationPreferences(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        if (gps != null) SettingsClickable(
-            title = stringResource(Res.string.gps_location),
-            summary = stringResource(Res.string.gps_location_help),
-            dialog = gps,
-        )
+        if (gps != null)
+            SettingsClickable(
+                title = stringResource(Res.string.gps_location),
+                summary = stringResource(Res.string.gps_location_help),
+                dialog = gps,
+            )
         SettingsClickable(
             title = stringResource(Res.string.location),
             summary = stringResource(Res.string.location_help),

@@ -14,7 +14,8 @@ class QrTests {
 
     @Test
     fun `basic qr test`() {
-        val expected = """
+        val expected =
+            """
 █▀▀▀▀▀▀▀█▀▀██▀██▀█▀▀▀██▀▀▀▀▀▀▀█
 █ █▀▀▀█ █▄▀█▄▀██▄▄▀ ▀▀█ █▀▀▀█ █
 █ █   █ █▄▄▀▄▀█ ▄▀▀█ ██ █   █ █
@@ -38,11 +39,12 @@ class QrTests {
         assertEquals(
             expected,
             (0..<ceil(result.size / 2.0).toInt() + 1).joinToString("\n") { row ->
-                "█" + (0..<result.size).joinToString("") {
-                    val first = !result[row * 2 - 1, it]
-                    val second = !result[row * 2, it]
-                    if (first) (if (second) "█" else "▀") else (if (second) "▄" else " ")
-                } + "█"
+                "█" +
+                    (0..<result.size).joinToString("") {
+                        val first = !result[row * 2 - 1, it]
+                        val second = !result[row * 2, it]
+                        if (first) (if (second) "█" else "▀") else (if (second) "▄" else " ")
+                    } + "█"
             },
         )
     }

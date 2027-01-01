@@ -36,8 +36,11 @@ class EventsTests {
 
     @Test
     fun `event key uniqueness for days of year`() {
-        (1..12).flatMap { month -> (1..31).map { day -> CivilDate(2000, month, day) } }
-            .map { it.eventDayKey }.toSet().toList()
+        (1..12)
+            .flatMap { month -> (1..31).map { day -> CivilDate(2000, month, day) } }
+            .map { it.eventDayKey }
+            .toSet()
+            .toList()
             .also { assertEquals(372, it.size) }
     }
 
@@ -58,10 +61,11 @@ class EventsTests {
             val calendar = Calendar.GREGORIAN
             assertEquals(day, calendar.getNthWeekDayOfMonth(year, month, 5, 3))
             val title = "روز جهانی فلسفه (سومین پنجشنبهٔ نوامبر)"
-            val event = mapOf<String, Any>(
-                "rule" to "nth weekday of month", "nth" to 3, "weekday" to 5, "month" to 11,
-                "type" to "International", "title" to title, "holiday" to "false",
-            )
+            val event =
+                mapOf<String, Any>(
+                    "rule" to "nth weekday of month", "nth" to 3, "weekday" to 5, "month" to 11,
+                    "type" to "International", "title" to title, "holiday" to "false",
+                )
             assertEquals(getDateInstance(event, year, calendar), CivilDate(year, month, day))
         }
     }
@@ -77,38 +81,31 @@ class EventsTests {
             listOf(1400, 12, 17, 3, 3),
             listOf(1400, 12, 16, 2, 3),
             listOf(1400, 12, 20, 6, 3),
-
             listOf(1400, 12, 7, 7, 1),
             listOf(1400, 12, 14, 7, 2),
             listOf(1400, 12, 21, 7, 3),
             listOf(1400, 12, 28, 7, 4),
-
             listOf(1400, 12, 1, 1, 1),
             listOf(1400, 12, 8, 1, 2),
             listOf(1400, 12, 15, 1, 3),
             listOf(1400, 12, 22, 1, 4),
             listOf(1400, 12, 29, 1, 5),
-
             listOf(1400, 12, 2, 2, 1),
             listOf(1400, 12, 9, 2, 2),
             listOf(1400, 12, 16, 2, 3),
             listOf(1400, 12, 23, 2, 4),
-
             listOf(1400, 12, 3, 3, 1),
             listOf(1400, 12, 10, 3, 2),
             listOf(1400, 12, 17, 3, 3),
             listOf(1400, 12, 24, 3, 4),
-
             listOf(1400, 12, 4, 4, 1),
             listOf(1400, 12, 11, 4, 2),
             listOf(1400, 12, 18, 4, 3),
             listOf(1400, 12, 25, 4, 4),
-
             listOf(1400, 12, 5, 5, 1),
             listOf(1400, 12, 12, 5, 2),
             listOf(1400, 12, 19, 5, 3),
             listOf(1400, 12, 26, 5, 4),
-
             listOf(1400, 12, 6, 6, 1),
             listOf(1400, 12, 13, 6, 2),
             listOf(1400, 12, 20, 6, 3),
@@ -116,10 +113,11 @@ class EventsTests {
         ).forEach { [year, month, day, weekDay, nth] ->
             val calendar = Calendar.SHAMSI
             assertEquals(day, calendar.getNthWeekDayOfMonth(year, month, weekDay, nth))
-            val event = mapOf<String, Any>(
-                "rule" to "nth weekday of month", "nth" to nth,
-                "weekday" to weekDay, "month" to month,
-            )
+            val event =
+                mapOf<String, Any>(
+                    "rule" to "nth weekday of month", "nth" to nth,
+                    "weekday" to weekDay, "month" to month,
+                )
             assertEquals(getDateInstance(event, year, calendar), PersianDate(year, month, day))
         }
     }
@@ -148,9 +146,10 @@ class EventsTests {
         ).forEach { [year, month, day, weekDay] ->
             val calendar = Calendar.SHAMSI
             assertEquals(day, calendar.getLastWeekDayOfMonth(year, month, weekDay))
-            val event = mapOf(
-                "rule" to "last weekday of month", "weekday" to weekDay, "month" to month,
-            )
+            val event =
+                mapOf(
+                    "rule" to "last weekday of month", "weekday" to weekDay, "month" to month,
+                )
             assertEquals(getDateInstance(event, year, calendar), PersianDate(year, month, day))
         }
     }

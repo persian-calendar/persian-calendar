@@ -40,12 +40,18 @@ fun OverflowMenu(
         var expanded by rememberSaveable { mutableStateOf(false) }
         run {
             val rotation by animateFloatAsState(
-                targetValue = if (!expanded) 0f
-                else if (LocalLayoutDirection.current == LayoutDirection.Rtl) -90f else 90f,
-                animationSpec = spring(
-                    stiffness = Spring.StiffnessMediumLow,
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                ),
+                targetValue =
+                    if (!expanded)
+                        0f
+                    else if (LocalLayoutDirection.current == LayoutDirection.Rtl)
+                        -90f
+                    else
+                        90f,
+                animationSpec =
+                    spring(
+                        stiffness = Spring.StiffnessMediumLow,
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                    ),
             )
             AppIconButton(
                 icon = moreVertIcon,

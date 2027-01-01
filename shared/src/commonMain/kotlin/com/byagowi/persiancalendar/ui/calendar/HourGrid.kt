@@ -84,11 +84,11 @@ import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 
 private data class EventDivision<T>(
     val event: T, val segment: DeviceEventDaySegment,
@@ -162,25 +162,31 @@ fun <T> HourGrid(
         modifier.detectZoom(
             onZoom = {
                 if (interaction == null) interaction = Interaction.Zoom
-                if (interaction == Interaction.Zoom) coroutineScope.launch {
-                    scale.floatValue = (scale.floatValue * it).coerceIn(.5f, 2f)
-                }
+                if (interaction == Interaction.Zoom)
+                    coroutineScope.launch {
+                        scale.floatValue = (scale.floatValue * it).coerceIn(.5f, 2f)
+                    }
             },
             onRelease = { if (interaction == Interaction.Zoom) interaction = null },
         ),
     ) {
-        val eventsWithTime = timedEvents.map { dayEvents ->
-            addDivisions(dayEvents.sortedWith(
-                compareBy<Pair<T, DeviceEventDaySegment>> { it.second.startMillis }
-                    .thenByDescending { it.second.endMillis },
-            ))
-        }
+        val eventsWithTime =
+            timedEvents.map { dayEvents ->
+                addDivisions(
+                    dayEvents.sortedWith(
+                        compareBy<Pair<T, DeviceEventDaySegment>> { it.second.startMillis }
+                            .thenByDescending { it.second.endMillis },
+                    )
+                )
+            }
         val defaultWidthReduction = 2.dp
         val defaultWidthReductionPx = with(density) { defaultWidthReduction.toPx() }
-        val tableWidth = screenWidth - when (days) {
-            1 -> pagerArrowSizeAndPadding.dp + 24.dp - defaultWidthReduction
-            else -> pagerArrowSizeAndPadding.dp * 2
-        }
+        val tableWidth =
+            screenWidth -
+                when (days) {
+                    1 -> pagerArrowSizeAndPadding.dp + 24.dp - defaultWidthReduction
+                    else -> pagerArrowSizeAndPadding.dp * 2
+                }
         val cellWidth = tableWidth / days
 
         header(cellWidth)
@@ -191,8 +197,7 @@ fun <T> HourGrid(
                 Modifier
                     .windowInsetsPadding(
                         WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-                    )
-                    .verticalScroll(scrollState)
+                    ).verticalScroll(scrollState)
                     .then(scrollableModifier),
             ) {
                 val firstColumnPx = with(density) { pagerArrowSizeAndPadding.dp.toPx() }
@@ -218,10 +223,11 @@ fun <T> HourGrid(
                 val y = (offset.y * scale.floatValue / ySteps).roundToInt()
                 val animatedOffset by animateOffsetAsState(
                     targetValue = Offset(x * cellWidthPx, y * ySteps.toFloat()),
-                    animationSpec = when (interaction) {
-                        Interaction.Zoom, Interaction.AddBox -> snap()
-                        else -> spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow)
-                    },
+                    animationSpec =
+                        when (interaction) {
+                            Interaction.Zoom, Interaction.AddBox -> snap()
+                            else -> spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow)
+                        },
                 )
                 if (interaction == Interaction.AddBox) interaction = null
                 val dy = (duration / (cellHeightPx / 4) * scale.floatValue).roundToInt()
@@ -243,10 +249,11 @@ fun <T> HourGrid(
                     if (!isAddEventBoxEnabled && !isTalkBackEnabled) {
                         interaction = Interaction.AddBox
                         duration = cellHeightPx / scale.floatValue
-                        offset = Offset(
-                            cellWidthPx * (selectedDay - startingDay),
-                            ceil(scrollState.value / cellHeightPx) * cellHeightPx / scale.floatValue,
-                        )
+                        offset =
+                            Offset(
+                                cellWidthPx * (selectedDay - startingDay),
+                                ceil(scrollState.value / cellHeightPx) * cellHeightPx / scale.floatValue,
+                            )
                         onAddEventBoxEnabledChange?.invoke(true)
                     } else {
                         addEvent(selectedDay, y * 15, (y + dy) * 15)
@@ -262,16 +269,18 @@ fun <T> HourGrid(
                         val topLineY = 2.dp.toPx()
                         val paintCellWidthPx = if (days == 1) oneDayTableWidthPx else cellWidthPx
                         repeat(days + 1) { i ->
-                            val x = (firstColumnPx + paintCellWidthPx * i).let {
-                                if (isRtl) this.size.width - it else it
-                            }
+                            val x =
+                                (firstColumnPx + paintCellWidthPx * i).let {
+                                    if (isRtl) this.size.width - it else it
+                                }
                             val y = this.size.height
                             drawLine(outlineVariant, Offset(x, topLineY), Offset(x, y))
                         }
                         val x1 = firstColumnPx.let { if (isRtl) this.size.width - it else it }
-                        val x2 = (firstColumnPx + paintCellWidthPx * days).let {
-                            if (isRtl) this.size.width - it else it
-                        }
+                        val x2 =
+                            (firstColumnPx + paintCellWidthPx * days).let {
+                                if (isRtl) this.size.width - it else it
+                            }
                         val extraLineWidth = 8.dp.toPx() * directionSign
                         repeat(24) {
                             val x = x1 - if (it != 0) extraLineWidth else 0f
@@ -286,38 +295,44 @@ fun <T> HourGrid(
                             repeat(24) { row ->
                                 Box(
                                     when (column) {
-                                        0, days + 1 -> Modifier
-                                        else -> Modifier
-                                            .clickable(
-                                                indication = null,
-                                                interactionSource = null,
-                                                onClickLabel = stringResource(Res.string.add_event),
-                                            ) {
-                                                if (onAddEventBoxEnabledChange == null) {
-                                                    addEvent(startingDay + column - 1, row * 60, (row + 1) * 60)
-                                                    return@clickable
-                                                }
-                                                if (!isAddEventBoxEnabled) {
-                                                    interaction = Interaction.AddBox
+                                        0, days + 1 -> {
+                                            Modifier
+                                        }
+                                        else -> {
+                                            Modifier
+                                                .clickable(
+                                                    indication = null,
+                                                    interactionSource = null,
+                                                    onClickLabel = stringResource(Res.string.add_event),
+                                                ) {
+                                                    if (onAddEventBoxEnabledChange == null) {
+                                                        addEvent(startingDay + column - 1, row * 60, (row + 1) * 60)
+                                                        return@clickable
+                                                    }
+                                                    if (!isAddEventBoxEnabled) {
+                                                        interaction = Interaction.AddBox
+                                                        duration = cellHeightPx / scale.floatValue
+                                                    }
+                                                    offset =
+                                                        Offset(
+                                                            cellWidthPx * (column - 1),
+                                                            cellHeightPx * row / scale.floatValue,
+                                                        )
+                                                    onAddEventBoxEnabledChange(true)
                                                     duration = cellHeightPx / scale.floatValue
+                                                    onSelectedDayChange(startingDay + column - 1)
+                                                    if (isTalkBackEnabled) addAction()
+                                                }.semantics {
+                                                    describeCell(startingDay + column - 1, row)?.let {
+                                                        contentDescription = it
+                                                    }
                                                 }
-                                                offset = Offset(
-                                                    cellWidthPx * (column - 1),
-                                                    cellHeightPx * row / scale.floatValue,
-                                                )
-                                                onAddEventBoxEnabledChange(true)
-                                                duration = cellHeightPx / scale.floatValue
-                                                onSelectedDayChange(startingDay + column - 1)
-                                                if (isTalkBackEnabled) addAction()
-                                            }
-                                            .semantics {
-                                                describeCell(startingDay + column - 1, row)?.let {
-                                                    contentDescription = it
-                                                }
-                                            }
+                                        }
                                     }.size(
-                                        if (column == 0 || column == days + 1) pagerArrowSizeAndPadding.dp
-                                        else cellWidth,
+                                        if (column == 0 || column == days + 1)
+                                            pagerArrowSizeAndPadding.dp
+                                        else
+                                            cellWidth,
                                         when {
                                             row != 23 -> cellHeight
                                             column != 0 -> cellHeight + bottomPadding
@@ -326,10 +341,11 @@ fun <T> HourGrid(
                                     ),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    if (column == 0 && row != 23) Text(
-                                        formatMinutes((row + 1) * 60),
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
+                                    if (column == 0 && row != 23)
+                                        Text(
+                                            formatMinutes((row + 1) * 60),
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
                                 }
                             }
                         }
@@ -346,25 +362,25 @@ fun <T> HourGrid(
                             " " + eventTitle(event),
                             color = eventTextColor(color),
                             maxLines = 1,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                textDirection = TextDirection.Content,
-                            ),
-                            modifier = Modifier
-                                .offset {
-                                    IntOffset(
-                                        (firstColumnPx + cellWidthPx * i + cellWidthPx / columnsCount * column).roundToInt(),
-                                        (start * cellHeightPx).roundToInt(),
-                                    )
-                                }
-                                .requiredSize(
-                                    with(density) { (cellWidthPx / columnsCount - defaultWidthReductionPx).toDp() },
-                                    (with(density) { ((end - start) * cellHeightPx).toDp() } - heightSizeReduction).coerceAtLeast(
-                                        1.dp,
-                                    ),
-                                )
-                                .clickable { viewEvent(event) }
-                                .background(color, MaterialTheme.shapes.small)
-                                .padding(all = 4.dp),
+                            style =
+                                MaterialTheme.typography.bodySmall.copy(
+                                    textDirection = TextDirection.Content,
+                                ),
+                            modifier =
+                                Modifier
+                                    .offset {
+                                        IntOffset(
+                                            (firstColumnPx + cellWidthPx * i + cellWidthPx / columnsCount * column).roundToInt(),
+                                            (start * cellHeightPx).roundToInt(),
+                                        )
+                                    }.requiredSize(
+                                        with(density) { (cellWidthPx / columnsCount - defaultWidthReductionPx).toDp() },
+                                        (with(density) { ((end - start) * cellHeightPx).toDp() } - heightSizeReduction).coerceAtLeast(
+                                            1.dp,
+                                        ),
+                                    ).clickable { viewEvent(event) }
+                                    .background(color, MaterialTheme.shapes.small)
+                                    .padding(all = 4.dp),
                         )
                     }
                 }
@@ -374,46 +390,50 @@ fun <T> HourGrid(
                 run {
                     val offsetDay = currentDay - startingDay
                     val primary = MaterialTheme.colorScheme.primary
-                    if (offsetDay in 0..<days) Canvas(
-                        Modifier
-                            .offset {
-                                IntOffset(
-                                    (cellWidthPx * offsetDay + firstColumnPx).roundToInt(),
-                                    (currentHour * cellHeightPx).roundToInt(),
-                                )
-                            }
-                            .size(1.dp),
-                    ) {
-                        drawCircle(primary, radius)
-                        drawLine(
-                            color = primary,
-                            start = Offset(if (isRtl) this.size.width else 0f, 0f),
-                            end = Offset(
-                                directionSign * if (days == 1) oneDayTableWidthPx else cellWidthPx,
-                                0f,
-                            ),
-                            strokeWidth = 1.dp.toPx(),
-                        )
-                    }
+                    if (offsetDay in 0..<days)
+                        Canvas(
+                            Modifier
+                                .offset {
+                                    IntOffset(
+                                        (cellWidthPx * offsetDay + firstColumnPx).roundToInt(),
+                                        (currentHour * cellHeightPx).roundToInt(),
+                                    )
+                                }.size(1.dp),
+                        ) {
+                            drawCircle(primary, radius)
+                            drawLine(
+                                color = primary,
+                                start = Offset(if (isRtl) this.size.width else 0f, 0f),
+                                end =
+                                    Offset(
+                                        directionSign * if (days == 1) oneDayTableWidthPx else cellWidthPx,
+                                        0f,
+                                    ),
+                                strokeWidth = 1.dp.toPx(),
+                            )
+                        }
                 }
 
                 if (markers.isNotEmpty()) {
                     val strokeWidth = with(density) { 1.dp.toPx() }
                     val size = 12
-                    val centerOffset = with(density) {
-                        IntOffset((size / 2).dp.roundToPx(), (size / 2).dp.roundToPx())
-                    }
+                    val centerOffset =
+                        with(density) {
+                            IntOffset((size / 2).dp.roundToPx(), (size / 2).dp.roundToPx())
+                        }
                     val circleRadius = with(density) { (size / 4).dp.toPx() }
-                    val pathEffect = with(density) {
-                        val dashSize = 4.dp.toPx()
-                        PathEffect.dashPathEffect(floatArrayOf(dashSize, dashSize / 2))
-                    }
+                    val pathEffect =
+                        with(density) {
+                            val dashSize = 4.dp.toPx()
+                            PathEffect.dashPathEffect(floatArrayOf(dashSize, dashSize / 2))
+                        }
                     markers.forEach { (offsetDay, hour, color, icon) ->
                         val tint = color.copy(alpha = AppBlendAlpha)
-                        val position = IntOffset(
-                            (cellWidthPx * offsetDay + firstColumnPx).roundToInt(),
-                            (hour * cellHeightPx).roundToInt(),
-                        )
+                        val position =
+                            IntOffset(
+                                (cellWidthPx * offsetDay + firstColumnPx).roundToInt(),
+                                (hour * cellHeightPx).roundToInt(),
+                            )
                         Canvas(
                             Modifier
                                 .offset { position }
@@ -423,191 +443,221 @@ fun <T> HourGrid(
                             drawLine(
                                 color = tint,
                                 start = Offset(if (isRtl) this.size.width else 0f, 0f),
-                                end = Offset(
-                                    directionSign * if (days == 1) oneDayTableWidthPx else cellWidthPx,
-                                    0f,
-                                ),
+                                end =
+                                    Offset(
+                                        directionSign * if (days == 1) oneDayTableWidthPx else cellWidthPx,
+                                        0f,
+                                    ),
                                 pathEffect = pathEffect,
                                 strokeWidth = strokeWidth,
                             )
                         }
-                        if (offsetDay == 0) Icon(
-                            icon,
-                            null,
-                            Modifier
-                                .offset { position - centerOffset }
-                                .size(size.dp),
-                            tint,
-                        )
+                        if (offsetDay == 0)
+                            Icon(
+                                icon,
+                                null,
+                                Modifier
+                                    .offset { position - centerOffset }
+                                    .size(size.dp),
+                                tint,
+                            )
                     }
                 }
 
-                if (onAddEventBoxEnabledChange != null) Box(
-                    Modifier
-                        .offset {
-                            IntOffset(
-                                (animatedOffset.x + firstColumnPx).roundToInt(),
-                                (animatedOffset.y + if (interaction == Interaction.ExtendUp) {
-                                    duration * scale.floatValue - animatedDuration
-                                } else 0f).roundToInt(),
+                if (onAddEventBoxEnabledChange != null)
+                    Box(
+                        Modifier
+                            .offset {
+                                IntOffset(
+                                    (animatedOffset.x + firstColumnPx).roundToInt(),
+                                    (animatedOffset.y +
+                                        if (interaction == Interaction.ExtendUp) {
+                                            duration * scale.floatValue - animatedDuration
+                                        } else {
+                                            0f
+                                        }
+                                    ).roundToInt(),
+                                )
+                            }.width(with(density) { cellWidthPx.toDp() - 1.dp })
+                            .layout { measurable, constraints ->
+                                val adjustment =
+                                    if (interaction == Interaction.ExtendUp) {
+                                        offset.y * scale.floatValue - animatedOffset.y
+                                    } else {
+                                        0f
+                                    }
+                                val height = constraints.constrainHeight((animatedDuration + adjustment).roundToInt())
+                                val box = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                                layout(box.width, box.height) { box.place(0, 0) }
+                            }.clickable(
+                                indication = null,
+                                interactionSource = null,
+                                onClickLabel = stringResource(Res.string.add_event),
+                            ) { addAction() }
+                            .pointerInput(Unit) {
+                                awaitEachGesture {
+                                    val id = awaitFirstDown().id
+                                    coroutineScope.launch { widthReduction.animateTo(0f) }
+                                    drag(id) {
+                                        if (!isAddEventBoxEnabled) return@drag
+                                        val position = offset
+                                        val delta = it.positionChange()
+                                        if (interaction == null)
+                                            interaction =
+                                                when {
+                                                    abs(it.position.y - duration * scale.floatValue) < cellHeightPx / scale.floatValue * .2f -> Interaction.ExtendDown
+
+                                                    abs(it.position.y) < cellHeightPx / scale.floatValue * .2f -> Interaction.ExtendUp
+                                                    else -> Interaction.Move
+                                                }
+                                        when (interaction) {
+                                            Interaction.ExtendDown -> {
+                                                duration =
+                                                    (duration + delta.y / scale.floatValue).coerceIn(
+                                                        minimumValue = ySteps * 1f / scale.floatValue,
+                                                        maximumValue =
+                                                            (ySteps * 24 * 4 / scale.floatValue - position.y).coerceAtLeast(
+                                                                ySteps * 1f,
+                                                            ),
+                                                    )
+                                            }
+
+                                            Interaction.ExtendUp -> {
+                                                val newValueY = position.y + delta.y / scale.floatValue
+                                                offset =
+                                                    position.copy(
+                                                        y =
+                                                            newValueY.coerceIn(
+                                                                0f,
+                                                                cellHeightPx / scale.floatValue * 23,
+                                                            ),
+                                                    )
+                                                duration =
+                                                    (duration - delta.y / scale.floatValue).coerceAtLeast(
+                                                        ySteps * 1f,
+                                                    )
+                                            }
+
+                                            Interaction.Move -> {
+                                                val newValueX = position.x + directionSign * delta.x
+                                                val newValueY = position.y + delta.y / scale.floatValue
+                                                offset =
+                                                    Offset(
+                                                        newValueX.coerceIn(0f, tableWidthPx - cellWidthPx),
+                                                        newValueY.coerceIn(
+                                                            0f,
+                                                            cellHeightPx / scale.floatValue * 24 - duration,
+                                                        ),
+                                                    )
+
+                                                val effectiveColumn =
+                                                    (position.x / cellWidthPx).roundToInt()
+                                                onSelectedDayChange(startingDay + effectiveColumn)
+                                            }
+
+                                            Interaction.Zoom -> {}
+
+                                            else -> {
+                                                null.debugAssertNotNull
+                                            }
+                                        }
+                                        it.consume()
+                                    }
+                                    interaction = null
+                                    coroutineScope.launch {
+                                        widthReduction.animateTo(defaultWidthReductionPx)
+                                    }
+                                }
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) addEventBox@{
+                        val alpha by animateFloatAsState(
+                            targetValue = if (isAddEventBoxEnabled) 1f else 0f,
+                            animationSpec =
+                                spring(
+                                    dampingRatio = Spring.DampingRatioNoBouncy,
+                                    stiffness = Spring.StiffnessMedium,
+                                ),
+                        )
+                        if (alpha == 0f) return@addEventBox
+                        val circleBorder = MaterialTheme.colorScheme.surface.copy(alpha = alpha)
+                        val background = MaterialTheme.colorScheme.surface.copy(alpha = AppBlendAlpha)
+                        val primaryWithAlpha = MaterialTheme.colorScheme.primary.copy(alpha = alpha)
+                        val contentColor = LocalContentColor.current.copy(alpha = alpha)
+                        Canvas(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxSize(),
+                        ) {
+                            val rectTopLeft =
+                                Offset(
+                                    x = if (isRtl) widthReduction.value else 0f,
+                                    y = if (animatedOffset.y < radius) 1.dp.toPx() else 0f,
+                                )
+                            val rectSize =
+                                Size(
+                                    width = this.size.width - widthReduction.value,
+                                    height = this.size.height - heightSizeReductionPx,
+                                )
+                            drawRoundRect(
+                                color = background,
+                                size = rectSize,
+                                topLeft = rectTopLeft,
+                                cornerRadius = CornerRadius(8.dp.toPx()),
+                            )
+                            drawRoundRect(
+                                color = primaryWithAlpha,
+                                topLeft = rectTopLeft,
+                                size = rectSize,
+                                style = Stroke(1.dp.toPx()),
+                                cornerRadius = CornerRadius(8.dp.toPx()),
+                            )
+                            val circleOffset = this.size.width * .05f
+                            val offset1 =
+                                Offset(
+                                    x = this.center.x - (this.size.width / 2 - radius - circleOffset) * directionSign,
+                                    y = if (animatedOffset.y < radius) radius - animatedOffset.y else 0f,
+                                )
+                            val circleBorderSize = 2.dp.toPx()
+                            drawCircle(circleBorder, radius + circleBorderSize, offset1)
+                            drawCircle(primaryWithAlpha, radius, offset1)
+                            val offset2 =
+                                Offset(
+                                    x = this.center.x + (this.size.width / 2 - widthReduction.value - radius - circleOffset) * directionSign,
+                                    y = this.size.height - heightSizeReduction.toPx(),
+                                )
+                            drawCircle(circleBorder, radius + circleBorderSize, offset2)
+                            drawCircle(primaryWithAlpha, radius, offset2)
+                        }
+                        val compact =
+                            dy < 3 / scale.floatValue ||
+                                run {
+                                    // This is an ugly hack as the lack of proper autosize here, for now
+                                    !numeral.isArabicIndicVariants
+                                }
+                        AnimatedContent(
+                            targetState =
+                                formatMinutes(y * 15) +
+                                    when {
+                                        !compact -> "\n"
+                                        days == 7 -> " "
+                                        else -> " – "
+                                    } + formatMinutes((y + dy) * 15),
+                            transitionSpec = appCrossfadeSpec,
+                        ) {
+                            Text(
+                                text = it,
+                                color = contentColor,
+                                style =
+                                    if (days == 7 && compact)
+                                        MaterialTheme.typography.bodySmall
+                                    else
+                                        LocalTextStyle.current,
+                                textAlign = TextAlign.Center,
+                                overflow = TextOverflow.Visible,
                             )
                         }
-                        .width(with(density) { cellWidthPx.toDp() - 1.dp })
-                        .layout { measurable, constraints ->
-                            val adjustment = if (interaction == Interaction.ExtendUp) {
-                                offset.y * scale.floatValue - animatedOffset.y
-                            } else 0f
-                            val height = constraints.constrainHeight((animatedDuration + adjustment).roundToInt())
-                            val box = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
-                            layout(box.width, box.height) { box.place(0, 0) }
-                        }
-                        .clickable(
-                            indication = null,
-                            interactionSource = null,
-                            onClickLabel = stringResource(Res.string.add_event),
-                        ) { addAction() }
-                        .pointerInput(Unit) {
-                            awaitEachGesture {
-                                val id = awaitFirstDown().id
-                                coroutineScope.launch { widthReduction.animateTo(0f) }
-                                drag(id) {
-                                    if (!isAddEventBoxEnabled) return@drag
-                                    val position = offset
-                                    val delta = it.positionChange()
-                                    if (interaction == null) interaction = when {
-                                        abs(it.position.y - duration * scale.floatValue) < cellHeightPx / scale.floatValue * .2f -> Interaction.ExtendDown
-
-                                        abs(it.position.y) < cellHeightPx / scale.floatValue * .2f -> Interaction.ExtendUp
-                                        else -> Interaction.Move
-                                    }
-                                    when (interaction) {
-                                        Interaction.ExtendDown -> duration =
-                                            (duration + delta.y / scale.floatValue).coerceIn(
-                                                minimumValue = ySteps * 1f / scale.floatValue,
-                                                maximumValue = (ySteps * 24 * 4 / scale.floatValue - position.y).coerceAtLeast(
-                                                    ySteps * 1f,
-                                                ),
-                                            )
-
-                                        Interaction.ExtendUp -> {
-                                            val newValueY = position.y + delta.y / scale.floatValue
-                                            offset = position.copy(
-                                                y = newValueY.coerceIn(
-                                                    0f,
-                                                    cellHeightPx / scale.floatValue * 23,
-                                                ),
-                                            )
-                                            duration =
-                                                (duration - delta.y / scale.floatValue).coerceAtLeast(
-                                                    ySteps * 1f,
-                                                )
-                                        }
-
-                                        Interaction.Move -> {
-                                            val newValueX = position.x + directionSign * delta.x
-                                            val newValueY = position.y + delta.y / scale.floatValue
-                                            offset = Offset(
-                                                newValueX.coerceIn(0f, tableWidthPx - cellWidthPx),
-                                                newValueY.coerceIn(
-                                                    0f,
-                                                    cellHeightPx / scale.floatValue * 24 - duration,
-                                                ),
-                                            )
-
-                                            val effectiveColumn =
-                                                (position.x / cellWidthPx).roundToInt()
-                                            onSelectedDayChange(startingDay + effectiveColumn)
-                                        }
-
-                                        Interaction.Zoom -> {}
-
-                                        else -> null.debugAssertNotNull
-                                    }
-                                    it.consume()
-                                }
-                                interaction = null
-                                coroutineScope.launch {
-                                    widthReduction.animateTo(defaultWidthReductionPx)
-                                }
-                            }
-                        },
-                    contentAlignment = Alignment.Center,
-                ) addEventBox@{
-                    val alpha by animateFloatAsState(
-                        targetValue = if (isAddEventBoxEnabled) 1f else 0f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = Spring.StiffnessMedium,
-                        ),
-                    )
-                    if (alpha == 0f) return@addEventBox
-                    val circleBorder = MaterialTheme.colorScheme.surface.copy(alpha = alpha)
-                    val background = MaterialTheme.colorScheme.surface.copy(alpha = AppBlendAlpha)
-                    val primaryWithAlpha = MaterialTheme.colorScheme.primary.copy(alpha = alpha)
-                    val contentColor = LocalContentColor.current.copy(alpha = alpha)
-                    Canvas(
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxSize(),
-                    ) {
-                        val rectTopLeft = Offset(
-                            x = if (isRtl) widthReduction.value else 0f,
-                            y = if (animatedOffset.y < radius) 1.dp.toPx() else 0f,
-                        )
-                        val rectSize = Size(
-                            width = this.size.width - widthReduction.value,
-                            height = this.size.height - heightSizeReductionPx,
-                        )
-                        drawRoundRect(
-                            color = background,
-                            size = rectSize,
-                            topLeft = rectTopLeft,
-                            cornerRadius = CornerRadius(8.dp.toPx()),
-                        )
-                        drawRoundRect(
-                            color = primaryWithAlpha,
-                            topLeft = rectTopLeft,
-                            size = rectSize,
-                            style = Stroke(1.dp.toPx()),
-                            cornerRadius = CornerRadius(8.dp.toPx()),
-                        )
-                        val circleOffset = this.size.width * .05f
-                        val offset1 = Offset(
-                            x = this.center.x - (this.size.width / 2 - radius - circleOffset) * directionSign,
-                            y = if (animatedOffset.y < radius) radius - animatedOffset.y else 0f,
-                        )
-                        val circleBorderSize = 2.dp.toPx()
-                        drawCircle(circleBorder, radius + circleBorderSize, offset1)
-                        drawCircle(primaryWithAlpha, radius, offset1)
-                        val offset2 = Offset(
-                            x = this.center.x + (this.size.width / 2 - widthReduction.value - radius - circleOffset) * directionSign,
-                            y = this.size.height - heightSizeReduction.toPx(),
-                        )
-                        drawCircle(circleBorder, radius + circleBorderSize, offset2)
-                        drawCircle(primaryWithAlpha, radius, offset2)
                     }
-                    val compact = dy < 3 / scale.floatValue || run {
-                        // This is an ugly hack as the lack of proper autosize here, for now
-                        !numeral.isArabicIndicVariants
-                    }
-                    AnimatedContent(
-                        targetState = formatMinutes(y * 15) + when {
-                            !compact -> "\n"
-                            days == 7 -> " "
-                            else -> " – "
-                        } + formatMinutes((y + dy) * 15),
-                        transitionSpec = appCrossfadeSpec,
-                    ) {
-                        Text(
-                            text = it,
-                            color = contentColor,
-                            style = if (days == 7 && compact) MaterialTheme.typography.bodySmall
-                            else LocalTextStyle.current,
-                            textAlign = TextAlign.Center,
-                            overflow = TextOverflow.Visible,
-                        )
-                    }
-                }
             }
             ScrollShadow(scrollState)
         }

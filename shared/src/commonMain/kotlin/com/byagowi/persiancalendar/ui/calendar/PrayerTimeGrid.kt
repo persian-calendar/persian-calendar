@@ -74,32 +74,36 @@ fun PrayerTimesPanel(
             Spacer(Modifier.height(16.dp))
             times()
             Spacer(Modifier.height(8.dp))
-            fun Modifier.locationActions(label: String) = combinedClickable(
-                indication = null,
-                interactionSource = null,
-                onClickLabel = more,
-                onClick = toggle,
-                onLongClickLabel = label,
-                onLongClick = openSettings,
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (city != null) Text(
-                    text = city,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.locationActions(stringResource(Res.string.set_location)),
+
+            fun Modifier.locationActions(label: String) =
+                combinedClickable(
+                    indication = null,
+                    interactionSource = null,
+                    onClickLabel = more,
+                    onClick = toggle,
+                    onLongClickLabel = label,
+                    onLongClick = openSettings,
                 )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (city != null)
+                    Text(
+                        text = city,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.locationActions(stringResource(Res.string.set_location)),
+                    )
                 ExpandArrow(
                     modifier = Modifier.size(with(LocalDensity.current) { 20.sp.toDp() }),
                     isExpanded = expanded,
                     tint = animateColor(MaterialTheme.colorScheme.primary).value,
                 )
             }
-            if (methodLabel != null) Text(
-                text = methodLabel,
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.alpha(AppBlendAlpha).locationActions(stringResource(Res.string.settings)),
-            )
+            if (methodLabel != null)
+                Text(
+                    text = methodLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.alpha(AppBlendAlpha).locationActions(stringResource(Res.string.settings)),
+                )
         }
         TabEditButton(openSettings, stringResource(Res.string.settings), visible = expanded)
     }
@@ -130,12 +134,15 @@ fun PrayerTimeGrid(
                 val highlight by animateColor(nextColor)
                 visible.forEach { prayer ->
                     Column(
-                        modifier = Modifier.padding(horizontal = 2.dp).defaultMinSize(minWidth = ItemWidth.dp)
-                            .sharedBounds(
-                                sharedContentState = rememberSharedContentState(key = prayer),
-                                animatedVisibilityScope = this@AnimatedContent,
-                                boundsTransform = appBoundsTransform,
-                            ),
+                        modifier =
+                            Modifier
+                                .padding(horizontal = 2.dp)
+                                .defaultMinSize(minWidth = ItemWidth.dp)
+                                .sharedBounds(
+                                    sharedContentState = rememberSharedContentState(key = prayer),
+                                    animatedVisibilityScope = this@AnimatedContent,
+                                    boundsTransform = appBoundsTransform,
+                                ),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         val color by animateColor(if (prayer == next) highlight else LocalContentColor.current)
@@ -161,10 +168,11 @@ fun BoxScope.TabEditButton(
     visible: Boolean = true,
 ) {
     Row(
-        modifier = modifier
-            .padding(end = 12.dp)
-            .align(Alignment.TopEnd)
-            .height(48.dp),
+        modifier =
+            modifier
+                .padding(end = 12.dp)
+                .align(Alignment.TopEnd)
+                .height(48.dp),
     ) {
         AnimatedVisibility(visible = visible) {
             AppIconButton(editIcon, title, Modifier.alpha(.5f), onClick = action)

@@ -74,16 +74,18 @@ fun AstronomySettings(
                     val coroutine = rememberCoroutineScope()
                     val tooltipState = rememberTooltipState()
                     TooltipBox(
-                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                            TooltipAnchorPosition.Above,
-                        ),
+                        positionProvider =
+                            TooltipDefaults.rememberTooltipPositionProvider(
+                                TooltipAnchorPosition.Above,
+                            ),
                         tooltip = { PlainTooltip { Text(stringResource(Res.string.scorpio_symbol)) } },
                         state = tooltipState,
                         enableUserInput = false,
-                        modifier = Modifier.clickable(
-                            indication = null,
-                            interactionSource = null,
-                        ) { coroutine.launch { tooltipState.show() } },
+                        modifier =
+                            Modifier.clickable(
+                                indication = null,
+                                interactionSource = null,
+                            ) { coroutine.launch { tooltipState.show() } },
                     ) {
                         Text(
                             Zodiac.SCORPIO.symbol,

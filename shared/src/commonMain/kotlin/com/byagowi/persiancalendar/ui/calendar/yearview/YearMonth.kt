@@ -58,22 +58,26 @@ fun YearMonth(
         val diameter = minOf(width, height)
         if (diameter <= 0f) return@Canvas
         val rtl = layoutDirection == LayoutDirection.Rtl
+
         fun centerOf(column: Int, row: Int): Offset {
             val x = width * (column + if (weekNumbers) 1.5f else .5f)
             return Offset(if (rtl) size.width - x else x, height * (row + .5f))
         }
         // Compose centers the line box. Arabic-Indic digits sit above its midpoint.
         val digitOffset = if (numeral.isArabicIndicVariants && useLargeDigits) diameter * 3 / 40 else 0f
+
         fun dayLabelCenter(center: Offset) = center.copy(y = center.y + digitOffset)
+
         fun label(text: String, center: Offset, color: Color, ratio: Float) {
             val font = (diameter * ratio).toSp()
             val layout = measurer.measure(text, style.copy(fontSize = font, lineHeight = font), maxLines = 1)
             drawText(layout, color, center - Offset(layout.size.width / 2f, layout.size.height / 2f))
         }
         repeat(7) { label(weekday(weekStart + it), centerOf(it, 0), colors.colorTextDayName, .5f) }
-        if (weekNumbers) repeat((offset + length + 6) / 7) {
-            label(numeral.format(firstWeek + it), dayLabelCenter(centerOf(-1, it + 1)), colors.colorTextDayName, dayScale)
-        }
+        if (weekNumbers)
+            repeat((offset + length + 6) / 7) {
+                label(numeral.format(firstWeek + it), dayLabelCenter(centerOf(-1, it + 1)), colors.colorTextDayName, dayScale)
+            }
         days.forEachIndexed { index, info ->
             val day = start + index
             val position = index + offset

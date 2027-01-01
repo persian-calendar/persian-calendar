@@ -26,15 +26,16 @@ internal fun makeIconFromPath(
     val fillBrush = SolidColor(fillColor)
     val strokeBrush = SolidColor(fillColor)
 
-    return ImageVector.Builder(
-        defaultWidth = defaultWidth,
-        defaultHeight = defaultHeight,
-        viewportWidth = viewportWidth,
-        viewportHeight = viewportHeight,
-    ).addPath(
-        pathData = addPathNodes(path),
-        name = "",
-        fill = fillBrush,
-        stroke = strokeBrush,
-    ).build()
+    return ImageVector
+        .Builder(
+            defaultWidth = defaultWidth,
+            defaultHeight = defaultHeight,
+            viewportWidth = viewportWidth,
+            viewportHeight = viewportHeight,
+        ).addPath(
+            pathData = addPathNodes(path),
+            name = "",
+            fill = fillBrush,
+            stroke = strokeBrush,
+        ).build()
 }

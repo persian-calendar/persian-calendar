@@ -48,36 +48,40 @@ class DaylightGraph(
 ) {
     private fun y(value: Float) = height * (.55 + cos(value * 2 * PI) * .45).toFloat()
 
-    private val path = Path().apply {
-        moveTo(0f, height)
-        val steps = width.toInt().coerceAtLeast(1)
-        for (i in 1..steps) lineTo(width * i / steps, y(i.toFloat() / steps))
-    }
-    private val nightPath = Path().apply {
-        addPath(path)
-        lineTo(width, 0f)
-        lineTo(0f, 0f)
-        close()
-    }
+    private val path =
+        Path().apply {
+            moveTo(0f, height)
+            val steps = width.toInt().coerceAtLeast(1)
+            for (i in 1..steps) lineTo(width * i / steps, y(i.toFloat() / steps))
+        }
+    private val nightPath =
+        Path().apply {
+            addPath(path)
+            lineTo(width, 0f)
+            lineTo(0f, 0f)
+            close()
+        }
     private val gradient = Brush.horizontalGradient(.17f to day, .5f to midday, .83f to day)
 
-    fun draw(scope: DrawScope, progress: Float): Offset = with(scope) {
-        val rtl = layoutDirection == LayoutDirection.Rtl
-        val center = Offset(width * if (rtl) 1f - progress else progress, y(progress))
-        val left = if (rtl) center.x else 0f
-        val right = if (rtl) width else center.x
-        val horizon = height * .75f
-        clipRect(left = left, right = right, bottom = horizon) { drawPath(path, gradient) }
-        clipRect(left = left, right = right, top = horizon) { drawPath(nightPath, night) }
-        val stroke = 1.dp.toPx()
-        drawPath(path, line, style = Stroke(stroke))
-        drawLine(line, Offset(0f, horizon), Offset(width, horizon), stroke)
-        fun tick(at: Float, top: Float, bottom: Float) {
-            drawLine(line, Offset(width * at, height * top), Offset(width * at, height * bottom), .75.dp.toPx())
+    fun draw(scope: DrawScope, progress: Float): Offset =
+        with(scope) {
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            val center = Offset(width * if (rtl) 1f - progress else progress, y(progress))
+            val left = if (rtl) center.x else 0f
+            val right = if (rtl) width else center.x
+            val horizon = height * .75f
+            clipRect(left = left, right = right, bottom = horizon) { drawPath(path, gradient) }
+            clipRect(left = left, right = right, top = horizon) { drawPath(nightPath, night) }
+            val stroke = 1.dp.toPx()
+            drawPath(path, line, style = Stroke(stroke))
+            drawLine(line, Offset(0f, horizon), Offset(width, horizon), stroke)
+
+            fun tick(at: Float, top: Float, bottom: Float) {
+                drawLine(line, Offset(width * at, height * top), Offset(width * at, height * bottom), .75.dp.toPx())
+            }
+            tick(.17f, .3f, .7f)
+            tick(.83f, .3f, .7f)
+            tick(.5f, .7f, .8f)
+            center
         }
-        tick(.17f, .3f, .7f)
-        tick(.83f, .3f, .7f)
-        tick(.5f, .7f, .8f)
-        center
-    }
 }

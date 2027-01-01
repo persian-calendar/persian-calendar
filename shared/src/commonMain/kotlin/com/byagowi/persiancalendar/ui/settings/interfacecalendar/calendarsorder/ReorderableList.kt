@@ -65,9 +65,10 @@ private inline fun <T> List<T>.lastIndexOfIndexed(predicate: (Int, T) -> Boolean
     return null
 }
 
-private val animationSpec = spring<Float>(
-    stiffness = Spring.StiffnessMediumLow,
-)
+private val animationSpec =
+    spring<Float>(
+        stiffness = Spring.StiffnessMediumLow,
+    )
 
 class ReorderableListState internal constructor(
     listSize: Int,
@@ -77,52 +78,54 @@ class ReorderableListState internal constructor(
     coroutineScope: CoroutineScope,
 ) {
     internal val itemIntervals = MutableList(listSize) { ItemInterval() }
-    internal val itemOffsets = List(listSize) {
-        Animatable(0f)
-    }.toMutableStateList()
+    internal val itemOffsets =
+        List(listSize) {
+            Animatable(0f)
+        }.toMutableStateList()
     private var draggingItemIndex by mutableStateOf<Int?>(null)
     private var animatingItemIndex by mutableStateOf<Int?>(null)
-    internal val draggableStates = List(listSize) { i ->
-        DraggableState {
-            if (!isItemDragging(i).value) return@DraggableState
+    internal val draggableStates =
+        List(listSize) { i ->
+            DraggableState {
+                if (!isItemDragging(i).value) return@DraggableState
 
-            coroutineScope.launch {
-                itemOffsets[i].snapTo(itemOffsets[i].targetValue + it)
-            }
+                coroutineScope.launch {
+                    itemOffsets[i].snapTo(itemOffsets[i].targetValue + it)
+                }
 
-            val originalStart = itemIntervals[i].start
-            val originalEnd = itemIntervals[i].end
-            val size = itemIntervals[i].size
-            val currentStart = itemIntervals[i].start + itemOffsets[i].targetValue
-            val currentEnd = currentStart + size
+                val originalStart = itemIntervals[i].start
+                val originalEnd = itemIntervals[i].end
+                val size = itemIntervals[i].size
+                val currentStart = itemIntervals[i].start + itemOffsets[i].targetValue
+                val currentEnd = currentStart + size
 
-            var moved = false
+                var moved = false
 
-            itemIntervals.forEachIndexed { j, interval ->
-                if (j != i) {
-                    val targetOffset =
-                        if (currentStart < originalStart && interval.center in currentStart..originalStart) {
-                            size.toFloat() + spacing
-                        } else if (currentStart > originalStart && interval.center in originalEnd..currentEnd) {
-                            -(size.toFloat() + spacing)
-                        } else {
-                            0f
+                itemIntervals.forEachIndexed { j, interval ->
+                    if (j != i) {
+                        val targetOffset =
+                            if (currentStart < originalStart && interval.center in currentStart..originalStart) {
+                                size.toFloat() + spacing
+                            } else if (currentStart > originalStart && interval.center in originalEnd..currentEnd) {
+                                -(size.toFloat() + spacing)
+                            } else {
+                                0f
+                            }
+
+                        if (itemOffsets[j].targetValue != targetOffset) {
+                            coroutineScope.launch {
+                                itemOffsets[j].animateTo(targetOffset, animationSpec)
+                            }
+                            moved = true
                         }
-
-                    if (itemOffsets[j].targetValue != targetOffset) {
-                        coroutineScope.launch {
-                            itemOffsets[j].animateTo(targetOffset, animationSpec)
-                        }
-                        moved = true
                     }
                 }
-            }
 
-            if (moved) {
-                onMove()
+                if (moved) {
+                    onMove()
+                }
             }
-        }
-    }.toMutableStateList()
+        }.toMutableStateList()
 
     internal fun isAnItemDragging(): State<Boolean> {
         return derivedStateOf {
@@ -154,28 +157,33 @@ class ReorderableListState internal constructor(
         val currentStart = itemIntervals[i].start + itemOffsets[i].targetValue
         val currentEnd = currentStart + size
         val targetIndex =
-            if (currentStart < originalStart) itemIntervals.firstIndexOfIndexed { j, interval ->
-                if (j != i) {
-                    if (interval.center in currentStart..originalStart) {
-                        return@firstIndexOfIndexed true
+            if (currentStart < originalStart)
+                itemIntervals.firstIndexOfIndexed { j, interval ->
+                    if (j != i) {
+                        if (interval.center in currentStart..originalStart) {
+                            return@firstIndexOfIndexed true
+                        }
                     }
-                }
-                return@firstIndexOfIndexed false
-            } else if (currentStart > originalStart) itemIntervals.lastIndexOfIndexed { j, interval ->
-                if (j != i) {
-                    if (interval.center in originalEnd..currentEnd) {
-                        return@lastIndexOfIndexed true
+                    return@firstIndexOfIndexed false
+                } else if (currentStart > originalStart)
+                itemIntervals.lastIndexOfIndexed { j, interval ->
+                    if (j != i) {
+                        if (interval.center in originalEnd..currentEnd) {
+                            return@lastIndexOfIndexed true
+                        }
                     }
+                    return@lastIndexOfIndexed false
                 }
-                return@lastIndexOfIndexed false
-            } else null
+            else
+                null
 
         draggingItemIndex = null
 
         if (targetIndex != null) {
-            val offsetToTarget = (itemIntervals[targetIndex].start - itemIntervals[i].start).let {
-                if (it > 0) itemIntervals[targetIndex].end - itemIntervals[i].end else it
-            }
+            val offsetToTarget =
+                (itemIntervals[targetIndex].start - itemIntervals[i].start).let {
+                    if (it > 0) itemIntervals[targetIndex].end - itemIntervals[i].end else it
+                }
 
             itemOffsets[i].animateTo(offsetToTarget, animationSpec, initialVelocity = velocity)
 
@@ -210,7 +218,6 @@ internal class ReorderableScopeImpl(
     private val orientation: Orientation,
     private val index: Int,
 ) : ReorderableScope {
-
     override fun Modifier.draggableHandle(
         enabled: Boolean,
         onDragStarted: suspend CoroutineScope.(startedPosition: Offset) -> Unit,
@@ -254,9 +261,10 @@ fun <T> ReorderableColumn(
     val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
     val spacing = with(density) { verticalArrangement.spacing.toPx() }
-    val reorderableListState = remember(items.toList(), spacing) {
-        ReorderableListState(items.size, spacing, onMove, onSettle, coroutineScope)
-    }
+    val reorderableListState =
+        remember(items.toList(), spacing) {
+            ReorderableListState(items.size, spacing, onMove, onSettle, coroutineScope)
+        }
 
     Column(
         modifier = modifier,
@@ -268,14 +276,15 @@ fun <T> ReorderableColumn(
             val isAnimating by reorderableListState.isItemAnimating(i)
 
             Box(
-                modifier = Modifier
-                    .onGloballyPositioned { cord ->
-                        reorderableListState.itemIntervals[i] = ItemInterval(
-                            start = cord.positionInParent().y, size = cord.size.height,
-                        )
-                    }
-                    .graphicsLayer { translationY = reorderableListState.itemOffsets[i].value }
-                    .then(if (isAnimating) Modifier.zIndex(1f) else Modifier),
+                modifier =
+                    Modifier
+                        .onGloballyPositioned { cord ->
+                            reorderableListState.itemIntervals[i] =
+                                ItemInterval(
+                                    start = cord.positionInParent().y, size = cord.size.height,
+                                )
+                        }.graphicsLayer { translationY = reorderableListState.itemOffsets[i].value }
+                        .then(if (isAnimating) Modifier.zIndex(1f) else Modifier),
             ) {
                 ReorderableScopeImpl(
                     state = reorderableListState,

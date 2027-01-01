@@ -30,15 +30,16 @@ import org.jetbrains.compose.resources.stringResource
 
 private fun chaldeanIndexFromJdn(jdn: Jdn): Int {
     // Just note how similar they are…
-    val ruledBy = when (jdn.weekDay) {
-        WeekDay.SATURDAY -> Body.Saturn
-        WeekDay.SUNDAY -> Body.Sun
-        WeekDay.MONDAY -> Body.Moon
-        WeekDay.TUESDAY -> Body.Mars
-        WeekDay.WEDNESDAY -> Body.Mercury
-        WeekDay.THURSDAY -> Body.Jupiter
-        WeekDay.FRIDAY -> Body.Venus
-    }
+    val ruledBy =
+        when (jdn.weekDay) {
+            WeekDay.SATURDAY -> Body.Saturn
+            WeekDay.SUNDAY -> Body.Sun
+            WeekDay.MONDAY -> Body.Moon
+            WeekDay.TUESDAY -> Body.Mars
+            WeekDay.WEDNESDAY -> Body.Mercury
+            WeekDay.THURSDAY -> Body.Jupiter
+            WeekDay.FRIDAY -> Body.Venus
+        }
     return chaldeanOrder.indexOfFirst { it.body == ruledBy }
 }
 
@@ -86,12 +87,14 @@ fun PlanetaryHoursTable(rows: List<PlanetaryHourRow>, format: (Double) -> String
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp)
                 .then(
-                    if (row.upcoming) Modifier.background(
-                        MaterialTheme.colorScheme.surfaceContainerLowest,
-                        MaterialTheme.shapes.medium,
-                    ) else Modifier,
-                )
-                .padding(vertical = 2.dp),
+                    if (row.upcoming)
+                        Modifier.background(
+                            MaterialTheme.colorScheme.surfaceContainerLowest,
+                            MaterialTheme.shapes.medium,
+                        )
+                    else
+                        Modifier,
+                ).padding(vertical = 2.dp),
             horizontalArrangement = Arrangement.Center,
         ) {
             AutoSizedText(
@@ -126,10 +129,11 @@ private fun AutoSizedText(
                 style = LocalTextStyle.current,
                 maxLines = 1,
                 softWrap = false,
-                autoSize = TextAutoSize.StepBased(
-                    minFontSize = 9.sp,
-                    maxFontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                ),
+                autoSize =
+                    TextAutoSize.StepBased(
+                        minFontSize = 9.sp,
+                        maxFontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                    ),
             )
         }
     }

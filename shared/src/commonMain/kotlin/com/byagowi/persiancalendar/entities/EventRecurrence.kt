@@ -55,13 +55,14 @@ private inline fun forEachRecurringRule(
     }
 }
 
-fun eventCalendar(event: Map<String, Any>): Calendar? = when (event["calendar"]) {
-    "Gregorian" -> Calendar.GREGORIAN
-    "Persian" -> Calendar.SHAMSI
-    "Hijri" -> Calendar.ISLAMIC
-    "Nepali" -> Calendar.NEPALI
-    else -> null
-}
+fun eventCalendar(event: Map<String, Any>): Calendar? =
+    when (event["calendar"]) {
+        "Gregorian" -> Calendar.GREGORIAN
+        "Persian" -> Calendar.SHAMSI
+        "Hijri" -> Calendar.ISLAMIC
+        "Nepali" -> Calendar.NEPALI
+        else -> null
+    }
 
 fun getDateInstance(event: Map<String, Any>, year: Int, type: Calendar): AbstractDate? {
     return when (event["rule"]) {
@@ -98,6 +99,8 @@ fun getDateInstance(event: Map<String, Any>, year: Int, type: Calendar): Abstrac
             type.createDate(year, month, type.getNthWeekDayOfMonth(year, month, weekDay, nth))
         }
 
-        else -> null.debugAssertNotNull
+        else -> {
+            null.debugAssertNotNull
+        }
     }
 }

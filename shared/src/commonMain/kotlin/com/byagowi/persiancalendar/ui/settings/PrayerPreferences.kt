@@ -54,11 +54,13 @@ fun PrayerPreferences(
     }
     content()
     AnimatedVisibility(hasLocation) {
-        val options = MidnightMethod.entries.filter { method.isJafari || !it.isJafariOnly }.associateWith { option ->
-            @Suppress("SimplifiableCallChain")
-            PrayTime.pairFromMidnightMethod(option).map { stringResource(it.stringRes) }.joinToString("–")
-        }
-        val default = stringResource(method.titleStringRes) + stringResource(Res.string.spaced_comma) +
+        val options =
+            MidnightMethod.entries.filter { method.isJafari || !it.isJafariOnly }.associateWith { option ->
+                @Suppress("SimplifiableCallChain")
+                PrayTime.pairFromMidnightMethod(option).map { stringResource(it.stringRes) }.joinToString("–")
+            }
+        val default =
+            stringResource(method.titleStringRes) + stringResource(Res.string.spaced_comma) +
                 options[method.defaultMidnight].orEmpty()
         SettingsChoice(
             stringResource(Res.string.midnight), midnight?.takeIf { it in options },

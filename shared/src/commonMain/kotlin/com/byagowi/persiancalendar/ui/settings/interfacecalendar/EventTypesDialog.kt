@@ -89,22 +89,27 @@ fun EventTypesDialog(
     ) {
         CompositionLocalProvider(
             LocalTextStyle provides MaterialTheme.typography.bodyMedium,
-            LocalLayoutDirection provides when {
-                nepal -> LayoutDirection.Ltr
-                labels.isNotEmpty() -> LocalLayoutDirection.current
-                else -> LayoutDirection.Rtl
-            },
+            LocalLayoutDirection provides
+                when {
+                    nepal -> LayoutDirection.Ltr
+                    labels.isNotEmpty() -> LocalLayoutDirection.current
+                    else -> LayoutDirection.Rtl
+                },
         ) {
             if (!nepal) {
                 @Composable
                 fun Iran() {
                     CountryEvents(
                         sourceLink = EventSource.Iran.link,
-                        holidaysTitle = labels[EventKeys.IRAN_HOLIDAYS_KEY] ?: "تعطیلات رسمی تنظیم‌شدهٔ مرکز تقویم دانشگاه تهران" + run {
-                            if (!afghanistan && EventKeys.IRAN_HOLIDAYS_KEY in enabledTypes) {
-                                spacedComma + "پیش‌فرض برنامه"
-                            } else ""
-                        },
+                        holidaysTitle =
+                            labels[EventKeys.IRAN_HOLIDAYS_KEY] ?: "تعطیلات رسمی تنظیم‌شدهٔ مرکز تقویم دانشگاه تهران" +
+                                run {
+                                    if (!afghanistan && EventKeys.IRAN_HOLIDAYS_KEY in enabledTypes) {
+                                        spacedComma + "پیش‌فرض برنامه"
+                                    } else {
+                                        ""
+                                    }
+                                },
                         nonHolidaysTitle = labels[EventKeys.IRAN_OTHERS_KEY] ?: "مناسبت‌های تقویم رسمی تنظیم‌شدهٔ دانشگاه تهران",
                         enabledTypes = enabledTypes,
                         holidaysKey = EventKeys.IRAN_HOLIDAYS_KEY,
@@ -151,17 +156,19 @@ fun EventTypesDialog(
                     ) {
                         Text(
                             stringResource(Res.string.other_holidays),
-                            modifier = Modifier
-                                .padding(horizontal = SettingsHorizontalPaddingItem.dp)
-                                .semantics { this.hideFromAccessibility() },
+                            modifier =
+                                Modifier
+                                    .padding(horizontal = SettingsHorizontalPaddingItem.dp)
+                                    .semantics { this.hideFromAccessibility() },
                         )
                     }
-                    if (!afghanistan) ItemCheckBox(
-                        label = labels[EventKeys.IRAN_ANCIENT_KEY] ?: "مناسبت‌های ایران باستان",
-                        enabledTypes = enabledTypes,
-                        key = EventKeys.IRAN_ANCIENT_KEY,
-                        destinationItem = destinationItem,
-                    )
+                    if (!afghanistan)
+                        ItemCheckBox(
+                            label = labels[EventKeys.IRAN_ANCIENT_KEY] ?: "مناسبت‌های ایران باستان",
+                            enabledTypes = enabledTypes,
+                            key = EventKeys.IRAN_ANCIENT_KEY,
+                            destinationItem = destinationItem,
+                        )
                     International()
                 }
             } else {
@@ -203,9 +210,10 @@ private fun CountryEvents(
                         Modifier
                             .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
                             .clearAndSetSemantics {}
-                    } else Modifier,
-                )
-                .clickable {
+                    } else {
+                        Modifier
+                    },
+                ).clickable {
                     if (holidaysKey in enabledTypes && nonHolidaysKey in enabledTypes) {
                         enabledTypes -= holidaysKey
                         enabledTypes -= nonHolidaysKey
@@ -213,18 +221,18 @@ private fun CountryEvents(
                         if (holidaysKey !in enabledTypes) enabledTypes += holidaysKey
                         if (nonHolidaysKey !in enabledTypes) enabledTypes += nonHolidaysKey
                     }
-                }
-                .defaultMinSize(minHeight = HolidaysSettingsItemHeight.dp),
+                }.defaultMinSize(minHeight = HolidaysSettingsItemHeight.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TriStateCheckbox(
-                state = when {
-                    holidaysKey in enabledTypes && nonHolidaysKey in enabledTypes -> ToggleableState.On
+                state =
+                    when {
+                        holidaysKey in enabledTypes && nonHolidaysKey in enabledTypes -> ToggleableState.On
 
-                    holidaysKey in enabledTypes || nonHolidaysKey in enabledTypes -> ToggleableState.Indeterminate
+                        holidaysKey in enabledTypes || nonHolidaysKey in enabledTypes -> ToggleableState.Indeterminate
 
-                    else -> ToggleableState.Off
-                },
+                        else -> ToggleableState.Off
+                    },
                 onClick = null,
                 modifier = Modifier.padding(start = SettingsHorizontalPaddingItem.dp),
             )
@@ -234,15 +242,17 @@ private fun CountryEvents(
                     append(title)
                     append(stringResource(Res.string.spaced_comma))
                     withLink(
-                        link = LinkAnnotation.Url(
-                            url = sourceLink,
-                            styles = TextLinkStyles(
-                                SpanStyle(
-                                    color = MaterialTheme.colorScheme.primary,
-                                    textDecoration = TextDecoration.Underline,
-                                ),
+                        link =
+                            LinkAnnotation.Url(
+                                url = sourceLink,
+                                styles =
+                                    TextLinkStyles(
+                                        SpanStyle(
+                                            color = MaterialTheme.colorScheme.primary,
+                                            textDecoration = TextDecoration.Underline,
+                                        ),
+                                    ),
                             ),
-                        ),
                     ) { append(stringResource(Res.string.view_source)) }
                 },
             )
@@ -274,8 +284,7 @@ private fun ItemCheckBox(
             .highlightItem(destinationItem == key)
             .toggleable(value = key in enabledTypes, role = Role.Checkbox) {
                 if (it) enabledTypes += key else enabledTypes -= key
-            }
-            .defaultMinSize(minHeight = HolidaysSettingsItemHeight.dp)
+            }.defaultMinSize(minHeight = HolidaysSettingsItemHeight.dp)
             .padding(
                 start = SettingsHorizontalPaddingItem.dp,
                 end = HolidaysHorizontalPaddingItem.dp,

@@ -34,7 +34,10 @@ fun SwitchWithLabel(
             indication = ripple(bounded = false),
             interactionSource = null,
             role = Role.Switch,
-        ) { hapticFeedback.performLongPress(); onValueChange(it) },
+        ) {
+            hapticFeedback.performLongPress()
+            onValueChange(it)
+        },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (labelBeforeSwitch) {

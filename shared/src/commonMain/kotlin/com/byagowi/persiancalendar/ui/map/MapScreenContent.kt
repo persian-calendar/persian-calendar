@@ -29,10 +29,10 @@ import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.ui.common.MapTimeArrow
+import kotlinx.coroutines.delay
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
-import kotlinx.coroutines.delay
 
 data class MapFrame(
     val millis: Long,
@@ -80,38 +80,44 @@ fun MapScreenContent(
 
     var showGlobeView by rememberSaveable { mutableStateOf(false) }
     var showLocationPicker by rememberSaveable { mutableStateOf(false) }
+
     fun pickLocation(point: EarthPosition? = null) {
         dialogInputCoordinates = point
         showLocationPicker = true
     }
-    if (showLocationPicker) locationPicker(dialogInputCoordinates, { showLocationPicker = false }) {
-        markedCoordinates = it
-        displayLocation = true
-    }
+    if (showLocationPicker)
+        locationPicker(dialogInputCoordinates, { showLocationPicker = false }) {
+            markedCoordinates = it
+            displayLocation = true
+        }
 
     var showMapTypesDialog by rememberSaveable { mutableStateOf(false) }
-    if (showMapTypesDialog) @OptIn(ExperimentalMaterial3Api::class) ModalBottomSheet(
-        sheetState = rememberBottomSheetState(
-            initialValue = Hidden,
-            enabledValues = setOf(Hidden, Expanded),
-        ),
-        onDismissRequest = { showMapTypesDialog = false },
-    ) {
-        sheetAppearance()
-        MapLayerOptions {
-            showMapTypesDialog = false
-            mapType = it
+    if (showMapTypesDialog)
+        @OptIn(ExperimentalMaterial3Api::class) ModalBottomSheet(
+            sheetState =
+                rememberBottomSheetState(
+                    initialValue = Hidden,
+                    enabledValues = setOf(Hidden, Expanded),
+                ),
+            onDismissRequest = { showMapTypesDialog = false },
+        ) {
+            sheetAppearance()
+            MapLayerOptions {
+                showMapTypesDialog = false
+                mapType = it
+            }
         }
-    }
 
-    val frame = MapFrame(
-        timeInMillis.longValue, mapType, showGlobeView, displayGrid,
-        markedCoordinates, displayLocation, directPathDestination,
-    )
+    val frame =
+        MapFrame(
+            timeInMillis.longValue, mapType, showGlobeView, displayGrid,
+            markedCoordinates, displayLocation, directPathDestination,
+        )
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        val formattedTime = render(frame, { point ->
-            if (isDirectPathMode) directPathDestination = point else pickLocation(point)
-        }, { showGlobeView = false })
+        val formattedTime =
+            render(frame, { point ->
+                if (isDirectPathMode) directPathDestination = point else pickLocation(point)
+            }, { showGlobeView = false })
 
         Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             MapToolbar(
@@ -119,7 +125,9 @@ fun MapScreenContent(
                 markedCoordinates != null && displayLocation, mapType != MapType.NONE,
                 onGlobe = { showGlobeView = !showGlobeView },
                 onDirect = {
-                    if (markedCoordinates == null) pickLocation() else {
+                    if (markedCoordinates == null) {
+                        pickLocation()
+                    } else {
                         directPathDestination = directPathDestination.takeIf { !isDirectPathMode }
                         isDirectPathMode = !isDirectPathMode
                     }
@@ -129,12 +137,16 @@ fun MapScreenContent(
                 onMarker = {
                     if (markedCoordinates == null) {
                         pickLocation()
-                    } else displayLocation = !displayLocation
+                    } else {
+                        displayLocation = !displayLocation
+                    }
                 },
                 onLayers = {
                     if (mapType == MapType.NONE) {
                         showMapTypesDialog = true
-                    } else mapType = MapType.NONE
+                    } else {
+                        mapType = MapType.NONE
+                    }
                 },
                 content = {
                     navigation { if (showGlobeView) showGlobeView = false else navigateUp() }
@@ -142,9 +154,10 @@ fun MapScreenContent(
             )
         }
         var showDatePickerDialog by rememberSaveable { mutableStateOf(false) }
-        if (showDatePickerDialog) datePicker(timeInMillis.longValue, { showDatePickerDialog = false }) {
-            timeInMillis.longValue = it
-        }
+        if (showDatePickerDialog)
+            datePicker(timeInMillis.longValue, { showDatePickerDialog = false }) {
+                timeInMillis.longValue = it
+            }
         Column(Modifier.align(Alignment.BottomCenter).safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             if (destinationHint != null && isDirectPathMode && !showGlobeView && directPathDestination == null) {
                 Surface(Modifier.padding(8.dp, 16.dp), shape = CircleShape) {

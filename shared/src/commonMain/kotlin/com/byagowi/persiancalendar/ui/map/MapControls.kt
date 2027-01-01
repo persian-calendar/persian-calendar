@@ -38,7 +38,9 @@ fun MapLayerOptions(selected: MapType? = null, select: (MapType) -> Unit) {
         val options = if (selected == null) MapType.entries.drop(1) else MapType.entries
         options.forEach { type ->
             Row(
-                Modifier.fillMaxWidth().clickable { select(type) }
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { select(type) }
                     .padding(vertical = 16.dp, horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -65,11 +67,12 @@ fun MapTimeBar(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .padding(vertical = 16.dp, horizontal = 4.dp)
-                .height(46.dp)
-                .background(MaterialTheme.colorScheme.surface.copy(.75f), CircleShape)
-                .fillMaxWidth(),
+            modifier =
+                Modifier
+                    .padding(vertical = 16.dp, horizontal = 4.dp)
+                    .height(46.dp)
+                    .background(MaterialTheme.colorScheme.surface.copy(.75f), CircleShape)
+                    .fillMaxWidth(),
         ) {
             arrow(true)
             AnimatedContent(
@@ -80,15 +83,15 @@ fun MapTimeBar(
                 Text(
                     text = state,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .combinedClickable(
-                            onClick = onPickDate,
-                            onClickLabel = stringResource(Res.string.select_date),
-                            onLongClick = onReset,
-                            onLongClickLabel = stringResource(Res.string.today),
-                        )
-                        .screenElement(SHARED_CONTENT_KEY_TIME_BAR),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .combinedClickable(
+                                onClick = onPickDate,
+                                onClickLabel = stringResource(Res.string.select_date),
+                                onLongClick = onReset,
+                                onLongClickLabel = stringResource(Res.string.today),
+                            ).screenElement(SHARED_CONTENT_KEY_TIME_BAR),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }

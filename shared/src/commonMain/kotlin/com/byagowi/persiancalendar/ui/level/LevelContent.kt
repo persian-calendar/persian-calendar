@@ -1,6 +1,5 @@
 package com.byagowi.persiancalendar.ui.level
 
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Spring
@@ -32,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_COMPASS
@@ -56,9 +56,9 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.fullscreenExitIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.fullscreenIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.syncAltIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun LevelScreenContent(
@@ -92,18 +92,21 @@ fun LevelScreenContent(
             targetValue = if (fullscreen) 0.dp else 28.dp,
             animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
         )
-        val shape = MaterialTheme.shapes.large.copy(
-            topStart = CornerSize(top), topEnd = CornerSize(top),
-            bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize,
-        )
+        val shape =
+            MaterialTheme.shapes.large.copy(
+                topStart = CornerSize(top), topEnd = CornerSize(top),
+                bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize,
+            )
         surface(shape) {
             LevelContent(
                 flipped, fullscreen, dpi, numeral, top, openCompass,
                 angles = {
-                    if (sensorStatus != null) sensorStatus()
-                    else Crossfade(tilt.second != null) { two ->
-                        if (two == (tilt.second != null)) LevelAngles(tilt, angleFont)
-                    }
+                    if (sensorStatus != null)
+                        sensorStatus()
+                    else
+                        Crossfade(tilt.second != null) { two ->
+                            if (two == (tilt.second != null)) LevelAngles(tilt, angleFont)
+                        }
                 },
             ) {
                 Box(Modifier.screenElement(SHARED_CONTENT_KEY_STOP)) { StopButton(stopped, isGradient = isGradient, onIsStoppedChange = onStoppedChange) }
@@ -163,12 +166,13 @@ private fun LevelContent(
             overlay = angles,
         ) {
             Crossfade(fullscreen) {
-                if (!it) AppIconButton(
-                    icon = exploreIcon,
-                    title = stringResource(Res.string.compass),
-                    modifier = Modifier.screenBounds(SHARED_CONTENT_KEY_COMPASS),
-                    onClick = openCompass,
-                )
+                if (!it)
+                    AppIconButton(
+                        icon = exploreIcon,
+                        title = stringResource(Res.string.compass),
+                        modifier = Modifier.screenBounds(SHARED_CONTENT_KEY_COMPASS),
+                        onClick = openCompass,
+                    )
             }
             Spacer(Modifier.weight(1f))
             stop()

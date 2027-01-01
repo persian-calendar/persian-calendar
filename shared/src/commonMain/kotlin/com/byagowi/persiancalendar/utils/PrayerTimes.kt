@@ -27,10 +27,12 @@ fun Jdn.prayerTimesAt(
 }
 
 fun PrayTimes.nextPrayerToday(times: List<PrayTime>, hour: Double): PrayTime? =
-    times.asSequence().filter {
-        val time = hourOf(it)
-        time.isFinite() && time > hour
-    }.minByOrNull { hourOf(it) }
+    times
+        .asSequence()
+        .filter {
+            val time = hourOf(it)
+            time.isFinite() && time > hour
+        }.minByOrNull { hourOf(it) }
 
 fun prayerHourLabel(hour: Double): String {
     if (!hour.isFinite()) return "—"

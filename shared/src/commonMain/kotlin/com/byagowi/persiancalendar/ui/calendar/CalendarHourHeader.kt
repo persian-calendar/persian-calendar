@@ -64,23 +64,26 @@ fun <E> CalendarHourHeader(
     // Header
     AnimatedVisibility(
         visible = hasHeader,
-        modifier = Modifier.windowInsetsPadding(
-            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-        ),
+        modifier =
+            Modifier.windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
+            ),
     ) {
         if (days == 1) {
             var isExpanded by rememberSaveable { mutableStateOf(false) }
-            val clickToExpandModifier = Modifier.clickable(
-                onClickLabel = stringResource(Res.string.more),
-                interactionSource = null,
-                indication = null,
-            ) { isExpanded = !isExpanded }
+            val clickToExpandModifier =
+                Modifier.clickable(
+                    onClickLabel = stringResource(Res.string.more),
+                    interactionSource = null,
+                    indication = null,
+                ) { isExpanded = !isExpanded }
             val headerScrollState = rememberScrollState()
             val headerHasFilled = headerScrollState.maxValue != 0
-            val dayEvents = (when {
-                headerHasFilled || isExpanded || isTalkBackEnabled -> events
-                else -> eventsWithoutTime
-            })[0].filter { content == null || personal(it) }
+            val dayEvents =
+                (when {
+                    headerHasFilled || isExpanded || isTalkBackEnabled -> events
+                    else -> eventsWithoutTime
+                })[0].filter { content == null || personal(it) }
             Box(if (dayEvents.size > 3) clickToExpandModifier else Modifier) {
                 Box {
                     Column(
@@ -88,10 +91,13 @@ fun <E> CalendarHourHeader(
                             .verticalScroll(headerScrollState)
                             .fillMaxWidth()
                             .then(
-                                if (dismissSelection != null) Modifier.clickable(
-                                    indication = null,
-                                    interactionSource = null,
-                                ) { dismissSelection() } else Modifier,
+                                if (dismissSelection != null)
+                                    Modifier.clickable(
+                                        indication = null,
+                                        interactionSource = null,
+                                    ) { dismissSelection() }
+                                else
+                                    Modifier,
                             ),
                     ) {
                         val shownEvents = dayEvents.let { if (isExpanded) it else it.take(3) }
@@ -132,6 +138,7 @@ fun <E> CalendarHourHeader(
                 }
                 ScrollShadow(headerScrollState)
             }
-        } else if (maxDayAllDayEvents != 0) weekEvents(cellWidth, eventsWithoutTime)
+        } else if (maxDayAllDayEvents != 0)
+            weekEvents(cellWidth, eventsWithoutTime)
     }
 }

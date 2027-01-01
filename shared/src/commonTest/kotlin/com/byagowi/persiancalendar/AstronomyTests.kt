@@ -87,18 +87,21 @@ class AstronomyTests {
 
     @Test
     fun `Zodiac from ecliptic`() {
-        listOf(10, 40, 60, 100, 130, 140, 180, 230, 260, 280, 310, 320, 350).zip(
-            listOf(Zodiac.PISCES) + Zodiac.entries,
-        ) { longitude, zodiac ->
-            assertEquals(
-                expected = zodiac,
-                actual = Zodiac.fromIau(longitude.toDouble()),
-                message = longitude.toString(),
-            )
-        }.let {}
-        (0..11).map { 20 + it * 30 }.zip(Zodiac.entries + Zodiac.PISCES) { longitude, zodiac ->
-            assertEquals(zodiac, Zodiac.fromTropical(longitude.toDouble()))
-        }.let {}
+        listOf(10, 40, 60, 100, 130, 140, 180, 230, 260, 280, 310, 320, 350)
+            .zip(
+                listOf(Zodiac.PISCES) + Zodiac.entries,
+            ) { longitude, zodiac ->
+                assertEquals(
+                    expected = zodiac,
+                    actual = Zodiac.fromIau(longitude.toDouble()),
+                    message = longitude.toString(),
+                )
+            }.let {}
+        (0..11)
+            .map { 20 + it * 30 }
+            .zip(Zodiac.entries + Zodiac.PISCES) { longitude, zodiac ->
+                assertEquals(zodiac, Zodiac.fromTropical(longitude.toDouble()))
+            }.let {}
     }
 
     @Test
@@ -109,35 +112,39 @@ class AstronomyTests {
         ).zip(Zodiac.entries) { centerOfZodiac, zodiac ->
             assertEquals(centerOfZodiac, zodiac.iauRange.average(), 1.0e-10)
         }.let {}
-        (0..11).zip(Zodiac.entries) { it, zodiac ->
-            assertEquals(it * 30.0 + 15, zodiac.tropicalRange.average(), 1.0e-10)
-        }.let {}
+        (0..11)
+            .zip(Zodiac.entries) { it, zodiac ->
+                assertEquals(it * 30.0 + 15, zodiac.tropicalRange.average(), 1.0e-10)
+            }.let {}
     }
 
     @Test
     fun `Season from Persian calendar`() {
-        val noLocationSeasons = (1..12).map {
-            val timeInMillis = Jdn(PersianDate(1400, it, 28)).utcStart()
-            Season.fromTimeInMillis(timeInMillis, null)
-        }
+        val noLocationSeasons =
+            (1..12).map {
+                val timeInMillis = Jdn(PersianDate(1400, it, 28)).utcStart()
+                Season.fromTimeInMillis(timeInMillis, null)
+            }
         listOf(
             1..3 to Season.SPRING, 4..6 to Season.SUMMER,
             7..9 to Season.AUTUMN, 10..12 to Season.WINTER,
         ).forEach { [range, season] ->
             range.forEach { assertEquals(season, noLocationSeasons[it - 1]) }
         }
-        val northernHemisphereSeason = (1..12).map {
-            val kathmandu = Coordinates(27.7172, 85.324, 1_400.0)
-            val timeInMillis = Jdn(PersianDate(1400, it, 28)).utcStart()
-            Season.fromTimeInMillis(timeInMillis, kathmandu)
-        }
+        val northernHemisphereSeason =
+            (1..12).map {
+                val kathmandu = Coordinates(27.7172, 85.324, 1_400.0)
+                val timeInMillis = Jdn(PersianDate(1400, it, 28)).utcStart()
+                Season.fromTimeInMillis(timeInMillis, kathmandu)
+            }
         assertEquals(northernHemisphereSeason, noLocationSeasons)
 
-        val southernHemisphereSeasons = (1..12).map {
-            val nirobi = Coordinates(-1.286389, 36.817222, 1_795.0)
-            val timeInMillis = Jdn(PersianDate(1400, it, 28)).utcStart()
-            Season.fromTimeInMillis(timeInMillis, nirobi)
-        }
+        val southernHemisphereSeasons =
+            (1..12).map {
+                val nirobi = Coordinates(-1.286389, 36.817222, 1_795.0)
+                val timeInMillis = Jdn(PersianDate(1400, it, 28)).utcStart()
+                Season.fromTimeInMillis(timeInMillis, nirobi)
+            }
         listOf(
             1..3 to Season.AUTUMN, 4..6 to Season.WINTER,
             7..9 to Season.SPRING, 10..12 to Season.SUMMER,
@@ -210,46 +217,49 @@ class AstronomyTests {
         )
 
         // Just make sure things go well
-        (-720..720).map {
-            val phase = LunarAge.fromDegrees(it.toDouble()).toPhase()
-            "$phase ${phase.emoji(null)} ${phase.emoji(southern)}"
-        }.let {}
+        (-720..720)
+            .map {
+                val phase = LunarAge.fromDegrees(it.toDouble()).toPhase()
+                "$phase ${phase.emoji(null)} ${phase.emoji(southern)}"
+            }.let {}
     }
 
     @Test
     fun `Ascendant correctness`() {
-        val ascendants = listOf(
-            165.29847801886166, 236.29668499183026, 321.797191638284,
-            80.34263360923649, 153.48105769394334, 225.9653124106477,
-            304.6980552072615, 64.62545992403068, 143.33024864679658,
-            215.11313481654395, 291.38637627325454, 54.76578575422565,
-            134.72543967324845, 207.94257567520026, 282.13323220688267,
-            40.57586845190173, 128.0385988488901, 199.39109345375834,
-            270.9214212751657, 26.357835345588768, 117.51716101735667,
-            190.71799947614733, 263.28083807687597, 9.726529738377508,
-            110.0952666028478, 180.80568019929513, 250.47258409845392,
-            350.25338333258026, 97.29010414477642, 169.61149223122686,
-            241.38395110721706, 329.35143674069417, 88.56361718692915,
-            162.50276019387098, 233.7188545299278, 322.55668454433277,
-            80.71131124720335, 154.8804221204217, 227.34730063093093,
-            305.90002157601714, 69.70791148916334,
-        )
-        val midheavens = listOf(
-            73.6674692915762, 156.8359554622392, 246.5253026081649,
-            329.55822788765704, 60.13096053952552, 143.5468865952335,
-            233.8099812381863, 314.14168287940015, 48.0104581652713,
-            130.0971717634887, 222.19307876778737, 305.7612554619727,
-            37.327133874385936, 121.53875535246021, 213.04094212400594,
-            295.12340178053773, 28.787566137967417, 111.64248747789384,
-            200.71639167251874, 285.7116593454741, 15.07595653342105,
-            101.87160094907495, 191.60194463824791, 275.66013578654133,
-            5.373472585234822, 90.88935102525966, 175.36387856929116,
-            264.3277360284461, 349.1018998359573, 78.49561787403366,
-            163.48287952332885, 251.54926299869965, 338.69238641161337,
-            70.51027198602742, 153.4841648259337, 247.0387030539855,
-            329.96107258615484, 61.762612284235615, 145.29968044985748,
-            234.77117761711645, 318.8433129667867,
-        )
+        val ascendants =
+            listOf(
+                165.29847801886166, 236.29668499183026, 321.797191638284,
+                80.34263360923649, 153.48105769394334, 225.9653124106477,
+                304.6980552072615, 64.62545992403068, 143.33024864679658,
+                215.11313481654395, 291.38637627325454, 54.76578575422565,
+                134.72543967324845, 207.94257567520026, 282.13323220688267,
+                40.57586845190173, 128.0385988488901, 199.39109345375834,
+                270.9214212751657, 26.357835345588768, 117.51716101735667,
+                190.71799947614733, 263.28083807687597, 9.726529738377508,
+                110.0952666028478, 180.80568019929513, 250.47258409845392,
+                350.25338333258026, 97.29010414477642, 169.61149223122686,
+                241.38395110721706, 329.35143674069417, 88.56361718692915,
+                162.50276019387098, 233.7188545299278, 322.55668454433277,
+                80.71131124720335, 154.8804221204217, 227.34730063093093,
+                305.90002157601714, 69.70791148916334,
+            )
+        val midheavens =
+            listOf(
+                73.6674692915762, 156.8359554622392, 246.5253026081649,
+                329.55822788765704, 60.13096053952552, 143.5468865952335,
+                233.8099812381863, 314.14168287940015, 48.0104581652713,
+                130.0971717634887, 222.19307876778737, 305.7612554619727,
+                37.327133874385936, 121.53875535246021, 213.04094212400594,
+                295.12340178053773, 28.787566137967417, 111.64248747789384,
+                200.71639167251874, 285.7116593454741, 15.07595653342105,
+                101.87160094907495, 191.60194463824791, 275.66013578654133,
+                5.373472585234822, 90.88935102525966, 175.36387856929116,
+                264.3277360284461, 349.1018998359573, 78.49561787403366,
+                163.48287952332885, 251.54926299869965, 338.69238641161337,
+                70.51027198602742, 153.4841648259337, 247.0387030539855,
+                329.96107258615484, 61.762612284235615, 145.29968044985748,
+                234.77117761711645, 318.8433129667867,
+            )
         (1380..1420).forEachIndexed { i, year ->
             val time = seasons(CivilDate(PersianDate(year, 1, 1)).year).marchEquinox
             val houses = houses(35.68, 51.42, time) // Tehran
@@ -267,12 +277,13 @@ class AstronomyTests {
     fun `Check lots`() {
         listOf(
             // https://upload.wikimedia.org/wikipedia/commons/3/32/یک_تقویم_فارسی_از_سال_۱۲۲۵_شمسی.pdf
-            1225 to mapOf(
-                Lot.Fortune to Zodiac.ARIES,
-                Lot.Sultan to Zodiac.PISCES,
-                Lot.Wheat to Zodiac.SAGITTARIUS,
-                Lot.Grapes to Zodiac.SCORPIO,
-            ),
+            1225 to
+                mapOf(
+                    Lot.Fortune to Zodiac.ARIES,
+                    Lot.Sultan to Zodiac.PISCES,
+                    Lot.Wheat to Zodiac.SAGITTARIUS,
+                    Lot.Grapes to Zodiac.SCORPIO,
+                ),
         ).forEach { [year, expected] ->
             val time = seasons(CivilDate(PersianDate(year, 1, 1)).year).marchEquinox
             val houses = houses(35.68, 51.42, time) // Tehran
@@ -344,7 +355,6 @@ class AstronomyTests {
             1225 to Zodiac.CAPRICORN, // https://w.wiki/EhPH
             1243 to Zodiac.CANCER, // https://w.wiki/EhPK https://w.wiki/EhPN
             1269 to Zodiac.LIBRA, // https://w.wiki/EhPQ
-
             1272 to Zodiac.CANCER, // https://w.wiki/EhPc
             // 1273 to Zodiac.VIRGO, // doesn't match https://w.wiki/EhPY
             1274 to Zodiac.SAGITTARIUS, // https://w.wiki/EhPX
@@ -404,14 +414,12 @@ class AstronomyTests {
             1328 to Zodiac.CAPRICORN, // implied
             1329 to Zodiac.TAURUS,
             1330 to Zodiac.LEO,
-
             // 1357 doesn't match
             // 1379 to Zodiac.GEMINI, but it's cancer
             1380 to Zodiac.VIRGO, // implied
             1381 to Zodiac.SCORPIO, // implied
             1382 to Zodiac.AQUARIUS, // implied
             1384 to Zodiac.VIRGO, // implied
-
             // 1402 to Zodiac.CANCER, // implied
             // 1403 to Zodiac.LEO, // implied
             1404 to Zodiac.CANCER, // Eslamieh one matches, Eghbal is way off
@@ -428,15 +436,17 @@ class AstronomyTests {
     fun `Test against known ascendants`() {
         val time = seasons(CivilDate(PersianDate(1404, 1, 1)).year).marchEquinox
         // These numbers are from swisseph and brought here just for the sake of test
-        val expectations = listOf(
-            110.08328836357673, 131.1447801879015, 155.4061450733191,
-            185.3515114970782, 221.0773712487118, 257.7365979497495,
-            290.08328836357674, 311.14478018790146, 335.40614507331907,
-            5.351511497078217, 41.0773712487118, 77.73659794974952,
-        )
-        expectations.zip(houses(35.68, 51.42, time)) { expected, actual ->
-            assertEquals(expected, actual, 0.025)
-        }.let {}
+        val expectations =
+            listOf(
+                110.08328836357673, 131.1447801879015, 155.4061450733191,
+                185.3515114970782, 221.0773712487118, 257.7365979497495,
+                290.08328836357674, 311.14478018790146, 335.40614507331907,
+                5.351511497078217, 41.0773712487118, 77.73659794974952,
+            )
+        expectations
+            .zip(houses(35.68, 51.42, time)) { expected, actual ->
+                assertEquals(expected, actual, 0.025)
+            }.let {}
     }
 
     @Test
@@ -521,17 +531,19 @@ class AstronomyTests {
             neutralMatches.forEach { assertEquals(NEUTRAL, yearZodiac compatibilityWith it) }
         }.let {}
 
-        listOf(HORSE, GOAT, MONKEY, ROOSTER, DOG, PIG, RAT, OX, TIGER, RABBIT, DRAGON, SNAKE).zip(
-            ChineseZodiac.entries,
-        ) { worseMatch, yearZodiac ->
-            assertEquals(WORSE, yearZodiac compatibilityWith worseMatch)
-        }.let {}
+        listOf(HORSE, GOAT, MONKEY, ROOSTER, DOG, PIG, RAT, OX, TIGER, RABBIT, DRAGON, SNAKE)
+            .zip(
+                ChineseZodiac.entries,
+            ) { worseMatch, yearZodiac ->
+                assertEquals(WORSE, yearZodiac compatibilityWith worseMatch)
+            }.let {}
 
-        listOf(GOAT, HORSE, SNAKE, DRAGON, RABBIT, TIGER, OX, RAT, PIG, DOG, ROOSTER, MONKEY).zip(
-            ChineseZodiac.entries,
-        ) { worstMatch, yearZodiac ->
-            assertEquals(WORST, yearZodiac compatibilityWith worstMatch)
-        }.let {}
+        listOf(GOAT, HORSE, SNAKE, DRAGON, RABBIT, TIGER, OX, RAT, PIG, DOG, ROOSTER, MONKEY)
+            .zip(
+                ChineseZodiac.entries,
+            ) { worstMatch, yearZodiac ->
+                assertEquals(WORST, yearZodiac compatibilityWith worstMatch)
+            }.let {}
     }
 
     /**

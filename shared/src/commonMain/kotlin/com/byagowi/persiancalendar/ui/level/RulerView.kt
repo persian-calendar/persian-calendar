@@ -26,9 +26,10 @@ internal fun RulerView(
     modifier: Modifier = Modifier,
 ) {
     val textMeasurer = rememberTextMeasurer()
-    val textStyle = LocalTextStyle.current.copy(
-        fontSize = 12.sp * if (numeral.isArabicIndicVariants) 1.4f else 1f,
-    )
+    val textStyle =
+        LocalTextStyle.current.copy(
+            fontSize = 12.sp * if (numeral.isArabicIndicVariants) 1.4f else 1f,
+        )
     val inchUnit = stringResource(Res.string.inch)
     val centimeterUnit = stringResource(Res.string.centimeter)
     val outlineColor = MaterialTheme.colorScheme.outline
@@ -36,29 +37,41 @@ internal fun RulerView(
         fun ruler(gap: Float, end: Boolean, unit: String, subdivisions: Int) {
             repeat(times = (size.height / gap * subdivisions).fastRoundToInt()) {
                 val y = gap * it / subdivisions
-                val w = when {
-                    it % subdivisions == 0 -> {
-                        val textLayoutResult = textMeasurer.measure(
-                            text = numeral.format(it / subdivisions) + " " + if (it == 0) unit else "",
-                            style = textStyle,
-                        )
-                        drawText(
-                            textLayoutResult = textLayoutResult,
-                            color = outlineColor,
-                            topLeft = Offset(
-                                x = if (end) size.width - 30.dp.toPx() - textLayoutResult.size.width
-                                else 30.dp.toPx(),
-                                y = y - textLayoutResult.size.height * run {
-                                    if (isFullscreen && it == 0) .25f else .5f
-                                },
-                            ),
-                        )
-                        25.dp
-                    }
+                val w =
+                    when {
+                        it % subdivisions == 0 -> {
+                            val textLayoutResult =
+                                textMeasurer.measure(
+                                    text = numeral.format(it / subdivisions) + " " + if (it == 0) unit else "",
+                                    style = textStyle,
+                                )
+                            drawText(
+                                textLayoutResult = textLayoutResult,
+                                color = outlineColor,
+                                topLeft =
+                                    Offset(
+                                        x =
+                                            if (end)
+                                                size.width - 30.dp.toPx() - textLayoutResult.size.width
+                                            else
+                                                30.dp.toPx(),
+                                        y =
+                                            y - textLayoutResult.size.height *
+                                                run {
+                                                    if (isFullscreen && it == 0) .25f else .5f
+                                                },
+                                    ),
+                            )
+                            25.dp
+                        }
 
-                    it % (subdivisions / 2) == 0 -> 15.dp
-                    else -> 8.dp
-                }.toPx()
+                        it % (subdivisions / 2) == 0 -> {
+                            15.dp
+                        }
+                        else -> {
+                            8.dp
+                        }
+                    }.toPx()
                 drawLine(
                     color = outlineColor,
                     start = Offset(x = if (end) size.width else 0f, y = y),

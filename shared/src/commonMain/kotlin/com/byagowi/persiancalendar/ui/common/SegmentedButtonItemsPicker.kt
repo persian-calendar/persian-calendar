@@ -61,6 +61,7 @@ fun <T> SegmentedButtonItemsPicker(
 ) {
     BoxWithConstraints(modifier = modifier) {
         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
         fun visualIndex(item: T) =
             if (isRtl) items.size - 1 - items.keys.indexOf(item) else items.keys.indexOf(item)
 
@@ -97,63 +98,67 @@ fun <T> SegmentedButtonItemsPicker(
         }
         SingleChoiceSegmentedButtonRow(
             space = 0.dp,
-            modifier = Modifier
-                .dropShadow(shape = capsuleShape) {
-                    this.color = outlineColor
-                    if (isGradient) {
-                        this.offset = Offset(0f, 4.dp.toPx())
-                        this.alpha = .325f
-                        this.spread = 8.dp.toPx()
-                        this.radius = 8.dp.toPx()
-                    } else {
-                        this.offset = Offset.Zero
-                        this.alpha = AppBlendAlpha
-                        this.spread = 1.dp.toPx()
-                    }
-                }
-                .fillMaxWidth()
-                .semantics { this.contentDescription = selectDateTypeString }
-                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                .drawWithCache {
-                    onDrawWithContent {
-                        drawContent()
-                        drawRoundRect(
-                            color = cellColor,
-                            topLeft = Offset(x = cellLeft.value.coerceAtLeast(0f), y = 0f),
-                            size = this.size.copy(
-                                width = cellRight.value.coerceAtMost(maxWidth) - cellLeft.value,
-                            ),
-                            cornerRadius = cornerRadius,
-                            blendMode = BlendMode.SrcOut,
-                        )
-                        (1..<items.size).forEach { i ->
-                            val x = cellWidth * i
-                            drawLine(
-                                color = outlineColor.copy(
-                                    alpha = min(
-                                        abs(i - cellLeft.value / cellWidth),
-                                        abs(i - cellRight.value / cellWidth),
-                                    ).coerceAtMost(AppBlendAlpha),
-                                ),
-                                strokeWidth = 1.dp.toPx(),
-                                start = Offset(x, 0f),
-                                end = Offset(x, size.height),
+            modifier =
+                Modifier
+                    .dropShadow(shape = capsuleShape) {
+                        this.color = outlineColor
+                        if (isGradient) {
+                            this.offset = Offset(0f, 4.dp.toPx())
+                            this.alpha = .325f
+                            this.spread = 8.dp.toPx()
+                            this.radius = 8.dp.toPx()
+                        } else {
+                            this.offset = Offset.Zero
+                            this.alpha = AppBlendAlpha
+                            this.spread = 1.dp.toPx()
+                        }
+                    }.fillMaxWidth()
+                    .semantics { this.contentDescription = selectDateTypeString }
+                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                    .drawWithCache {
+                        onDrawWithContent {
+                            drawContent()
+                            drawRoundRect(
+                                color = cellColor,
+                                topLeft = Offset(x = cellLeft.value.coerceAtLeast(0f), y = 0f),
+                                size =
+                                    this.size.copy(
+                                        width = cellRight.value.coerceAtMost(maxWidth) - cellLeft.value,
+                                    ),
+                                cornerRadius = cornerRadius,
+                                blendMode = BlendMode.SrcOut,
+                            )
+                            (1..<items.size).forEach { i ->
+                                val x = cellWidth * i
+                                drawLine(
+                                    color =
+                                        outlineColor.copy(
+                                            alpha =
+                                                min(
+                                                    abs(i - cellLeft.value / cellWidth),
+                                                    abs(i - cellRight.value / cellWidth),
+                                                ).coerceAtMost(AppBlendAlpha),
+                                        ),
+                                    strokeWidth = 1.dp.toPx(),
+                                    start = Offset(x, 0f),
+                                    end = Offset(x, size.height),
+                                    blendMode = BlendMode.DstOver,
+                                )
+                            }
+                            drawRoundRect(
+                                color = backgroundColor,
+                                cornerRadius = cornerRadius,
                                 blendMode = BlendMode.DstOver,
                             )
                         }
-                        drawRoundRect(
-                            color = backgroundColor,
-                            cornerRadius = cornerRadius,
-                            blendMode = BlendMode.DstOver,
-                        )
-                    }
-                },
+                    },
         ) {
             CompositionLocalProvider(
-                LocalRippleConfiguration provides when {
-                    cellLeft.isRunning || cellRight.isRunning -> null
-                    else -> LocalRippleConfiguration.current
-                },
+                LocalRippleConfiguration provides
+                    when {
+                        cellLeft.isRunning || cellRight.isRunning -> null
+                        else -> LocalRippleConfiguration.current
+                    },
             ) {
                 items.toList().forEachIndexed { index, [item, title] ->
                     SegmentedButton(
@@ -164,27 +169,30 @@ fun <T> SegmentedButtonItemsPicker(
                         },
                         contentPadding = PaddingValues(horizontal = 12.dp),
                         icon = {},
-                        colors = SegmentedButtonDefaults.colors(
-                            inactiveContainerColor = Color.Transparent,
-                            inactiveContentColor = inactiveContentColor,
-                            activeContainerColor = Color.Transparent,
-                            activeContentColor = inactiveContentColor,
-                        ),
+                        colors =
+                            SegmentedButtonDefaults.colors(
+                                inactiveContainerColor = Color.Transparent,
+                                inactiveContentColor = inactiveContentColor,
+                                activeContainerColor = Color.Transparent,
+                                activeContentColor = inactiveContentColor,
+                            ),
                         shape = SegmentedButtonDefaults.itemShape(index, items.size),
-                        modifier = Modifier
-                            .requiredHeight(height)
-                            .clip(capsuleShape)
-                            .weight(1f),
+                        modifier =
+                            Modifier
+                                .requiredHeight(height)
+                                .clip(capsuleShape)
+                                .weight(1f),
                     ) {
                         Text(
                             text = title,
                             maxLines = 1,
                             softWrap = false,
                             lineHeight = 1.4.em,
-                            autoSize = TextAutoSize.StepBased(
-                                minFontSize = 6.sp,
-                                maxFontSize = LocalTextStyle.current.fontSize,
-                            ),
+                            autoSize =
+                                TextAutoSize.StepBased(
+                                    minFontSize = 6.sp,
+                                    maxFontSize = LocalTextStyle.current.fontSize,
+                                ),
                         )
                     }
                 }

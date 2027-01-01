@@ -41,16 +41,19 @@ fun DatePickerContent(
         Row(modifier = Modifier.fillMaxWidth()) {
             val yearsLimit = 5000 // let's just don't care about accuracy of distant time
             val date = remember(value.value, calendar) { value on calendar }
-            val daysFormat = remember(calendar, date.year, date.month, numeral, weekDayTitle) {
-                val monthStart = Jdn(calendar, date.year, date.month, 1);
-                { item: Int -> numeral.format(item) + " / " + weekDayTitle((monthStart + item - 1).weekDay) }
-            }
-            val monthsLength = remember(calendar, date.year, date.month) {
-                calendar.getMonthLength(date.year, date.month)
-            }
-            val yearMonths = remember(calendar, date.year) {
-                calendar.getYearMonths(date.year)
-            }
+            val daysFormat =
+                remember(calendar, date.year, date.month, numeral, weekDayTitle) {
+                    val monthStart = Jdn(calendar, date.year, date.month, 1);
+                    { item: Int -> numeral.format(item) + " / " + weekDayTitle((monthStart + item - 1).weekDay) }
+                }
+            val monthsLength =
+                remember(calendar, date.year, date.month) {
+                    calendar.getMonthLength(date.year, date.month)
+                }
+            val yearMonths =
+                remember(calendar, date.year) {
+                    calendar.getYearMonths(date.year)
+                }
             val todayYear = remember(calendar, today) { (today on calendar).year }
             val startYear = remember(calendar) { todayYear - yearsLimit / 2 }
             NumberPicker(
@@ -74,10 +77,11 @@ fun DatePickerContent(
                 range = 1..yearMonths,
                 value = date.month,
                 onClickLabel = stringResource(Res.string.select_month),
-                onPreviousLabel = stringResource(
-                    Res.string.previous_x,
-                    stringResource(Res.string.month),
-                ),
+                onPreviousLabel =
+                    stringResource(
+                        Res.string.previous_x,
+                        stringResource(Res.string.month),
+                    ),
                 onNextLabel = stringResource(Res.string.next_x, stringResource(Res.string.month)),
                 pendingConfirms = pendingConfirms,
             ) { month ->
@@ -91,10 +95,11 @@ fun DatePickerContent(
                 range = startYear..startYear + yearsLimit,
                 value = date.year,
                 onClickLabel = stringResource(Res.string.select_year),
-                onPreviousLabel = stringResource(
-                    Res.string.previous_x,
-                    stringResource(Res.string.year),
-                ),
+                onPreviousLabel =
+                    stringResource(
+                        Res.string.previous_x,
+                        stringResource(Res.string.year),
+                    ),
                 onNextLabel = stringResource(Res.string.next_x, stringResource(Res.string.year)),
                 pendingConfirms = pendingConfirms,
             ) { year ->
