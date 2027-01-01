@@ -3,40 +3,23 @@ package com.byagowi.persiancalendar.ui.calendar
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableFloatState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
@@ -68,15 +51,10 @@ import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.preferredSwipeUpAction
 import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.weekStart
-import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.more
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.daysTable
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
-import com.byagowi.persiancalendar.ui.common.ExpandArrow
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
-import com.byagowi.persiancalendar.ui.common.ScrollShadow
-import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.utils.AddEventData
 import com.byagowi.persiancalendar.utils.addEvent
@@ -88,7 +66,6 @@ import com.byagowi.persiancalendar.utils.toCivilDate
 import com.byagowi.persiancalendar.utils.viewEvent
 import java.util.GregorianCalendar
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedTransitionScope.WeekScreen(
@@ -228,13 +205,6 @@ fun DaysView(
     val eventsWithoutTime = events.map { dayEvents ->
         dayEvents.filter { it !is CalendarEvent.DeviceCalendarEvent || it.isAllDay }
     }
-    val maxDayAllDayEvents = eventsWithoutTime.maxOf { it.size }
-    var hasContent by remember { mutableStateOf(true) }
-    val needsHeader =
-        maxDayAllDayEvents != 0 || (days != 1 && !hasWeekPager) || (content != null && hasContent)
-    val hasHeader by remember(needsHeader, scrollState, initialScroll) {
-        derivedStateOf { needsHeader && scrollState.value <= initialScroll }
-    }
     val context = LocalContext.current
     val clockCache = remember {
         lruCache(
@@ -301,110 +271,45 @@ fun DaysView(
         onAddEventBoxEnabledChange = onAddEventBoxEnabledChange,
         onAddActionChange = onAddActionChange,
     ) { cellWidth ->
-        // Header
-        AnimatedVisibility(
-            visible = hasHeader,
-            modifier = Modifier.windowInsetsPadding(
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-            ),
-        ) {
-            if (days == 1) {
-                var isExpanded by rememberSaveable { mutableStateOf(false) }
-                val clickToExpandModifier = Modifier.clickable(
-                    onClickLabel = stringResource(Res.string.more),
-                    interactionSource = null,
-                    indication = null,
-                ) { isExpanded = !isExpanded }
-                val headerScrollState = rememberScrollState()
-                val headerHasFilled = headerScrollState.maxValue != 0
-                val dayEvents = (when {
-                    headerHasFilled || isExpanded || isTalkBackEnabled -> events
-                    else -> eventsWithoutTime
-                })[0].filter { content == null || it.source == null }
-                Box(if (dayEvents.size > 3) clickToExpandModifier else Modifier) {
-                    Box {
-                        Column(
-                            Modifier
-                                .verticalScroll(headerScrollState)
-                                .fillMaxWidth()
-                                .then(
-                                    if (isAddEventBoxEnabled) Modifier.clickable(
-                                        indication = null,
-                                        interactionSource = null,
-                                    ) { onAddEventBoxEnabledChange(false) } else Modifier,
-                                ),
-                        ) {
-                            val shownEvents = dayEvents.let { if (isExpanded) it else it.take(3) }
-                            Spacer(Modifier.height(10.dp))
-                            AnimatedVisibility(shownEvents.isNotEmpty()) {
-                                Spacer(Modifier.height(8.dp))
-                            }
-                            DayEvents(
-                                events = shownEvents,
-                                navigateToHolidaysSettings = navigateToHolidaysSettings,
-                                viewEvent = viewEvent,
+        CalendarHourHeader(
+            events, eventsWithoutTime, scrollState, initialScroll, cellWidth, bottomPadding, hasWeekPager,
+            isTalkBackEnabled, personal = { it.source == null },
+            dismissSelection = if (isAddEventBoxEnabled) ({ onAddEventBoxEnabledChange(false) }) else null,
+            dayEventsList = { shown, padding -> DayEvents(shown, navigateToHolidaysSettings, viewEvent, padding) },
+            weekEvents = { cellWidth, allDay ->
+                EventsRow(
+                    events = allDay,
+                    horizontalPadding = pagerArrowSizeAndPadding.dp,
+                    defaultWidthReduction = 2.dp,
+                    viewEvent = viewEvent,
+                    itemsTextStyle = MaterialTheme.typography.bodySmall.copy(
+                        textDirection = TextDirection.Content,
+                    ),
+                    itemHeight = with(density) { 24.sp.toDp() },
+                    defaultItems = 3,
+                    shape = MaterialTheme.shapes.small,
+                    snackbarHostState = snackbarHostState,
+                ) { dayIndex, content ->
+                    Column {
+                        if (!hasWeekPager) {
+                            val weekDay = weekStart + dayIndex
+                            val weekDayTitle = weekDay.title
+                            Text(
+                                text = if (isLandscape()) weekDayTitle else weekDay.shortTitle,
+                                maxLines = 1,
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier
-                                    .animateContentSize(appContentSizeAnimationSpec)
-                                    .padding(horizontal = 24.dp),
+                                    .width(cellWidth)
+                                    .semantics { this.contentDescription = weekDayTitle },
                             )
-                            val appointments = eventsWithoutTime[0].filter { it.source != null }
-                            if (dayEvents.size > 3) {
-                                Spacer(Modifier.height(4.dp))
-                                ExpandArrow(
-                                    isExpanded = isExpanded,
-                                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                                )
-                                Spacer(Modifier.height(4.dp))
-                            }
-                            if (content != null) {
-                                if (dayEvents.size <= 3) {
-                                    AnimatedVisibility(shownEvents.isNotEmpty()) {
-                                        Spacer(Modifier.height(6.dp))
-                                    }
-                                }
-                                content(appointments, headerScrollState) { hasContent = it }
-                            }
-                            if (dayEvents.size > 3) {
-                                Spacer(Modifier.height(if (isExpanded && headerHasFilled) bottomPadding else 0.dp))
-                            }
-                            if (content == null && dayEvents.size <= 3) {
-                                Spacer(Modifier.height(12.dp))
-                            }
                         }
+                        content()
                     }
-                    ScrollShadow(headerScrollState)
                 }
-            } else if (maxDayAllDayEvents != 0) EventsRow(
-                events = eventsWithoutTime,
-                horizontalPadding = pagerArrowSizeAndPadding.dp,
-                defaultWidthReduction = 2.dp,
-                viewEvent = viewEvent,
-                itemsTextStyle = MaterialTheme.typography.bodySmall.copy(
-                    textDirection = TextDirection.Content,
-                ),
-                itemHeight = with(density) { 24.sp.toDp() },
-                defaultItems = 3,
-                shape = MaterialTheme.shapes.small,
-                snackbarHostState = snackbarHostState,
-            ) { dayIndex, content ->
-                Column {
-                    if (!hasWeekPager) {
-                        val weekDay = weekStart + dayIndex
-                        val weekDayTitle = weekDay.title
-                        Text(
-                            text = if (isLandscape()) weekDayTitle else weekDay.shortTitle,
-                            maxLines = 1,
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier
-                                .width(cellWidth)
-                                .semantics { this.contentDescription = weekDayTitle },
-                        )
-                    }
-                    content()
-                }
-            }
-        }
+            },
+            content = content,
+        )
     }
 }
 

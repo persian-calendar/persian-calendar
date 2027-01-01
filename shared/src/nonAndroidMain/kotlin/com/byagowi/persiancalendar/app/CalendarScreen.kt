@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.app
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -7,7 +8,6 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,23 +17,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLengthTrim
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -41,8 +33,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -63,20 +53,19 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.astronomy
 import com.byagowi.persiancalendar.shared.generated.resources.browser_only
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
-import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.date_details
 import com.byagowi.persiancalendar.shared.generated.resources.hour_note
 import com.byagowi.persiancalendar.shared.generated.resources.save
 import com.byagowi.persiancalendar.ui.RailDestination
 import com.byagowi.persiancalendar.ui.astronomy.CalendarMoon
 import com.byagowi.persiancalendar.ui.calendar.AddEventButton
-import com.byagowi.persiancalendar.ui.calendar.CalendarDetailPager
-import com.byagowi.persiancalendar.ui.calendar.CalendarDetails
+import com.byagowi.persiancalendar.ui.calendar.CalendarAgenda
+import com.byagowi.persiancalendar.ui.calendar.CalendarHourHeader
 import com.byagowi.persiancalendar.ui.calendar.CalendarPanes
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.calendar.HourGrid
+import com.byagowi.persiancalendar.ui.calendar.HourNoteDialog
 import com.byagowi.persiancalendar.ui.calendar.SelectedDayEvents
-import com.byagowi.persiancalendar.ui.calendar.ShiftSummary
 import com.byagowi.persiancalendar.ui.calendar.WeekPage
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.CalendarMonthPager
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.DayDecoration
@@ -91,7 +80,6 @@ import com.byagowi.persiancalendar.ui.calendar.calendarpager.pageForMonthsDistan
 import com.byagowi.persiancalendar.ui.calendar.defaultCellHeight
 import com.byagowi.persiancalendar.ui.calendar.initialHour
 import com.byagowi.persiancalendar.ui.common.CalendarOverview
-import com.byagowi.persiancalendar.ui.common.NumberPicker
 import com.byagowi.persiancalendar.ui.common.screenBounds
 import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
 import io.github.cosinekitty.astronomy.Time
@@ -293,43 +281,30 @@ fun ColumnScope.DateDetails(state: CalendarState, skip: Calendar? = null, expand
 
 @Composable
 private fun Agenda(state: CalendarState, modifier: Modifier, wide: Boolean) {
-    val height = LocalWindowInfo.current.containerDpSize.height
-    Panel(modifier) {
-        val day = state.selected
-        val hasTimes = state.savedLocation != null
-        val tabs = if (hasTimes) DetailsTab.entries else listOf(DetailsTab.Calendar, DetailsTab.Events)
-        val eventsTab = state.detailTab == DetailsTab.Events
-        val content: @Composable (DetailsTab?) -> Unit = { tab ->
+    val day = state.selected
+    val tabs = if (state.savedLocation != null) DetailsTab.entries else listOf(DetailsTab.Calendar, DetailsTab.Events)
+
+    @Composable
+    fun Details(events: List<Entry>, scroll: ScrollState?) {
+        CalendarAgenda(
+            tabs, state.detailTab, { state.detailTab = it }, day, state.current, numeral,
+            { state.calendarOptions.shifts?.title(it) }, 80.dp, scroll,
+        ) { tab ->
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 when (tab) {
                     DetailsTab.Calendar -> DateDetails(state)
-                    DetailsTab.Times -> if (hasTimes) CalendarTimes(state)
-                    DetailsTab.Events -> {
-                        if (!wide) Spacer(Modifier.height(16.dp))
-                        ShiftSummary(state.current, day, numeral) { state.calendarOptions.shifts?.title(it) }
-                        val events = state.entries(day, includeNotes = true, includeShift = false)
-                        SelectedDayEvents(day, events.isEmpty(), state.eventsLoading) {
-                            state.EventCards(day, events, it, compact = false)
-                        }
-                        Spacer(Modifier.height(80.dp))
+                    DetailsTab.Times -> if (state.savedLocation != null) CalendarTimes(state)
+                    DetailsTab.Events -> SelectedDayEvents(day, events.isEmpty(), state.eventsLoading) {
+                        state.EventCards(day, events, it, compact = false)
                     }
-                    null -> Unit
                 }
             }
         }
-        if (wide) {
-            Column(
-                Modifier.heightIn(max = (height - 150.dp).coerceAtLeast(96.dp)).verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                CalendarDetails(tabs, state.detailTab, { state.detailTab = it }, tabsModifier = Modifier.padding(top = 8.dp)) {
-                    content(it)
-                }
-            }
-            if (!eventsTab) HoursGrid(state, day, 1, Modifier.fillMaxWidth().weight(1f))
-        } else {
-            CalendarDetailPager(tabs, state.detailTab, { state.detailTab = it }) { content(it) }
-        }
+    }
+    Panel(modifier) {
+        if (wide) HoursGrid(state, day, 1, Modifier.fillMaxSize()) { events, scroll, _ ->
+            Details(events, scroll)
+        } else Details(state.entries(day, includeNotes = true, includeShift = false), null)
     }
 }
 
@@ -347,10 +322,22 @@ internal fun readNotes(): Map<Jdn, List<String>> = buildMap<Jdn, MutableList<Str
 }
 
 @Composable
-internal fun HoursGrid(state: CalendarState, first: Jdn, count: Int, modifier: Modifier, page: WeekPage? = null) {
+internal fun HoursGrid(
+    state: CalendarState,
+    first: Jdn,
+    count: Int,
+    modifier: Modifier,
+    page: WeekPage? = null,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
+    content: (@Composable ColumnScope.(List<Entry>, ScrollState, (Boolean) -> Unit) -> Unit)? = null,
+) {
     val scale = page?.scale ?: remember { mutableFloatStateOf(.75f) }
     val cellHeight = (defaultCellHeight * scale.floatValue).dp
-    val scroll = page?.scroll ?: rememberScrollState(with(LocalDensity.current) { (cellHeight * initialHour - 16.dp).roundToPx() })
+    val initial = page?.initialScroll ?: with(LocalDensity.current) { (cellHeight * initialHour - 16.dp).roundToPx() }
+    val scroll = page?.scroll ?: rememberScrollState(initial)
+    if (page == null) LaunchedEffect(first) { scroll.animateScrollTo(initial) }
+    val events = List(count) { state.entries(first + it, includeNotes = true, includeShift = content == null) }
+    val allDay = events.map { entries -> entries.filter { it.hour == null && it.device?.segment == null } }
     page?.setAddAction?.invoke { state.addEvent() }
     val timed = List(count) { column ->
         val day = first + column
@@ -388,41 +375,29 @@ internal fun HoursGrid(state: CalendarState, first: Jdn, count: Int, modifier: M
                 state.addEvent(day, start / 60)
             },
             modifier = Modifier.fillMaxSize(),
-        )
+        ) { cellWidth ->
+            CalendarHourHeader(
+                events, allDay, scroll, initial, cellWidth, page?.bottomPadding ?: 0.dp,
+                page?.hasWeekPager != false, isTalkBackEnabled = false,
+                personal = { it.hour != null || it.device != null },
+                dayEventsList = { shown, padding -> state.EventCards(first, shown, padding, compact = true) },
+                weekEvents = { _, entries ->
+                    WeekEvents(state, first, entries, snackbar, showDayNames = page?.hasWeekPager == false)
+                },
+                content = content,
+            )
+        }
     }
 }
 
 @Composable
 fun NoteDialog(state: CalendarState, initialHour: Int) {
     val day = remember { state.selected }
-    var hour by remember { mutableIntStateOf(initialHour) }
-    val noteKey = noteKey(day, hour)
-    val field = key(noteKey) { rememberTextFieldState(getItem(noteKey).orEmpty()) }
-    val focus = remember { FocusRequester() }
-    val close = { state.noteHour = null }
-    AlertDialog(
-        onDismissRequest = close,
-        title = { Text(day.label()) },
-        text = {
-            Column {
-                NumberPicker(numeral, hour, 0..23, remember { mutableStateListOf() },
-                    label = { "$it:00".num() }, disableEdit = true) { hour = it }
-                OutlinedTextField(
-                    state = field,
-                    modifier = Modifier.focusRequester(focus),
-                    label = { Text(stringResource(Res.string.hour_note)) },
-                    inputTransformation = InputTransformation.maxLengthTrim(160),
-                )
-                LaunchedEffect(Unit) { focus.requestFocus() }
-                if (isBrowser) Text(stringResource(Res.string.browser_only))
-            }
-        },
-        confirmButton = {
-            TextButton({
-                state.saveNote(day, hour, field.text.trim().toString())
-                close()
-            }) { Text(stringResource(Res.string.save)) }
-        },
-        dismissButton = { TextButton(close) { Text(stringResource(Res.string.cancel)) } },
+    HourNoteDialog(
+        initialHour, day.label(), stringResource(Res.string.hour_note), numeral,
+        hint = if (isBrowser) stringResource(Res.string.browser_only) else null,
+        read = { getItem(noteKey(day, it)).orEmpty() },
+        save = { hour, text -> state.saveNote(day, hour, text) },
+        close = { state.noteHour = null },
     )
 }

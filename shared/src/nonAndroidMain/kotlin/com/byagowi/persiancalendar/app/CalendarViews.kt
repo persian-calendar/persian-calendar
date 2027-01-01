@@ -122,10 +122,7 @@ private fun Week(state: CalendarState) {
                 )
             },
         ) { page, modifier ->
-            Column(modifier.fillMaxSize()) {
-                WeekEvents(state, page.start, page.days, snackbar, showDayNames = !page.hasWeekPager)
-                HoursGrid(state, page.start, page.days, Modifier.fillMaxWidth().weight(1f), page)
-            }
+            HoursGrid(state, page.start, page.days, modifier.fillMaxSize(), page, snackbar)
         }
     }
 }
@@ -345,14 +342,13 @@ private fun Schedule(state: CalendarState) {
 }
 
 @Composable
-private fun WeekEvents(
+internal fun WeekEvents(
     state: CalendarState,
     start: Jdn,
-    days: Int,
+    events: List<List<Entry>>,
     snackbar: SnackbarHostState,
     showDayNames: Boolean = false,
 ) {
-    val events = List(days) { state.entries(start + it, includeNotes = false).filter { entry -> entry.device?.segment == null } }
     val click = eventClick(state)
     val height = with(LocalDensity.current) { 24.sp.toDp() }
     CalendarEventsRow(

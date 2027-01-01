@@ -17,9 +17,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
@@ -55,6 +57,8 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_DAYS_SCREEN_ICON
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_DAYS_SCREEN_SURFACE_CONTENT
+import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.add_event
 import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
@@ -120,6 +124,38 @@ fun CalendarPanes(
             )
         }
         details(Modifier.defaultMinSize(minHeight = (availableHeight - gridHeight).coerceAtLeast(0.dp)))
+    }
+}
+
+@Composable
+fun CalendarAgenda(
+    tabs: List<DetailsTab>,
+    selected: DetailsTab?,
+    onSelect: (DetailsTab?) -> Unit,
+    day: Jdn,
+    today: Jdn,
+    numeral: Numeral,
+    workTitle: (Jdn) -> String?,
+    bottomPadding: Dp,
+    headerScroll: ScrollState? = null,
+    gestures: (ScrollState) -> Modifier = { Modifier },
+    content: @Composable ColumnScope.(DetailsTab) -> Unit,
+) {
+    if (headerScroll == null) {
+        CalendarDetailPager(tabs, selected, onSelect, gestures) { tab ->
+            if (tab == DetailsTab.Events) {
+                Spacer(Modifier.height(16.dp))
+                ShiftSummary(today, day, numeral, workTitle)
+            }
+            content(tab)
+            if (tab == DetailsTab.Events) Spacer(Modifier.height(bottomPadding))
+        }
+    } else {
+        val modifier = gestures(headerScroll)
+        CalendarDetails(tabs, selected, onSelect, modifier, modifier) { tab ->
+            if (tab == DetailsTab.Events) ShiftSummary(today, day, numeral, workTitle)
+            if (tab != null) content(tab)
+        }
     }
 }
 

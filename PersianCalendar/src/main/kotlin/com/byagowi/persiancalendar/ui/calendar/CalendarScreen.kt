@@ -906,29 +906,16 @@ private fun Details(
             }
         }
 
-        if (!isButtonsMode) CalendarDetailPager(
-            tabs = tabs.keys.toList(),
-            selectedTab = selectedTab,
-            onSelectedTabChange = onSelectedTabChange,
-            scrollModifier = { scrollState ->
-                Modifier.verticalSwipeModifier(scrollState)
+        val tabList = tabs.keys.toList()
+        if (!isButtonsMode) CalendarAgenda(
+            tabList, selectedTab, onSelectedTabChange, selectedDay, today, numeral,
+            shiftWorkSettings::workTitle, fabPlaceholderHeight ?: 0.dp,
+            gestures = { scroll ->
+                Modifier.verticalSwipeModifier(scroll)
                     .then(if (tabs.size > 1) Modifier else horizontalSwipeModifier)
             },
-        ) { selectedTab ->
-            if (selectedTab == DetailsTab.Events) {
-                Spacer(Modifier.height(16.dp))
-                ShiftSummary(today, selectedDay, numeral, shiftWorkSettings::workTitle)
-            }
-            (tabs[selectedTab] ?: return@CalendarDetailPager)(
-                readEventsWithEquinox(
-                    jdn = selectedDay,
-                    deviceEvents = dayDeviceEvents,
-                ),
-                isDayEventsLoading,
-            )
-            if (selectedTab == DetailsTab.Events) {
-                Spacer(Modifier.height(fabPlaceholderHeight ?: 0.dp))
-            }
+        ) { tab ->
+            tabs[tab]?.invoke(readEventsWithEquinox(selectedDay, dayDeviceEvents), isDayEventsLoading)
         } else DaysView(
             bottomPadding = fabPlaceholderHeight ?: 0.dp,
             onAddActionChange = onAddActionChange,
@@ -968,18 +955,11 @@ private fun Details(
             val shiftWorkTitle = shiftWorkSettings.workTitle(selectedDay)
             onHasContentChange(tabs.isNotEmpty() || !shiftWorkTitle.isNullOrEmpty())
 
-            val gestures = Modifier.verticalSwipeModifier(headerScrollState).then(horizontalSwipeModifier)
-            CalendarDetails(
-                tabs.keys.toList(), selectedTab, onSelectedTabChange,
-                modifier = gestures,
-                tabsModifier = gestures.align(Alignment.CenterHorizontally),
-            ) {
-                if (it == DetailsTab.Events) {
-                    ShiftSummary(today, selectedDay, numeral, shiftWorkSettings::workTitle)
-                }
-                val content = tabs[it]
-                if (content != null) content(appointments, isDayEventsLoading)
-            }
+            CalendarAgenda(
+                tabList, selectedTab, onSelectedTabChange, selectedDay, today, numeral,
+                shiftWorkSettings::workTitle, fabPlaceholderHeight ?: 0.dp, headerScrollState,
+                gestures = { Modifier.verticalSwipeModifier(it).then(horizontalSwipeModifier) },
+            ) { tab -> tabs[tab]?.invoke(appointments, isDayEventsLoading) }
         }
     }
 }
