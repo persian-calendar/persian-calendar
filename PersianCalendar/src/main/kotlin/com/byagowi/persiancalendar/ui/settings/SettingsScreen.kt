@@ -15,20 +15,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.cutoutPath
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -81,16 +74,8 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.add_quick_settings_tile
 import com.byagowi.persiancalendar.shared.generated.resources.add_widget
-import com.byagowi.persiancalendar.shared.generated.resources.athan
-import com.byagowi.persiancalendar.shared.generated.resources.athan_disabled_summary
-import com.byagowi.persiancalendar.shared.generated.resources.calendar
 import com.byagowi.persiancalendar.shared.generated.resources.dynamic_icon
 import com.byagowi.persiancalendar.shared.generated.resources.live_wallpaper_settings
-import com.byagowi.persiancalendar.shared.generated.resources.location
-import com.byagowi.persiancalendar.shared.generated.resources.prayer_times_settings_hint
-import com.byagowi.persiancalendar.shared.generated.resources.pref_notification
-import com.byagowi.persiancalendar.shared.generated.resources.pref_ui
-import com.byagowi.persiancalendar.shared.generated.resources.pref_widget
 import com.byagowi.persiancalendar.shared.generated.resources.screensaver_settings
 import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.ui.about.ColorSchemeDemoDialog
@@ -108,7 +93,6 @@ import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.DialogSurface
 import com.byagowi.persiancalendar.ui.common.NavigationOpenNavigationRailIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
-import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
 import com.byagowi.persiancalendar.ui.common.appTransformable
 import com.byagowi.persiancalendar.ui.icons.material.filled.checkIcon
@@ -189,113 +173,30 @@ fun SharedTransitionScope.SettingsScreen(
                 initialPage = initialTab.ordinal,
                 pageCount = SettingsTab.entries::size,
             )
-            val listStates = SettingsTab.entries.map { rememberLazyListState() }
             val fold = rememberSeparatingFold()
             val disableStickyHeader = isTalkBackEnabled || customImageName != null
-            SettingsPager(
-                categories = SettingsTab.categories,
+            SettingsPage(
+                categories = SettingsCategory.entries,
                 state = pagerState,
                 landscape = isLandscape(),
                 expanded = fold != null || useSettingsPanes(),
                 panes = { select, options -> SettingsPanes(fold, pagerState, select, options) },
                 surface = { options -> ScreenSurface { options() } },
-            ) { index ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .windowInsetsPadding(
-                            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-                        ),
-                ) {
-                    val listState = listStates[index]
-                    LazyColumn(
-                        state = listState,
-                        contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding()),
-                    ) {
-                        SettingsTab.entries[index].content(
-                            this@LazyColumn,
-                            listState,
-                            disableStickyHeader,
-                            destination,
-                            destinationItem,
-                            navigateToMap,
-                            deviceEventsCache,
-                        )
-                    }
-                    ScrollShadow(listState)
-                }
-            }
+                hasLocation = coordinates != null,
+                interfaceOptions = { InterfaceSettings(destination = destination) },
+                calendarOptions = { CalendarSettings(destination, destinationItem, deviceEventsCache) },
+                locationOptions = { LocationSettings(navigateToMap = navigateToMap) },
+                athanOptions = { AthanSettings(destination) },
+                notificationOptions = { NotificationSettings() },
+                widgetOptions = { WidgetSettings() },
+                bottomPadding = paddingValues.calculateBottomPadding(),
+                disableStickyHeader = disableStickyHeader,
+            )
         }
     }
 }
 
-enum class SettingsTab(
-    private val category: SettingsCategory,
-    val content: LazyListScope.(
-        listState: LazyListState,
-        disableStickyHeader: Boolean,
-        destination: String?,
-        destinationItem: String?,
-        navigateToMap: () -> Unit,
-        deviceEventsCache: DeviceCalendarEventsCache,
-    ) -> Unit,
-) {
-    InterfaceCalendar(
-        SettingsCategory.InterfaceCalendar,
-        content = { listState, disableStickyHeader, destination, destinationItem, _, deviceEventsCache ->
-            settingsSection(
-                canScrollBackward = listState.canScrollBackward,
-                disableStickyHeader = disableStickyHeader,
-                title = Res.string.pref_ui,
-            ) { InterfaceSettings(destination = destination) }
-            settingsSection(
-                canScrollBackward = listState.canScrollBackward,
-                disableStickyHeader = disableStickyHeader,
-                title = Res.string.calendar,
-            ) { CalendarSettings(destination, destinationItem, deviceEventsCache) }
-        },
-    ),
-    WidgetNotification(
-        SettingsCategory.WidgetNotification,
-        content = { listState, disableStickyHeader, _, _, _, _ ->
-            settingsSection(
-                canScrollBackward = listState.canScrollBackward,
-                disableStickyHeader = disableStickyHeader,
-                title = Res.string.pref_notification,
-            ) { NotificationSettings() }
-            settingsSection(
-                canScrollBackward = listState.canScrollBackward,
-                disableStickyHeader = disableStickyHeader,
-                title = Res.string.pref_widget,
-            ) { WidgetSettings() }
-        },
-    ),
-    LocationAthan(
-        SettingsCategory.LocationAthan,
-        content = { listState, disableStickyHeader, destination, _, navigateToMap, _ ->
-            settingsSection(
-                canScrollBackward = listState.canScrollBackward,
-                disableStickyHeader = disableStickyHeader,
-                title = Res.string.location,
-                subtitle = {
-                    if (coordinates == null) stringResource(Res.string.prayer_times_settings_hint) else null
-                },
-            ) { LocationSettings(navigateToMap = navigateToMap) }
-            settingsSection(
-                canScrollBackward = listState.canScrollBackward,
-                disableStickyHeader = disableStickyHeader,
-                title = Res.string.athan,
-                subtitle = {
-                    if (coordinates == null) stringResource(Res.string.athan_disabled_summary) else null
-                },
-            ) { AthanSettings(destination) }
-        },
-    );
-
-    companion object {
-        internal val categories = entries.map { it.category }
-    }
-}
+typealias SettingsTab = SettingsCategory
 
 @Composable
 private fun MenuItems(

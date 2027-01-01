@@ -33,14 +33,10 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
-import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.asr
 import com.byagowi.persiancalendar.shared.generated.resources.asr_hanafi_juristic
-import com.byagowi.persiancalendar.shared.generated.resources.astronomical_info_summary
-import com.byagowi.persiancalendar.shared.generated.resources.astronomy
-import com.byagowi.persiancalendar.shared.generated.resources.athan
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
@@ -57,7 +53,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.gps_location
 import com.byagowi.persiancalendar.shared.generated.resources.gps_location_help
 import com.byagowi.persiancalendar.shared.generated.resources.hide_prayer_times
 import com.byagowi.persiancalendar.shared.generated.resources.high_latitudes_method
-import com.byagowi.persiancalendar.shared.generated.resources.hijri_offset
 import com.byagowi.persiancalendar.shared.generated.resources.hour_note
 import com.byagowi.persiancalendar.shared.generated.resources.isha
 import com.byagowi.persiancalendar.shared.generated.resources.language
@@ -68,37 +63,33 @@ import com.byagowi.persiancalendar.shared.generated.resources.longitude
 import com.byagowi.persiancalendar.shared.generated.resources.maghrib
 import com.byagowi.persiancalendar.shared.generated.resources.map_only
 import com.byagowi.persiancalendar.shared.generated.resources.midnight
-import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio
 import com.byagowi.persiancalendar.shared.generated.resources.native_digits
 import com.byagowi.persiancalendar.shared.generated.resources.pray_methods
 import com.byagowi.persiancalendar.shared.generated.resources.prayer_athan
-import com.byagowi.persiancalendar.shared.generated.resources.pref_ui
 import com.byagowi.persiancalendar.shared.generated.resources.save_location
 import com.byagowi.persiancalendar.shared.generated.resources.search_city
 import com.byagowi.persiancalendar.shared.generated.resources.select_skin
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events_summary
-import com.byagowi.persiancalendar.shared.generated.resources.show_moon_in_scorpio_summary
 import com.byagowi.persiancalendar.shared.generated.resources.sunrise
 import com.byagowi.persiancalendar.shared.generated.resources.sunset
 import com.byagowi.persiancalendar.shared.generated.resources.theme_dark
 import com.byagowi.persiancalendar.shared.generated.resources.theme_default
 import com.byagowi.persiancalendar.shared.generated.resources.theme_light
 import com.byagowi.persiancalendar.shared.generated.resources.utc_offset
-import com.byagowi.persiancalendar.shared.generated.resources.week_ends
 import com.byagowi.persiancalendar.shared.generated.resources.week_number
 import com.byagowi.persiancalendar.shared.generated.resources.week_number_summary
-import com.byagowi.persiancalendar.shared.generated.resources.week_start
+import com.byagowi.persiancalendar.ui.settings.AstronomySettings
+import com.byagowi.persiancalendar.ui.settings.HijriOffsetChoice
 import com.byagowi.persiancalendar.ui.settings.SettingsCategories
 import com.byagowi.persiancalendar.ui.settings.SettingsCategory
 import com.byagowi.persiancalendar.ui.settings.SettingsChoice
-import com.byagowi.persiancalendar.ui.settings.SettingsGroup
 import com.byagowi.persiancalendar.ui.settings.SettingsLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsMultiChoice
-import com.byagowi.persiancalendar.ui.settings.SettingsPager
-import com.byagowi.persiancalendar.ui.settings.SettingsSectionLayout
+import com.byagowi.persiancalendar.ui.settings.SettingsPage
 import com.byagowi.persiancalendar.ui.settings.SettingsSplitLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitchRow
+import com.byagowi.persiancalendar.ui.settings.WeekSettings
 import com.byagowi.persiancalendar.ui.settings.useSettingsPanes
 import com.byagowi.persiancalendar.utils.prayerHourLabel
 import com.byagowi.persiancalendar.utils.prayerTimesAt
@@ -154,7 +145,7 @@ fun Settings(state: CalendarState) {
     val size = LocalWindowInfo.current.containerDpSize
     val pager = rememberPagerState(initialPage = if (state.locationSettings) 1 else 0) { categories.size }
     LaunchedEffect(pager.settledPage) { state.locationSettings = pager.settledPage == 1 }
-    SettingsPager(
+    SettingsPage(
         categories = categories,
         state = pager,
         landscape = size.width > size.height,
@@ -166,136 +157,137 @@ fun Settings(state: CalendarState) {
             )
         },
         surface = { options -> Panel(Modifier.fillMaxSize()) { options() } },
-    ) { index ->
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            if (index == 1) LocationSettings(state) else InterfaceSettings(state)
-        }
-    }
+        hasLocation = state.savedLocation != null,
+        interfaceOptions = { InterfaceSettings(state) },
+        calendarOptions = { CalendarSettings(state) },
+        locationOptions = { LocationSettings(state) },
+        athanOptions = { AthanSettings(state) },
+        footer = {
+            if (state.savedLocation != null) Text(prayerTimes(state), Modifier.padding(24.dp))
+        },
+    )
 }
 
 @Composable
 private fun InterfaceSettings(state: CalendarState) {
-    SettingsSectionLayout(Res.string.pref_ui)
-    SettingsGroup {
-        SettingsChoice(stringResource(Res.string.select_skin), state.theme, mapOf(
-            "system" to stringResource(Res.string.theme_default),
-            "dark" to stringResource(Res.string.theme_dark),
-            "light" to stringResource(Res.string.theme_light),
-        ), change = state::setAppearance)
-        SettingsChoice(stringResource(Res.string.language), state.language, languages, change = state::selectLanguage)
-        AnimatedVisibility(state.language == "fa") {
-            Option(
-                stringResource(Res.string.english_months), stringResource(Res.string.english_month_examples), englishMonths,
-            ) {
-                englishMonths = it
-                setItem("englishMonths", it.toString())
-            }
-        }
-        Option(stringResource(Res.string.native_digits), stringResource(Res.string.enable_native_digits), numeral == Numeral.PERSIAN) {
-            numeral = if (it) Numeral.PERSIAN else Numeral.ARABIC
-            setItem("digits", it.toString())
+    SettingsChoice(stringResource(Res.string.select_skin), state.theme, mapOf(
+        "system" to stringResource(Res.string.theme_default),
+        "dark" to stringResource(Res.string.theme_dark),
+        "light" to stringResource(Res.string.theme_light),
+    ), change = state::setAppearance)
+    SettingsChoice(stringResource(Res.string.language), state.language, languages, change = state::selectLanguage)
+    AnimatedVisibility(state.language == "fa") {
+        Option(
+            stringResource(Res.string.english_months), stringResource(Res.string.english_month_examples), englishMonths,
+        ) {
+            englishMonths = it
+            setItem("englishMonths", it.toString())
         }
     }
-    SettingsSectionLayout(Res.string.calendar)
-    SettingsGroup {
-        SettingsMultiChoice(stringResource(Res.string.events), stringResource(Res.string.events_summary),
-            state.eventGroups, EventGroup.entries.associateWith { stringResource(it.title) }) { groups ->
-            state.eventGroups = groups
-            state.updateIslamicCalendar()
-            setItem("eventGroups", groups.joinToString(",") { it.name })
-        }
-        val access = state.calendarAccess
-        val personal = stringResource(Res.string.show_device_calendar_events)
-        val summary = stringResource(Res.string.show_device_calendar_events_summary)
-        if (access != null) Option(personal, summary, state.showDeviceEvents, access)
-        Option(
-            if (access == null) personal else stringResource(Res.string.hour_note),
-            if (access == null) summary else null, state.showNotes,
-        ) {
-            state.showNotes = it
-            setItem("showNotes", it.toString())
-        }
-        SettingsChoice(stringResource(Res.string.calendars_priority), state.calendarOrder,
-            calendars.flatMap { first ->
-                val rest = calendars - first
-                listOf(listOf(first) + rest, listOf(first) + rest.reversed())
-            }.associateWith { order -> order.map { stringResource(it.title) }.joinToString(spacedComma) },
-        ) { order ->
-            state.calendarOrder = order
-            state.calendar = order.first()
-            setItem("calendarOrder", order.joinToString(",") { it.name })
-        }
-        Option(stringResource(Res.string.astronomy), stringResource(Res.string.astronomical_info_summary), state.zodiac) {
-            state.zodiac = it
-            setItem("zodiac", it.toString())
-        }
-        AnimatedVisibility(state.zodiac) {
-            Option(stringResource(Res.string.moon_in_scorpio),
-                stringResource(Res.string.show_moon_in_scorpio_summary), state.scorpio) {
-                state.scorpio = it
-                setItem("scorpio", it.toString())
-            }
-        }
-        SettingsChoice(stringResource(Res.string.hijri_offset), state.hijriOffset, (-2..2).associateWith { it.num() }) {
-            state.hijriOffset = it
-            IslamicDate.islamicOffset = it
-            setItem("hijri", it.toString())
-        }
-        SettingsChoice(stringResource(Res.string.week_start), state.weekStart, WeekDay.entries.associateWith { weekdays[it.ordinal] }) {
-            state.weekStart = it
-            setItem("weekStart", it.name)
-        }
-        SettingsMultiChoice(stringResource(Res.string.week_ends), WeekDay.entries.filter { it in state.weekends }
-            .joinToString(spacedComma) { weekdays[it.ordinal] }, state.weekends, WeekDay.entries.associateWith { weekdays[it.ordinal] }) { days ->
-            state.weekends = days
-            setItem("weekends", days.joinToString(",") { it.name })
-        }
-        Option(stringResource(Res.string.week_number), stringResource(Res.string.week_number_summary), state.weekNumbers) {
-            state.weekNumbers = it
-            setItem("weeks", it.toString())
-        }
+    Option(stringResource(Res.string.native_digits), stringResource(Res.string.enable_native_digits), numeral == Numeral.PERSIAN) {
+        numeral = if (it) Numeral.PERSIAN else Numeral.ARABIC
+        setItem("digits", it.toString())
     }
 }
 
 @Composable
+private fun CalendarSettings(state: CalendarState) {
+    SettingsMultiChoice(stringResource(Res.string.events), stringResource(Res.string.events_summary),
+        state.eventGroups, EventGroup.entries.associateWith { stringResource(it.title) }) { groups ->
+        state.eventGroups = groups
+        state.updateIslamicCalendar()
+        setItem("eventGroups", groups.joinToString(",") { it.name })
+    }
+    val access = state.calendarAccess
+    val personal = stringResource(Res.string.show_device_calendar_events)
+    val summary = stringResource(Res.string.show_device_calendar_events_summary)
+    if (access != null) Option(personal, summary, state.showDeviceEvents, access)
+    Option(
+        if (access == null) personal else stringResource(Res.string.hour_note),
+        if (access == null) summary else null, state.showNotes,
+    ) {
+        state.showNotes = it
+        setItem("showNotes", it.toString())
+    }
+    SettingsChoice(stringResource(Res.string.calendars_priority), state.calendarOrder,
+        calendars.flatMap { first ->
+            val rest = calendars - first
+            listOf(listOf(first) + rest, listOf(first) + rest.reversed())
+        }.associateWith { order -> order.map { stringResource(it.title) }.joinToString(spacedComma) },
+    ) { order ->
+        state.calendarOrder = order
+        state.calendar = order.first()
+        setItem("calendarOrder", order.joinToString(",") { it.name })
+    }
+    Option(stringResource(Res.string.week_number), stringResource(Res.string.week_number_summary), state.weekNumbers) {
+        state.weekNumbers = it
+        setItem("weeks", it.toString())
+    }
+    AstronomySettings(
+        state.zodiac, state.scorpio,
+        onEnabledChange = {
+            state.zodiac = it
+            setItem("zodiac", it.toString())
+        },
+        onScorpioChange = {
+            state.scorpio = it
+            setItem("scorpio", it.toString())
+        },
+    )
+    HijriOffsetChoice(state.hijriOffset, numeral) {
+        state.hijriOffset = it
+        IslamicDate.islamicOffset = it
+        setItem("hijri", it.toString())
+    }
+    WeekSettings(
+        state.weekStart, state.weekends, title = { weekdays[it.ordinal] },
+        onStartChange = {
+            state.weekStart = it
+            setItem("weekStart", it.name)
+        },
+        onWeekendsChange = { days ->
+            state.weekends = days
+            setItem("weekends", days.joinToString(",") { it.name })
+        },
+    )
+}
+
+@Composable
 private fun LocationSettings(state: CalendarState) {
-    SettingsSectionLayout(Res.string.location)
     var picking by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<List<Double>?>(null) }
     var failed by remember { mutableStateOf(false) }
-    SettingsGroup {
-        if (supportsLocation) {
-            var locating by remember { mutableStateOf(false) }
-            SettingsLayout(
-                stringResource(Res.string.gps_location), stringResource(Res.string.gps_location_help),
-                Modifier.clickable(enabled = !locating) {
-                    locating = true
-                    locate({ lat, lon ->
-                        locating = false
-                        editing = listOf(lat, lon, state.location[2])
-                    }, {
-                        locating = false
-                        failed = true
-                        editing = state.location
-                    })
-                },
-            )
-        }
+    if (supportsLocation) {
+        var locating by remember { mutableStateOf(false) }
         SettingsLayout(
-            stringResource(Res.string.location), stringResource(Res.string.location_help),
-            Modifier.clickable { picking = true },
+            stringResource(Res.string.gps_location), stringResource(Res.string.gps_location_help),
+            Modifier.clickable(enabled = !locating) {
+                locating = true
+                locate({ lat, lon ->
+                    locating = false
+                    editing = listOf(lat, lon, state.location[2])
+                }, {
+                    locating = false
+                    failed = true
+                    editing = state.location
+                })
+            },
         )
-        SettingsLayout(
-            stringResource(Res.string.coordinates),
-            state.cityName ?: state.savedLocation?.take(2)?.joinToString(spacedComma) { it.num() },
-            Modifier.clickable { editing = state.location },
-        )
-        if (state.savedLocation != null) {
-            SettingsLayout(stringResource(Res.string.hide_prayer_times), null, Modifier.clickable {
-                keys.forEach(::removeItem)
-                state.savedLocation = null
-            })
-        }
+    }
+    SettingsLayout(
+        stringResource(Res.string.location), stringResource(Res.string.location_help),
+        Modifier.clickable { picking = true },
+    )
+    SettingsLayout(
+        stringResource(Res.string.coordinates),
+        state.cityName ?: state.savedLocation?.take(2)?.joinToString(spacedComma) { it.num() },
+        Modifier.clickable { editing = state.location },
+    )
+    if (state.savedLocation != null) {
+        SettingsLayout(stringResource(Res.string.hide_prayer_times), null, Modifier.clickable {
+            keys.forEach(::removeItem)
+            state.savedLocation = null
+        })
     }
     if (picking) {
         var query by remember { mutableStateOf("") }
@@ -331,43 +323,43 @@ private fun LocationSettings(state: CalendarState) {
     editing?.let { location ->
         LocationDialog(state, location, failed, close = { editing = null; failed = false })
     }
-    SettingsSectionLayout(Res.string.athan)
-    SettingsGroup {
-        SettingsChoice(stringResource(Res.string.pray_methods), state.method, CalculationMethod.entries.associateWith {
-            stringResource(it.titleStringRes)
-        }) {
-            state.method = it
-            state.midnight = it.defaultMidnight
-            setItem("method", it.name)
-            removeItem("midnight")
-        }
-        SettingsChoice(stringResource(Res.string.high_latitudes_method), state.highLatitudes, HighLatitudesMethod.entries.associateWith {
-            stringResource(it.titleStringRes)
-        }) {
-            state.highLatitudes = it
-            setItem("high", it.name)
-        }
-        AnimatedVisibility(!state.method.isJafari) {
-            Option(stringResource(Res.string.asr_hanafi_juristic), null, state.hanafi) {
-                state.hanafi = it
-                setItem("hanafi", it.toString())
-            }
-        }
-        val sunset = stringResource(Res.string.sunset)
-        val sunrise = stringResource(Res.string.sunrise)
-        val maghrib = stringResource(Res.string.maghrib)
-        val fajr = stringResource(Res.string.prayer_athan, stringResource(Res.string.fajr))
-        SettingsChoice(stringResource(Res.string.midnight), state.midnight, mapOf(
-            MidnightMethod.MidSunsetToSunrise to "$sunset – $sunrise",
-            MidnightMethod.MidSunsetToFajr to "$sunset – $fajr",
-            MidnightMethod.MidMaghribToSunrise to "$maghrib – $sunrise",
-            MidnightMethod.MidMaghribToFajr to "$maghrib – $fajr",
-        ).filterKeys { state.method.isJafari || !it.isJafariOnly }) {
-            state.midnight = it
-            setItem("midnight", it.name)
+}
+
+@Composable
+private fun AthanSettings(state: CalendarState) {
+    SettingsChoice(stringResource(Res.string.pray_methods), state.method, CalculationMethod.entries.associateWith {
+        stringResource(it.titleStringRes)
+    }) {
+        state.method = it
+        state.midnight = it.defaultMidnight
+        setItem("method", it.name)
+        removeItem("midnight")
+    }
+    SettingsChoice(stringResource(Res.string.high_latitudes_method), state.highLatitudes, HighLatitudesMethod.entries.associateWith {
+        stringResource(it.titleStringRes)
+    }) {
+        state.highLatitudes = it
+        setItem("high", it.name)
+    }
+    AnimatedVisibility(!state.method.isJafari) {
+        Option(stringResource(Res.string.asr_hanafi_juristic), null, state.hanafi) {
+            state.hanafi = it
+            setItem("hanafi", it.toString())
         }
     }
-    if (state.savedLocation != null) Text(prayerTimes(state), Modifier.padding(24.dp))
+    val sunset = stringResource(Res.string.sunset)
+    val sunrise = stringResource(Res.string.sunrise)
+    val maghrib = stringResource(Res.string.maghrib)
+    val fajr = stringResource(Res.string.prayer_athan, stringResource(Res.string.fajr))
+    SettingsChoice(stringResource(Res.string.midnight), state.midnight, mapOf(
+        MidnightMethod.MidSunsetToSunrise to "$sunset – $sunrise",
+        MidnightMethod.MidSunsetToFajr to "$sunset – $fajr",
+        MidnightMethod.MidMaghribToSunrise to "$maghrib – $sunrise",
+        MidnightMethod.MidMaghribToFajr to "$maghrib – $fajr",
+    ).filterKeys { state.method.isJafari || !it.isJafariOnly }) {
+        state.midnight = it
+        setItem("midnight", it.name)
+    }
 }
 
 private fun CalendarState.saveLocation(values: List<Double>) {

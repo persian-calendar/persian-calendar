@@ -27,7 +27,7 @@ internal fun SettingsPanes(
         entryProvider = { pane ->
             NavEntry(pane) {
                 when (pane) {
-                    Pane.Categories -> SettingsCategories(SettingsTab.categories, pagerState.currentPage, selectTab)
+                    Pane.Categories -> SettingsCategories(SettingsCategory.entries, pagerState.currentPage, selectTab)
                     Pane.Options -> content()
                 }
             }

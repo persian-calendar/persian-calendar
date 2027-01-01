@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,25 +14,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -44,14 +36,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.hideFromAccessibility
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.edit
 import androidx.core.database.getIntOrNull
@@ -72,7 +61,6 @@ import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.enabledCalendars
@@ -91,47 +79,37 @@ import com.byagowi.persiancalendar.global.weekEnds
 import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.astronomical_info_summary
-import com.byagowi.persiancalendar.shared.generated.resources.astronomy
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority_summary
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.events
 import com.byagowi.persiancalendar.shared.generated.resources.events_summary
-import com.byagowi.persiancalendar.shared.generated.resources.hijri_offset
-import com.byagowi.persiancalendar.shared.generated.resources.hijri_offset_summary
-import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio
-import com.byagowi.persiancalendar.shared.generated.resources.scorpio_symbol
 import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events_summary
-import com.byagowi.persiancalendar.shared.generated.resources.show_moon_in_scorpio_summary
-import com.byagowi.persiancalendar.shared.generated.resources.week_ends
-import com.byagowi.persiancalendar.shared.generated.resources.week_ends_summary
 import com.byagowi.persiancalendar.shared.generated.resources.week_number
 import com.byagowi.persiancalendar.shared.generated.resources.week_number_summary
-import com.byagowi.persiancalendar.shared.generated.resources.week_start
-import com.byagowi.persiancalendar.shared.generated.resources.week_start_summary
 import com.byagowi.persiancalendar.ui.about.EnableInDeviceCalendar
-import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.common.AskForCalendarPermissionDialog
 import com.byagowi.persiancalendar.ui.icons.material.filled.settingsIcon
+import com.byagowi.persiancalendar.ui.settings.AstronomySettings
+import com.byagowi.persiancalendar.ui.settings.HijriOffsetChoice
 import com.byagowi.persiancalendar.ui.settings.SettingsClickable
-import com.byagowi.persiancalendar.ui.settings.SettingsMultiSelect
-import com.byagowi.persiancalendar.ui.settings.SettingsSingleSelect
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitch
+import com.byagowi.persiancalendar.ui.settings.WeekSettings
 import com.byagowi.persiancalendar.ui.settings.interfacecalendar.calendarsorder.CalendarPreferenceDialog
 import com.byagowi.persiancalendar.ui.theme.animateColor
+import com.byagowi.persiancalendar.ui.theme.appSwitchColors
 import com.byagowi.persiancalendar.ui.utils.highlightItem
+import com.byagowi.persiancalendar.ui.utils.performLongPress
 import com.byagowi.persiancalendar.utils.isIslamicOffsetExpired
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.showUnsupportedActionToast
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import java.util.TimeZone
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CalendarSettings(
@@ -202,68 +180,26 @@ fun CalendarSettings(
             ) { onDismissRequest -> CalendarPreferenceDialog(onDismissRequest = onDismissRequest) }
         }
         WeekOfYearSetting()
-        run {
-            val isAstronomicalExtraFeaturesEnabled = isAstronomicalExtraFeaturesEnabled
-            SettingsSwitch(
-                key = PREF_ASTRONOMICAL_FEATURES,
-                value = isAstronomicalExtraFeaturesEnabled,
-                title = stringResource(Res.string.astronomy),
-                summary = stringResource(Res.string.astronomical_info_summary),
-                onBeforeToggle = {
-                    val preferences = context.preferences
-                    if (PREF_SHOW_MOON_IN_SCORPIO !in preferences) preferences.edit {
+        val feedback = LocalHapticFeedback.current
+        AstronomySettings(
+            isAstronomicalExtraFeaturesEnabled, showMoonInScorpio,
+            onEnabledChange = { enabled ->
+                feedback.performLongPress()
+                val preferences = context.preferences
+                preferences.edit {
+                    if (PREF_SHOW_MOON_IN_SCORPIO !in preferences) {
                         putBoolean(PREF_SHOW_MOON_IN_SCORPIO, DEFAULT_SHOW_MOON_IN_SCORPIO)
                     }
-                    it
-                },
-            )
-            val showMoonInScorpio = showMoonInScorpio
-            AnimatedVisibility(isAstronomicalExtraFeaturesEnabled) {
-                SettingsSwitch(
-                    key = PREF_SHOW_MOON_IN_SCORPIO,
-                    value = showMoonInScorpio,
-                    title = stringResource(Res.string.moon_in_scorpio),
-                    extraWidget = {
-                        Row(
-                            Modifier
-                                .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
-                                .clearAndSetSemantics {},
-                        ) {
-                            @OptIn(ExperimentalMaterial3Api::class) AnimatedVisibility(
-                                showMoonInScorpio,
-                            ) {
-                                val coroutine = rememberCoroutineScope()
-                                val tooltipState = rememberTooltipState()
-                                TooltipBox(
-                                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                                        TooltipAnchorPosition.Above,
-                                    ),
-                                    tooltip = { PlainTooltip { Text(stringResource(Res.string.scorpio_symbol)) } },
-                                    state = tooltipState,
-                                    enableUserInput = false,
-                                    modifier = Modifier.clickable(
-                                        indication = null,
-                                        interactionSource = null,
-                                    ) { coroutine.launch { tooltipState.show() } },
-                                ) {
-                                    Text(
-                                        Zodiac.SCORPIO.symbol,
-                                        fontFamily = FontFamily(
-                                            Font(
-                                                R.font.notosanssymbolsregularzodiacsubset,
-                                            ),
-                                        ),
-                                        fontSize = 20.sp,
-                                        modifier = Modifier.padding(horizontal = 8.dp),
-                                    )
-                                }
-                            }
-                        }
-                    },
-                    summary = stringResource(Res.string.show_moon_in_scorpio_summary),
-                )
-            }
-        }
+                    putBoolean(PREF_ASTRONOMICAL_FEATURES, enabled)
+                }
+            },
+            onScorpioChange = { enabled ->
+                feedback.performLongPress()
+                context.preferences.edit { putBoolean(PREF_SHOW_MOON_IN_SCORPIO, enabled) }
+            },
+            colors = appSwitchColors(),
+            symbolFont = FontFamily(Font(R.font.notosanssymbolsregularzodiacsubset)),
+        )
         AnimatedVisibility(Calendar.ISLAMIC in enabledCalendars) {
             LaunchedEffect(Unit) {
                 val preferences = context.preferences
@@ -271,35 +207,18 @@ fun CalendarSettings(
                     putString(PREF_HIJRI_OFFSET, DEFAULT_HIJRI_OFFSET.toString())
                 }
             }
-            SettingsSingleSelect(
-                key = PREF_HIJRI_OFFSET,
-                // One is formatted with locale's numerals and the other used for keys isn't
-                entries = remember(numeral) { (-2..2).map(numeral::format) },
-                entryValues = remember { (-2..2).map { it.toString() } },
-                persistedValue = hijriCalendarOffset.toString(),
-                dialogTitleResId = Res.string.hijri_offset,
-                title = stringResource(Res.string.hijri_offset),
-                summaryResId = Res.string.hijri_offset_summary,
-            )
+            HijriOffsetChoice(hijriCalendarOffset, numeral) { offset ->
+                context.preferences.edit { putString(PREF_HIJRI_OFFSET, offset.toString()) }
+            }
         }
-        val weekDays = remember(weekStart) { WeekDay.entries.map { it + weekStart.ordinal } }
-        val weekDaysTitles = remember(weekDays) { weekDays.map { it.title } }
-        val weekDaysValues = remember(weekDays) { weekDays.map { it.ordinal.toString() } }
-        SettingsSingleSelect(
-            key = PREF_WEEK_START,
-            entries = weekDaysTitles,
-            entryValues = weekDaysValues,
-            persistedValue = weekStart.ordinal.toString(),
-            dialogTitleResId = Res.string.week_start_summary,
-            title = stringResource(Res.string.week_start),
-        )
-        SettingsMultiSelect(
-            key = PREF_WEEK_ENDS,
-            entries = weekDaysTitles,
-            entryValues = weekDaysValues,
-            persistedSet = weekEnds.map { it.ordinal.toString() }.toSet(),
-            dialogTitleRes = Res.string.week_ends_summary,
-            title = stringResource(Res.string.week_ends),
+        WeekSettings(
+            weekStart, weekEnds, title = { it.title },
+            onStartChange = { day ->
+                context.preferences.edit { putString(PREF_WEEK_START, day.ordinal.toString()) }
+            },
+            onWeekendsChange = { days ->
+                context.preferences.edit { putStringSet(PREF_WEEK_ENDS, days.map { it.ordinal.toString() }.toSet()) }
+            },
         )
     }
 }
