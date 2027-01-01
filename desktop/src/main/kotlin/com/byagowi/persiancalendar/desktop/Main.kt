@@ -1,6 +1,9 @@
 package com.byagowi.persiancalendar.desktop
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.input.pointer.isAltPressed
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -9,6 +12,7 @@ import com.byagowi.persiancalendar.app.CalendarApp
 import com.byagowi.persiancalendar.app.CalendarState
 import com.byagowi.persiancalendar.app.desktopTitle
 import com.byagowi.persiancalendar.desktop.windows.DwmApi
+import com.byagowi.persiancalendar.ui.common.LocalTooltipAltPressed
 import java.util.Locale
 
 fun main() {
@@ -33,7 +37,11 @@ fun main() {
                     DwmApi.applyBackdrop(window, DwmApi.DWM_SYSTEMBACKDROP_TYPE.DWMSBT_TRANSIENTWINDOW)
                 }
             }
-            CalendarApp(calendar, enableTransparency)
+            val info = LocalWindowInfo.current
+            val altPressed = info.isWindowFocused && info.keyboardModifiers.isAltPressed
+            CompositionLocalProvider(LocalTooltipAltPressed provides altPressed) {
+                CalendarApp(calendar, enableTransparency)
+            }
         }
     }
 }

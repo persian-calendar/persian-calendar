@@ -2,16 +2,9 @@ package com.byagowi.persiancalendar.ui.common
 
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -39,7 +32,6 @@ import org.jetbrains.compose.resources.stringResource
 @Suppress("ComposeCompositionLocalUsage")
 private val LocalNavigationMenuArrowFraction = staticCompositionLocalOf { mutableFloatStateOf(0f) }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NavigationArrow(
     fraction: Float,
@@ -50,12 +42,7 @@ fun NavigationArrow(
     val title = stringResource(
         if (fraction == 0f) Res.string.open_navigation_rail else Res.string.navigate_up,
     )
-    TooltipBox(
-        modifier = modifier,
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(title) } },
-        state = rememberTooltipState(),
-    ) {
+    AppTooltip(title, modifier) {
         IconButton(
             onClick = action,
             modifier = Modifier.semantics { this.contentDescription = title },

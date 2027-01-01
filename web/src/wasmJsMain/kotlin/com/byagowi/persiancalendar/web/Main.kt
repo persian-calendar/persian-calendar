@@ -1,6 +1,9 @@
 package com.byagowi.persiancalendar.web
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.font.FontFamily
@@ -14,11 +17,21 @@ import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_
 import com.byagowi.persiancalendar.shared.generated.resources.notosanssymbolsregularzodiacsubset
 import com.byagowi.persiancalendar.shared.generated.resources.planet_symbols
 import com.byagowi.persiancalendar.shared.generated.resources.roboto_latin
+import com.byagowi.persiancalendar.ui.common.LocalTooltipAltPressed
+import kotlinx.browser.window
 import org.jetbrains.compose.resources.preloadFont
+import org.w3c.dom.events.KeyboardEvent
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     val state = browserCalendarState()
+    var altPressed by mutableStateOf(false)
+    for (type in listOf("keydown", "keyup")) {
+        window.addEventListener(type, { event ->
+            if (event is KeyboardEvent) altPressed = event.altKey
+        }, true)
+    }
+    window.addEventListener("blur", { altPressed = false })
     ComposeViewport {
         val regular by preloadFont(Res.font.noto_naskh_arabic_ui)
         val bold by preloadFont(Res.font.noto_naskh_arabic_ui_bold, FontWeight.Bold)
@@ -31,6 +44,8 @@ fun main() {
             resolver.resolve(FontFamily(font ?: return@ComposeViewport))
         }
         val family = FontFamily(regular ?: return@ComposeViewport, bold ?: return@ComposeViewport)
-        CalendarApp(state, family)
+        CompositionLocalProvider(LocalTooltipAltPressed provides altPressed) {
+            CalendarApp(state, family)
+        }
     }
 }

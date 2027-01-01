@@ -19,16 +19,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +60,7 @@ import com.byagowi.persiancalendar.ui.calendar.calendarpager.PageArrowAction
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarPagerSize
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.skipZeroWidthPager
 import com.byagowi.persiancalendar.ui.common.AppIconButton
+import com.byagowi.persiancalendar.ui.common.AppTooltip
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.calendarViewDayIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.calendarViewWeekIcon
@@ -239,13 +234,7 @@ fun SharedTransitionScope.WeekScreenContent(
                         ) {
                             val title = if (isWeekView) stringResource(Res.string.day_view)
                             else stringResource(Res.string.week_view)
-                            TooltipBox(
-                                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                                    TooltipAnchorPosition.Above,
-                                ),
-                                tooltip = { PlainTooltip { Text(title) } },
-                                state = rememberTooltipState(),
-                            ) {
+                            AppTooltip(title) {
                                 if (isWeekViewState) Icon(calendarViewDayIcon, title)
                                 else Icon(calendarViewWeekIcon, title)
                             }

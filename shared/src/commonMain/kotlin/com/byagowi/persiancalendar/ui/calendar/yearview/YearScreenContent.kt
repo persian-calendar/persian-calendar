@@ -17,15 +17,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.derivedStateOf
@@ -49,6 +43,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.select_month
 import com.byagowi.persiancalendar.shared.generated.resources.select_year
 import com.byagowi.persiancalendar.ui.calendar.detectHorizontalSwipe
 import com.byagowi.persiancalendar.ui.calendar.detectZoom
+import com.byagowi.persiancalendar.ui.common.AppTooltip
 import io.github.persiancalendar.calendar.AbstractDate
 import kotlin.math.abs
 import kotlin.math.floor
@@ -172,13 +167,7 @@ fun <T> YearScreenContent(
                                     otherCalendar, numeral,
                                 ) + " " + stringResource(otherCalendar.title)
                             }.joinToString("\n")
-                    @OptIn(ExperimentalMaterial3Api::class) TooltipBox(
-                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                            TooltipAnchorPosition.Above,
-                        ),
-                        tooltip = { PlainTooltip { Text(tooltip, textAlign = TextAlign.Center) } },
-                        state = rememberTooltipState(),
-                    ) {
+                    AppTooltip(tooltip) {
                         Text(
                             numeral.format(yearViewYear),
                             style = MaterialTheme.typography.headlineMedium,
