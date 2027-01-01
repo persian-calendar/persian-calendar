@@ -10,7 +10,6 @@ import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.location
 import com.byagowi.persiancalendar.ui.settings.SettingsSectionLayout
@@ -50,7 +49,7 @@ class Widget4x1ConfigurationActivity : BaseWidgetConfigurationActivity() {
         val jdn = Jdn.today(calendarTimeZone)
         val today = jdn on appSettings.calendars.mainCalendar
         val clock = Clock(GregorianCalendar())
-        val subtitle = dateStringOfOtherCalendars(jdn, spacedComma)
+        val subtitle = dateStringOfOtherCalendars(jdn, calendarText.spacedComma)
         val widgetTitle =
             calendarText.dayTitleSummary(
                 jdn,
@@ -76,7 +75,7 @@ class Widget2x2ConfigurationActivity : BaseWidgetConfigurationActivity() {
         val today = jdn on appSettings.calendars.mainCalendar
         val clock = Clock(GregorianCalendar())
         val prayTimes = appSettings.location.coordinates?.calculatePrayTimes(appSettings.prayerSettings)
-        val subtitle = dateStringOfOtherCalendars(jdn, spacedComma)
+        val subtitle = dateStringOfOtherCalendars(jdn, calendarText.spacedComma)
         val widgetTitle =
             calendarText.dayTitleSummary(
                 jdn,

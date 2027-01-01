@@ -10,8 +10,8 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.ui.utils.isRtl
+import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.calendar
 import com.byagowi.persiancalendar.utils.calendarText
 import com.byagowi.persiancalendar.utils.createMonthEventsList
@@ -152,7 +152,7 @@ private fun DIV.generateMonthPage(context: Context, date: AbstractDate, deviceEv
     }
     table("events") {
         tr {
-            val titles = formatPrintEventsList(events)
+            val titles = context.calendarText.formatPrintEventsList(events)
             if (titles.isEmpty()) return@tr
             val sizes = titles.map { it.second.length }.runningFold(0) { acc, it -> acc + it }
             val halfOfTotal = sizes.last() / 2
@@ -164,7 +164,7 @@ private fun DIV.generateMonthPage(context: Context, date: AbstractDate, deviceEv
                             span(generateDayClasses(jdn, false)) {
                                 +numeral.format((jdn on mainCalendar).dayOfMonth)
                             }
-                            +spacedColon
+                            +context.calendarText.spacedColon
                             +title
                         }
                     }
@@ -174,7 +174,7 @@ private fun DIV.generateMonthPage(context: Context, date: AbstractDate, deviceEv
     }
 }
 
-private fun formatPrintEventsList(events: Map<Jdn, List<CalendarEvent<*>>>): List<Pair<Jdn, String>> {
+private fun CalendarText.formatPrintEventsList(events: Map<Jdn, List<CalendarEvent<*>>>): List<Pair<Jdn, String>> {
     return events
         .toList()
         .sortedBy { [jdn, _] -> jdn.value }

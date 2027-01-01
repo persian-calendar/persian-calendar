@@ -29,8 +29,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedColon
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.equivalent_to
@@ -243,7 +241,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
                                 date = selectedDate on calendar,
                             ),
                             equivalentToString,
-                            otherCalendars.joinToString(spacedComma) {
+                            otherCalendars.joinToString(calendarText.spacedComma) {
                                 calendarText.formatDate(date = selectedDate on it)
                             },
                         ).joinToString(separator = " "),
@@ -308,8 +306,8 @@ private fun SharedTransitionScope.ConverterAndDistance(
                             else
                                 ChineseZodiac.fromChineseCalendar(ChineseCalendar(it.toGregorianCalendar().time)[ChineseCalendar.YEAR])
                         }
-                    zodiacs.map { it.format(true, isPersian) }.joinToString(spacedComma) +
-                        spacedColon + stringResource((zodiacs[0] compatibilityWith zodiacs[1]).title)
+                    zodiacs.map { it.format(true, isPersian) }.joinToString(calendarText.spacedComma) +
+                        calendarText.spacedColon + stringResource((zodiacs[0] compatibilityWith zodiacs[1]).title)
                 }),
     )
 }

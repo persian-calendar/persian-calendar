@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
-import com.byagowi.persiancalendar.DEFAULT_HOLIDAY
 import com.byagowi.persiancalendar.DEFAULT_IRAN_TIME
 import com.byagowi.persiancalendar.DEFAULT_ISO8601_DATE_FORMAT
 import com.byagowi.persiancalendar.DEFAULT_NUMERICAL_DATE_PREFERRED
@@ -20,7 +19,6 @@ import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.calendarApp
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
-import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.utils.ShiftWorkSettings
@@ -39,7 +37,6 @@ import com.byagowi.persiancalendar.utils.readLocation
 import com.byagowi.persiancalendar.utils.readPrayerSettings
 import com.byagowi.persiancalendar.utils.readWeekPreferences
 import com.byagowi.persiancalendar.utils.readWidgetPreferences
-import com.byagowi.persiancalendar.utils.stringResId
 import java.util.TimeZone
 
 // Using global variable isn't really the best idea.
@@ -56,21 +53,6 @@ val numeral by numeral_
 
 private val language_ = mutableStateOf(Language.FA)
 val language by language_
-
-private val spacedOr_ = mutableStateOf(" یا ")
-val spacedOr by spacedOr_
-private val spacedColon_ = mutableStateOf(": ")
-val spacedColon by spacedColon_
-private val spacedComma_ = mutableStateOf("، ")
-val spacedComma by spacedComma_
-
-// Otherwise WidgetService might use untranslated messages
-private val prayTimesTitles_ = mutableStateOf(emptyMap<PrayTime, String>())
-val prayTimesTitles by prayTimesTitles_
-private val nothingScheduledString_ = mutableStateOf("")
-val nothingScheduledString by nothingScheduledString_
-private val holidayString_ = mutableStateOf(DEFAULT_HOLIDAY)
-val holidayString by holidayString_
 
 // This should be called before any use of Utils on the activity and services
 fun initGlobal(context: Context) {
@@ -111,17 +93,6 @@ fun loadLanguageResources(context: Context) {
         ),
     )
     context.appSettings.calendarText = context.appSettings.calendarText.localized(resources).copy(names = calendarNames)
-    holidayString_.value =
-        when {
-            language.isPersian -> DEFAULT_HOLIDAY
-            language.isDari -> "رخصتی"
-            else -> resources.getString(R.string.holiday)
-        }
-    nothingScheduledString_.value = resources.getString(R.string.nothing_scheduled)
-    prayTimesTitles_.value = PrayTime.entries.associateWith { resources.getString(it.stringResId) }
-    spacedOr_.value = resources.getString(R.string.spaced_or)
-    spacedColon_.value = resources.getString(R.string.spaced_colon)
-    spacedComma_.value = resources.getString(R.string.spaced_comma)
 }
 
 fun updateStoredPreference(context: Context) {

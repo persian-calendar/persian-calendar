@@ -21,8 +21,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedColon
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.recurs
 import com.byagowi.persiancalendar.shared.generated.resources.remove
 import com.byagowi.persiancalendar.ui.LocalCalendarText
@@ -72,7 +70,7 @@ fun ShiftWorkDialogContent(
     ShiftEditor(
         selectedJdn, shiftWorkSettings.startingJdn, shiftWorkSettings.records, shiftWorkSettings.recurs,
         shiftWorkSettings.titles.keys.toList() + language.additionalShiftWorkTitles, "d", "r", numeral,
-        spacedColon, spacedComma,
+        calendarText.spacedColon, calendarText.spacedComma,
         formatDate = { calendarText.formatDate(it on mainCalendar) },
         shiftWorkKeyToString = { shiftWorkSettings.titles[it] ?: it },
         sanitize = { it.replace("=", "").replace(",", "") },

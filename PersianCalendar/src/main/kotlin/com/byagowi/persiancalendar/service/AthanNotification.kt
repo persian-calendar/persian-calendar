@@ -23,7 +23,6 @@ import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.ui.icons.material.filled.brightness4Icon
 import com.byagowi.persiancalendar.ui.icons.material.filled.brightness7Icon
 import com.byagowi.persiancalendar.utils.applyAppLanguage
@@ -117,7 +116,7 @@ fun startAthanNotification(context: Context, prayTime: PrayTime) {
         if (cityName == null)
             prayTimeName
         else
-            "$prayTimeName$spacedComma${
+            "$prayTimeName${context.calendarText.spacedComma}${
                 context.getString(
                     com.byagowi.persiancalendar.shared.R.string.in_city_time,
                     cityName,

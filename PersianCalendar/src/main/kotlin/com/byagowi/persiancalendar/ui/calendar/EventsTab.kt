@@ -60,10 +60,8 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.days
 import com.byagowi.persiancalendar.shared.generated.resources.device_event_source
@@ -214,7 +212,7 @@ private fun DayEventContent(
         title = title,
         backgroundColor = backgroundColor,
         compact = compact,
-        description = event.oneLinerTitleWithTime,
+        description = event.oneLinerTitleWithTime(calendarText.language),
         onClick = {
             if (event is CalendarEvent.DeviceCalendarEvent) {
                 viewEvent(event)
@@ -298,11 +296,11 @@ private fun DayEventContent(
                                     language.dm.format(
                                         numeral.format(event.date.dayOfMonth),
                                         event.date.monthName(calendarText),
-                                    ) + spacedComma,
+                                    ) + calendarText.spacedComma,
                                 )
                             append(stringResource(event.date.calendar.shortTitle))
                         }
-                        if (event.isHoliday) append(spacedComma + holidayString)
+                        if (event.isHoliday) append(calendarText.spacedComma + calendarText.holidayString)
                     },
                 text = text,
                 openSource =

@@ -12,7 +12,6 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
@@ -35,7 +34,7 @@ fun MoonInScorpioDialog(
     val mainCalendar = LocalCalendars.current.mainCalendar
     val view = LocalView.current
     ScorpioDialog(
-        (Jdn(now.toCivilDate()) on mainCalendar).year, numeral, spacedComma,
+        (Jdn(now.toCivilDate()) on mainCalendar).year, numeral, calendarText.spacedComma,
         "ورود ماه", "خروج ماه",
         loadEntries = { year, range, upcoming -> generateMoonInScorpioEntries(year, range, upcoming, mainCalendar, Jdn.today(zone), calendarText) },
         modifier = modifier,

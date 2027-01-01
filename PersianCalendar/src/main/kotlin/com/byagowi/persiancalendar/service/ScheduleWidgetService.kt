@@ -24,13 +24,8 @@ import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.nothingScheduledString
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.prayTimesTitles
-import com.byagowi.persiancalendar.global.spacedColon
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.ui.calendar.eventTextColor
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
 import com.byagowi.persiancalendar.utils.calendar
@@ -151,7 +146,7 @@ internal class ScheduleRows(
                             val shiftWorkTitle = context.appSettings.shiftWork.workTitle(day)
                             if (shiftWorkTitle != null) add(shiftWorkTitle)
                             if (events.isEmpty() && shiftWorkTitle == null && i == 0) {
-                                add(nothingScheduledString)
+                                add(calendarText.nothingScheduledString)
                             } else {
                                 addAll(events)
                             }
@@ -220,7 +215,7 @@ internal class ScheduleRows(
                 run {
                     val headerFirstPart =
                         if (widthCells < 3) {
-                            header.day.weekDay.shortTitle(calendarText) + spacedComma +
+                            header.day.weekDay.shortTitle(calendarText) + calendarText.spacedComma +
                                 language.dm.format(
                                     numeral.format(header.date.dayOfMonth),
                                     header.date.monthName(calendarText),
@@ -268,7 +263,7 @@ internal class ScheduleRows(
             } else {
                 val title =
                     when {
-                        event?.isHoliday == true -> "[$holidayString] ${event.title}"
+                        event?.isHoliday == true -> "[${calendarText.holidayString}] ${event.title}"
                         event is CalendarEvent -> event.title
                         item.value is String -> item.value
                         else -> ""
@@ -404,7 +399,7 @@ internal fun Context.getNextEnabledTime(enabledAlarms: Set<PrayTime>): NextTime?
                 ?.first
         if (next != null) {
             val title =
-                prayTimesTitles[next].orEmpty() + spacedColon + times[next].toFormattedString(calendarText)
+                calendarText.prayTimesTitles[next].orEmpty() + calendarText.spacedColon + times[next].toFormattedString(calendarText)
             return NextTime(title, next.tint.toArgb())
         }
         date.add(GregorianCalendar.DAY_OF_MONTH, 1)

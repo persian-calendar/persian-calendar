@@ -105,7 +105,6 @@ import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.loadLanguageResources
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.service.BroadcastReceivers
 import com.byagowi.persiancalendar.service.ScheduleRows
 import com.byagowi.persiancalendar.service.ScheduleWidgetService
@@ -264,7 +263,7 @@ private fun performUpdate(
         context.calendarText.dayTitleSummary(
             jdn, date, calendarNameInLinear = OTHER_CALENDARS_KEY in widgets.contents,
         ) + if (shiftWorkTitle == null) "" else " ($shiftWorkTitle)"
-    val subtitle = context.dateStringOfOtherCalendars(jdn, spacedComma)
+    val subtitle = context.dateStringOfOtherCalendars(jdn, context.calendarText.spacedComma)
 
     val preferences = context.preferences
 
@@ -1457,7 +1456,7 @@ fun create4x1RemoteViews(
         R.id.textPlaceholder2_4x1,
         buildString {
             append(if (widgets.clock) widgetTitle else mainDateString)
-            if (showOtherCalendars && otherCalendarsDates != null) append(spacedComma + otherCalendarsDates)
+            if (showOtherCalendars && otherCalendarsDates != null) append(context.calendarText.spacedComma + otherCalendarsDates)
         },
     )
     remoteViews.setInt(
@@ -1846,7 +1845,7 @@ private fun Context.setEventsInWidget(
     val widgets = appSettings.widgets
     val events = eventsRepository.getEvents(jdn, deviceCalendarEvents)
     val holidays =
-        getEventsTitle(
+        calendarText.getEventsTitle(
             events,
             holiday = true,
             showDeviceCalendarEvents = true,
@@ -1858,7 +1857,7 @@ private fun Context.setEventsInWidget(
 
     val nonHolidays =
         if (NON_HOLIDAYS_EVENTS_KEY in widgets.contents)
-            getEventsTitle(
+            calendarText.getEventsTitle(
                 events,
                 holiday = false,
                 showDeviceCalendarEvents = true,
@@ -1925,7 +1924,7 @@ private fun updateNotification(
             isLargeDayNumberOnNotification = isLargeDayNumberOnNotification,
             deviceOccurrences = deviceCalendarEvents.occurrenceKeys(),
             whatToShowOnWidgets = widgets.contents,
-            spacedComma = spacedComma,
+            spacedComma = context.calendarText.spacedComma,
             language = language,
             customFontName = context.appearance.customFontName,
             isBoldFont = context.appearance.isBoldFont,
@@ -2070,7 +2069,7 @@ private data class NotificationData(
 
         if (!isTalkBackEnabled) {
             val holidays =
-                getEventsTitle(
+                context.calendarText.getEventsTitle(
                     events,
                     holiday = true,
                     showDeviceCalendarEvents = true,
@@ -2080,7 +2079,7 @@ private data class NotificationData(
 
             val nonHolidays =
                 if (NON_HOLIDAYS_EVENTS_KEY in whatToShowOnWidgets)
-                    getEventsTitle(
+                    context.calendarText.getEventsTitle(
                         events,
                         holiday = false,
                         showDeviceCalendarEvents = true,

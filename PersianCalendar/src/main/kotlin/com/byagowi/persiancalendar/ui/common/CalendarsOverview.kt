@@ -40,7 +40,6 @@ import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.toAstronomyTime
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
@@ -97,7 +96,7 @@ fun SharedTransitionScope.CalendarsOverview(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     CalendarOverview(
-        jdn, today, selectedCalendar, shownCalendars, weekPreferences.start, numeral, spacedColon,
+        jdn, today, selectedCalendar, shownCalendars, weekPreferences.start, numeral, calendarText.spacedColon,
         weekday =
             if (isToday && LocalContext.current.appSettings.forceIranTime)
                 language.inParentheses.format(
@@ -175,7 +174,7 @@ fun SharedTransitionScope.CalendarsOverview(
                             }
                         runCatching {
                             searchMoonAgeTime(jdn, targetDegrees)?.let {
-                                spacedColon + it.toFormattedString(calendarText)
+                                calendarText.spacedColon + it.toFormattedString(calendarText)
                             }
                         }.onFailure(logException).getOrNull().orEmpty()
                     }
@@ -255,7 +254,7 @@ fun SharedTransitionScope.CalendarsOverview(
         val persianDate = jdn.toPersianDate()
         AnimatedVisibility(isExpanded && astronomy.enabled) {
             val yearName =
-                generateYearName(
+                calendarText.generateYearName(
                     jdn,
                     withOldEraName = persianDate.isOldEra && language.isUserAbleToReadPersian,
                     withEmoji = true,
@@ -275,8 +274,8 @@ fun SharedTransitionScope.CalendarsOverview(
                     stringResource(zodiac.titleRes),
                 )
             AutoSizedBodyText(
-                text = zodiacString + spacedColon + zodiac.symbol + " " + zodiacTitle,
-                contentDescriptionOverride = zodiacString + spacedColon + zodiacTitle,
+                text = zodiacString + calendarText.spacedColon + zodiac.symbol + " " + zodiacTitle,
+                contentDescriptionOverride = zodiacString + calendarText.spacedColon + zodiacTitle,
             )
         }
     }

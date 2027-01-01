@@ -7,10 +7,6 @@ import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toAstronomyTime
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedColon
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.astronomy.zodiacYearName
 import io.github.cosinekitty.astronomy.Time
@@ -107,7 +103,7 @@ fun moonInScorpioState(jdn: Jdn, setIranTime: Boolean = false): MoonInScorpioSta
 }
 
 @Composable
-fun generateYearName(
+fun CalendarText.generateYearName(
     jdn: Jdn,
     withEmoji: Boolean,
     timeInMillis: Long? = null,

@@ -6,7 +6,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
@@ -41,7 +40,7 @@ fun PlanetaryHoursDialog(
             )
         }
     PlanetaryHoursContent(
-        calendarText.formatDate(day on mainCalendar) + cityName?.let { spacedComma + it }.orEmpty(),
+        calendarText.formatDate(day on mainCalendar) + cityName?.let { calendarText.spacedComma + it }.orEmpty(),
         rows, { Clock(it).toFormattedString(calendarText) }, modifier, onDismissRequest = onDismissRequest,
     )
 }

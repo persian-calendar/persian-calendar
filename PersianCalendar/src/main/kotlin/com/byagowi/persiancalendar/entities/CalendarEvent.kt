@@ -1,7 +1,6 @@
 package com.byagowi.persiancalendar.entities
 
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.utils.calendar
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.calendar.CivilDate
@@ -58,21 +57,8 @@ sealed class CalendarEvent<T : AbstractDate>(
         return Jdn(calendar, year, date.month, date.dayOfMonth)
     }
 
-    val oneLinerTitleWithTime
-        get() =
-            when (this) {
-                is DeviceCalendarEvent -> {
-                    if (time == null) {
-                        title
-                    } else {
-                        language.inParentheses.format(title, time)
-                    }
-                }
-
-                else -> {
-                    title
-                }
-            }
+    fun oneLinerTitleWithTime(language: Language): String =
+        if (this is DeviceCalendarEvent && time != null) language.inParentheses.format(title, time) else title
 
     override fun equals(other: Any?): Boolean {
         return other is CalendarEvent<*> &&

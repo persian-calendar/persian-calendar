@@ -11,7 +11,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
@@ -64,7 +63,7 @@ fun MonthPrayerTimes(date: AbstractDate, close: () -> Unit, select: (Jdn) -> Uni
     val title =
         listOfNotNull(
             cityName, language.my.format(date.monthName(calendarText), numeral.format(date.year)),
-        ).joinToString(spacedComma)
+        ).joinToString(calendarText.spacedComma)
     PrayerReportDialog(report, title, close, printReport = {
         scope.launch { share.openHtmlInBrowser(prayTimeHtmlReport(resources, title, report, settings.method)) }
     }, select = select)

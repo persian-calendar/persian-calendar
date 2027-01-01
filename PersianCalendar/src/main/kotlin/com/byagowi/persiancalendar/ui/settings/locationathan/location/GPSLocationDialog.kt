@@ -31,7 +31,6 @@ import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.byagowi.persiancalendar.LRM
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
@@ -44,6 +43,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.location_access
 import com.byagowi.persiancalendar.shared.generated.resources.longitude
 import com.byagowi.persiancalendar.shared.generated.resources.phone_location_required
 import com.byagowi.persiancalendar.shared.generated.resources.wait_for_gps
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.utils.SettingsHorizontalPaddingItem
 import com.byagowi.persiancalendar.utils.friendlyName
@@ -108,6 +108,7 @@ fun GPSLocationDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val spacedColon = LocalCalendarText.current.spacedColon
     val context = LocalContext.current
     var isGranted by remember { mutableStateOf<Boolean?>(null) }
     if (ActivityCompat.checkSelfPermission(

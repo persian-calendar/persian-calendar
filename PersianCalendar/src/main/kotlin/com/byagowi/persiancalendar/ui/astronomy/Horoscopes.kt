@@ -11,7 +11,6 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.kabulCoordinates
 import com.byagowi.persiancalendar.tehranCoordinates
 import com.byagowi.persiancalendar.ui.LocalCalendarText
@@ -40,7 +39,7 @@ fun HoroscopeDialog(
             buildString {
                 append(Date(timeInMillis).toGregorianCalendar().formatDateAndTime(calendarText, mainCalendar))
                 cityName?.let {
-                    append(spacedComma)
+                    append(calendarText.spacedComma)
                     append(it)
                 }
             },
@@ -85,11 +84,11 @@ fun YearHoroscopeDialog(
         HoroscopeLocation(
             coordinates, cityName,
             formatDate = { Date(it).toGregorianCalendar(zone).formatDateAndTime(calendarText, mainCalendar, withWeekDay = true) },
-            otherDates = { context.dateStringOfOtherCalendars(Jdn(Date(it).toGregorianCalendar(zone).toCivilDate()), spacedComma) },
+            otherDates = { context.dateStringOfOtherCalendars(Jdn(Date(it).toGregorianCalendar(zone).toCivilDate()), calendarText.spacedComma) },
         )
     YearHoroscopeContent(
         initialPersianYear, location, numeral, language.isArabicScript, language.isPersianOrDari,
-        mainCalendar == Calendar.SHAMSI || language.isUserAbleToReadPersian, spacedComma,
+        mainCalendar == Calendar.SHAMSI || language.isUserAbleToReadPersian, calendarText.spacedComma,
         isTalkBackEnabled, modifier, onDismissRequest,
     )
 }

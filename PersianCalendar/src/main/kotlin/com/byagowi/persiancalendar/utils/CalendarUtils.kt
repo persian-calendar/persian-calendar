@@ -20,11 +20,8 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.title
-import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedComma
-import com.byagowi.persiancalendar.global.spacedOr
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.calendar.createSearchRegex
 import io.github.persiancalendar.calendar.AbstractDate
@@ -67,7 +64,7 @@ fun Context.getA11yDaySummary(
         }
 
         if (withOtherCalendars) {
-            val otherCalendars = dateStringOfOtherCalendars(jdn, spacedComma)
+            val otherCalendars = dateStringOfOtherCalendars(jdn, calendarText.spacedComma)
             if (otherCalendars != null) {
                 appendLine()
                 appendLine()
@@ -79,7 +76,7 @@ fun Context.getA11yDaySummary(
 
         val events = eventsRepository.getEvents(jdn, deviceCalendarEvents)
         val holidays =
-            getEventsTitle(
+            calendarText.getEventsTitle(
                 events,
                 true,
                 showDeviceCalendarEvents = true,
@@ -89,7 +86,7 @@ fun Context.getA11yDaySummary(
         if (holidays.isNotEmpty()) appendLine().appendLine().appendLine(holidays)
 
         val nonHolidays =
-            getEventsTitle(
+            calendarText.getEventsTitle(
                 events,
                 false,
                 showDeviceCalendarEvents = true,
@@ -358,7 +355,7 @@ fun Context.createMonthEventsList(
         .associateWith { eventsRepository.getEvents(it, deviceEvents) }
 }
 
-fun getEventsTitle(
+fun CalendarText.getEventsTitle(
     dayEvents: List<CalendarEvent<*>>,
     holiday: Boolean,
     showDeviceCalendarEvents: Boolean,
@@ -370,7 +367,7 @@ fun getEventsTitle(
         .map {
             val title =
                 when {
-                    it is CalendarEvent.DeviceCalendarEvent -> it.oneLinerTitleWithTime
+                    it is CalendarEvent.DeviceCalendarEvent -> it.oneLinerTitleWithTime(language)
                     else -> it.title
                 }
 
@@ -443,7 +440,7 @@ fun Context.calculateDaysDifference(
             },
         )
     if (result.isEmpty()) return daysString
-    return language.inParentheses.format(daysString, result.joinToString(spacedOr))
+    return language.inParentheses.format(daysString, result.joinToString(calendarText.spacedOr))
 }
 
 fun CalendarText.formatDate(

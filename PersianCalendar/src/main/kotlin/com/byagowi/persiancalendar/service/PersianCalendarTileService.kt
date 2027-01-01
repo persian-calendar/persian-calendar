@@ -12,7 +12,6 @@ import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.ui.MainActivity
 import com.byagowi.persiancalendar.utils.calendarText
 import com.byagowi.persiancalendar.utils.getDayIconResource
@@ -45,7 +44,7 @@ class PersianCalendarTileService : TileService() {
         tile.icon = Icon.createWithResource(this, getDayIconResource(today.dayOfMonth))
         val title = jdn.weekDay.title(calendarText)
         tile.label = title
-        tile.contentDescription = title + spacedComma +
+        tile.contentDescription = title + calendarText.spacedComma +
             language.dmy.format(
                 today.dayOfMonth,
                 today.monthName(calendarText),

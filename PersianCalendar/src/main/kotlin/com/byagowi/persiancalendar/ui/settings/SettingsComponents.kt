@@ -40,9 +40,9 @@ import androidx.core.graphics.toColorInt
 import com.byagowi.persiancalendar.DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR
 import com.byagowi.persiancalendar.DEFAULT_SELECTED_WIDGET_TEXT_COLOR
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.icons.material.filled.helpIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.settingsBackupRestoreIcon
 import com.byagowi.persiancalendar.ui.preferencesUpdateToken
@@ -146,11 +146,12 @@ fun SettingsMultiSelect(
     modifier: Modifier = Modifier,
     summary: String? = null,
 ) {
+    val calendarText = LocalCalendarText.current
     val context = LocalContext.current
     val options = entryValues.zip(entries).toMap()
     SettingsMultiChoice(
         title = title,
-        summary = summary ?: options.filterKeys { it in persistedSet }.values.joinToString(spacedComma),
+        summary = summary ?: options.filterKeys { it in persistedSet }.values.joinToString(calendarText.spacedComma),
         value = context.preferences.getStringSet(key, null) ?: persistedSet,
         options = options,
         modifier = modifier,

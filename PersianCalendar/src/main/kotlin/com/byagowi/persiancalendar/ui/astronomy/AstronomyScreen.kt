@@ -22,8 +22,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedColon
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.ui.LocalCalendarText
@@ -113,7 +111,7 @@ fun SharedTransitionScope.AstronomyScreen(
 
     AstronomyPage(
         timeInMillis, jdn, today, astronomyState, mode, { mode = it }, isTropical, { isTropical = it },
-        coordinates != null, spacedComma, numeral, isLandscape(),
+        coordinates != null, calendarText.spacedComma, numeral, isLandscape(),
         navigationIcon = {
             if (noBackStackAction != null)
                 NavigationNavigateUpIcon(noBackStackAction)
@@ -193,7 +191,7 @@ private fun Header(
         eclipses = headerCache[jdn] ?: null.debugAssertNotNull ?: emptyList(),
         formatEclipse = { Date(it).toGregorianCalendar(zone).formatDateAndTime(calendarText, mainCalendar) },
         yearName =
-            generateYearName(
+            calendarText.generateYearName(
                 jdn = jdn,
                 withOldEraName = language.isPersianOrDari,
                 withEmoji = true,
@@ -201,8 +199,8 @@ private fun Header(
             ),
         equinoxes = equinoxes,
         southernHemisphere = coordinates?.isSouthernHemisphere == true,
-        spacedColon = spacedColon,
-        spacedComma = spacedComma,
+        spacedColon = calendarText.spacedColon,
+        spacedComma = calendarText.spacedComma,
         onSeason = { coroutineScope.launch { animateToTime(timeInMillis, it) } },
         modifier = modifier,
         grayscale = isDynamicGrayscale(),
