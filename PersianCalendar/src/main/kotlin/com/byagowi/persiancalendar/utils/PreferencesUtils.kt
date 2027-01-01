@@ -28,6 +28,7 @@ import com.byagowi.persiancalendar.entities.CityItem
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.orderedOtherCalendars
 import com.byagowi.persiancalendar.entities.today
 import io.github.persiancalendar.praytimes.Coordinates
 import java.util.Locale
@@ -65,7 +66,7 @@ fun SharedPreferences.saveSecondaryCalendar(calendar: Calendar?, enabledCalendar
         remove(PREF_SECONDARY_CALENDAR_IN_TABLE)
     } else {
         putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, true)
-        val others = listOf(calendar) + (enabledCalendars.drop(1) - calendar)
+        val others = enabledCalendars.orderedOtherCalendars(calendar)
         putString(PREF_OTHER_CALENDARS_KEY, others.joinToString(","))
     }
 }

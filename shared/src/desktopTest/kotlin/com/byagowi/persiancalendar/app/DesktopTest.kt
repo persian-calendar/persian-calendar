@@ -8,6 +8,7 @@ import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.entities.isHolidayFor
+import com.byagowi.persiancalendar.entities.orderedOtherCalendars
 import com.byagowi.persiancalendar.entities.yearForAnnualEvent
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
@@ -35,6 +36,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun changingSecondaryCalendarKeepsTheRemainingOrder() {
+        val calendars = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC, Calendar.NEPALI)
+        val others = calendars.orderedOtherCalendars(Calendar.ISLAMIC)
+        assertEquals(listOf(Calendar.ISLAMIC, Calendar.GREGORIAN, Calendar.NEPALI), others)
+    }
+
     @Test
     fun annualEventsRollOverOnlyAfterTheirMonth() {
         val selected = Calendar.SHAMSI.createDate(1403, 6, 20)

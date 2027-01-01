@@ -16,6 +16,8 @@ import io.github.persiancalendar.calendar.NepaliDate
 import io.github.persiancalendar.calendar.PersianDate
 import org.jetbrains.compose.resources.StringResource
 
+fun List<Calendar>.orderedOtherCalendars(secondary: Calendar) = listOf(secondary) + (drop(1) - secondary)
+
 enum class Calendar(
     val title: StringResource,
     val shortTitle: StringResource,

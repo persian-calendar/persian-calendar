@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
+import com.byagowi.persiancalendar.entities.orderedOtherCalendars
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.month_pray_times
 import com.byagowi.persiancalendar.shared.generated.resources.planetary_hours
@@ -122,7 +123,7 @@ internal fun CalendarMenu(state: CalendarState) {
                 options.secondary = calendar != null
                 setItem("secondary", options.secondary.toString())
                 if (calendar != null) {
-                    state.calendarOrder = listOf(state.mainCalendar, calendar) + (state.calendarOrder.drop(1) - calendar)
+                    state.calendarOrder = listOf(state.mainCalendar) + state.calendarOrder.orderedOtherCalendars(calendar)
                     setItem("calendarOrder", state.calendarOrder.joinToString(",") { it.name })
                 }
             },
