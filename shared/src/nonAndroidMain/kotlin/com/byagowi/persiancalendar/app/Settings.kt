@@ -294,7 +294,7 @@ private fun LocationSettings(state: CalendarState) {
     var editing by remember { mutableStateOf<List<Double>?>(null) }
     var failed by remember { mutableStateOf(false) }
     SettingsGroup {
-        if (isBrowser) {
+        if (supportsLocation) {
             var locating by remember { mutableStateOf(false) }
             SettingsLayout(
                 stringResource(Res.string.gps_location), stringResource(Res.string.gps_location_help),

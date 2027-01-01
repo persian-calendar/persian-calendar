@@ -91,7 +91,7 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             },
             onGrid = { grid = !grid },
             onGps = {
-                if (!isBrowser) editing = here else if (!locating) {
+                if (!supportsLocation) editing = here else if (!locating) {
                     locating = true
                     locate({ lat, lon ->
                         locating = false

@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.app
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,6 +14,7 @@ import java.util.prefs.Preferences
 
 private val preferences = Preferences.userRoot().node("com/byagowi/persiancalendar")
 internal actual val platformName: String = "Desktop"
+internal actual val supportsLocation = false
 internal actual val isBrowser = false
 internal actual fun getItem(key: String): String? = preferences.get(key, null)
 internal actual fun setItem(key: String, value: String) {
@@ -34,7 +36,9 @@ internal actual fun applyLanguage(code: String, rtl: Boolean) = Locale.setDefaul
 var desktopTitle by mutableStateOf("")
     private set
 internal actual fun setTitle(title: String) { desktopTitle = title }
-internal actual val printCalendar: (() -> Unit)? = null
+
+@Composable
+internal actual fun calendarPrinter(): (() -> Unit)? = null
 internal actual fun canRequestOrientation() = false
 internal actual fun requestOrientation(onDenied: () -> Unit) = onDenied()
 internal actual fun listen(onReading: (Double, Double, Double, Int) -> Unit): () -> Unit = {}

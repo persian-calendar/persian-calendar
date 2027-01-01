@@ -25,6 +25,21 @@ import kotlin.test.assertTrue
 
 class DesktopTest {
     @Test
+    fun portraitGravityMatchesTheLevelAxes() {
+        fun tilt(x: Double, y: Double, z: Double): Tilt {
+            var result: Tilt? = null
+            reportGravity(x, y, z, 90.0) { beta, gamma, heading, rotation ->
+                result = DeviceOrientation(beta, gamma, heading, rotation).levelTilt()
+            }
+            return checkNotNull(result)
+        }
+        assertEquals(0.0, tilt(0.0, 0.0, -1.0).first, 1e-6)
+        assertEquals(-30.0, tilt(.5, 0.0, -kotlin.math.sqrt(.75)).second!!, 1e-6)
+        assertEquals(-30.0, tilt(0.0, -.5, -kotlin.math.sqrt(.75)).first, 1e-6)
+        assertEquals(180f, tilt(0.0, 1.0, 0.0).rotation)
+    }
+
+    @Test
     fun timeZoneLabelsIncludeSignedFractionalOffsets() {
         assertEquals("St Johns (-03:30)", timeZoneLabel("America/St_Johns", -210))
         assertEquals("Kathmandu (+05:45)", timeZoneLabel("Asia/Kathmandu", 345))

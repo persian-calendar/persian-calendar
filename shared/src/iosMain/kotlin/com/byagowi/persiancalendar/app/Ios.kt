@@ -16,6 +16,7 @@ import platform.Foundation.timeZoneWithName
 private val defaults = NSUserDefaults.standardUserDefaults
 private const val prefix = "calendar."
 internal actual val platformName = "iOS"
+internal actual val supportsLocation = true
 internal actual val isBrowser = false
 internal actual fun getItem(key: String) = defaults.stringForKey(prefix + key)
 internal actual fun setItem(key: String, value: String) = defaults.setObject(value, forKey = prefix + key)
@@ -44,11 +45,8 @@ internal actual fun encode(value: String) =
     (value as NSString).stringByAddingPercentEncodingWithAllowedCharacters(NSCharacterSet.alphanumericCharacterSet).orEmpty()
 
 internal actual fun setTitle(title: String) = Unit
-internal actual val printCalendar: (() -> Unit)? = null
 internal actual fun canRequestOrientation() = false
 internal actual fun requestOrientation(onDenied: () -> Unit) = onDenied()
-internal actual fun listen(onReading: (Double, Double, Double, Int) -> Unit): () -> Unit = {}
-internal actual fun locate(found: (Double, Double) -> Unit, failed: () -> Unit) = failed()
 internal actual fun currentPath() = ""
 internal actual fun CalendarState.navigateTo(target: String) = updateRoute(target)
 internal actual fun CalendarState.pushPage(target: String) = updateRoute(target)

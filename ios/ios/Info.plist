@@ -20,6 +20,10 @@
     <string>1.0</string>
     <key>CFBundleVersion</key>
     <string>1</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Use your location to set prayer times and show your position on the map.</string>
+    <key>NSMotionUsageDescription</key>
+    <string>Measure direction and tilt while the compass or level is open.</string>
     <key>UILaunchScreen</key>
     <dict/>
     <key>UISupportedInterfaceOrientations</key>

@@ -132,6 +132,7 @@ internal fun CalendarViews(state: CalendarState) {
     }
     val date = focus on calendar
     val tall = LocalWindowInfo.current.containerDpSize.height > 600.dp
+    val print = calendarPrinter()
     val close = state::closePage
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = close)
     fun select(day: Jdn) {
@@ -203,11 +204,10 @@ internal fun CalendarViews(state: CalendarState) {
                         dismiss()
                         picking = true
                     }
-                    val print = printCalendar
                     if (print != null) AppDropdownMenuItem({ Text(stringResource(Res.string.print)) }) {
                         dismiss()
                         scope.launch {
-                            // Let the menu close before the browser snapshots the Compose canvas.
+                            // Let the menu close before capturing the calendar.
                             delay(250)
                             print()
                         }

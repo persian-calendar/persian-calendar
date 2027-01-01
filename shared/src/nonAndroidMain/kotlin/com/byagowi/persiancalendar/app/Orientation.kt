@@ -36,16 +36,27 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.playArrowIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.stopIcon
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.PI
+import kotlin.math.asin
+import kotlin.math.atan2
 
-internal data class WebOrientation(val beta: Double, val gamma: Double, val heading: Double?, val rotation: Int)
+// Core Motion reports downward gravity. Reconstruct portrait beta and gamma for the level.
+internal fun reportGravity(
+    x: Double, y: Double, z: Double, heading: Double,
+    onReading: (Double, Double, Double, Int) -> Unit,
+) {
+    onReading(asin((-y).coerceIn(-1.0, 1.0)) * 180 / PI, atan2(x, -z) * 180 / PI, heading, 0)
+}
+
+internal data class DeviceOrientation(val beta: Double, val gamma: Double, val heading: Double?, val rotation: Int)
 
 @Composable
-internal fun rememberOrientation(stopped: Boolean): WebOrientation? {
-    var reading by remember { mutableStateOf<WebOrientation?>(null) }
+internal fun rememberOrientation(stopped: Boolean): DeviceOrientation? {
+    var reading by remember { mutableStateOf<DeviceOrientation?>(null) }
     DisposableEffect(stopped) {
         val remove = if (stopped) null else listen { beta, gamma, heading, rotation ->
             val north = if (heading.isFinite()) (heading + rotation).mod(360.0) else reading?.heading
-            reading = WebOrientation(beta, gamma, north, rotation)
+            reading = DeviceOrientation(beta, gamma, north, rotation)
         }
         onDispose { remove?.invoke() }
     }

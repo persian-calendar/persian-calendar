@@ -2,6 +2,7 @@
 
 package com.byagowi.persiancalendar.app
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.intl.Locale
 import kotlinx.browser.document
 import kotlinx.browser.localStorage
@@ -9,6 +10,7 @@ import kotlinx.browser.window
 import org.w3c.dom.events.KeyboardEvent
 
 internal actual val platformName: String = "Web"
+internal actual val supportsLocation = true
 internal actual val isBrowser = true
 internal actual fun getItem(key: String) = localStorage.getItem(key)
 internal actual fun setItem(key: String, value: String) = localStorage.setItem(key, value)
@@ -32,7 +34,8 @@ internal actual fun CalendarState.back(parent: String) {
     else window.location.replace("#$parent")
 }
 
-internal actual val printCalendar: (() -> Unit)? = { window.print() }
+@Composable
+internal actual fun calendarPrinter(): (() -> Unit)? = { window.print() }
 
 internal actual fun zones(): String = js("Intl.supportedValuesOf('timeZone').join(',')")
 

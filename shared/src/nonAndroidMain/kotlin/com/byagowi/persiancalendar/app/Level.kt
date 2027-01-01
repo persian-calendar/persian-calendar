@@ -128,9 +128,9 @@ internal fun Level(onBack: () -> Unit) {
     }
 }
 
-private data class Tilt(val first: Double, val second: Double? = null, val rotation: Float = 0f)
+internal data class Tilt(val first: Double, val second: Double? = null, val rotation: Float = 0f)
 
-private fun WebOrientation.levelTilt(): Tilt {
+internal fun DeviceOrientation.levelTilt(): Tilt {
     // Transform gravity from the device's natural orientation to the current screen axes.
     val rad = PI / 180
     val gx = -sin(gamma * rad) * cos(beta * rad)
