@@ -52,16 +52,13 @@ import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.shared.generated.resources.zodiac_sign
 import com.byagowi.persiancalendar.ui.astronomy.AscendantZodiac
-import com.byagowi.persiancalendar.ui.astronomy.AstronomyMenuItems
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.astronomy.PlanetDistances
 import com.byagowi.persiancalendar.ui.astronomy.PlanetaryHoursTable
 import com.byagowi.persiancalendar.ui.astronomy.SkyAction
-import com.byagowi.persiancalendar.ui.astronomy.TropicalSwitch
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.astronomy.planetaryHours
 import com.byagowi.persiancalendar.ui.common.AppIconButton
-import com.byagowi.persiancalendar.ui.common.OverflowMenu
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
 import io.github.cosinekitty.astronomy.Time
@@ -75,21 +72,6 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.sign
 import org.jetbrains.compose.resources.stringResource
-
-@Composable
-fun AstronomyActions(state: CalendarState) {
-    TropicalSwitch(state.astronomyMode, state.tropical) { state.tropical = it }
-    OverflowMenu { close ->
-        AstronomyMenuItems(state.savedLocation != null, spacedComma) { action ->
-            close()
-            when (action) {
-                SkyAction.DatePicker -> state.picking = true
-                SkyAction.Map -> state.openPage("map")
-                else -> state.astronomyAction = action
-            }
-        }
-    }
-}
 
 @Composable
 fun CalendarZodiac(state: CalendarState) {

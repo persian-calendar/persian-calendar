@@ -423,7 +423,7 @@ private fun Destination(
     val licenses = path == "about/licenses"
     val mapOpen = path == "astronomy/map" || path == "compass/map"
     Column(Modifier.fillMaxSize()) {
-        if (screen != RailDestination.Compass && !mapOpen && calendarPage == null) {
+        if (screen != RailDestination.Compass && screen != RailDestination.Astronomy && !mapOpen && calendarPage == null) {
             CalendarSearchBar(screen == RailDestination.Calendar && state.searching) { searching ->
                 if (searching) EventSearch(state, requestFocus = state.keyboardSearch)
                 else AppTopBar(
@@ -456,7 +456,7 @@ private fun Destination(
                 )
                 else -> Compass(state, navigationIcon)
             }
-            RailDestination.Astronomy -> Astronomy(state, remember { astronomyTime.value }, mapOpen)
+            RailDestination.Astronomy -> Astronomy(state, remember { astronomyTime.value }, mapOpen, navigationIcon)
             RailDestination.Settings -> Settings(state)
             RailDestination.About -> About(licenses) { state.openPage("licenses") }
             RailDestination.Exit -> Unit
@@ -466,11 +466,8 @@ private fun Destination(
 
 @Composable
 private fun RowScope.HeaderActions(state: CalendarState, screen: RailDestination) {
-    TodayActionButton(state.selected != state.current && screen in listOf(
-        RailDestination.Calendar, RailDestination.Astronomy,
-    )) { state.selected = state.current }
-    if (screen == RailDestination.Astronomy) {
-        AstronomyActions(state)
+    TodayActionButton(state.selected != state.current && screen == RailDestination.Calendar) {
+        state.selected = state.current
     }
     if (screen == RailDestination.Calendar) {
         AppIconButton(searchIcon, stringResource(Res.string.search_in_events), shortcut = "Ctrl+F") {

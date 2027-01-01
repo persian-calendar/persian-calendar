@@ -1,85 +1,34 @@
 package com.byagowi.persiancalendar.app
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.FloatState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.dp
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MAP
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.map
-import com.byagowi.persiancalendar.shared.generated.resources.moon
 import com.byagowi.persiancalendar.shared.generated.resources.notosanssymbolsregularzodiacsubset
-import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.spaced_colon
-import com.byagowi.persiancalendar.shared.generated.resources.sun
-import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyDetails
-import com.byagowi.persiancalendar.ui.astronomy.AstronomyLayout
-import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
-import com.byagowi.persiancalendar.ui.astronomy.AstronomyModeContent
-import com.byagowi.persiancalendar.ui.astronomy.AstronomyModes
+import com.byagowi.persiancalendar.ui.astronomy.AstronomyPage
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyState
-import com.byagowi.persiancalendar.ui.astronomy.AstronomyTimeBar
-import com.byagowi.persiancalendar.ui.astronomy.MoonDisplay
-import com.byagowi.persiancalendar.ui.astronomy.Zodiac
+import com.byagowi.persiancalendar.ui.astronomy.OrbitChart
+import com.byagowi.persiancalendar.ui.astronomy.SkyAction
 import com.byagowi.persiancalendar.ui.astronomy.animateToTime
-import com.byagowi.persiancalendar.ui.astronomy.drawGeocentricLabels
-import com.byagowi.persiancalendar.ui.astronomy.drawHeliocentricOrbits
-import com.byagowi.persiancalendar.ui.astronomy.drawZodiac
-import com.byagowi.persiancalendar.ui.astronomy.drawZodiacBodies
-import com.byagowi.persiancalendar.ui.astronomy.geocentricPlanetsList
-import com.byagowi.persiancalendar.ui.astronomy.rememberAstronomyEntrance
-import com.byagowi.persiancalendar.ui.astronomy.rememberMoonRenderer
 import com.byagowi.persiancalendar.ui.astronomy.seasonInstants
-import com.byagowi.persiancalendar.ui.astronomy.zodiacDrag
-import com.byagowi.persiancalendar.ui.astronomy.zodiacRanges
 import com.byagowi.persiancalendar.ui.astronomy.zodiacYearName
-import com.byagowi.persiancalendar.ui.common.AstronomyTimeArrow
-import com.byagowi.persiancalendar.ui.common.screenBounds
-import com.byagowi.persiancalendar.ui.icons.material.filled.mapIcon
-import com.byagowi.persiancalendar.utils.symbol
-import com.byagowi.persiancalendar.utils.titleStringRes
 import com.byagowi.persiancalendar.utils.toObserver
 import com.byagowi.persiancalendar.utils.upcomingEclipses
 import io.github.cosinekitty.astronomy.Observer
@@ -89,7 +38,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.Font
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 internal fun Long.timeLabel(withSeconds: Boolean = false): String {
@@ -147,10 +95,8 @@ internal fun CalendarState.astronomyObserver() =
     savedCity?.coordinates?.toObserver() ?: savedLocation?.let { Observer(it[0], it[1], 0.0) }
 
 @Composable
-internal fun Astronomy(state: CalendarState, time: AstronomyTime, mapOpen: Boolean) {
+internal fun Astronomy(state: CalendarState, time: AstronomyTime, mapOpen: Boolean, navigationIcon: @Composable () -> Unit) {
     val mode = state.astronomyMode
-    val scale = remember { mutableFloatStateOf(.25f) }
-    rememberAstronomyEntrance(scale)
     val scope = rememberCoroutineScope()
     var movement by remember { mutableStateOf<Job?>(null) }
     fun moveTo(target: Long) {
@@ -216,95 +162,25 @@ internal fun Astronomy(state: CalendarState, time: AstronomyTime, mapOpen: Boole
             modifier = modifier,
         )
     }
-    val slider: @Composable () -> Unit = {
-        AstronomyTimeBar(
-            time = time,
-            label = local.labelWithTime(calendar = state.mainCalendar),
-            labelModifier = Modifier.fillMaxWidth().combinedClickable(
-                onClick = { state.picking = true },
-                onClickLabel = stringResource(Res.string.select_date),
-                onLongClick = { moveTo(time.resetTarget()) },
-                onLongClickLabel = stringResource(Res.string.today),
-            ),
-        ) { previous ->
-            AstronomyTimeArrow(previous) { moveTo(time.onDay(state.selected + it)) }
-        }
-    }
-    Panel(Modifier.fillMaxSize()) {
-        AstronomyLayout(
-            landscape = size.width > size.height,
-            bottomPadding = 0.dp,
-            details = details,
-            chart = { modifier ->
-                Orbit(sky, time, mode, state.tropical, modifier, scale, openMap = { state.openPage("map") }) { state.astronomyMode = it }
-            },
-            slider = slider,
-        )
-    }
-}
-
-private fun DrawScope.body(painter: Painter, y: Float, radius: Float) {
-    translate(center.x - radius, y - radius) {
-        with(painter) { draw(Size(radius * 2, radius * 2)) }
-    }
-}
-
-@Composable
-private fun Orbit(
-    sky: AstronomyState, time: MutableLongState, mode: AstronomyMode, tropical: Boolean,
-    modifier: Modifier, scale: FloatState,
-    openMap: () -> Unit, select: (AstronomyMode) -> Unit,
-) {
-    val [ranges, fraction] = zodiacRanges(tropical)
-    val triangle = remember { Path() }
-    val labels = Zodiac.entries.map { it.shortTitle }
-    val measure = rememberTextMeasurer(cacheSize = 32)
-    val style = MaterialTheme.typography.bodyMedium.copy(color = LocalContentColor.current)
-    val symbolFont = FontFamily(Font(Res.font.notosanssymbolsregularzodiacsubset))
-    val surface = MaterialTheme.colorScheme.surface
-    val earth = painterResource(AstronomyMode.EARTH.icon)
-    val sun = painterResource(AstronomyMode.SUN.icon)
-    val moon = rememberMoonRenderer()
-    Box(modifier, contentAlignment = Alignment.Center) {
-        AstronomyModes(mode, select, sky.phase)
-        NavigationRailItem(
-            modifier = Modifier.size(56.dp).align(Alignment.CenterEnd).screenBounds(SHARED_CONTENT_KEY_MAP),
-            selected = false,
-            onClick = openMap,
-            icon = { Icon(mapIcon, stringResource(Res.string.map)) },
-        )
-        AstronomyModeContent(mode) { mode ->
-            val chart = Modifier.aspectRatio(1f).graphicsLayer {
-                scaleX = scale.floatValue
-                scaleY = scale.floatValue
+    AstronomyPage(
+        time, day, state.current, sky, mode, { state.astronomyMode = it }, state.tropical, { state.tropical = it },
+        state.savedLocation != null, spacedComma, numeral, size.width > size.height, navigationIcon,
+        action = { action ->
+            when (action) {
+                SkyAction.DatePicker -> state.picking = true
+                SkyAction.Map -> state.openPage("map")
+                else -> state.astronomyAction = action
             }
-            val bodies = if (mode == AstronomyMode.SUN) AstronomyState.heliocentricPlanetsList else geocentricPlanetsList
-            val names = bodies.map { stringResource(it.titleStringRes) + " " + it.symbol }
-            if (mode == AstronomyMode.MOON) MoonDisplay(sky, numeral, chart)
-            else Canvas(
-                chart.then(if (mode == AstronomyMode.EARTH) Modifier.zodiacDrag(time) else Modifier),
-            ) {
-                val r = center.x
-                fun DrawScope.label(text: String, y: Float, scale: Float, color: Color, font: FontFamily? = style.fontFamily) {
-                    val line = measure.measure(text, style.copy(fontFamily = font, fontSize = (r * scale).toSp(), color = color))
-                    drawText(line, topLeft = Offset(r - line.size.width / 2f, y - line.firstBaseline))
-                }
-                if (mode == AstronomyMode.EARTH) {
-                    drawZodiac(ranges, fraction, surface, triangle) { index ->
-                        label(labels[index], r * .12f, 1f / 14, Color.Gray)
-                        label(Zodiac.entries[index].symbol, r * .25f, 1f / 7, Color(0x38808080), symbolFont)
-                    }
-                    body(earth, r, r / 12)
-                    drawZodiacBodies(sky, triangle, moon) { y, radius -> body(sun, y, radius) }
-                    drawGeocentricLabels(sky) { i ->
-                        label(names[i], r + r * listOf(.37f, .45f, .66f, .74f, .82f)[i], 1f / 15, Color.Gray)
-                    }
-                } else {
-                    drawHeliocentricOrbits(sky) { i, orbitRadius ->
-                        label(names[i], r - orbitRadius, 1f / 11, style.color)
-                    }
-                }
-            }
-        }
+        },
+        resetTime = time::resetTarget,
+        shiftDays = { time.onDay(state.selected + it) },
+        label = local.labelWithTime(calendar = state.mainCalendar),
+        surface = { modifier, content -> Panel(modifier.fillMaxSize()) { content() } },
+        details = details,
+    ) { shown, modifier, isScaled ->
+        OrbitChart(
+            sky, time, shown, state.tropical, isScaled,
+            FontFamily(Font(Res.font.notosanssymbolsregularzodiacsubset)), modifier,
+        )
     }
 }
