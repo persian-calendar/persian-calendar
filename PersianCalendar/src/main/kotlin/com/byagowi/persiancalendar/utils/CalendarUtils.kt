@@ -26,7 +26,6 @@ import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.numericalDatePreferred
-import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.global.spacedAndInDates
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.global.spacedOr
@@ -124,7 +123,7 @@ fun Context.getA11yDaySummary(
             )
         }
 
-        if (withZodiac && showMoonInScorpio) {
+        if (withZodiac && appSettings.astronomy.showMoonInScorpio) {
             appendLine()
             appendLine()
             if (isMoonInScorpio(jdn)) append(resources.getString(R.string.moon_in_scorpio))

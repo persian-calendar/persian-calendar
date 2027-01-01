@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.DEFAULT_AM
-import com.byagowi.persiancalendar.DEFAULT_ASTRONOMICAL_FEATURES
 import com.byagowi.persiancalendar.DEFAULT_AZERI_ALTERNATIVE_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_EASTERN_GREGORIAN_ARABIC_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS
@@ -16,11 +15,9 @@ import com.byagowi.persiancalendar.DEFAULT_IRAN_TIME
 import com.byagowi.persiancalendar.DEFAULT_ISO8601_DATE_FORMAT
 import com.byagowi.persiancalendar.DEFAULT_NUMERICAL_DATE_PREFERRED
 import com.byagowi.persiancalendar.DEFAULT_PM
-import com.byagowi.persiancalendar.DEFAULT_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_IN_24
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
-import com.byagowi.persiancalendar.PREF_ASTRONOMICAL_FEATURES
 import com.byagowi.persiancalendar.PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.PREF_EASTERN_GREGORIAN_ARABIC_MONTHS
 import com.byagowi.persiancalendar.PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS
@@ -29,7 +26,6 @@ import com.byagowi.persiancalendar.PREF_IRAN_TIME
 import com.byagowi.persiancalendar.PREF_ISO8601_DATE_FORMAT
 import com.byagowi.persiancalendar.PREF_NUMERICAL_DATE_PREFERRED
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_SETTING
-import com.byagowi.persiancalendar.PREF_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.PREF_WIDGET_IN_24
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.calendarApp
@@ -47,6 +43,7 @@ import com.byagowi.persiancalendar.utils.localNumeralPreference
 import com.byagowi.persiancalendar.utils.normalizeShiftTitles
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readAppearance
+import com.byagowi.persiancalendar.utils.readAstronomyPreferences
 import com.byagowi.persiancalendar.utils.readCalendars
 import com.byagowi.persiancalendar.utils.readDeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.readLocation
@@ -118,12 +115,6 @@ val englishWeekDaysInIranEnglish by englishWeekDaysInIranEnglish_
 
 private val iso8601DateFormat_ = mutableStateOf(DEFAULT_ISO8601_DATE_FORMAT)
 val iso8601DateFormat by iso8601DateFormat_
-
-private val isAstronomicalExtraFeaturesEnabled_ = mutableStateOf(DEFAULT_ASTRONOMICAL_FEATURES)
-val isAstronomicalExtraFeaturesEnabled by isAstronomicalExtraFeaturesEnabled_
-
-private val showMoonInScorpio_ = mutableStateOf(DEFAULT_SHOW_MOON_IN_SCORPIO)
-val showMoonInScorpio by showMoonInScorpio_
 
 private val amString_ = mutableStateOf(DEFAULT_AM)
 val amString by amString_
@@ -322,14 +313,7 @@ fun updateStoredPreference(context: Context) {
     context.appSettings.week = preferences.readWeekPreferences(language)
     context.appSettings.deviceCalendars = preferences.readDeviceCalendarSettings()
 
-    isAstronomicalExtraFeaturesEnabled_.value =
-        preferences.getBoolean(PREF_ASTRONOMICAL_FEATURES, DEFAULT_ASTRONOMICAL_FEATURES)
-    showMoonInScorpio_.value = isAstronomicalExtraFeaturesEnabled_.value &&
-        preferences.getBoolean(
-            PREF_SHOW_MOON_IN_SCORPIO,
-            // It's true for the older users but the moment user enables astronomical features it disables this
-            true,
-        )
+    context.appSettings.astronomy = preferences.readAstronomyPreferences()
     numericalDatePreferred_.value =
         preferences.getBoolean(PREF_NUMERICAL_DATE_PREFERRED, DEFAULT_NUMERICAL_DATE_PREFERRED)
     // TODO: probably can be done in applyAppLanguage itself?

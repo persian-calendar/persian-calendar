@@ -1069,6 +1069,7 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
                 DayPainter(
                     context = context,
                     mainCalendarNumeral = mainCalendarNumeral,
+                    showMoonInScorpio = context.appSettings.astronomy.showMoonInScorpio,
                     resources = context.resources,
                     secondaryCalendar = secondaryCalendar,
                     width = cellWidth,

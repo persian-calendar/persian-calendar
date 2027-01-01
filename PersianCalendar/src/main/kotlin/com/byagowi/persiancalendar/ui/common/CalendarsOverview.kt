@@ -38,11 +38,9 @@ import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.toAstronomyTime
-import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -90,6 +88,7 @@ fun SharedTransitionScope.CalendarsOverview(
     navigateToAstronomy: (Jdn) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val astronomy = LocalContext.current.appSettings.astronomy
     val weekPreferences = LocalWeekPreferences.current
     val isTalkBackEnabled = touchExplorationEnabled()
     val context = LocalContext.current
@@ -107,7 +106,7 @@ fun SharedTransitionScope.CalendarsOverview(
                 jdn.weekDay.title,
         isExpanded = isExpanded,
         alwaysShowMoon = language.alwaysNeedMoonState,
-        astronomicalExtras = isAstronomicalExtraFeaturesEnabled,
+        astronomicalExtras = astronomy.enabled,
         persian = language.isPersian,
         ancientEvents = showAncientEvents,
         monthName = { it.monthName },
@@ -158,7 +157,7 @@ fun SharedTransitionScope.CalendarsOverview(
         },
         lunar = {
             AnimatedVisibility(
-                isExpanded && (isAstronomicalExtraFeaturesEnabled || language.isNepali),
+                isExpanded && (astronomy.enabled || language.isNepali),
             ) {
                 val time = jdn.toAstronomyTime(hourOfDay = 12)
                 val lunarAge = LunarAge.fromDegrees(eclipticGeoMoon(time).lon - sunPosition(time).elon)
@@ -192,7 +191,7 @@ fun SharedTransitionScope.CalendarsOverview(
             }
         },
     ) {
-        val moonInScorpioState = if (showMoonInScorpio) moonInScorpioState(jdn) else null
+        val moonInScorpioState = if (astronomy.showMoonInScorpio) moonInScorpioState(jdn) else null
         AnimatedVisibility(moonInScorpioState != null) {
             val text =
                 when (moonInScorpioState) {
@@ -252,9 +251,8 @@ fun SharedTransitionScope.CalendarsOverview(
             }
         }
 
-        val isAstronomicalExtraFeaturesEnabled = isAstronomicalExtraFeaturesEnabled
         val persianDate = jdn.toPersianDate()
-        AnimatedVisibility(isExpanded && isAstronomicalExtraFeaturesEnabled) {
+        AnimatedVisibility(isExpanded && astronomy.enabled) {
             val yearName =
                 generateYearName(
                     jdn,
@@ -265,7 +263,7 @@ fun SharedTransitionScope.CalendarsOverview(
         }
 
         AnimatedVisibility(
-            ((isExpanded && isAstronomicalExtraFeaturesEnabled)) && !persianDate.isOldEra,
+            ((isExpanded && astronomy.enabled)) && !persianDate.isOldEra,
         ) {
             val zodiacString = stringResource(Res.string.solar_zodiac)
             val borji = PersianDate.borjiFromJdn(jdn.value)

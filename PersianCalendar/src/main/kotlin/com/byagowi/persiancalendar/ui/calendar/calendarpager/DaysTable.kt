@@ -25,7 +25,6 @@ import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
@@ -53,6 +52,7 @@ fun daysTable(
     deviceEvents: DeviceCalendarEventsStore, onlyWeek: Int?,
     isHighlighted: Boolean, selectedDay: Jdn,
 ) -> Unit {
+    val showMoonInScorpio = LocalContext.current.appSettings.astronomy.showMoonInScorpio
     val shiftWorkSettings = LocalContext.current.appSettings.shiftWork
     val calendarSettings = LocalCalendars.current
     val mainCalendar = calendarSettings.mainCalendar
@@ -80,6 +80,7 @@ fun daysTable(
             DayPainter(
                 context = context,
                 mainCalendarNumeral = mainCalendarNumeral,
+                showMoonInScorpio = showMoonInScorpio,
                 resources = resources,
                 width = cellWidthPx,
                 height = cellHeightPx,

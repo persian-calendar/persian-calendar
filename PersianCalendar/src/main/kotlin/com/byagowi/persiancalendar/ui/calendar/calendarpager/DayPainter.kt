@@ -17,7 +17,6 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.utils.dp
@@ -35,6 +34,7 @@ class DayPainter private constructor(
     constructor(
         context: Context,
         mainCalendarNumeral: Numeral,
+        showMoonInScorpio: Boolean,
         resources: Resources,
         width: Float,
         height: Float,
@@ -49,7 +49,8 @@ class DayPainter private constructor(
     ) : this(
         paints =
             Paints(
-                mainCalendarNumeral, resources, secondaryCalendar, min(width, height), colors, isWidget, isYearView,
+                mainCalendarNumeral, showMoonInScorpio,
+                resources, secondaryCalendar, min(width, height), colors, isWidget, isYearView,
                 holidayCircleColor,
                 typeface =
                     fontFile?.let(Typeface::createFromFile).let {
@@ -204,7 +205,7 @@ class DayPainter private constructor(
         this.holiday = isHoliday
         this.jdn = jdn
         this.isWeekNumber = isWeekNumber
-        this.isMoonInScorpio = showMoonInScorpio && jdn != null && isMoonInScorpio(jdn)
+        this.isMoonInScorpio = paints.showMoonInScorpio && jdn != null && isMoonInScorpio(jdn)
         this.header =
             listOfNotNull(
                 if (secondaryCalendar == null || jdn == null)
@@ -244,6 +245,7 @@ class DayPainter private constructor(
 
 private class Paints(
     mainCalendarNumeral: Numeral,
+    val showMoonInScorpio: Boolean,
     resources: Resources,
     secondaryCalendar: Calendar?,
     diameter: Float,

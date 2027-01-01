@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SdkSuppress
 import com.byagowi.persiancalendar.DEFAULT_SELECTED_WIDGET_TEXT_COLOR
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
+import com.byagowi.persiancalendar.PREF_ASTRONOMICAL_FEATURES
 import com.byagowi.persiancalendar.PREF_DREAM_NOISE
 import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
 import com.byagowi.persiancalendar.PREF_GEOCODED_CITYNAME
@@ -21,6 +22,7 @@ import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_SELECTED_WIDGET_TEXT_COLOR
+import com.byagowi.persiancalendar.PREF_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_SWIPE_DOWN_ACTION
 import com.byagowi.persiancalendar.PREF_SWIPE_UP_ACTION
@@ -49,6 +51,7 @@ import com.byagowi.persiancalendar.utils.dreamNoise
 import com.byagowi.persiancalendar.utils.dynamicIconEnabled
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readAppearance
+import com.byagowi.persiancalendar.utils.readAstronomyPreferences
 import com.byagowi.persiancalendar.utils.readCalendars
 import com.byagowi.persiancalendar.utils.readLocation
 import com.byagowi.persiancalendar.utils.readPrayerSettings
@@ -147,6 +150,20 @@ class PreferenceLoadingTest {
         assertEquals(51.4, location.coordinates?.longitude)
         preferences.edit { putString(PREF_LONGITUDE, "0") }
         assertEquals(null, preferences.readLocation(Language.EN_US).coordinates)
+    }
+
+    @Test
+    fun moonIndicatorHonorsLegacyDefaultAndRequiresExtras() {
+        val preferences = context.preferences
+        preferences.edit { putBoolean(PREF_ASTRONOMICAL_FEATURES, true) }
+        assertEquals(true, preferences.readAstronomyPreferences().showMoonInScorpio)
+        preferences.edit { putBoolean(PREF_SHOW_MOON_IN_SCORPIO, false) }
+        assertEquals(false, preferences.readAstronomyPreferences().showMoonInScorpio)
+        preferences.edit {
+            putBoolean(PREF_ASTRONOMICAL_FEATURES, false)
+            putBoolean(PREF_SHOW_MOON_IN_SCORPIO, true)
+        }
+        assertEquals(false, preferences.readAstronomyPreferences().showMoonInScorpio)
     }
 
     @Test

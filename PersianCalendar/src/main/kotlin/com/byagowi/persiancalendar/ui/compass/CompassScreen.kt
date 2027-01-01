@@ -44,7 +44,6 @@ import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.kaabaLocation
-import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -89,6 +88,7 @@ fun SharedTransitionScope.CompassScreen(
     now: Long,
     modifier: Modifier = Modifier,
 ) {
+    val astronomy = LocalContext.current.appSettings.astronomy
     val isGradient = LocalAppearance.current.isGradient
     val showTrueNorth = booleanPreference(PREF_TRUE_NORTH_IN_COMPASS, DEFAULT_TRUE_NORTH_IN_COMPASS)
     val context = LocalContext.current
@@ -156,7 +156,7 @@ fun SharedTransitionScope.CompassScreen(
         onTrueNorthChange = { context.preferences.edit { putBoolean(PREF_TRUE_NORTH_IN_COMPASS, it) } },
         onQiblaChange = { context.preferences.edit { putBoolean(PREF_SHOW_QIBLA_IN_COMPASS, it) } },
         traditionalDay =
-            if (isAstronomicalExtraFeaturesEnabled && language.isPersianOrDari) {
+            if (astronomy.enabled && language.isPersianOrDari) {
                 today.toIslamicDate().dayOfMonth
             } else {
                 null

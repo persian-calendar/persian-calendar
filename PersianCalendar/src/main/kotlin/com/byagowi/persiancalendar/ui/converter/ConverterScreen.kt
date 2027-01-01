@@ -22,11 +22,11 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.PREF_CALCULATOR_INPUT
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
-import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedColon
@@ -197,6 +197,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
     today: Jdn,
     modifier: Modifier = Modifier,
 ) {
+    val astronomy = LocalContext.current.appSettings.astronomy
     val calendarsList = enabledCalendarsWithDefault
     val mainCalendar = LocalCalendars.current.mainCalendar
     val isGradient = LocalAppearance.current.isGradient
@@ -292,7 +293,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
         modifier = modifier,
         shortName = language.betterToUseShortCalendarName,
         compatibility =
-            if (!isAstronomicalExtraFeaturesEnabled)
+            if (!astronomy.enabled)
                 null
             else
                 ({

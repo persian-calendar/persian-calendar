@@ -65,10 +65,8 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.holidayString
-import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.close
@@ -114,6 +112,7 @@ fun CalendarSettings(
     deviceEventsCache: DeviceCalendarEventsCache,
     modifier: Modifier = Modifier,
 ) {
+    val astronomy = LocalContext.current.appSettings.astronomy
     val deviceCalendarSettings = LocalContext.current.appSettings.deviceCalendars
     val enabledCalendars = LocalCalendars.current.enabledCalendars
     val weekPreferences = LocalWeekPreferences.current
@@ -186,7 +185,7 @@ fun CalendarSettings(
         WeekOfYearSetting()
         val feedback = LocalHapticFeedback.current
         AstronomySettings(
-            isAstronomicalExtraFeaturesEnabled, showMoonInScorpio,
+            astronomy.enabled, astronomy.showMoonInScorpio,
             onEnabledChange = { enabled ->
                 feedback.performLongPress()
                 val preferences = context.preferences

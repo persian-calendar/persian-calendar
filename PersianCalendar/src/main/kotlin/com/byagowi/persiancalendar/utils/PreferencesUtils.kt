@@ -3,6 +3,7 @@ package com.byagowi.persiancalendar.utils
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.byagowi.persiancalendar.DEFAULT_ASTRONOMICAL_FEATURES
 import com.byagowi.persiancalendar.DEFAULT_CITY
 import com.byagowi.persiancalendar.DEFAULT_DREAM_NOISE
 import com.byagowi.persiancalendar.DEFAULT_HIJRI_OFFSET
@@ -13,6 +14,7 @@ import com.byagowi.persiancalendar.DEFAULT_WALLPAPER_DARK
 import com.byagowi.persiancalendar.PREF_ALTITUDE
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_ASR_HANAFI_JURISTIC
+import com.byagowi.persiancalendar.PREF_ASTRONOMICAL_FEATURES
 import com.byagowi.persiancalendar.PREF_BATTERY_OPTIMIZATION_IGNORED_COUNT
 import com.byagowi.persiancalendar.PREF_CALENDARS_IDS_AS_HOLIDAY
 import com.byagowi.persiancalendar.PREF_CALENDARS_IDS_TO_EXCLUDE
@@ -32,6 +34,7 @@ import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_SHOW_DEVICE_CALENDAR_EVENTS
+import com.byagowi.persiancalendar.PREF_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_WALLPAPER_ALTERNATIVE
 import com.byagowi.persiancalendar.PREF_WALLPAPER_AUTOMATIC
@@ -96,6 +99,17 @@ internal fun SharedPreferences.readWallpaperPreferences() = WallpaperPreferences
     dark = getBoolean(PREF_WALLPAPER_DARK, DEFAULT_WALLPAPER_DARK),
     alternative = getBoolean(PREF_WALLPAPER_ALTERNATIVE, DEFAULT_WALLPAPER_ALTERNATIVE),
 )
+
+internal data class AstronomyPreferences(
+    val enabled: Boolean = DEFAULT_ASTRONOMICAL_FEATURES,
+    val showMoonInScorpio: Boolean = false,
+)
+
+internal fun SharedPreferences.readAstronomyPreferences(): AstronomyPreferences {
+    val enabled = getBoolean(PREF_ASTRONOMICAL_FEATURES, DEFAULT_ASTRONOMICAL_FEATURES)
+    // Older installs with extras enabled predate the separate moon preference.
+    return AstronomyPreferences(enabled, enabled && getBoolean(PREF_SHOW_MOON_IN_SCORPIO, true))
+}
 
 internal data class WeekPreferences(
     val start: WeekDay,

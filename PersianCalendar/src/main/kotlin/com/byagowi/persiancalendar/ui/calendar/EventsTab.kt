@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
@@ -49,6 +50,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.PREF_SHOW_DEVICE_CALENDAR_EVENTS
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
@@ -58,7 +60,6 @@ import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.global.holidayString
-import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
@@ -342,6 +343,7 @@ private fun EquinoxCountDown(
     event: CalendarEvent.EquinoxCalendarEvent,
     backgroundColor: Color,
 ) {
+    val astronomy = LocalContext.current.appSettings.astronomy
     val year = event.date.year + 1
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         EquinoxCountDownContent(contentColor, event, backgroundColor)
@@ -350,7 +352,7 @@ private fun EquinoxCountDown(
             YearHoroscopeDialog(year) {
                 showHoroscopeDialog = false
             }
-        if (isAstronomicalExtraFeaturesEnabled)
+        if (astronomy.enabled)
             @OptIn(ExperimentalMaterial3Api::class) TooltipBox(
                 positionProvider =
                     TooltipDefaults.rememberTooltipPositionProvider(
@@ -450,9 +452,10 @@ fun readEventsWithEquinox(
     jdn: Jdn,
     deviceEvents: DeviceCalendarEventsStore,
 ): List<CalendarEvent<*>> {
+    val astronomy = LocalContext.current.appSettings.astronomy
     val mainCalendar = LocalCalendars.current.mainCalendar
     val events = eventsRepository.getEvents(jdn, deviceEvents)
-    return if (mainCalendar == Calendar.SHAMSI || isAstronomicalExtraFeaturesEnabled) {
+    return if (mainCalendar == Calendar.SHAMSI || astronomy.enabled) {
         val resources = LocalResources.current
         val date = jdn.toPersianDate()
         val nextPersianYearDate = PersianDate(date.year + 1, 1, 1)
@@ -470,7 +473,7 @@ fun readEventsWithEquinox(
                         },
                     ),
                 ).let {
-                    if (isAstronomicalExtraFeaturesEnabled) {
+                    if (astronomy.enabled) {
                         val yearString = stringResource(Res.string.year)
                         val zodiac = ChineseZodiac.fromPersianCalendar(nextPersianYearDate)
                         val title = zodiac.format(withEmoji = false, isPersian = true)

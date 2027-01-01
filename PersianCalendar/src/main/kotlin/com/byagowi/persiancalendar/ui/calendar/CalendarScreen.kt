@@ -117,7 +117,6 @@ import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
-import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -1252,6 +1251,7 @@ private fun SharedTransitionScope.Menu(
     today: Jdn,
     now: Long,
 ) {
+    val astronomy = LocalContext.current.appSettings.astronomy
     val calendarSettings = LocalCalendars.current
     val secondaryCalendar = calendarSettings.secondaryCalendar
     val enabledCalendars = calendarSettings.enabledCalendars
@@ -1303,7 +1303,7 @@ private fun SharedTransitionScope.Menu(
             shiftWork = { showShiftWorkDialog = true },
             monthPrayers = if (coordinates == null) null else ({ showMonthPrayers = true }),
             planetaryHours =
-                if (coordinates != null && isAstronomicalExtraFeaturesEnabled) {
+                if (coordinates != null && astronomy.enabled) {
                     { showPlanetaryHoursDialog = true }
                 } else {
                     null
