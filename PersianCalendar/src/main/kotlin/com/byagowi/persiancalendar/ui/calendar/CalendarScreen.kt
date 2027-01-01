@@ -99,6 +99,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.byagowi.persiancalendar.BuildConfig
+import com.byagowi.persiancalendar.DEFAULT_NOTIFY_DATE
 import com.byagowi.persiancalendar.LAST_CHOSEN_TAB_KEY
 import com.byagowi.persiancalendar.PREF_DISMISSED_TIMES
 import com.byagowi.persiancalendar.PREF_LAST_APP_VISIT_VERSION
@@ -120,7 +121,6 @@ import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isGradient
-import com.byagowi.persiancalendar.global.isNotifyDate
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
@@ -139,6 +139,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.exempt_from_batter
 import com.byagowi.persiancalendar.shared.generated.resources.more
 import com.byagowi.persiancalendar.shared.generated.resources.yes
 import com.byagowi.persiancalendar.ui.astronomy.PlanetaryHoursDialog
+import com.byagowi.persiancalendar.ui.booleanPreference
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.CalendarPager
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.applyOffset
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarPagerState
@@ -920,6 +921,7 @@ private fun SharedTransitionScope.CalendarsTab(
     topPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
+    val isNotifyDate = booleanPreference(PREF_NOTIFY_DATE, DEFAULT_NOTIFY_DATE)
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier
@@ -961,7 +963,7 @@ private fun SharedTransitionScope.CalendarsTab(
                     },
                 ) { launcher.launch(Manifest.permission.POST_NOTIFICATIONS) }
             }
-        } else if (showEncourageToExemptFromBatteryOptimizations(needsExactAlarmAccess) &&
+        } else if (showEncourageToExemptFromBatteryOptimizations(needsExactAlarmAccess, isNotifyDate) &&
             (isNotifyDate || needsExactAlarmAccess)
         ) {
             fun ignore() = context.preferences.dismissAlarmPrompt(needsExactAlarmAccess)
@@ -991,7 +993,9 @@ private fun SharedTransitionScope.CalendarsTab(
 
 @Composable
 @ReadOnlyComposable
-private fun showEncourageToExemptFromBatteryOptimizations(needsExactAlarmAccess: Boolean): Boolean {
+private fun showEncourageToExemptFromBatteryOptimizations(
+    needsExactAlarmAccess: Boolean, isNotifyDate: Boolean,
+): Boolean {
     val context = LocalContext.current
     val isAnyAthanSet = getEnabledAlarms(context).isNotEmpty()
     if (!isNotifyDate && !isAnyAthanSet && !hasAnyWidgetUpdateRecently()) return false

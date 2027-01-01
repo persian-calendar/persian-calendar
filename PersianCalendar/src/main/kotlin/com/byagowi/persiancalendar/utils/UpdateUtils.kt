@@ -55,6 +55,9 @@ import androidx.core.widget.updateAppWidget
 import com.byagowi.persiancalendar.ADD_EVENT
 import com.byagowi.persiancalendar.AgeWidget
 import com.byagowi.persiancalendar.BuildConfig
+import com.byagowi.persiancalendar.DEFAULT_LARGE_ICON_ON_NOTIFICATION
+import com.byagowi.persiancalendar.DEFAULT_NOTIFY_DATE
+import com.byagowi.persiancalendar.DEFAULT_NOTIFY_DATE_LOCK_SCREEN
 import com.byagowi.persiancalendar.DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR
 import com.byagowi.persiancalendar.DEFAULT_SELECTED_WIDGET_TEXT_COLOR
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_TEXT_SCALE
@@ -67,6 +70,9 @@ import com.byagowi.persiancalendar.OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.OWGHAT_KEY
 import com.byagowi.persiancalendar.OWGHAT_LOCATION_KEY
 import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
+import com.byagowi.persiancalendar.PREF_LARGE_DAY_NUMBER_ON_NOTIFICATION
+import com.byagowi.persiancalendar.PREF_NOTIFY_DATE
+import com.byagowi.persiancalendar.PREF_NOTIFY_DATE_LOCK_SCREEN
 import com.byagowi.persiancalendar.PREF_SELECTED_DATE_AGE_WIDGET
 import com.byagowi.persiancalendar.PREF_SELECTED_DATE_AGE_WIDGET_START
 import com.byagowi.persiancalendar.PREF_SELECTED_WIDGET_BACKGROUND_COLOR
@@ -112,9 +118,6 @@ import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
 import com.byagowi.persiancalendar.global.isBoldFont
 import com.byagowi.persiancalendar.global.isCenterAlignWidgets
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
-import com.byagowi.persiancalendar.global.isLargeDayNumberOnNotification
-import com.byagowi.persiancalendar.global.isNotifyDate
-import com.byagowi.persiancalendar.global.isNotifyDateOnLockScreen
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.isWidgetClock
 import com.byagowi.persiancalendar.global.language
@@ -181,8 +184,6 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-private val useDefaultPriority
-    get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isNotifyDateOnLockScreen
 private const val NOTIFICATION_ID_DEFAULT_PRIORITY = 1003
 private const val NOTIFICATION_ID_LOW_PRIORITY = 1001
 private var pastLanguage: Language? = null
@@ -1890,7 +1891,8 @@ private fun updateNotification(
     context: Context, title: String, otherCalendarsDates: String?, jdn: Jdn, date: AbstractDate,
     prayTimes: PrayTimes?, clock: Clock,
 ) {
-    if (!isNotifyDate) {
+    val preferences = context.preferences
+    if (!preferences.getBoolean(PREF_NOTIFY_DATE, DEFAULT_NOTIFY_DATE)) {
         val notificationManager = context.getSystemService<NotificationManager>()
         latestPostedNotification = null
         notificationManager?.cancel(NOTIFICATION_ID_LOW_PRIORITY)
@@ -1898,6 +1900,8 @@ private fun updateNotification(
         return
     }
 
+    val isLargeDayNumberOnNotification =
+        preferences.getBoolean(PREF_LARGE_DAY_NUMBER_ON_NOTIFICATION, DEFAULT_LARGE_ICON_ON_NOTIFICATION)
     val timesToShow =
         if (prayTimes != null && OWGHAT_KEY in whatToShowOnWidgets) {
             if (isLargeDayNumberOnNotification)
@@ -1926,7 +1930,7 @@ private fun updateNotification(
             events = context.eventsRepository.getEvents(jdn, deviceCalendarEvents),
             isTalkBackEnabled = context.touchExplorationEnabled,
             isHighTextContrastEnabled = context.highTextContrastEnabled,
-            isNotifyDateOnLockScreen = isNotifyDateOnLockScreen,
+            isNotifyDateOnLockScreen = preferences.getBoolean(PREF_NOTIFY_DATE_LOCK_SCREEN, DEFAULT_NOTIFY_DATE_LOCK_SCREEN),
             isLargeDayNumberOnNotification = isLargeDayNumberOnNotification,
             deviceOccurrences = deviceCalendarEvents.occurrenceKeys(),
             whatToShowOnWidgets = whatToShowOnWidgets,
@@ -1935,7 +1939,6 @@ private fun updateNotification(
             customFontName = customFontName,
             isBoldFont = isBoldFont,
             numeral = numeral,
-            notificationId = if (useDefaultPriority) NOTIFICATION_ID_DEFAULT_PRIORITY else NOTIFICATION_ID_LOW_PRIORITY,
         )
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || // always update as complains in 8.3.0
         latestPostedNotification != notificationData
@@ -1971,12 +1974,13 @@ private data class NotificationData(
     private val spacedComma: String,
     private val language: Language,
     private val customFontName: String?,
-    private val notificationId: Int,
     private val numeral: Numeral,
     private val isBoldFont: Boolean,
 ) {
     @CheckResult
     fun post(context: Context): Boolean {
+        val useDefaultPriority = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isNotifyDateOnLockScreen
+        val notificationId = if (useDefaultPriority) NOTIFICATION_ID_DEFAULT_PRIORITY else NOTIFICATION_ID_LOW_PRIORITY
         val notificationManager = context.getSystemService<NotificationManager>() ?: return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel =

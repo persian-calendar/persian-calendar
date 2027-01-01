@@ -14,12 +14,13 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import com.byagowi.persiancalendar.DEFAULT_ATHAN_CHANNEL_ID
+import com.byagowi.persiancalendar.DEFAULT_ATHAN_VIBRATION
 import com.byagowi.persiancalendar.PREF_ATHAN_CHANNEL_ID
 import com.byagowi.persiancalendar.PREF_ATHAN_GAP
+import com.byagowi.persiancalendar.PREF_ATHAN_VIBRATION
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.get
-import com.byagowi.persiancalendar.global.athanVibration
 import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.coordinates
@@ -48,6 +49,7 @@ fun startAthanNotification(context: Context, prayTime: PrayTime) {
 
     val notificationManager = context.getSystemService<NotificationManager>() ?: return
 
+    val athanVibration = context.preferences.getBoolean(PREF_ATHAN_VIBRATION, DEFAULT_ATHAN_VIBRATION)
     val soundUri = getAthanUri(context)
     runCatching {
         // ensure custom reminder sounds play well

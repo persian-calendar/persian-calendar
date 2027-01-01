@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.core.app.ActivityCompat
 import androidx.core.content.edit
+import com.byagowi.persiancalendar.DEFAULT_ATHAN_VIBRATION
 import com.byagowi.persiancalendar.PREF_ASR_HANAFI_JURISTIC
 import com.byagowi.persiancalendar.PREF_ATHAN_ALARM
 import com.byagowi.persiancalendar.PREF_ATHAN_NAME
@@ -27,7 +28,6 @@ import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.global.asrMethod
-import com.byagowi.persiancalendar.global.athanVibration
 import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.highLatitudesMethod
@@ -46,6 +46,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.notification_athan
 import com.byagowi.persiancalendar.shared.generated.resources.preview
 import com.byagowi.persiancalendar.shared.generated.resources.reinstallation_may_is_needed
 import com.byagowi.persiancalendar.shared.generated.resources.vibration
+import com.byagowi.persiancalendar.ui.booleanPreference
 import com.byagowi.persiancalendar.ui.preferencesUpdateToken
 import com.byagowi.persiancalendar.ui.settings.PrayerPreferences
 import com.byagowi.persiancalendar.ui.settings.SettingsClickable
@@ -174,7 +175,7 @@ fun AthanSettings(
             AnimatedVisibility(isLocationSet) {
                 SettingsSwitch(
                     key = PREF_ATHAN_VIBRATION,
-                    value = athanVibration,
+                    value = booleanPreference(PREF_ATHAN_VIBRATION, DEFAULT_ATHAN_VIBRATION),
                     title = stringResource(Res.string.vibration),
                     summary = stringResource(Res.string.athan_vibration_summary),
                     onBeforeToggle = {

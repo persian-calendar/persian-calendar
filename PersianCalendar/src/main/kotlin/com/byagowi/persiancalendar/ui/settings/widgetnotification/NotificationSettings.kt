@@ -16,12 +16,12 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.core.app.ActivityCompat
 import androidx.core.content.edit
+import com.byagowi.persiancalendar.DEFAULT_LARGE_ICON_ON_NOTIFICATION
+import com.byagowi.persiancalendar.DEFAULT_NOTIFY_DATE
+import com.byagowi.persiancalendar.DEFAULT_NOTIFY_DATE_LOCK_SCREEN
 import com.byagowi.persiancalendar.PREF_LARGE_DAY_NUMBER_ON_NOTIFICATION
 import com.byagowi.persiancalendar.PREF_NOTIFY_DATE
 import com.byagowi.persiancalendar.PREF_NOTIFY_DATE_LOCK_SCREEN
-import com.byagowi.persiancalendar.global.isLargeDayNumberOnNotification
-import com.byagowi.persiancalendar.global.isNotifyDate
-import com.byagowi.persiancalendar.global.isNotifyDateOnLockScreen
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.enable_notify
 import com.byagowi.persiancalendar.shared.generated.resources.large_day_number_on_notification
@@ -29,12 +29,14 @@ import com.byagowi.persiancalendar.shared.generated.resources.large_day_number_s
 import com.byagowi.persiancalendar.shared.generated.resources.notify_date
 import com.byagowi.persiancalendar.shared.generated.resources.notify_date_lock_screen
 import com.byagowi.persiancalendar.shared.generated.resources.notify_date_lock_screen_summary
+import com.byagowi.persiancalendar.ui.booleanPreference
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitch
 import com.byagowi.persiancalendar.utils.preferences
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun NotificationSettings(modifier: Modifier = Modifier) {
+    val isNotifyDate = booleanPreference(PREF_NOTIFY_DATE, DEFAULT_NOTIFY_DATE)
     Column(modifier = modifier) {
         val context = LocalContext.current
         run {
@@ -63,7 +65,7 @@ fun NotificationSettings(modifier: Modifier = Modifier) {
         AnimatedVisibility(isNotifyDate) {
             SettingsSwitch(
                 key = PREF_NOTIFY_DATE_LOCK_SCREEN,
-                value = isNotifyDateOnLockScreen,
+                value = booleanPreference(PREF_NOTIFY_DATE_LOCK_SCREEN, DEFAULT_NOTIFY_DATE_LOCK_SCREEN),
                 title = stringResource(Res.string.notify_date_lock_screen),
                 summary = stringResource(Res.string.notify_date_lock_screen_summary),
             )
@@ -76,7 +78,7 @@ fun NotificationSettings(modifier: Modifier = Modifier) {
             ) {
                 SettingsSwitch(
                     key = PREF_LARGE_DAY_NUMBER_ON_NOTIFICATION,
-                    value = isLargeDayNumberOnNotification,
+                    value = booleanPreference(PREF_LARGE_DAY_NUMBER_ON_NOTIFICATION, DEFAULT_LARGE_ICON_ON_NOTIFICATION),
                     title = stringResource(Res.string.large_day_number_on_notification),
                     summary = stringResource(Res.string.large_day_number_summary),
                 )
