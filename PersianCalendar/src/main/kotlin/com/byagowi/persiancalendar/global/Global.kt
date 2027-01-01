@@ -81,8 +81,6 @@ import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_SETTING
 import com.byagowi.persiancalendar.PREF_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.PREF_SHOW_QIBLA_IN_COMPASS
-import com.byagowi.persiancalendar.PREF_SWIPE_DOWN_ACTION
-import com.byagowi.persiancalendar.PREF_SWIPE_UP_ACTION
 import com.byagowi.persiancalendar.PREF_SYSTEM_DARK_THEME
 import com.byagowi.persiancalendar.PREF_SYSTEM_LIGHT_THEME
 import com.byagowi.persiancalendar.PREF_THEME
@@ -106,8 +104,6 @@ import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.R
-import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
-import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
 import com.byagowi.persiancalendar.ui.theme.Theme
 import com.byagowi.persiancalendar.utils.DeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.ShiftWorkSettings
@@ -305,12 +301,6 @@ val wallpaperAutomatic by wallpaperAutomatic_
 
 private val wallpaperAlternative_ = mutableStateOf(DEFAULT_WALLPAPER_ALTERNATIVE)
 val wallpaperAlternative by wallpaperAlternative_
-
-private val preferredSwipeUpAction_ = mutableStateOf(SwipeUpAction.entries[0])
-val preferredSwipeUpAction by preferredSwipeUpAction_
-
-private val preferredSwipeDownAction_ = mutableStateOf(SwipeDownAction.entries[0])
-val preferredSwipeDownAction by preferredSwipeDownAction_
 
 private val deviceCalendarSettings_ = mutableStateOf(DeviceCalendarSettings())
 internal val deviceCalendarSettings by deviceCalendarSettings_
@@ -631,13 +621,6 @@ fun updateStoredPreference(context: Context) {
         preferences.getBoolean(PREF_WALLPAPER_AUTOMATIC, DEFAULT_WALLPAPER_AUTOMATIC)
     wallpaperAlternative_.value =
         preferences.getBoolean(PREF_WALLPAPER_ALTERNATIVE, DEFAULT_WALLPAPER_ALTERNATIVE)
-
-    preferredSwipeUpAction_.value = SwipeUpAction.entries.firstOrNull {
-        it.name == preferences.getString(PREF_SWIPE_UP_ACTION, null)
-    } ?: SwipeUpAction.entries[0]
-    preferredSwipeDownAction_.value = SwipeDownAction.entries.firstOrNull {
-        it.name == preferences.getString(PREF_SWIPE_DOWN_ACTION, null)
-    } ?: SwipeDownAction.entries[0]
 
     widgetTransparency_.floatValue =
         preferences.getFloat(PREF_WIDGET_TRANSPARENCY, DEFAULT_WIDGET_TRANSPARENCY)

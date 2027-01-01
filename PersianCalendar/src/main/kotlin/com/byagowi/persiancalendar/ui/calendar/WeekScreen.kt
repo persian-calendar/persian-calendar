@@ -48,7 +48,6 @@ import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.preferredSwipeUpAction
 import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.daysTable
@@ -92,10 +91,11 @@ fun SharedTransitionScope.WeekScreen(
             null
         }
 
+    val swipes by rememberSwipePreferences()
     val landscape = isLandscape()
     WeekScreenContent(
         initiallySelectedDay, today, weekStart, commandBringDay, navigateUp,
-        snackbarHostState, isGradient, !landscape && preferredSwipeUpAction == SwipeUpAction.WeekView,
+        snackbarHostState, isGradient, !landscape && swipes.up == SwipeUpAction.WeekView,
         windowHeightPx,
         heading = { selectedDay, hasWeeksPager ->
             val date = selectedDay on mainCalendar

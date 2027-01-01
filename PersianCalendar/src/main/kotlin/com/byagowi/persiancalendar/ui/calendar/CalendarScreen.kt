@@ -127,8 +127,6 @@ import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.preferredSwipeDownAction
-import com.byagowi.persiancalendar.global.preferredSwipeUpAction
 import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -299,11 +297,12 @@ fun SharedTransitionScope.CalendarScreen(
             )
         }
 
+    val swipes by rememberSwipePreferences()
     fun swipe(up: Boolean) {
         if (up)
-            swipeUpActions[preferredSwipeUpAction]?.invoke()
+            swipeUpActions[swipes.up]?.invoke()
         else
-            swipeDownActions[preferredSwipeDownAction]?.invoke()
+            swipeDownActions[swipes.down]?.invoke()
     }
 
     var removeThirdTab by remember { mutableStateOf(false) }
@@ -1230,6 +1229,7 @@ private fun SharedTransitionScope.Menu(
 ) {
     val context = LocalContext.current
 
+    val swipes by rememberSwipePreferences()
     var showDatePickerDialog by rememberSaveable { mutableStateOf(false) }
     if (showDatePickerDialog)
         DatePickerDialog(
@@ -1283,9 +1283,9 @@ private fun SharedTransitionScope.Menu(
                 swipeUpActions.filterKeys { it != SwipeUpAction.None }.map { [item, action] ->
                     CalendarSwipe(
                         title = item.titleRes,
-                        preferred = item == preferredSwipeUpAction,
+                        preferred = item == swipes.up,
                         onToggle = {
-                            val value = if (preferredSwipeUpAction == item) SwipeUpAction.None else item
+                            val value = if (swipes.up == item) SwipeUpAction.None else item
                             context.preferences.edit { putString(PREF_SWIPE_UP_ACTION, value.name) }
                         },
                         onClick = action,
@@ -1295,9 +1295,9 @@ private fun SharedTransitionScope.Menu(
                 swipeDownActions.filterKeys { it != SwipeDownAction.None }.map { [item, action] ->
                     CalendarSwipe(
                         title = item.titleRes,
-                        preferred = item == preferredSwipeDownAction,
+                        preferred = item == swipes.down,
                         onToggle = {
-                            val value = if (preferredSwipeDownAction == item) SwipeDownAction.None else item
+                            val value = if (swipes.down == item) SwipeDownAction.None else item
                             context.preferences.edit { putString(PREF_SWIPE_DOWN_ACTION, value.name) }
                         },
                         onClick = action,

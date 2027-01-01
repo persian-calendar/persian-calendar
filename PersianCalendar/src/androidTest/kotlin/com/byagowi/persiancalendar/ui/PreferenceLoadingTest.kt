@@ -12,6 +12,8 @@ import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
 import com.byagowi.persiancalendar.PREF_LATITUDE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
+import com.byagowi.persiancalendar.PREF_SWIPE_DOWN_ACTION
+import com.byagowi.persiancalendar.PREF_SWIPE_UP_ACTION
 import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
 import com.byagowi.persiancalendar.entities.Calendar
@@ -21,6 +23,9 @@ import com.byagowi.persiancalendar.global.highLatitudesMethod
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.updateStoredPreference
+import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
+import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
+import com.byagowi.persiancalendar.ui.calendar.readSwipePreferences
 import com.byagowi.persiancalendar.utils.dynamicIconEnabled
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readWeekPreferences
@@ -48,6 +53,19 @@ class PreferenceLoadingTest {
 
     @After
     fun restore() = updateStoredPreference(app)
+
+    @Test
+    fun swipeChoicesPreserveNoneAndFallBackIndependently() {
+        val preferences = context.preferences
+        assertEquals(SwipeUpAction.WeekView, preferences.readSwipePreferences().up)
+        preferences.edit {
+            putString(PREF_SWIPE_UP_ACTION, SwipeUpAction.None.name)
+            putString(PREF_SWIPE_DOWN_ACTION, "unknown")
+        }
+        val actions = preferences.readSwipePreferences()
+        assertEquals(SwipeUpAction.None, actions.up)
+        assertEquals(SwipeDownAction.YearView, actions.down)
+    }
 
     @Test
     fun weekPreferencesDistinguishMissingAndEmptyWeekendsAndIgnoreInvalidDays() {

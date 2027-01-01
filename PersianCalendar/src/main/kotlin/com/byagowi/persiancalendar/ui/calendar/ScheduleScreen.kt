@@ -31,7 +31,6 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.preferredSwipeUpAction
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.print
@@ -83,13 +82,13 @@ fun SharedTransitionScope.ScheduleScreen(
         }
     }
     val language = language
-    val preferredSwipeUpAction = preferredSwipeUpAction
+    val swipes by rememberSwipePreferences()
     val isLandscape = isLandscape()
     val swipeDownModifier =
         Modifier.detectSwipe {
             { isUp ->
                 if (!isLandscape && !isUp)
-                    when (preferredSwipeUpAction) {
+                    when (swipes.up) {
                         SwipeUpAction.Schedule -> {
                             navigateUp()
                         }

@@ -4,6 +4,7 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -18,7 +19,6 @@ import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.preferredSwipeDownAction
 import com.byagowi.persiancalendar.global.weekEnds
 import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
@@ -26,6 +26,7 @@ import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.todayCircleWidth
 import com.byagowi.persiancalendar.ui.calendar.detectSwipe
 import com.byagowi.persiancalendar.ui.calendar.eventColor
+import com.byagowi.persiancalendar.ui.calendar.rememberSwipePreferences
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.theme.appMonthColors
@@ -46,6 +47,7 @@ fun SharedTransitionScope.MonthScreen(
 ) {
     val resources = LocalResources.current
     val viewEvent = viewEvent(deviceCalendarEventsCache::refresh)
+    val swipes by rememberSwipePreferences()
     val isLandscape = isLandscape()
     val scope = rememberCoroutineScope()
     MonthScreenContent(
@@ -99,7 +101,7 @@ fun SharedTransitionScope.MonthScreen(
         modifier =
             modifier.detectSwipe {
                 { isUp ->
-                    if (!isLandscape && isUp && preferredSwipeDownAction == SwipeDownAction.MonthView) navigateUp()
+                    if (!isLandscape && isUp && swipes.down == SwipeDownAction.MonthView) navigateUp()
                 }
             },
         bottomSurface = { ScreenSurface(it) { Box(Modifier.fillMaxWidth()) } },
