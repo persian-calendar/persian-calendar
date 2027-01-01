@@ -1,15 +1,12 @@
 package com.byagowi.persiancalendar.tv
 
-import android.graphics.Bitmap
-import android.hardware.GeomagneticField
 import android.util.Log
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.ui.map.CrescentVisibilityMap
 import com.byagowi.persiancalendar.ui.map.MapLayer
 import com.byagowi.persiancalendar.ui.map.MapType
-import com.byagowi.persiancalendar.ui.map.magneticMapColor
+import com.byagowi.persiancalendar.ui.map.magneticMap
 import com.byagowi.persiancalendar.ui.map.skyMap
 import io.github.cosinekitty.astronomy.Time
 import kotlinx.coroutines.currentCoroutineContext
@@ -20,17 +17,7 @@ internal suspend fun mapLayer(type: MapType, day: Jdn, millis: Long): MapLayer =
         MapType.NONE, MapType.TIME_ZONES, MapType.TECTONIC_PLATES -> MapLayer(type)
         MapType.DAY_NIGHT, MapType.MOON_VISIBILITY -> skyMap(millis, type)
         MapType.MAGNETIC_FIELD_STRENGTH, MapType.MAGNETIC_DECLINATION, MapType.MAGNETIC_INCLINATION -> {
-            val context = currentCoroutineContext()
-            val pixels = IntArray(360 * 180) { i ->
-                if (i % 360 == 0) context.ensureActive()
-                val field = GeomagneticField(90f - i / 360, i % 360 - 180f, 0f, millis)
-                when (type) {
-                    MapType.MAGNETIC_DECLINATION -> magneticMapColor(field.declination)
-                    MapType.MAGNETIC_INCLINATION -> magneticMapColor(field.inclination)
-                    else -> (field.fieldStrength * 255 / 68_000).toInt().coerceIn(0, 255) shl 24
-                }
-            }
-            MapLayer(type, Bitmap.createBitmap(pixels, 360, 180, Bitmap.Config.ARGB_8888).asImageBitmap())
+            magneticMap(type, millis) { (it * 255 / 68_000).toInt().coerceIn(0, 255) }
         }
         else -> {
             val date = day.toCivilDate()

@@ -4,17 +4,13 @@ import android.content.res.Resources
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.hardware.GeomagneticField
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.set
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.Jdn
@@ -29,8 +25,6 @@ import com.byagowi.persiancalendar.utils.formatDate
 import com.byagowi.persiancalendar.utils.formatDateAndTime
 import com.byagowi.persiancalendar.utils.toCivilDate
 import io.github.cosinekitty.astronomy.Time
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.getString
 import java.util.GregorianCalendar
@@ -69,23 +63,7 @@ class MapDraw(
         layer = when (mapType) {
             MapType.DAY_NIGHT, MapType.MOON_VISIBILITY -> skyMap(timeInMillis, mapType, scaleDegree)
             MapType.MAGNETIC_FIELD_STRENGTH, MapType.MAGNETIC_DECLINATION, MapType.MAGNETIC_INCLINATION -> {
-                val maskMap = createBitmap(360, 180)
-                repeat(360) { x ->
-                    currentCoroutineContext().ensureActive()
-                    repeat(180) { y ->
-                        val latitude = 180 / 2f - y
-                        val longitude = x - 360 / 2f
-                        val field = GeomagneticField(latitude, longitude, 0f, timeInMillis)
-                        maskMap[x, y] = if (mapType != MapType.MAGNETIC_FIELD_STRENGTH) {
-                            val value = when (mapType) {
-                                MapType.MAGNETIC_DECLINATION -> field.declination
-                                MapType.MAGNETIC_INCLINATION -> field.inclination
-                            }
-                            magneticMapColor(value)
-                        } else (field.fieldStrength / 68000/*25-65 μT*/ * 255).toInt() shl 24
-                    }
-                }
-                MapLayer(mapType, maskMap.asImageBitmap())
+                magneticMap(mapType, timeInMillis) { (it / 68_000 * 255).toInt() }
             }
             MapType.TIME_ZONES, MapType.TECTONIC_PLATES, MapType.NONE -> MapLayer(mapType)
             else -> {
