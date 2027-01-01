@@ -28,4 +28,10 @@
     <string name="afghan_holidays">Государственные праздники Афганистана</string>
     <string name="afghan_other">Другие события в Афганистане</string>
     <string name="web_platform">Веб</string>
+    <string name="update_checking">Проверка обновлений…</string>
+    <string name="update_current">Установлена последняя версия</string>
+    <string name="update_downloading">Загрузка новой версии…</string>
+    <string name="update_ready">Обновление готово</string>
+    <string name="update_failed">Не удалось обновить приложение</string>
+    <string name="update_restart">Перезапустить</string>
 </resources>

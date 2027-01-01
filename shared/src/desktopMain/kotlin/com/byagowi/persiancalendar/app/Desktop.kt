@@ -52,6 +52,9 @@ var desktopTitle by mutableStateOf("")
 internal actual fun setTitle(title: String) { desktopTitle = title }
 
 @Composable
+internal actual fun AppUpdateStatus(version: @Composable () -> Unit) = version()
+
+@Composable
 internal actual fun calendarPrinter(): (() -> Unit)? = null
 
 internal actual fun canRequestOrientation() = false

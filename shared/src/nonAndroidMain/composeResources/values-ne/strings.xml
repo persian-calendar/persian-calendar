@@ -28,4 +28,10 @@
     <string name="afghan_holidays">अफगानिस्तानका सार्वजनिक बिदाहरू</string>
     <string name="afghan_other">अफगानिस्तानका अन्य कार्यक्रमहरू</string>
     <string name="web_platform">वेब</string>
+    <string name="update_checking">अपडेट जाँच गरिँदै छ…</string>
+    <string name="update_current">एप अद्यावधिक छ</string>
+    <string name="update_downloading">नयाँ संस्करण डाउनलोड हुँदै छ…</string>
+    <string name="update_ready">अपडेट तयार छ</string>
+    <string name="update_failed">अपडेट गर्न सकिएन</string>
+    <string name="update_restart">फेरि सुरु गर्नुहोस्</string>
 </resources>

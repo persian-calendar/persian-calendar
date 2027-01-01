@@ -31,4 +31,10 @@
     <string name="english_month_examples">جون، جولای، آگوست، …</string>
     <string name="month_variants">جنوری فبروری مارچ اپریل می جون جولای آگوست سپتامبر اکتبر نوامبر دسامبر</string>
     <string name="web_platform">وب</string>
+    <string name="update_checking">در حال بررسی به‌روزرسانی…</string>
+    <string name="update_current">برنامه به‌روز است</string>
+    <string name="update_downloading">در حال دریافت نسخهٔ جدید…</string>
+    <string name="update_ready">به‌روزرسانی آماده است</string>
+    <string name="update_failed">به‌روزرسانی انجام نشد</string>
+    <string name="update_restart">راه‌اندازی مجدد</string>
 </resources>

@@ -28,4 +28,10 @@
     <string name="afghan_holidays">Betlaneyên fermî yên Afganistanê</string>
     <string name="afghan_other">Bûyerên din ên Afganistanê</string>
     <string name="web_platform">Web</string>
+    <string name="update_checking">Li nûvekirinan digere…</string>
+    <string name="update_current">Bername rojane ye</string>
+    <string name="update_downloading">Guhertoya nû tê daxistin…</string>
+    <string name="update_ready">Nûvekirin amade ye</string>
+    <string name="update_failed">Nûvekirin bi ser neket</string>
+    <string name="update_restart">Dîsa bide destpêkirin</string>
 </resources>

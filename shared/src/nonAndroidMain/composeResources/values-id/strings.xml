@@ -28,4 +28,10 @@
     <string name="afghan_holidays">Hari libur resmi Afganistan</string>
     <string name="afghan_other">Acara lain di Afganistan</string>
     <string name="web_platform">Web</string>
+    <string name="update_checking">Memeriksa pembaruan…</string>
+    <string name="update_current">Versi terbaru</string>
+    <string name="update_downloading">Mengunduh versi baru…</string>
+    <string name="update_ready">Pembaruan siap</string>
+    <string name="update_failed">Pembaruan gagal</string>
+    <string name="update_restart">Mulai ulang</string>
 </resources>

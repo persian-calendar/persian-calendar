@@ -28,4 +28,10 @@
     <string name="afghan_holidays">افغانستان دیاں سرکاری چھٹیاں</string>
     <string name="afghan_other">افغانستان دیاں ہور تقریباں</string>
     <string name="web_platform">ویب</string>
+    <string name="update_checking">اپ ڈیٹ لبھ رہے آں…</string>
+    <string name="update_current">ایپ اپ ٹو ڈیٹ اے</string>
+    <string name="update_downloading">نواں ورژن ڈاؤن لوڈ ہو ریا اے…</string>
+    <string name="update_ready">اپ ڈیٹ تیار اے</string>
+    <string name="update_failed">اپ ڈیٹ نئیں ہو سکیا</string>
+    <string name="update_restart">فیر شروع کرو</string>
 </resources>

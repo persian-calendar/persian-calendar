@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.app
 
+import androidx.compose.runtime.Composable
 import platform.Foundation.NSCharacterSet
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
@@ -18,6 +19,9 @@ private const val prefix = "calendar."
 internal actual val platformName = "iOS"
 internal actual val supportsLocation = true
 internal actual val isBrowser = false
+
+@Composable
+internal actual fun AppUpdateStatus(version: @Composable () -> Unit) = version()
 
 internal actual fun getItem(key: String) = defaults.stringForKey(prefix + key)
 

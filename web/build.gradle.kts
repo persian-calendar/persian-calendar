@@ -82,11 +82,7 @@ tasks.named("wasmJsBrowserDistribution") {
         // Keep development builds free of service workers.
         index.writeText(
             index.readText().replace("<!-- offline -->",
-                """
-                <script>
-                  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error)
-                </script>
-                """.trimIndent()
+                """<script src="./updates.js"></script>"""
             )
         )
         val digest = MessageDigest.getInstance("SHA-256")

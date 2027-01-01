@@ -28,4 +28,10 @@
     <string name="afghan_holidays">Afganistan resmî tatilleri</string>
     <string name="afghan_other">Afganistan’daki diğer etkinlikler</string>
     <string name="web_platform">Web</string>
+    <string name="update_checking">Güncellemeler denetleniyor…</string>
+    <string name="update_current">Uygulama güncel</string>
+    <string name="update_downloading">Yeni sürüm indiriliyor…</string>
+    <string name="update_ready">Güncelleme hazır</string>
+    <string name="update_failed">Güncelleme başarısız</string>
+    <string name="update_restart">Yeniden başlat</string>
 </resources>

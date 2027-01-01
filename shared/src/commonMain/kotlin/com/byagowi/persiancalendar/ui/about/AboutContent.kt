@@ -55,6 +55,7 @@ val headerSize = 250.dp
 fun AboutHeader(
     version: String,
     modifier: Modifier = Modifier,
+    versionContent: (@Composable (@Composable () -> Unit) -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     Row(modifier.height(headerSize).fillMaxWidth()) {
@@ -62,7 +63,10 @@ fun AboutHeader(
             Modifier
                 .weight(1f)
                 .fillMaxSize()
-                .padding(horizontal = MaterialIconDimension.dp),
+                .then(
+                    if (versionContent == null) Modifier.padding(horizontal = MaterialIconDimension.dp)
+                    else Modifier.padding(start = 16.dp),
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Column {
@@ -71,11 +75,14 @@ fun AboutHeader(
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                     color = LocalContentColor.current,
                 )
-                Text(
-                    version,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = LocalContentColor.current,
-                )
+                val versionText: @Composable () -> Unit = {
+                    Text(
+                        version,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = LocalContentColor.current,
+                    )
+                }
+                if (versionContent == null) versionText() else versionContent(versionText)
             }
         }
         Box(

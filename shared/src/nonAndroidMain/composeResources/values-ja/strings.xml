@@ -28,4 +28,10 @@
     <string name="afghan_holidays">アフガニスタンの祝日</string>
     <string name="afghan_other">アフガニスタンのその他の行事</string>
     <string name="web_platform">ウェブ</string>
+    <string name="update_checking">更新を確認しています…</string>
+    <string name="update_current">最新の状態です</string>
+    <string name="update_downloading">新しいバージョンをダウンロードしています…</string>
+    <string name="update_ready">更新の準備ができました</string>
+    <string name="update_failed">更新できませんでした</string>
+    <string name="update_restart">再起動</string>
 </resources>

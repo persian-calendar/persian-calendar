@@ -24,8 +24,9 @@ The production distribution is an installable web app on HTTPS or localhost.
 Visit it online once and let the service worker finish caching the calendar, fonts
 and translations. Use the browser's Install option or Add to Home Screen to open
 it in a standalone window. The calendar also works offline in a browser tab.
-Updates download in the background and take effect after you close all calendar
-tabs and windows and reopen the app. Updates reuse cached assets that match the
+Open About to check for updates and see download status. Choose Restart when
+the update is ready to reload the current tab. Updates also take effect after
+closing all calendar tabs and reopening the app. Updates reuse cached assets that match the
 new build's SHA-256 hashes and download only changed or missing files.
 Development builds skip worker registration.
 

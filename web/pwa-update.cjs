@@ -28,36 +28,40 @@ async function main() {
         await new Promise(resolve => server.listen(0, "127.0.0.1", resolve))
         const page = await browser.newPage()
         await page.goto("http://127.0.0.1:" + server.address().port)
-        await page.evaluate(async () => {
-            await navigator.serviceWorker.register("/sw.js")
-            await navigator.serviceWorker.ready
+        await page.addScriptTag({ path: __dirname + "/src/wasmJsMain/resources/updates.js" })
+        await page.waitForFunction(() => navigator.serviceWorker.controller)
+        const check = () => page.evaluate(async () => {
+            window.states = []
+            await window.checkCalendarUpdate(state => window.states.push(state))
         })
+        const waitFor = state => page.waitForFunction(value => window.states.at(-1) === value, state)
+        await check()
+        await waitFor("current")
         await page.evaluate(async () => {
             const cache = await caches.open("persian-calendar:" + location.href + ":1")
             await cache.delete("icon.png")
         })
         files["app.js"] = "new"
-        const updateWorker = () => page.evaluate(async () => {
-            const registration = await navigator.serviceWorker.ready
-            await registration.update()
-            const update = registration.installing || registration.waiting
-            while (update.state === "installing") {
-                await new Promise(resolve => update.addEventListener("statechange", resolve, { once: true }))
-            }
-            return update.state
-        })
         revision++
-        assert.equal(await updateWorker(), "redundant")
+        await check()
+        await waitFor("failed")
         assert.equal(await page.evaluate(async () => (await fetch("app.js")).text()), "old")
         requests.length = 0
         revision++
-        assert.equal(await updateWorker(), "installed")
+        await check()
+        await waitFor("ready")
+        assert.deepEqual(await page.evaluate(() => window.states), ["checking", "downloading", "ready"])
         assert.deepEqual(requests.sort(), ["/app.js", "/icon.png"])
         const contents = await page.evaluate(async paths => {
             const cache = await caches.open("persian-calendar:" + location.href + ":3")
             return Promise.all(paths.map(async path => (await cache.match(path)).text()))
         }, Object.keys(files))
         assert.deepEqual(contents, Object.values(files))
+        await check()
+        await waitFor("ready")
+        assert.equal(await page.evaluate(async () => (await fetch("app.js")).text()), "old")
+        await Promise.all([page.waitForEvent("load"), page.evaluate(() => window.restartCalendar())])
+        assert.equal(await page.evaluate(async () => (await fetch("app.js")).text()), "new")
     } finally {
         await browser.close()
         server.close()

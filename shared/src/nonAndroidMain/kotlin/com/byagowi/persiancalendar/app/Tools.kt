@@ -66,6 +66,7 @@ fun About(licenses: Boolean, buildCommit: String?, showLicenses: () -> Unit) {
                         Res.string.year_version, (supportedYearOfIranCalendar - 1).num(), supportedYearOfIranCalendar.num(),
                     ),
                 modifier,
+                versionContent = if (isBrowser) { version -> AppUpdateStatus(version) } else null,
             ) {
                 val rotation by animateFloatAsState(taps * 360f)
                 Image(painterResource(Res.drawable.splash_icon), stringResource(Res.string.app_name),

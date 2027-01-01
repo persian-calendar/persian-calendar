@@ -25,6 +25,9 @@ internal expect fun CalendarState.pushPage(target: String)
 internal expect fun CalendarState.back(parent: String)
 
 @Composable
+internal expect fun AppUpdateStatus(version: @Composable () -> Unit)
+
+@Composable
 internal expect fun calendarPrinter(): (() -> Unit)?
 
 internal expect fun zones(): String

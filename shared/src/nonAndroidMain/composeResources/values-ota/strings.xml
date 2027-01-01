@@ -28,4 +28,10 @@
     <string name="afghan_holidays">افغانستانڭ رسمی تعطیللری</string>
     <string name="afghan_other">افغانستانڭ سائر مناسبتلری</string>
     <string name="web_platform">وب</string>
+    <string name="update_checking">تجدیدلر آرانییور…</string>
+    <string name="update_current">نسخه گونجلدر</string>
+    <string name="update_downloading">یڭی نسخه اندیریلیور…</string>
+    <string name="update_ready">تجدید حاضر</string>
+    <string name="update_failed">تجدید ایدیله‌مدی</string>
+    <string name="update_restart">یڭیدن باشلات</string>
 </resources>

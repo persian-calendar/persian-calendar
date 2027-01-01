@@ -28,4 +28,10 @@
     <string name="afghan_holidays">افغانستان رسمی تعطیلی‌ئون</string>
     <string name="afghan_other">افغانستان دیگه مناسبت‌ئون</string>
     <string name="web_platform">وب</string>
+    <string name="update_checking">تازه نسخه جست‌وجو بؤنه…</string>
+    <string name="update_current">برنامه به‌روزه</string>
+    <string name="update_downloading">تازه نسخه دریافت بؤنه…</string>
+    <string name="update_ready">تازه نسخه آماده‌یه</string>
+    <string name="update_failed">به‌روزرسانی انجام نَبؤ</string>
+    <string name="update_restart">دوباره شروع</string>
 </resources>

@@ -28,4 +28,10 @@
     <string name="afghan_holidays">ஆப்கானிஸ்தானின் பொது விடுமுறைகள்</string>
     <string name="afghan_other">ஆப்கானிஸ்தானின் பிற நிகழ்வுகள்</string>
     <string name="web_platform">இணையம்</string>
+    <string name="update_checking">புதுப்பிப்புகளைத் தேடுகிறது…</string>
+    <string name="update_current">சமீபத்திய பதிப்பு உள்ளது</string>
+    <string name="update_downloading">புதிய பதிப்பு பதிவிறக்கப்படுகிறது…</string>
+    <string name="update_ready">புதுப்பிப்பு தயார்</string>
+    <string name="update_failed">புதுப்பிக்க முடியவில்லை</string>
+    <string name="update_restart">மறுதொடக்கம்</string>
 </resources>

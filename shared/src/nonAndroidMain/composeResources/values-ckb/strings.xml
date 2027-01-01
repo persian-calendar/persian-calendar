@@ -28,4 +28,10 @@
     <string name="afghan_holidays">پشووە فەرمییەکانی ئەفغانستان</string>
     <string name="afghan_other">بۆنەکانی دیکەی ئەفغانستان</string>
     <string name="web_platform">وێب</string>
+    <string name="update_checking">گەڕان بۆ نوێکردنەوە…</string>
+    <string name="update_current">بەرنامەکە نوێیە</string>
+    <string name="update_downloading">وەشانی نوێ دادەبەزێت…</string>
+    <string name="update_ready">نوێکردنەوە ئامادەیە</string>
+    <string name="update_failed">نوێکردنەوە سەرکەوتوو نەبوو</string>
+    <string name="update_restart">دەستپێکردنەوە</string>
 </resources>

@@ -28,4 +28,10 @@
     <string name="afghan_holidays">د افغانستان رسمي رخصتۍ</string>
     <string name="afghan_other">د افغانستان نور مناسبتونه</string>
     <string name="web_platform">وېب</string>
+    <string name="update_checking">د اوسمهالونو پلټنه روانه ده…</string>
+    <string name="update_current">کاریال تازه دی</string>
+    <string name="update_downloading">نوې نسخه ښکته کېږي…</string>
+    <string name="update_ready">اوسمهال چمتو دی</string>
+    <string name="update_failed">کاریال تازه نه شو</string>
+    <string name="update_restart">بیا پیل</string>
 </resources>

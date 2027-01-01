@@ -28,4 +28,10 @@
     <string name="afghan_holidays">Идҳои расмии Афғонистон</string>
     <string name="afghan_other">Дигар рӯйдодҳои Афғонистон</string>
     <string name="web_platform">Веб</string>
+    <string name="update_checking">Санҷиши навсозиҳо…</string>
+    <string name="update_current">Барнома нав аст</string>
+    <string name="update_downloading">Нусхаи нав боргирӣ мешавад…</string>
+    <string name="update_ready">Навсозӣ омода аст</string>
+    <string name="update_failed">Навсозӣ иҷро нашуд</string>
+    <string name="update_restart">Аз нав оғоз кардан</string>
 </resources>

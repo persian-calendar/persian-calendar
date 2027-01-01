@@ -28,4 +28,10 @@
     <string name="afghan_holidays">Gesetzliche Feiertage in Afghanistan</string>
     <string name="afghan_other">Weitere Ereignisse in Afghanistan</string>
     <string name="web_platform">Web</string>
+    <string name="update_checking">Suche nach Updates…</string>
+    <string name="update_current">Auf dem neuesten Stand</string>
+    <string name="update_downloading">Neue Version wird heruntergeladen…</string>
+    <string name="update_ready">Update bereit</string>
+    <string name="update_failed">Update fehlgeschlagen</string>
+    <string name="update_restart">Neu starten</string>
 </resources>

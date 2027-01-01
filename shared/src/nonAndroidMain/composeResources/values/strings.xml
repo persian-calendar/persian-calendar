@@ -31,4 +31,10 @@
     <string name="english_month_examples">June, July, August, …</string>
     <string name="month_variants">January February March April May June July August September October November December</string>
     <string name="web_platform">Web</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_current">Up to date</string>
+    <string name="update_downloading">Downloading a new version…</string>
+    <string name="update_ready">Update ready</string>
+    <string name="update_failed">Couldn’t update the app</string>
+    <string name="update_restart">Restart</string>
 </resources>
