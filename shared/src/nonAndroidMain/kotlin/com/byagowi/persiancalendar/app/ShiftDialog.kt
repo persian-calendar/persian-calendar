@@ -1,43 +1,13 @@
 package com.byagowi.persiancalendar.app
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -46,28 +16,14 @@ import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.entities.abbreviatedShiftTitle
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.accept
-import com.byagowi.persiancalendar.shared.generated.resources.add
-import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.leave
 import com.byagowi.persiancalendar.shared.generated.resources.recurs
-import com.byagowi.persiancalendar.shared.generated.resources.remove
-import com.byagowi.persiancalendar.shared.generated.resources.shift_type
-import com.byagowi.persiancalendar.shared.generated.resources.shift_work_days_head
 import com.byagowi.persiancalendar.shared.generated.resources.shift_work_evening
 import com.byagowi.persiancalendar.shared.generated.resources.shift_work_morning
 import com.byagowi.persiancalendar.shared.generated.resources.shift_work_night
-import com.byagowi.persiancalendar.shared.generated.resources.shift_work_record_title
-import com.byagowi.persiancalendar.shared.generated.resources.shift_work_reset_button
-import com.byagowi.persiancalendar.shared.generated.resources.shift_work_starting_date
-import com.byagowi.persiancalendar.shared.generated.resources.shift_work_starting_date_edit
-import com.byagowi.persiancalendar.ui.common.AppDropdownMenu
-import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
-import com.byagowi.persiancalendar.ui.common.AppIconButton
-import com.byagowi.persiancalendar.ui.icons.material.filled.expandMoreIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.removeCircleOutlineIcon
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.pluralStringResource
+import com.byagowi.persiancalendar.shared.generated.resources.spaced_colon
+import com.byagowi.persiancalendar.ui.calendar.shiftwork.ShiftEditor
+import com.byagowi.persiancalendar.ui.common.DialogSurface
 import org.jetbrains.compose.resources.stringResource
 
 internal fun ShiftPlan.title(day: Jdn, abbreviated: Boolean = false): String? {
@@ -108,130 +64,23 @@ internal fun ShiftDialog(state: CalendarState, close: () -> Unit) {
     )
     // Wasm string resources may be empty until their first asynchronous load finishes.
     if (types.any { it.isBlank() }) return
-    val records = remember {
-        (original?.records ?: listOf(ShiftWorkRecord(types.first(), 1))).toMutableStateList()
-    }
-    var recurs by remember { mutableStateOf(original?.recurs ?: true) }
-    var editing by remember { mutableStateOf(original != null) }
-    val start = if (editing && original != null) original.start else state.selected
-    val scroll = rememberScrollState()
-    val scope = rememberCoroutineScope()
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(
-            modifier = Modifier.padding(8.dp).widthIn(max = 560.dp).fillMaxWidth(),
-            shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-        ) {
+        DialogSurface(Modifier.padding(8.dp).widthIn(max = 560.dp).fillMaxWidth()) {
             CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.bodyMedium) {
-                Column(Modifier.padding(vertical = 16.dp)) {
-                    Column(Modifier.weight(1f, fill = false).verticalScroll(scroll)) {
-                        Text(
-                            stringResource(
-                                if (editing) Res.string.shift_work_starting_date_edit else Res.string.shift_work_starting_date,
-                                start.label(state.mainCalendar),
-                            ),
-                            Modifier.padding(horizontal = 24.dp),
-                        )
-                        Row(
-                            Modifier.fillMaxWidth().toggleable(recurs, role = Role.Checkbox) { recurs = it }
-                                .height(48.dp).padding(horizontal = 24.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(recurs, null)
-                            Spacer(Modifier.width(24.dp))
-                            Text(stringResource(Res.string.recurs))
-                        }
-                        TextButton({
-                            editing = false
-                            records.clear()
-                        }, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.shift_work_reset_button)) }
-                        val summary = records.filter { it.length != 0 }.map {
-                            pluralStringResource(Res.plurals.shift_work_record_title, it.length, it.length.num(), it.type)
-                        }.joinToString(spacedComma)
-                        if (summary.isNotEmpty()) {
-                            Text(summary, Modifier.fillMaxWidth().padding(16.dp), textAlign = TextAlign.Center)
-                        }
-                        records.forEachIndexed { index, record ->
-                            ShiftRow(index, record, types, { records[index] = it }, { records.removeAt(index) })
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
-                        TextButton({
-                            records.add(ShiftWorkRecord(types[1], 1))
-                            scope.launch {
-                                withFrameNanos { }
-                                scroll.animateScrollTo(scroll.maxValue)
-                            }
-                        }) { Text(stringResource(Res.string.add)) }
-                        Spacer(Modifier.weight(1f))
-                        TextButton(close) { Text(stringResource(Res.string.cancel)) }
-                        Spacer(Modifier.width(8.dp))
-                        TextButton({
-                            val active = records.filter { it.length > 0 }
-                            val shifts = if (active.isEmpty()) null else ShiftPlan(start, recurs, active)
-                            if (shifts == null) removeItem("shifts") else shifts.save()
-                            state.calendarOptions.shifts = shifts
-                            close()
-                        }, enabled = records.none { it.type.isBlank() && it.length > 0 }) {
-                            Text(stringResource(Res.string.accept))
-                        }
-                    }
+                ShiftEditor(
+                    state.selected, original?.start, original?.records.orEmpty(), original?.recurs ?: true,
+                    types, morning, shiftOff, numeral, stringResource(Res.string.spaced_colon), spacedComma,
+                    formatDate = { it.label(state.mainCalendar) },
+                    shiftWorkKeyToString = { it },
+                    sanitize = { it.replace("\n", "").replace("\r", "") },
+                    onDismissRequest = close,
+                    modifier = Modifier.padding(top = 16.dp),
+                ) { start, recurs, records ->
+                    val plan = if (records.isEmpty()) null else ShiftPlan(start, recurs, records)
+                    if (plan == null) removeItem("shifts") else plan.save()
+                    state.calendarOptions.shifts = plan
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ShiftRow(
-    index: Int,
-    record: ShiftWorkRecord,
-    types: List<String>,
-    update: (ShiftWorkRecord) -> Unit,
-    remove: () -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text((index + 1).num() + ": ")
-        Box(Modifier.weight(.7f)) {
-            var expanded by remember { mutableStateOf(false) }
-            TextField(
-                record.type, { update(record.copy(type = it.replace("\n", ""))) },
-                isError = record.length != 0 && record.type.isBlank(),
-                singleLine = true,
-                trailingIcon = { AppIconButton(expandMoreIcon, stringResource(Res.string.shift_type)) { expanded = true } },
-            )
-            AppDropdownMenu(expanded, { expanded = false }, minWidth = 40.dp) {
-                types.forEach { type ->
-                    AppDropdownMenuItem({ Text(type) }) {
-                        update(record.copy(type = type))
-                        expanded = false
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.width(4.dp))
-        Box(Modifier.weight(.3f)) {
-            var expanded by remember { mutableStateOf(false) }
-            TextField(record.length.num(), {}, readOnly = true, singleLine = true)
-            Box(Modifier.matchParentSize().clickable(
-                role = Role.Button, onClickLabel = stringResource(Res.string.shift_work_days_head),
-            ) { expanded = true })
-            AppDropdownMenu(expanded, { expanded = false }, minWidth = 40.dp) {
-                repeat(15) { length ->
-                    AppDropdownMenuItem({ Text(length.num()) }) {
-                        update(record.copy(length = length))
-                        expanded = false
-                    }
-                }
-            }
-        }
-        IconButton(onClick = remove) {
-            Icon(removeCircleOutlineIcon, stringResource(Res.string.remove), tint = MaterialTheme.colorScheme.primary)
         }
     }
 }
