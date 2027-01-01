@@ -1,6 +1,10 @@
 package com.byagowi.persiancalendar.app
 
 import androidx.compose.ui.geometry.Offset
+import com.byagowi.persiancalendar.entities.Calendar
+import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.ShiftPlan
+import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.ui.astronomy.zodiacAngleDelta
 import com.byagowi.persiancalendar.ui.map.drawWrappedBody
 import com.byagowi.persiancalendar.ui.map.forEachNightPixel
@@ -13,6 +17,17 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun shiftsKeepTheirAbbreviationsAndStopAfterTheLastDay() {
+        val start = Jdn(Calendar.SHAMSI, 1405, 1, 1)
+        val plan = ShiftPlan(start, false, listOf(ShiftWorkRecord("Morning / Night", 2), ShiftWorkRecord("AB", 1)))
+        assertEquals(null, plan.title(start - 1))
+        assertEquals("M/N", plan.title(start + 1, abbreviated = true))
+        assertEquals("AB", plan.title(start + 2, abbreviated = true))
+        assertEquals(null, plan.title(start + 3))
+        assertEquals("Morning / Night", plan.copy(recurs = true).title(start + 3))
+    }
+
     @Test
     fun globeIconsWrapOnlyWhenTheyCrossTheMapSeam() {
         fun centers(x: Float) = buildList {

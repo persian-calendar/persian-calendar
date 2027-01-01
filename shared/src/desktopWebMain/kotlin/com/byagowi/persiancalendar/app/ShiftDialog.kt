@@ -42,7 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
+import com.byagowi.persiancalendar.entities.abbreviatedShiftTitle
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.add
@@ -68,32 +70,21 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-internal data class Shifts(val start: Jdn, val recurs: Boolean, val records: List<ShiftWorkRecord>) {
-    private val period = records.sumOf { it.length }
-
-    fun title(day: Jdn, abbreviated: Boolean = false): String? {
-        var index = day - start
-        if (period == 0 || index < 0 || (!recurs && index >= period)) return null
-        index %= period
-        val type = records.first {
-            index -= it.length
-            index < 0
-        }.type
-        if (abbreviated && recurs && type == shiftOff) return null
-        if (!abbreviated || type.length <= 2) return type
-        return type.split('/').mapNotNull { it.trim().firstOrNull() }.joinToString("/")
-    }
-
-    fun save() {
-        setItem("shifts", buildString {
-            appendLine(start.value)
-            appendLine(recurs)
-            for (record in records) appendLine(record.length.toString() + ":" + record.type)
-        })
-    }
+internal fun ShiftPlan.title(day: Jdn, abbreviated: Boolean = false): String? {
+    val type = shift(day) ?: return null
+    if (abbreviated && recurs && type == shiftOff) return null
+    return if (abbreviated) type.abbreviatedShiftTitle() else type
 }
 
-internal fun readShifts(): Shifts? {
+private fun ShiftPlan.save() {
+    setItem("shifts", buildString {
+        appendLine(start.value)
+        appendLine(recurs)
+        for (record in records) appendLine(record.length.toString() + ":" + record.type)
+    })
+}
+
+internal fun readShifts(): ShiftPlan? {
     val lines = getItem("shifts")?.lines() ?: return null
     val start = lines.first().toLongOrNull() ?: return null
     val recurs = lines.getOrNull(1)?.toBooleanStrictOrNull() ?: return null
@@ -102,7 +93,7 @@ internal fun readShifts(): Shifts? {
         val type = line.substringAfter(':', "")
         if (length in 1..99 && type.isNotBlank()) ShiftWorkRecord(type, length) else null
     }
-    return if (records.isEmpty()) null else Shifts(Jdn(start), recurs, records)
+    return if (records.isEmpty()) null else ShiftPlan(Jdn(start), recurs, records)
 }
 
 @Composable
@@ -179,7 +170,7 @@ internal fun ShiftDialog(state: CalendarState, close: () -> Unit) {
                         Spacer(Modifier.width(8.dp))
                         TextButton({
                             val active = records.filter { it.length > 0 }
-                            val shifts = if (active.isEmpty()) null else Shifts(start, recurs, active)
+                            val shifts = if (active.isEmpty()) null else ShiftPlan(start, recurs, active)
                             if (shifts == null) removeItem("shifts") else shifts.save()
                             state.calendarOptions.shifts = shifts
                             close()

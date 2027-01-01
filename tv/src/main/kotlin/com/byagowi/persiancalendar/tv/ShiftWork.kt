@@ -21,56 +21,37 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.shared.R as SharedR
 
 internal const val shiftPreference = "cal.shifts"
 
-internal data class ShiftPlan(
-    val start: Jdn,
-    val recurs: Boolean,
-    val records: List<ShiftWorkRecord>,
-) {
-    private val period = records.sumOf { it.length }
-
-    fun shift(day: Jdn): String? {
-        val elapsed = day - start
-        if (elapsed < 0 || period <= 0 || (!recurs && elapsed >= period)) return null
-        var offset = elapsed % period
-        return records.firstOrNull {
-            offset -= it.length
-            offset < 0
-        }?.type
+internal fun ShiftPlan.encode(types: List<String>): String = buildString {
+    appendLine(start.value)
+    append(recurs)
+    for ((type, length) in records) {
+        val preset = types.indexOf(type)
+        append("\n$length")
+        append(if (preset < 0) ":$type" else "@$preset")
     }
+}
 
-    fun encode(types: List<String>): String = buildString {
-        appendLine(start.value)
-        append(recurs)
-        for ((type, length) in records) {
-            val preset = types.indexOf(type)
-            append("\n$length")
-            append(if (preset < 0) ":$type" else "@$preset")
-        }
+internal fun decodeShiftPlan(value: String?, types: List<String>): ShiftPlan? {
+    val lines = value?.lines() ?: return null
+    val start = lines.first().toLongOrNull()?.takeIf { it in supportedDates } ?: return null
+    val recurs = lines.getOrNull(1)?.toBooleanStrictOrNull() ?: return null
+    val records = lines.drop(2).map { line ->
+        val separator = line.indexOfAny(charArrayOf(':', '@'))
+        if (separator <= 0) return null
+        val length = line.take(separator).toIntOrNull() ?: return null
+        val name = line.drop(separator + 1)
+        val type = if (line[separator] == ':') name
+        else types.getOrNull(name.toIntOrNull() ?: return null) ?: return null
+        if (length !in 1..99 || type.isBlank()) return null
+        ShiftWorkRecord(type, length)
     }
-
-    companion object {
-        fun decode(value: String?, types: List<String>): ShiftPlan? {
-            val lines = value?.lines() ?: return null
-            val start = lines.first().toLongOrNull()?.takeIf { it in supportedDates } ?: return null
-            val recurs = lines.getOrNull(1)?.toBooleanStrictOrNull() ?: return null
-            val records = lines.drop(2).map { line ->
-                val separator = line.indexOfAny(charArrayOf(':', '@'))
-                if (separator <= 0) return null
-                val length = line.take(separator).toIntOrNull() ?: return null
-                val name = line.drop(separator + 1)
-                val type = if (line[separator] == ':') name
-                else types.getOrNull(name.toIntOrNull() ?: return null) ?: return null
-                if (length !in 1..99 || type.isBlank()) return null
-                ShiftWorkRecord(type, length)
-            }
-            return if (records.isEmpty()) null else ShiftPlan(Jdn(start), recurs, records)
-        }
-    }
+    return if (records.isEmpty()) null else ShiftPlan(Jdn(start), recurs, records)
 }
 
 @Composable

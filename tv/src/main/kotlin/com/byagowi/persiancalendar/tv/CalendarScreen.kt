@@ -52,6 +52,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
 import com.byagowi.persiancalendar.shared.R as SharedR
@@ -68,7 +69,7 @@ internal fun CalendarScreen(state: TvState, focusRequester: FocusRequester) {
     var popup by rememberSaveable { mutableStateOf<Popup?>(null) }
     val types = shiftTitles()
     var shifts by remember(types) {
-        mutableStateOf(ShiftPlan.decode(state.prefs.getString(shiftPreference, null), types))
+        mutableStateOf(decodeShiftPlan(state.prefs.getString(shiftPreference, null), types))
     }
     val selected = state.selected
     val date = selected on state.calendar
