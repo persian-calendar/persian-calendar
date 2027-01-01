@@ -56,8 +56,8 @@ import androidx.compose.ui.unit.toSize
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import com.byagowi.persiancalendar.BuildConfig
-import com.byagowi.persiancalendar.LOG_TAG
 import com.byagowi.persiancalendar.DEFAULT_DYNAMIC_ICON_ENABLED
+import com.byagowi.persiancalendar.LOG_TAG
 import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
 import com.byagowi.persiancalendar.PREF_THEME_CYBERPUNK
 import com.byagowi.persiancalendar.R
@@ -97,6 +97,7 @@ import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
 import com.byagowi.persiancalendar.ui.common.appTransformable
 import com.byagowi.persiancalendar.ui.icons.material.filled.checkIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.settingsIcon
+import com.byagowi.persiancalendar.ui.preferencesUpdateToken
 import com.byagowi.persiancalendar.ui.settings.interfacecalendar.CalendarSettings
 import com.byagowi.persiancalendar.ui.settings.interfacecalendar.InterfaceSettings
 import com.byagowi.persiancalendar.ui.settings.locationathan.AthanSettings
@@ -113,7 +114,6 @@ import com.byagowi.persiancalendar.ui.utils.rememberSeparatingFold
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.logException
-import com.byagowi.persiancalendar.ui.preferencesUpdateToken
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.showUnsupportedActionToast
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
@@ -121,6 +121,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedTransitionScope.SettingsScreen(
+    hasEvents: Boolean,
     openNavigationRail: () -> Unit,
     deviceEventsCache: DeviceCalendarEventsCache,
     navigateToMap: () -> Unit,
@@ -187,7 +188,7 @@ fun SharedTransitionScope.SettingsScreen(
                 surface = { options -> ScreenSurface { options() } },
                 hasLocation = coordinates != null,
                 interfaceOptions = { InterfaceSettings(destination = destination) },
-                calendarOptions = { CalendarSettings(destination, destinationItem, deviceEventsCache) },
+                calendarOptions = { CalendarSettings(hasEvents, destination, destinationItem, deviceEventsCache) },
                 locationOptions = { LocationSettings(navigateToMap = navigateToMap) },
                 athanOptions = { AthanSettings(destination) },
                 notificationOptions = { NotificationSettings() },

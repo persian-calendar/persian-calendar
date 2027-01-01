@@ -7,13 +7,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalContext
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
+import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.mainCalendar
@@ -38,6 +38,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun SharedTransitionScope.MonthScreen(
+    eventsRepository: EventsRepository,
     navigateUp: () -> Unit,
     initiallySelectedDay: Jdn,
     today: Jdn,
@@ -45,7 +46,7 @@ fun SharedTransitionScope.MonthScreen(
     commandBringDay: (Jdn) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val resources = LocalResources.current
+    val context = LocalContext.current
     val viewEvent = viewEvent(deviceCalendarEventsCache::refresh)
     val swipes by rememberSwipePreferences()
     val isLandscape = isLandscape()
@@ -74,8 +75,7 @@ fun SharedTransitionScope.MonthScreen(
             if (!isTalkBackEnabled)
                 null
             else
-                getA11yDaySummary(
-                    resources = resources,
+                context.getA11yDaySummary(
                     jdn = jdn,
                     isToday = jdn == today,
                     deviceCalendarEvents = DeviceCalendarEventsStore.empty(),

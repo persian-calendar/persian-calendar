@@ -118,7 +118,6 @@ import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.enabledCalendars
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.isNotifyDate
@@ -194,6 +193,7 @@ import java.util.GregorianCalendar
 
 @Composable
 fun SharedTransitionScope.CalendarScreen(
+    eventsRepository: EventsRepository,
     deviceCalendarEventsCache: DeviceCalendarEventsCache,
     bringDayCommand: Jdn?,
     clearBringDayCommand: () -> Unit,
@@ -311,6 +311,7 @@ fun SharedTransitionScope.CalendarScreen(
         listOfNotNull(
             (DetailsTab.Calendar to @Composable { _: List<CalendarEvent<*>>, _: Boolean ->
                 CalendarsTab(
+                    showAncientEvents = eventsRepository.iranAncient,
                     selectedDay = selectedDay,
                     today = today,
                     navigateToAstronomy = navigateToAstronomy,
@@ -615,6 +616,7 @@ fun SharedTransitionScope.CalendarScreen(
             ) { isYearViewState ->
                 if (isYearViewState && yearViewLazyListState != null && yearViewScale != null)
                     YearView(
+                        eventsRepository = eventsRepository,
                         selectedDay = selectedDay,
                         selectedMonthOffset = selectedMonthOffset,
                         closeYearView = { isYearView = false },
@@ -655,6 +657,7 @@ fun SharedTransitionScope.CalendarScreen(
                     @Composable
                     fun Details(detailsModifier: Modifier) =
                         Details(
+                            eventsRepository = eventsRepository,
                             selectedTab = selectedTab,
                             isTablet = isTablet,
                             onSelectedTabChange = {
@@ -687,6 +690,7 @@ fun SharedTransitionScope.CalendarScreen(
                     @Composable
                     fun CalendarPager(pagerModifier: Modifier, size: DpSize = pagerSize) =
                         CalendarPager(
+                            eventsRepository = eventsRepository,
                             selectedDay = selectedDay,
                             isHighlighted = isHighlighted,
                             deviceCalendarEventsCache = deviceCalendarEventsCache,
@@ -794,6 +798,7 @@ private typealias BringDay = (day: Jdn, highlight: Boolean, immediate: Boolean) 
 
 @Composable
 private fun Details(
+    eventsRepository: EventsRepository,
     selectedDay: Jdn,
     onAddActionChange: (() -> Unit) -> Unit,
     bringDay: BringDay,
@@ -862,10 +867,11 @@ private fun Details(
                 workTitle, fabPlaceholderHeight ?: 0.dp,
                 onSwipe = onSwipe,
             ) { tab ->
-                tabs[tab]?.invoke(readEventsWithEquinox(selectedDay, dayDeviceEvents), isDayEventsLoading)
+                tabs[tab]?.invoke(readEventsWithEquinox(eventsRepository, selectedDay, dayDeviceEvents), isDayEventsLoading)
             }
         else
             DaysView(
+                eventsRepository = eventsRepository,
                 bottomPadding = fabPlaceholderHeight ?: 0.dp,
                 onAddActionChange = onAddActionChange,
                 startingDay = selectedDay,
@@ -905,6 +911,7 @@ private fun Details(
 
 @Composable
 private fun SharedTransitionScope.CalendarsTab(
+    showAncientEvents: Boolean,
     selectedDay: Jdn,
     today: Jdn,
     navigateToCalendarsPrioritySettings: () -> Unit,
@@ -921,6 +928,7 @@ private fun SharedTransitionScope.CalendarsTab(
             ).padding(top = topPadding, bottom = 12.dp),
     ) {
         CalendarsOverview(
+            showAncientEvents = showAncientEvents,
             jdn = selectedDay,
             today = today,
             navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,

@@ -109,7 +109,7 @@ abstract class BaseActivity : ComponentActivity(),
                 else -> false
             }
         )
-            loadLanguageResources(this.resources)
+            loadLanguageResources(this)
 
         update(this, true)
     }

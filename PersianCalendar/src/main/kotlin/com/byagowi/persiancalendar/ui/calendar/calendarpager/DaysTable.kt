@@ -17,10 +17,10 @@ import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
+import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isBoldFont
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
@@ -41,6 +41,7 @@ import io.github.persiancalendar.calendar.AbstractDate
 
 @Composable
 fun daysTable(
+    eventsRepository: EventsRepository,
     suggestedPagerSize: DpSize,
     addEvent: (AddEventData) -> Unit,
     today: Jdn,
@@ -149,8 +150,7 @@ fun daysTable(
                     Toast
                         .makeText(
                             context,
-                            getA11yDaySummary(
-                                resources = resources,
+                            context.getA11yDaySummary(
                                 jdn = selectedDay,
                                 isToday = false,
                                 deviceCalendarEvents = DeviceCalendarEventsStore.empty(),
@@ -167,8 +167,7 @@ fun daysTable(
                 null
             } else {
                 { day, isToday ->
-                    getA11yDaySummary(
-                        resources = resources,
+                    context.getA11yDaySummary(
                         jdn = day,
                         isToday = isToday,
                         deviceCalendarEvents = DeviceCalendarEventsStore.empty(),

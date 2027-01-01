@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar.ui
 
 import android.content.Context
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
@@ -15,8 +16,8 @@ import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
 import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.global.configureCalendarsAndLoadEvents
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.settings.SettingsScreen
@@ -41,6 +42,7 @@ class SettingsLanguageSwitchCrashTest {
         composeTestRule.setContent {
             NavigationMock {
                 SettingsScreen(
+                    hasEvents = !LocalContext.current.eventsRepository.isEmpty,
                     deviceEventsCache = rememberDeviceCalendarEventsCache(),
                     openNavigationRail = {},
                     navigateToMap = {},
@@ -57,9 +59,9 @@ class SettingsLanguageSwitchCrashTest {
                 updateStoredPreference(context)
                 configureCalendarsAndLoadEvents(context)
                 // Compare before Android delivers any pending locale configuration change.
-                val current = eventsRepository
+                val current = context.eventsRepository
                 configureCalendarsAndLoadEvents(context)
-                assertSame(current, eventsRepository)
+                assertSame(current, context.eventsRepository)
             }
             composeTestRule.waitForIdle()
         }
@@ -72,9 +74,9 @@ class SettingsLanguageSwitchCrashTest {
             runCatching {
                 repeat(2) {
                     setLanguage(Language.EN_US)
-                    val englishEvents = eventsRepository
+                    val englishEvents = context.eventsRepository
                     setLanguage(Language.FA)
-                    assertNotSame(englishEvents, eventsRepository)
+                    assertNotSame(englishEvents, context.eventsRepository)
                 }
             }
         composeTestRule.runOnUiThread {

@@ -86,7 +86,7 @@ sup { font-size: x-small; position: absolute }
         }).forEach {
             div("page") {
                 generateMonthPage(
-                    it,
+                    context, it,
                     deviceEvents[Jdn(it)] ?: DeviceCalendarEventsStore.empty(),
                 )
             }
@@ -95,8 +95,8 @@ sup { font-size: x-small; position: absolute }
     }
 }
 
-private fun DIV.generateMonthPage(date: AbstractDate, deviceEvents: DeviceCalendarEventsStore) {
-    val events = createMonthEventsList(date, deviceEvents)
+private fun DIV.generateMonthPage(context: Context, date: AbstractDate, deviceEvents: DeviceCalendarEventsStore) {
+    val events = context.createMonthEventsList(date, deviceEvents)
 
     fun generateDayClasses(jdn: Jdn, weekEndsAsHoliday: Boolean): String {
         val dayEvents = events[jdn] ?: emptyList()

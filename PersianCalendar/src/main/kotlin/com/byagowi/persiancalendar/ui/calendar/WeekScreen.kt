@@ -36,6 +36,7 @@ import androidx.core.util.lruCache
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
+import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.get
@@ -68,6 +69,7 @@ import java.util.GregorianCalendar
 
 @Composable
 fun SharedTransitionScope.WeekScreen(
+    eventsRepository: EventsRepository,
     deviceCalendarEventsCache: DeviceCalendarEventsCache,
     commandBringDay: (Jdn) -> Unit,
     initiallySelectedDay: Jdn,
@@ -155,6 +157,7 @@ fun SharedTransitionScope.WeekScreen(
         weekHeader = { size, first, selected, highlighted, select, arrows, headerModifier ->
             val table =
                 daysTable(
+                    eventsRepository = eventsRepository,
                     modifier = headerModifier,
                     suggestedPagerSize = size,
                     addEvent = addEvent,
@@ -176,6 +179,7 @@ fun SharedTransitionScope.WeekScreen(
             else
                 deviceCalendarEventsCache.getDeviceEventsOfDays(page.start, 7).data
         DaysView(
+            eventsRepository,
             page.setAddAction, page.start, page.selected, page.select, page.bottomPadding, addEvent,
             viewEvent, now, page.days, page.editing, page.setEditing, snackbarHostState, page.hasWeekPager,
             deviceEvents, navigateToHolidaysSettings, page.width, page.scroll, page.scale, page.initialScroll,
@@ -190,6 +194,7 @@ private fun hoursFractionOfDay(date: GregorianCalendar): Float =
 @Suppress("ComposeModifierWithoutDefault")
 @Composable
 fun DaysView(
+    eventsRepository: EventsRepository,
     onAddActionChange: (() -> Unit) -> Unit,
     startingDay: Jdn,
     selectedDay: Jdn,
@@ -218,7 +223,7 @@ fun DaysView(
     val density = LocalDensity.current
     val events =
         (0..<days).map { index ->
-            readEventsWithEquinox(startingDay + index, deviceEvents)
+            readEventsWithEquinox(eventsRepository, startingDay + index, deviceEvents)
         }
     val timed =
         events.mapIndexed { index, dayEvents ->

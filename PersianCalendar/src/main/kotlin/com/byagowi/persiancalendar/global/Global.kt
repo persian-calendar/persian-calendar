@@ -1,7 +1,6 @@
 package com.byagowi.persiancalendar.global
 
 import android.content.Context
-import android.content.res.Resources
 import android.os.Build
 import android.view.accessibility.AccessibilityManager
 import androidx.annotation.ChecksSdkIntAtLeast
@@ -43,6 +42,7 @@ import com.byagowi.persiancalendar.DEFAULT_WIDGET_CUSTOMIZATIONS
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_IN_24
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_TRANSPARENCY
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
+import com.byagowi.persiancalendar.MainApplication
 import com.byagowi.persiancalendar.PREF_ALTITUDE
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_ASR_HANAFI_JURISTIC
@@ -88,12 +88,10 @@ import com.byagowi.persiancalendar.PREF_WIDGET_CLOCK
 import com.byagowi.persiancalendar.PREF_WIDGET_IN_24
 import com.byagowi.persiancalendar.PREF_WIDGET_TRANSPARENCY
 import com.byagowi.persiancalendar.entities.Calendar
-import com.byagowi.persiancalendar.entities.EventsRepository
-import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.PrayTime
-import com.byagowi.persiancalendar.entities.today
+import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.theme.Theme
@@ -110,7 +108,6 @@ import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.normalizeShiftTitles
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readDeviceCalendarSettings
-import com.byagowi.persiancalendar.utils.readHijriOffset
 import com.byagowi.persiancalendar.utils.readWeekPreferences
 import com.byagowi.persiancalendar.utils.resolveAsr
 import com.byagowi.persiancalendar.utils.splitFilterNotEmpty
@@ -331,19 +328,6 @@ val numericalDatePreferred by numericalDatePreferred_
 private val calendarsTitlesAbbr_ = mutableStateOf(emptyMap<Calendar, String>())
 val calendarsTitlesAbbr by calendarsTitlesAbbr_
 
-private data class EventSettings(
-    val language: Language,
-    val numeral: Numeral,
-    val enabledTypes: Set<String>,
-    val islamicCalendarEnabled: Boolean,
-    val islamicOffset: Int,
-    val locales: String,
-)
-
-private var loadedEventSettings: EventSettings? = null
-private val eventsRepository_ = mutableStateOf(EventsRepository.empty())
-val eventsRepository by eventsRepository_
-
 private val secondaryCalendarEnabled_ = mutableStateOf(false)
 val secondaryCalendarEnabled by secondaryCalendarEnabled_
 
@@ -353,7 +337,7 @@ fun initGlobal(context: Context) {
     updateStoredPreference(context)
     applyAppLanguage(context)
     configureCalendarsAndLoadEvents(context)
-    loadLanguageResources(context.resources)
+    loadLanguageResources(context)
 
     val preferences = context.preferences
     preferences.getString(PREF_SHIFT_WORK_SETTING, null)?.let { saved ->
@@ -366,24 +350,7 @@ fun initGlobal(context: Context) {
 }
 
 fun configureCalendarsAndLoadEvents(context: Context) {
-    debugLog("Utils: configureCalendarsAndLoadEvents is called")
-    val preferences = context.preferences
-    val settings =
-        EventSettings(
-            language,
-            numeral,
-            EventsRepository.getEnabledTypes(preferences, language),
-            Calendar.ISLAMIC in enabledCalendars,
-            preferences.readHijriOffset(Jdn.today()),
-            context.resources.configuration.locales
-                .toLanguageTags(),
-        )
-    if (settings == loadedEventSettings) return
-    IslamicDate.islamicOffset = settings.islamicOffset
-    eventsRepository_.value = EventsRepository(
-        settings.enabledTypes, settings.language, context.resources, settings.numeral, settings.islamicCalendarEnabled,
-    )
-    loadedEventSettings = settings
+    (context.applicationContext as MainApplication).eventCache.refresh(context, language, numeral, enabledCalendars)
 }
 
 // For better or worse it needs the year to function correctly
@@ -397,13 +364,15 @@ fun yearAwareMonthsNames(date: AbstractDate): List<String> {
     }
 }
 
-fun loadLanguageResources(resources: Resources) {
+fun loadLanguageResources(context: Context) {
+    val resources = context.resources
+    val eventsRepository = context.eventsRepository
     debugLog("Utils: loadLanguageResources is called")
     persianMonths_.value =
         language.getPersianMonths(
             resources,
             alternativeMonthsInAzeri = alternativePersianMonthsInAzeri,
-            afghanistanHolidaysIsEnable = eventsRepository_.value.afghanistanHolidays && !eventsRepository_.value.iranHolidays,
+            afghanistanHolidaysIsEnable = eventsRepository.afghanistanHolidays && !eventsRepository.iranHolidays,
         )
     oldEraPersianMonths_.value =
         when {

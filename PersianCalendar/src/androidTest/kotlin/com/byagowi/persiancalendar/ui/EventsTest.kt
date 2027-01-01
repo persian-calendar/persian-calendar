@@ -12,11 +12,13 @@ import com.byagowi.persiancalendar.PREF_LOCAL_NUMERAL
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
+import com.byagowi.persiancalendar.entities.EventCache
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.Numeral
+import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.global.configureCalendarsAndLoadEvents
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.putJdn
@@ -24,6 +26,8 @@ import com.byagowi.persiancalendar.utils.readHijriOffset
 import io.github.persiancalendar.calendar.IslamicDate
 import io.github.persiancalendar.calendar.PersianDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -71,6 +75,24 @@ class EventsTest {
     }
 
     @Test
+    fun eventCacheTracksCalendarVisibilityAndIgnoresUnrelatedRefreshes() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val previous = IslamicDate.useUmmAlQura
+        try {
+            val cache = EventCache()
+            val calendars = listOf(Calendar.SHAMSI)
+            cache.refresh(context, Language.FA, Numeral.PERSIAN, calendars)
+            val original = cache.repository
+            cache.refresh(context, Language.FA, Numeral.PERSIAN, calendars + Calendar.GREGORIAN)
+            assertSame(original, cache.repository)
+            cache.refresh(context, Language.FA, Numeral.PERSIAN, calendars + Calendar.ISLAMIC)
+            assertNotSame(original, cache.repository)
+        } finally {
+            IslamicDate.useUmmAlQura = previous
+        }
+    }
+
+    @Test
     fun recurringEventYearsFollowDigitChanges() {
         val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
         val preferences = context.preferences
@@ -92,7 +114,7 @@ class EventsTest {
                     preferences.edit { putBoolean(PREF_LOCAL_NUMERAL, local) }
                     reload()
                     val events =
-                        eventsRepository.irregularCalendarEventsStore
+                        context.eventsRepository.irregularCalendarEventsStore
                             .getEventsList<CalendarEvent.IslamicCalendarEvent>(1400, Calendar.ISLAMIC)
                     assertTrue(events.any { it.title.endsWith(if (local) "(۱۴۰۰)" else "(1400)") })
                 }

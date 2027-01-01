@@ -42,7 +42,7 @@ class ConverterScreenTest {
     fun converterScreenSmokeTest() {
         composeTestRule.setContent {
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today)
+                ConverterScreen(false, {}, {}, {}, null, today)
             }
         }
     }
@@ -52,7 +52,7 @@ class ConverterScreenTest {
         composeTestRule.setContent {
             val screenMode = ConverterScreenMode.CONVERTER
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
     }
@@ -62,7 +62,7 @@ class ConverterScreenTest {
         composeTestRule.setContent {
             val screenMode = ConverterScreenMode.DISTANCE
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
     }
@@ -79,7 +79,7 @@ class ConverterScreenTest {
         composeTestRule.setContent {
             reset = stringResource(Res.string.return_to_today)
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, currentDay.value, initialScreenMode = mode)
+                ConverterScreen(false, {}, {}, {}, null, currentDay.value, initialScreenMode = mode)
             }
         }
         composeTestRule.runOnIdle { currentDay.value = today + 1 }
@@ -93,7 +93,7 @@ class ConverterScreenTest {
         composeTestRule.setContent {
             val screenMode = ConverterScreenMode.CALCULATOR
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
     }
@@ -103,7 +103,7 @@ class ConverterScreenTest {
         composeTestRule.setContent {
             val screenMode = ConverterScreenMode.QR_CODE
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
     }
@@ -113,7 +113,7 @@ class ConverterScreenTest {
         composeTestRule.setContent {
             val screenMode = ConverterScreenMode.TIME_ZONES
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
     }
@@ -126,7 +126,7 @@ class ConverterScreenTest {
             accept = stringResource(Res.string.accept)
             reset = stringResource(Res.string.return_to_today)
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = ConverterScreenMode.TIME_ZONES)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = ConverterScreenMode.TIME_ZONES)
             }
         }
         val picker = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.ValuePicker)
@@ -146,7 +146,7 @@ class ConverterScreenTest {
         restorationTester.setContent {
             NavigationMock {
                 val screenMode = ConverterScreenMode.TIME_ZONES
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
 

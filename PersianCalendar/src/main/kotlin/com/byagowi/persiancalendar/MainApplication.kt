@@ -7,11 +7,14 @@ import android.content.IntentFilter
 import android.os.Binder
 import android.os.Build
 import android.os.Bundle
+import com.byagowi.persiancalendar.entities.EventCache
 import com.byagowi.persiancalendar.global.initGlobal
 import com.byagowi.persiancalendar.service.BroadcastReceivers
 import com.byagowi.persiancalendar.utils.update
 
 class MainApplication : Application() {
+    internal val eventCache = EventCache()
+
     override fun onCreate() {
         super.onCreate()
         if (Build.VERSION.SDK_INT == Build.VERSION_CODES.TIRAMISU) {

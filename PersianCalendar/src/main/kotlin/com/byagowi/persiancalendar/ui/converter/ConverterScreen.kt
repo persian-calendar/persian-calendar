@@ -58,6 +58,7 @@ import java.util.TimeZone
 
 @Composable
 fun SharedTransitionScope.ConverterScreen(
+    showAncientEvents: Boolean,
     openNavigationRail: () -> Unit,
     navigateToAstronomy: (Jdn) -> Unit,
     navigateToCalendarsPrioritySettings: () -> Unit,
@@ -125,6 +126,7 @@ fun SharedTransitionScope.ConverterScreen(
                 },
                 dates = { active ->
                     ConverterAndDistance(
+                        showAncientEvents = showAncientEvents,
                         navigateToAstronomy = navigateToAstronomy,
                         navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
                         pendingConfirms = pendingConfirms,
@@ -184,6 +186,7 @@ private fun TimeZones(
 
 @Composable
 private fun SharedTransitionScope.ConverterAndDistance(
+    showAncientEvents: Boolean,
     navigateToAstronomy: (Jdn) -> Unit,
     navigateToCalendarsPrioritySettings: () -> Unit,
     pendingConfirms: SnapshotStateList<() -> Unit>,
@@ -207,7 +210,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
     )
 
     val equivalentToString by rememberUpdatedState(stringResource(Res.string.equivalent_to))
-    val resources = LocalResources.current
+    val context = LocalContext.current
     LaunchedEffect(screenMode, today) {
         onResetActionChange {
             when (screenMode) {
@@ -243,8 +246,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
                 shareFacilitator.shareText(
                     text =
                         listOf(
-                            calculateDaysDifference(
-                                resources,
+                            context.calculateDaysDifference(
                                 jdn = selectedDate,
                                 baseJdn = secondSelectedDate,
                                 calendar = calendar,
@@ -267,7 +269,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
         },
         selectedDate, secondSelectedDate, today, screenMode == ConverterScreenMode.DISTANCE,
         isLandscape(), isGradient,
-        distanceLabel = { calculateDaysDifference(resources, selectedDate, secondSelectedDate, calendar) },
+        distanceLabel = { context.calculateDaysDifference(selectedDate, secondSelectedDate, calendar) },
         datePicker = { second ->
             DatePicker(
                 today = today,
@@ -279,6 +281,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
         },
         overview = { overviewModifier, expanded ->
             CalendarsOverview(
+                showAncientEvents = showAncientEvents,
                 modifier = overviewModifier, jdn = selectedDate, today = today, selectedCalendar = calendar,
                 shownCalendars = calendarsList - calendar, isExpanded = expanded,
                 navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,

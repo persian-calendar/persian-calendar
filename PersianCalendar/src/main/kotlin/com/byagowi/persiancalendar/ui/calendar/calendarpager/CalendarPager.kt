@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpSize
 import com.byagowi.persiancalendar.entities.Calendar
+import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.secondaryCalendar
@@ -12,6 +13,7 @@ import com.byagowi.persiancalendar.utils.AddEventData
 
 @Composable
 fun CalendarPager(
+    eventsRepository: EventsRepository,
     selectedDay: Jdn,
     isHighlighted: Boolean,
     deviceCalendarEventsCache: DeviceCalendarEventsCache,
@@ -26,6 +28,7 @@ fun CalendarPager(
 ) {
     val daysTable =
         daysTable(
+            eventsRepository = eventsRepository,
             suggestedPagerSize = suggestedPagerSize,
             addEvent = addEvent,
             today = today,

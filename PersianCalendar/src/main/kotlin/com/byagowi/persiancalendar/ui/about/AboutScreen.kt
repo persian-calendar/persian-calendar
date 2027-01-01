@@ -31,7 +31,6 @@ import androidx.compose.ui.layout.ContentScale
 import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.Calendar
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
@@ -53,6 +52,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedTransitionScope.AboutScreen(
+    hasIranEvents: Boolean,
     openNavigationRail: () -> Unit,
     navigateToDeviceInformation: () -> Unit,
     navigateToLicenses: () -> Unit,
@@ -78,7 +78,7 @@ fun SharedTransitionScope.AboutScreen(
         },
     ) { paddingValues ->
         AboutPage(
-            showHelp = language.isUserAbleToReadPersian || eventsRepository.iranHolidays || eventsRepository.iranOthers,
+            showHelp = language.isUserAbleToReadPersian || hasIranEvents,
             navigateToLicenses = navigateToLicenses,
             header = { Header(it) },
             surface = { surfaceModifier, disable, content ->

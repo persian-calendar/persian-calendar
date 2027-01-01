@@ -27,8 +27,8 @@ import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.service.ScheduleRows
 import com.byagowi.persiancalendar.service.maxInlineScheduleRows
@@ -200,7 +200,7 @@ class WidgetPreviewTest {
         val outcome =
             runCatching {
                 launch(WidgetWeekViewConfigurationActivity::class.java).use { scenario ->
-                    val repository = eventsRepository
+                    val repository = context.eventsRepository
                     var originalSize = 0f
                     scenario.awaitPreview {
                         originalSize = it.findViewById<TextView>(R.id.textWeekDayNumber1)?.textSize ?: 0f
@@ -214,7 +214,7 @@ class WidgetPreviewTest {
                     scenario.awaitPreview {
                         (it.findViewById<TextView>(R.id.textWeekDayNumber1)?.textSize ?: 0f) > originalSize * 1.6f
                     }
-                    assertSame(repository, eventsRepository)
+                    assertSame(repository, context.eventsRepository)
                 }
             }
         context.preferences.edit { if (saved == null) remove(key) else putFloat(key, saved) }

@@ -40,6 +40,7 @@ import com.byagowi.persiancalendar.PREF_SYSTEM_LIGHT_THEME
 import com.byagowi.persiancalendar.PREF_THEME
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Season
+import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.coordinates
@@ -135,6 +136,7 @@ private fun AppDestinations(
 ) {
     val backStack = stacks.getValue(sections.last())
     val atLaunchRoot = sections.size == 1 && backStack.size == 1
+    val eventsRepository = LocalContext.current.eventsRepository
     val today = remember(now) { Jdn.today() }
     val deviceEventsCache = rememberDeviceCalendarEventsCache()
     SharedTransitionLayout {
@@ -175,6 +177,7 @@ private fun AppDestinations(
             entryProvider<NavKey> {
                 entry<Screen.Calendar> {
                     CalendarScreen(
+                        eventsRepository = eventsRepository,
                         deviceCalendarEventsCache = deviceEventsCache,
                         bringDayCommand = bringDayCommand,
                         clearBringDayCommand = { bringDayCommand = null },
@@ -201,6 +204,7 @@ private fun AppDestinations(
                 }
                 entry<Screen.Month> {
                     MonthScreen(
+                        eventsRepository = eventsRepository,
                         navigateUp = navigateUp,
                         initiallySelectedDay = it.day,
                         today = today,
@@ -210,6 +214,7 @@ private fun AppDestinations(
                 }
                 entry<Screen.Schedule> {
                     ScheduleScreen(
+                        eventsRepository = eventsRepository,
                         deviceCalendarEventsCache = deviceEventsCache,
                         commandBringDay = commandBringDay,
                         navigateToHolidaysSettings = navigateToHolidaysSettings,
@@ -220,6 +225,7 @@ private fun AppDestinations(
                 }
                 entry<Screen.Week> {
                     WeekScreen(
+                        eventsRepository = eventsRepository,
                         deviceCalendarEventsCache = deviceEventsCache,
                         commandBringDay = commandBringDay,
                         navigateToHolidaysSettings = navigateToHolidaysSettings,
@@ -231,6 +237,7 @@ private fun AppDestinations(
                 }
                 entry<Screen.Converter> {
                     ConverterScreen(
+                        showAncientEvents = eventsRepository.iranAncient,
                         openNavigationRail = openNavigationRail,
                         navigateToAstronomy = { day -> backStack += Screen.Astronomy(day = day) },
                         navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
@@ -277,6 +284,7 @@ private fun AppDestinations(
                 }
                 entry<Screen.Settings> {
                     SettingsScreen(
+                        hasEvents = !eventsRepository.isEmpty,
                         openNavigationRail = openNavigationRail,
                         deviceEventsCache = deviceEventsCache,
                         navigateToMap = { backStack += Screen.Map(fromSettings = true) },
@@ -287,6 +295,7 @@ private fun AppDestinations(
                 }
                 entry<Screen.About> {
                     AboutScreen(
+                        hasIranEvents = eventsRepository.iranHolidays || eventsRepository.iranOthers,
                         openNavigationRail = openNavigationRail,
                         navigateToLicenses = { backStack += Screen.Licenses },
                         navigateToDeviceInformation = { backStack += Screen.Device },

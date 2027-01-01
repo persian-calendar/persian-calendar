@@ -93,6 +93,7 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.PrayTime
+import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
@@ -108,7 +109,6 @@ import com.byagowi.persiancalendar.global.easternGregorianArabicMonths
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.englishGregorianPersianMonths
 import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isBoldFont
 import com.byagowi.persiancalendar.global.isCenterAlignWidgets
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
@@ -267,7 +267,7 @@ private fun performUpdate(
     debugLog("UpdateUtils: update")
     applyAppLanguage(context)
     if (pastLanguage != language) {
-        loadLanguageResources(context.resources)
+        loadLanguageResources(context)
         pastLanguage = language
     }
 
@@ -553,7 +553,7 @@ fun createAgeRemoteViews(
 ): RemoteViews {
     val scale = preferences.getWidgetTextScale(widgetId)
     val primary = preferences.getJdnOrNull(PREF_SELECTED_DATE_AGE_WIDGET + widgetId) ?: today
-    val subtitle = calculateDaysDifference(context.resources, primary, today, isInWidget = true)
+    val subtitle = context.calculateDaysDifference( primary, today, isInWidget = true)
     val textColor = getWidgetTextColor(preferences, PREF_SELECTED_WIDGET_TEXT_COLOR + widgetId)
     val backgroundColor =
         getWidgetBackgroundColor(
@@ -796,7 +796,7 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
         if (i >= (daysRowsCount + 1) * 7) return@forEachIndexed
         remoteViews.removeAllViews(id)
         val day = monthStartJdn + i - 7 - startingWeekDay
-        val events = eventsRepository.getEvents(day, deviceEvents)
+        val events = context.eventsRepository.getEvents(day, deviceEvents)
         val date = day on mainCalendar
         run {
             val viewId =
@@ -981,7 +981,7 @@ internal fun scheduleAdapterIntent(context: Context, widthCells: Int, widgetId: 
         it.putExtra("easternGregorianMonths", easternGregorianArabicMonths)
         it.putExtra("alternativePersianMonths", alternativePersianMonthsInAzeri)
         it.putExtra("nextPrayer", getNextEnabledTime(getEnabledAlarms(context)).hashCode())
-        it.putExtra("events", eventsRepository.hashCode())
+        it.putExtra("events", context.eventsRepository.hashCode())
         it.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
         it.data = it.toUri(Intent.URI_INTENT_SCHEME)?.toUri()
     }
@@ -1086,6 +1086,7 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
             }
     val contentDescription =
         renderMonthWidget(
+            eventsRepository = context.eventsRepository,
             dayPainter =
                 DayPainter(
                     context = context,
@@ -1193,8 +1194,8 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
         remoteViews.setInt(id, "setBackgroundResource", R.drawable.widget_month_day_ripple)
         if (isTalkBackEnabled) {
             val daySummary =
-                getA11yDaySummary(
-                    context.resources, jdn, jdn == today, monthDeviceEvents,
+                context.getA11yDaySummary(
+                    jdn, jdn == today, monthDeviceEvents,
                     withZodiac = false, withOtherCalendars = false, withTitle = true,
                 )
             remoteViews.setContentDescription(id, daySummary)
@@ -1538,7 +1539,7 @@ fun create2x2RemoteViews(
             R.color.widget_accent,
         )
 
-    setEventsInWidget(context.resources, jdn, remoteViews, R.id.holiday_2x2, R.id.event_2x2)
+    context.setEventsInWidget( jdn, remoteViews, R.id.holiday_2x2, R.id.event_2x2)
 
     val owghat = getOwghat(context, prayTimes, clock)
     if (OWGHAT_KEY in whatToShowOnWidgets && owghat.isNotEmpty()) {
@@ -1723,7 +1724,7 @@ fun create4x2RemoteViews(
         remoteViews.setViewVisibility(R.id.textPlaceholder2_4x2, View.GONE)
     }
 
-    setEventsInWidget(context.resources, jdn, remoteViews, R.id.holiday_4x2, R.id.event_4x2)
+    context.setEventsInWidget( jdn, remoteViews, R.id.holiday_4x2, R.id.event_4x2)
 
     remoteViews.setOnClickPendingIntent(R.id.widget_layout4x2, context.launchAppPendingIntent())
     return remoteViews
@@ -1769,7 +1770,7 @@ fun createWeekViewRemoteViews(
     weekDays.forEachIndexed { index, [day, weekDayNameViewId, weekDayNumberViewId] ->
         remoteViews.setTextViewTextSizeSp(weekDayNameViewId, 14 * scale)
         remoteViews.setTextViewTextSizeSp(weekDayNumberViewId, 14 * scale)
-        val events = eventsRepository.getEvents(day, deviceEvents)
+        val events = context.eventsRepository.getEvents(day, deviceEvents)
         val isHoliday = events.any { it.isHoliday } || day.weekDay in weekEnds
 
         if (isHoliday) remoteViews.setTextColor(weekDayNumberViewId, holidaysColor)
@@ -1848,8 +1849,8 @@ private fun timesToShow(clock: Clock, prayTimes: PrayTimes): List<PrayTime> {
     }
 }
 
-private fun setEventsInWidget(
-    resources: Resources, jdn: Jdn, remoteViews: RemoteViews, holidaysId: Int, eventsId: Int,
+private fun Context.setEventsInWidget(
+    jdn: Jdn, remoteViews: RemoteViews, holidaysId: Int, eventsId: Int,
 ) {
     val events = eventsRepository.getEvents(jdn, deviceCalendarEvents)
     val holidays =
@@ -1921,7 +1922,7 @@ private fun updateNotification(
             nextPrayTime = nextPrayTime,
             timesToShow = timesToShow,
             isRtl = context.resources.isRtl,
-            events = eventsRepository.getEvents(jdn, deviceCalendarEvents),
+            events = context.eventsRepository.getEvents(jdn, deviceCalendarEvents),
             isTalkBackEnabled = isTalkBackEnabled,
             isHighTextContrastEnabled = isHighTextContrastEnabled,
             isNotifyDateOnLockScreen = isNotifyDateOnLockScreen,
@@ -2010,8 +2011,7 @@ private data class NotificationData(
                 .setContentText(
                     when {
                         isTalkBackEnabled -> {
-                            getA11yDaySummary(
-                                resources = context.resources,
+                            context.getA11yDaySummary(
                                 jdn = jdn,
                                 isToday = false, // Don't set isToday, per a feedback
                                 deviceCalendarEvents = deviceCalendarEvents,

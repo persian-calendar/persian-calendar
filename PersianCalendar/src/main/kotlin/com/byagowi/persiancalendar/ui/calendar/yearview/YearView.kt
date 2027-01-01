@@ -9,10 +9,10 @@ import androidx.compose.ui.unit.Dp
 import com.byagowi.persiancalendar.OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
+import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.global.enabledCalendars
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
@@ -36,6 +36,7 @@ import com.byagowi.persiancalendar.utils.monthName
 
 @Composable
 fun YearView(
+    eventsRepository: EventsRepository,
     selectedDay: Jdn,
     selectedMonthOffset: Int,
     closeYearView: () -> Unit,

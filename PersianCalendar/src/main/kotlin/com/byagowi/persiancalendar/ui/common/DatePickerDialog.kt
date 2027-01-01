@@ -2,7 +2,7 @@ package com.byagowi.persiancalendar.ui.common
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.isGradient
@@ -26,7 +26,7 @@ fun DatePickerDialog(
     CalendarDateDialog(
         initialJdn, onDismissRequest, today, mainCalendar, enabledCalendarsWithDefault, numeral, isGradient,
         distance = { day, calendar ->
-            spacedColon + calculateDaysDifference(LocalResources.current, day, today, calendar = calendar)
+            spacedColon + LocalContext.current.calculateDaysDifference(day, today, calendar = calendar)
         },
         wheels = { calendar, day, pending, change ->
             DatePicker(today, calendar, pending, day, onValueChange = change)

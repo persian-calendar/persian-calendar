@@ -6,9 +6,9 @@ import com.byagowi.persiancalendar.OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
+import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.shortTitle
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.global.numeral
@@ -22,6 +22,7 @@ import com.byagowi.persiancalendar.utils.monthName
 import io.github.persiancalendar.calendar.AbstractDate
 
 fun renderMonthWidget(
+    eventsRepository: EventsRepository,
     dayPainter: DayPainter,
     width: Float,
     canvas: Canvas,
@@ -63,7 +64,6 @@ fun renderMonthWidget(
         }
         val monthRange = 0..<monthLength
         val rowsCount = 7
-        val eventsRepository = eventsRepository
         val secondaryCalendar =
             if (OTHER_CALENDARS_KEY in whatToShowOnWidgets) secondaryCalendar else null
         repeat(rowsCount - 1) { row ->

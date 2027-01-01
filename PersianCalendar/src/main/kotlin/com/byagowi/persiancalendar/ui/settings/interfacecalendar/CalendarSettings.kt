@@ -65,7 +65,6 @@ import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.enabledCalendars
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
@@ -111,6 +110,7 @@ import java.util.TimeZone
 
 @Composable
 fun CalendarSettings(
+    hasEvents: Boolean,
     destination: String?,
     destinationItem: String?,
     deviceEventsCache: DeviceCalendarEventsCache,
@@ -125,7 +125,7 @@ fun CalendarSettings(
             } || !today.isYearSupportedOnApp)
         )
             EnableInDeviceCalendar(Modifier.align(Alignment.CenterHorizontally))
-        AnimatedVisibility(language.isIranExclusive || language.isAfghanistanExclusive || language.isUserAbleToReadPersian || !eventsRepository.isEmpty || Calendar.SHAMSI in enabledCalendars) {
+        AnimatedVisibility(language.isIranExclusive || language.isAfghanistanExclusive || language.isUserAbleToReadPersian || hasEvents || Calendar.SHAMSI in enabledCalendars) {
             var shownOnce by rememberSaveable { mutableStateOf(false) }
             SettingsClickable(
                 title = stringResource(Res.string.events),

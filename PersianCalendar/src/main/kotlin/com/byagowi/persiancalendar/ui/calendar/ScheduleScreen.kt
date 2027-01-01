@@ -23,9 +23,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.DeviceEventInterval
+import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.customFontName
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
@@ -59,6 +59,7 @@ import kotlin.time.Duration.Companion.days
 
 @Composable
 fun SharedTransitionScope.ScheduleScreen(
+    eventsRepository: EventsRepository,
     deviceCalendarEventsCache: DeviceCalendarEventsCache,
     commandBringDay: (Jdn) -> Unit,
     initiallySelectedDay: Jdn,

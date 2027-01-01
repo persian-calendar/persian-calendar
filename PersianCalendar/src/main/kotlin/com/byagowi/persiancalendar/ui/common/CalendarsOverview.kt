@@ -19,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
@@ -39,7 +38,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.toAstronomyTime
 import com.byagowi.persiancalendar.global.coordinates
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
@@ -82,6 +80,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedTransitionScope.CalendarsOverview(
+    showAncientEvents: Boolean,
     jdn: Jdn,
     today: Jdn,
     selectedCalendar: Calendar,
@@ -91,7 +90,7 @@ fun SharedTransitionScope.CalendarsOverview(
     navigateToAstronomy: (Jdn) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val resources = LocalResources.current
+    val context = LocalContext.current
     val isToday = today == jdn
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -108,7 +107,7 @@ fun SharedTransitionScope.CalendarsOverview(
         alwaysShowMoon = language.alwaysNeedMoonState,
         astronomicalExtras = isAstronomicalExtraFeaturesEnabled,
         persian = language.isPersian,
-        ancientEvents = eventsRepository.iranAncient,
+        ancientEvents = showAncientEvents,
         monthName = { it.monthName },
         linearDate = { it.toLinearDate() },
         formatDate = { formatDate(it) },
@@ -117,13 +116,12 @@ fun SharedTransitionScope.CalendarsOverview(
                 scope.launch { clipboard.setClipEntry(entry.toClipEntry()) }
             }
         },
-        distance = { calculateDaysDifference(resources, jdn, today, selectedCalendar) },
+        distance = { context.calculateDaysDifference(jdn, today, selectedCalendar) },
         modifier =
             modifier.semantics {
                 if (isTalkBackEnabled)
                     this.contentDescription =
-                        getA11yDaySummary(
-                            resources,
+                        context.getA11yDaySummary(
                             jdn,
                             isToday,
                             deviceCalendarEvents = DeviceCalendarEventsStore.empty(),

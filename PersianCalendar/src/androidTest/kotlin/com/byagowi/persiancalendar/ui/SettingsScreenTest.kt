@@ -1,8 +1,10 @@
 package com.byagowi.persiancalendar.ui
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
@@ -46,6 +48,7 @@ class SettingsScreenTest {
         composeTestRule.setContent {
             NavigationMock {
                 SettingsScreen(
+                    hasEvents = !LocalContext.current.eventsRepository.isEmpty,
                     deviceEventsCache = rememberDeviceCalendarEventsCache(),
                     openNavigationRail = {},
                     navigateToMap = {},
@@ -62,6 +65,7 @@ class SettingsScreenTest {
         composeTestRule.setContent {
             NavigationMock {
                 SettingsScreen(
+                    hasEvents = !LocalContext.current.eventsRepository.isEmpty,
                     deviceEventsCache = rememberDeviceCalendarEventsCache(),
                     openNavigationRail = {},
                     navigateToMap = {},
@@ -78,6 +82,7 @@ class SettingsScreenTest {
         composeTestRule.setContent {
             NavigationMock {
                 SettingsScreen(
+                    hasEvents = !LocalContext.current.eventsRepository.isEmpty,
                     deviceEventsCache = rememberDeviceCalendarEventsCache(),
                     openNavigationRail = {},
                     navigateToMap = {},

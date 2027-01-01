@@ -31,6 +31,7 @@ class AboutScreenTest {
             deviceInformationString = stringResource(Res.string.device_information)
             NavigationMock {
                 AboutScreen(
+                    hasIranEvents = false,
                     openNavigationRail = {},
                     navigateToDeviceInformation = { navigateToDeviceInformationIsCalled = true },
                     navigateToLicenses = { assert(false) },
@@ -52,6 +53,7 @@ class AboutScreenTest {
             licensesString = stringResource(Res.string.about_license_title)
             NavigationMock {
                 AboutScreen(
+                    hasIranEvents = false,
                     openNavigationRail = {},
                     navigateToDeviceInformation = { assert(false) },
                     navigateToLicenses = { navigateToLicensesIsCalled = true },

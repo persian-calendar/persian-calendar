@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -30,6 +31,7 @@ import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.mainCalendarNumeral
@@ -113,6 +115,7 @@ class CalendarScreenTest {
         composeTestRule.setContent {
             NavigationMock {
                 MonthScreen(
+                    eventsRepository = LocalContext.current.eventsRepository,
                     navigateUp = { closed = true },
                     initiallySelectedDay = start,
                     today = today,
@@ -221,6 +224,7 @@ class CalendarScreenTest {
         composeTestRule.setContent {
             NavigationMock {
                 CalendarScreen(
+                    eventsRepository = LocalContext.current.eventsRepository,
                     deviceCalendarEventsCache = rememberDeviceCalendarEventsCache(),
                     bringDayCommand = null,
                     clearBringDayCommand = {},

@@ -18,12 +18,12 @@ import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.PrayTime
+import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
@@ -142,7 +142,7 @@ internal class ScheduleRows(
             var secondaryMonthChange = false
             days
                 .map {
-                    it to eventsRepository.getEvents(it, deviceEvents)
+                    it to context.eventsRepository.getEvents(it, deviceEvents)
                 }.flatMapIndexed { i, [day, events] ->
                     val items =
                         buildList {

@@ -3,7 +3,6 @@ package com.byagowi.persiancalendar.utils
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.content.res.Resources
 import android.os.CancellationSignal
 import android.provider.CalendarContract
 import androidx.annotation.PluralsRes
@@ -18,11 +17,11 @@ import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.DeviceEventInterval
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
+import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.calendarsTitlesAbbr
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.enabledCalendars
-import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
@@ -57,8 +56,7 @@ fun dayTitleSummary(jdn: Jdn, date: AbstractDate, calendarNameInLinear: Boolean 
 val AbstractDate.monthName get() = yearAwareMonthsNames(this).getOrNull(month - 1).orEmpty()
 
 // Generating text used in TalkBack / Voice Assistant
-fun getA11yDaySummary(
-    resources: Resources,
+fun Context.getA11yDaySummary(
     jdn: Jdn,
     isToday: Boolean,
     deviceCalendarEvents: DeviceCalendarEventsStore,
@@ -373,7 +371,7 @@ fun Context.readTwoWeekDeviceEvents(jdn: Jdn) = readDaysDeviceEvents(jdn, 14.day
 
 fun Context.readMonthDeviceEvents(jdn: Jdn) = readDaysDeviceEvents(jdn, 32.days, 750)
 
-fun createMonthEventsList(
+fun Context.createMonthEventsList(
     date: AbstractDate, deviceEvents: DeviceCalendarEventsStore,
 ): Map<Jdn, List<CalendarEvent<*>>> {
     val baseJdn = Jdn(date)
@@ -418,8 +416,7 @@ fun calculateDatePartsDifference(
     return Triple(y, m, d)
 }
 
-fun calculateDaysDifference(
-    resources: Resources,
+fun Context.calculateDaysDifference(
     jdn: Jdn,
     baseJdn: Jdn,
     calendar: Calendar = mainCalendar,
