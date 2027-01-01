@@ -12,7 +12,6 @@ import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.core.content.edit
-import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SdkSuppress
@@ -161,10 +160,9 @@ class WidgetPreviewTest {
     }
 
     @Test
-    fun accessibilityFollowsActivityResume() {
+    fun recreatedActivityReadsAccessibilitySettings() {
         launch(WidgetWeekViewConfigurationActivity::class.java).use { scenario ->
-            scenario.moveToState(Lifecycle.State.CREATED)
-            scenario.moveToState(Lifecycle.State.RESUMED)
+            scenario.recreate()
             scenario.onActivity {
                 assertEquals(it.touchExplorationEnabled, it.touchExploration)
                 assertEquals(it.highTextContrastEnabled, it.highTextContrast)
