@@ -56,7 +56,6 @@ import com.byagowi.persiancalendar.PREF_ALTITUDE
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_ASR_HANAFI_JURISTIC
 import com.byagowi.persiancalendar.PREF_ASTRONOMICAL_FEATURES
-import com.byagowi.persiancalendar.PREF_ATHAN_NAME
 import com.byagowi.persiancalendar.PREF_ATHAN_VIBRATION
 import com.byagowi.persiancalendar.PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.PREF_BOLD_FONT
@@ -216,9 +215,6 @@ val athanVibration by athanVibration_
 
 private val calculationMethod_ = mutableStateOf(CalculationMethod.valueOf(DEFAULT_PRAY_TIME_METHOD))
 val calculationMethod by calculationMethod_
-
-private val athanSoundName_ = mutableStateOf<String?>(null)
-val athanSoundName by athanSoundName_
 
 private val midnightMethod_ = mutableStateOf(calculationMethod.defaultMidnight)
 val midnightMethod by midnightMethod_
@@ -615,7 +611,6 @@ fun updateStoredPreference(context: Context) {
         else preferences.getString(PREF_HIGH_LATITUDES_METHOD, null)
             ?: DEFAULT_HIGH_LATITUDES_METHOD,
     )
-    athanSoundName_.value = preferences.getString(PREF_ATHAN_NAME, null)
 
     dreamNoise_.value = preferences.getBoolean(PREF_DREAM_NOISE, DEFAULT_DREAM_NOISE)
     wallpaperDark_.value = preferences.getBoolean(PREF_WALLPAPER_DARK, DEFAULT_WALLPAPER_DARK)

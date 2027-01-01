@@ -21,12 +21,12 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.PREF_ASR_HANAFI_JURISTIC
 import com.byagowi.persiancalendar.PREF_ATHAN_ALARM
+import com.byagowi.persiancalendar.PREF_ATHAN_NAME
 import com.byagowi.persiancalendar.PREF_ATHAN_VIBRATION
 import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.global.asrMethod
-import com.byagowi.persiancalendar.global.athanSoundName
 import com.byagowi.persiancalendar.global.athanVibration
 import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.coordinates
@@ -145,6 +145,9 @@ fun AthanSettings(
                 }
             }
             AnimatedVisibility(isLocationSet) {
+                val athanSoundName = remember(context, preferencesUpdateToken) {
+                    context.preferences.getString(PREF_ATHAN_NAME, null)
+                }
                 SettingsClickable(
                     title = stringResource(Res.string.custom_athan),
                     summary = athanSoundName?.takeIf { it.isNotBlank() }
