@@ -19,6 +19,7 @@ import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.return_to_today
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.converter.ConverterScreen
@@ -115,6 +116,27 @@ class ConverterScreenTest {
                 ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
+    }
+
+    @Test
+    fun toolbarCommitsTypedHourBeforeResettingTimeZones() {
+        var accept = ""
+        var reset = ""
+        composeTestRule.setContent {
+            accept = stringResource(Res.string.accept)
+            reset = stringResource(Res.string.return_to_today)
+            NavigationMock {
+                ConverterScreen({}, {}, {}, null, today, initialScreenMode = ConverterScreenMode.TIME_ZONES)
+            }
+        }
+        val picker = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.ValuePicker)
+        val hour = (GregorianCalendar()[GregorianCalendar.HOUR_OF_DAY] + 6) % 24
+        composeTestRule.onAllNodes(picker)[1].performClick()
+        composeTestRule.onNode(hasSetTextAction()).performTextReplacement(hour.toString())
+        composeTestRule.onNodeWithContentDescription(accept).performClick()
+        composeTestRule.onAllNodes(picker)[1].assertTextEquals(numeral.format(hour))
+        composeTestRule.onNodeWithContentDescription(reset).performClick()
+        composeTestRule.onNodeWithContentDescription(reset).assertDoesNotExist()
     }
 
     @Test

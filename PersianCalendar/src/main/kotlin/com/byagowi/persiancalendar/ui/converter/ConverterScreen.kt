@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.getValue
@@ -24,10 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
@@ -44,11 +41,8 @@ import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.equivalent_to
-import com.byagowi.persiancalendar.shared.generated.resources.return_to_today
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
-import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.CalendarPicker
 import com.byagowi.persiancalendar.ui.common.CalendarsOverview
 import com.byagowi.persiancalendar.ui.common.DatePicker
@@ -56,9 +50,6 @@ import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.NavigationOpenNavigationRailIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.ShareActionButton
-import com.byagowi.persiancalendar.ui.common.TodayActionButton
-import com.byagowi.persiancalendar.ui.icons.material.filled.backspaceIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.doneIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
 import com.byagowi.persiancalendar.ui.utils.isLandscape
@@ -73,7 +64,6 @@ import java.util.GregorianCalendar
 import java.util.TimeZone
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.minutes
 
 @Composable
 fun SharedTransitionScope.ConverterScreen(
@@ -109,30 +99,13 @@ fun SharedTransitionScope.ConverterScreen(
                     else NavigationOpenNavigationRailIcon(openNavigationRail)
                 },
                 actions = {
-                    val anyPendingConfirm = pendingConfirms.isNotEmpty()
-                    if (screenMode.backspaceReset) CompositionLocalProvider(
-                        LocalLayoutDirection provides LayoutDirection.Ltr,
-                    ) {
-                        AnimatedVisibility(resetButtonVisibility) {
-                            AppIconButton(
-                                icon = backspaceIcon,
-                                title = stringResource(Res.string.return_to_today),
-                                onClick = resetAction,
-                            )
-                        }
-                    } else TodayActionButton(visible = resetButtonVisibility && !anyPendingConfirm) {
-                        resetAction()
-                    }
-                    AnimatedVisibility(anyPendingConfirm) {
-                        AppIconButton(
-                            icon = doneIcon,
-                            title = stringResource(Res.string.accept),
-                            onClick = { pendingConfirms.forEach { it() } },
-                        )
-                    }
-                    AnimatedVisibility(visible = !anyPendingConfirm && (screenMode != ConverterScreenMode.QR_CODE || qrInputFits)) {
-                        ShareActionButton(action = { shareAction(shareFacilitator) })
-                    }
+                    ConverterActions(
+                        mode = screenMode,
+                        resetVisible = resetButtonVisibility,
+                        onReset = resetAction,
+                        pendingConfirms = pendingConfirms,
+                        canShare = screenMode != ConverterScreenMode.QR_CODE || qrInputFits,
+                    ) { ShareActionButton(action = { shareAction(shareFacilitator) }) }
                 },
             )
         },
@@ -174,8 +147,6 @@ fun SharedTransitionScope.ConverterScreen(
     }
 }
 
-private val oneMinutes = 1.minutes.inWholeMilliseconds
-
 @Composable
 private fun TimeZones(
     pendingConfirms: SnapshotStateList<() -> Unit>,
@@ -188,10 +159,7 @@ private fun TimeZones(
     var secondTimeZone by rememberSaveable { mutableStateOf<TimeZone?>(utc) }
     val clock = rememberSaveable { mutableLongStateOf(System.currentTimeMillis()) }
     onResetButtonVisibilityChange(
-        run {
-            val sameClock = abs(clock.longValue - System.currentTimeMillis()) > oneMinutes
-            sameClock || firstTimeZone != TimeZone.getDefault() || secondTimeZone != utc
-        },
+        timeZonesNeedReset(clock.longValue, System.currentTimeMillis(), firstTimeZone != TimeZone.getDefault() || secondTimeZone != utc),
     )
     LaunchedEffect(key1 = Unit) {
         onShareActionChange { shareFacilitator ->

@@ -11,6 +11,7 @@ import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.ui.astronomy.zodiacAngleDelta
 import com.byagowi.persiancalendar.ui.calendar.daylightProgress
 import com.byagowi.persiancalendar.ui.converter.timeZoneLabel
+import com.byagowi.persiancalendar.ui.converter.timeZonesNeedReset
 import com.byagowi.persiancalendar.ui.level.LevelFeedback
 import com.byagowi.persiancalendar.ui.level.LevelTilt
 import com.byagowi.persiancalendar.ui.map.drawWrappedBody
@@ -29,6 +30,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun timeZoneResetAllowsOneMinuteOfClockDrift() {
+        assertFalse(timeZonesNeedReset(0, 60000, false))
+        assertTrue(timeZonesNeedReset(0, 60001, false))
+        assertTrue(timeZonesNeedReset(60001, 0, false))
+        assertTrue(timeZonesNeedReset(0, 0, true))
+    }
+
     @Test
     fun levelFeedbackRequiresANewEntryAfterTwoQuietSeconds() {
         val feedback = LevelFeedback()

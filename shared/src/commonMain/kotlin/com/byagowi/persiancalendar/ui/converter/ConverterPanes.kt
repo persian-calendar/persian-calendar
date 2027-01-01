@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -31,8 +32,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.shared.ShareFacilitator
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.accept
+import com.byagowi.persiancalendar.shared.generated.resources.return_to_today
+import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.AppModesDropDown
 import com.byagowi.persiancalendar.ui.common.ScrollShadow
+import com.byagowi.persiancalendar.ui.common.TodayActionButton
+import com.byagowi.persiancalendar.ui.icons.material.filled.backspaceIcon
+import com.byagowi.persiancalendar.ui.icons.material.filled.doneIcon
 import com.byagowi.persiancalendar.ui.theme.animateColor
 import org.jetbrains.compose.resources.stringResource
 
@@ -48,6 +56,30 @@ fun ConverterModePicker(
         onHapticFeedback = onHapticFeedback,
         items = ConverterScreenMode.entries.associateWith { stringResource(it.titleRes) },
     )
+}
+
+@Composable
+fun RowScope.ConverterActions(
+    mode: ConverterScreenMode,
+    resetVisible: Boolean,
+    onReset: () -> Unit,
+    pendingConfirms: List<() -> Unit>,
+    canShare: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val editing = pendingConfirms.isNotEmpty()
+    if (mode.backspaceReset) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        AnimatedVisibility(resetVisible) {
+            AppIconButton(backspaceIcon, stringResource(Res.string.return_to_today), onClick = onReset)
+        }
+    } else TodayActionButton(visible = resetVisible && !editing, onClick = onReset)
+    AnimatedVisibility(editing) {
+        AppIconButton(doneIcon, stringResource(Res.string.accept)) {
+            // Losing focus removes the handler from the live list.
+            pendingConfirms.toList().forEach { it() }
+        }
+    }
+    AnimatedVisibility(!editing && canShare) { content() }
 }
 
 @Composable

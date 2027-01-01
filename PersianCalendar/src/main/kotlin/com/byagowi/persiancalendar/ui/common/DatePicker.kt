@@ -1,6 +1,5 @@
 package com.byagowi.persiancalendar.ui.common
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
@@ -22,24 +21,22 @@ fun DatePicker(
     modifier: Modifier = Modifier,
     onValueChange: (Jdn) -> Unit,
 ) {
-    Crossfade(
+    val view = LocalView.current
+    DatePickerContent(
+        numeral = numeral,
+        weekDayTitle = { it.title },
+        monthLabel = { type, month ->
+            val months = yearAwareMonthsNames(value on type)
+            language.inParentheses.format(months[month - 1], numeral.format(month))
+        },
+        today = today,
+        calendar = calendar,
+        pendingConfirms = pendingConfirms,
+        value = value,
         modifier = modifier,
-        targetState = calendar,
-    ) { calendarState ->
-        val view = LocalView.current
-        val months = yearAwareMonthsNames(value on calendarState)
-        DatePickerContent(
-            numeral = numeral,
-            weekDayTitle = { it.title },
-            monthLabel = { language.inParentheses.format(months[it - 1], numeral.format(it)) },
-            today = today,
-            calendar = calendarState,
-            pendingConfirms = pendingConfirms,
-            value = value,
-            onValueChange = {
-                onValueChange(it)
-                view.performHapticFeedbackVirtualKey()
-            },
-        )
-    }
+        onValueChange = {
+            onValueChange(it)
+            view.performHapticFeedbackVirtualKey()
+        },
+    )
 }

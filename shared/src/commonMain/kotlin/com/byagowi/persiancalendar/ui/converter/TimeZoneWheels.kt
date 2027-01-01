@@ -56,6 +56,9 @@ fun TextWithSlideAnimation(
     }
 }
 
+fun timeZonesNeedReset(clock: Long, now: Long, zonesChanged: Boolean) =
+    zonesChanged || abs(clock - now) > 60_000L
+
 @Composable
 fun TimeZonePanes(
     landscape: Boolean,

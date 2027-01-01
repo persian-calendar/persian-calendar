@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -45,6 +46,7 @@ import com.byagowi.persiancalendar.ui.converter.TextWithSlideAnimation
 import com.byagowi.persiancalendar.ui.converter.TimeZonePanes
 import com.byagowi.persiancalendar.ui.converter.TimeZoneWheels
 import com.byagowi.persiancalendar.ui.converter.timeZoneLabel
+import com.byagowi.persiancalendar.ui.converter.timeZonesNeedReset
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
@@ -57,14 +59,20 @@ internal fun CalendarState.distanceLabel(): String {
 }
 
 @Composable
-private fun DateWheels(state: CalendarState, type: Calendar, day: Jdn, select: (Jdn) -> Unit) {
+private fun DateWheels(
+    state: CalendarState,
+    type: Calendar,
+    day: Jdn,
+    pendingConfirms: SnapshotStateList<() -> Unit>,
+    select: (Jdn) -> Unit,
+) {
     DatePickerContent(
         numeral = numeral,
         weekDayTitle = { weekdays[it.ordinal] },
-        monthLabel = { "${monthNames(type)[it - 1]} (${it.num()})" },
+        monthLabel = { calendar, month -> "${monthNames(calendar)[month - 1]} (${month.num()})" },
         today = state.current,
         calendar = type,
-        pendingConfirms = remember { mutableStateListOf() },
+        pendingConfirms = pendingConfirms,
         value = day,
         onValueChange = select,
     )
@@ -78,6 +86,7 @@ fun DateDialog(
     select: (Jdn) -> Unit = { state.selected = it },
 ) {
     var day by remember { mutableStateOf(initial) }
+    val pending = remember { mutableStateListOf<() -> Unit>() }
     AppDialog(
         onDismissRequest = close,
         title = { Text(day.label(state.mainCalendar)) },
@@ -92,7 +101,7 @@ fun DateDialog(
         dismissButton = { TextButton(close) { Text(stringResource(Res.string.cancel)) } },
     ) {
         Column(Modifier.padding(horizontal = 24.dp)) {
-            DateWheels(state, state.mainCalendar, day) { day = it }
+            DateWheels(state, state.mainCalendar, day, pending) { day = it }
         }
     }
 }
@@ -107,11 +116,33 @@ fun Converter(state: CalendarState) {
     var fits by remember(mode) { mutableStateOf(true) }
     var reset by remember(mode) { mutableStateOf<(() -> Unit)?>(null) }
     var share by remember(mode) { mutableStateOf<((ShareFacilitator) -> Unit)?>(null) }
-    val resetAction = if (visible) reset else null
-    val shareAction = if (fits) share else null
-    SideEffect {
-        state.resetConverter = resetAction
-        state.shareConverter = shareAction
+    if (mode.backspaceReset) {
+        SideEffect {
+            state.resetConverter = if (visible) reset else null
+            state.shareConverter = if (fits) share else null
+        }
+    } else if (mode != ConverterScreenMode.TIME_ZONES) {
+        val distance = mode == ConverterScreenMode.DISTANCE
+        val showReset = state.selected != state.current || (distance && state.otherDay != state.current)
+        val resetDates = remember(state, distance) {
+            {
+                state.selected = state.current
+                if (distance) state.otherDay = state.current
+            }
+        }
+        val label = if (distance) state.distanceLabel() else ""
+        val shareDates = remember(state, distance, label) {
+            { facilitator: ShareFacilitator ->
+                val text = if (distance) listOf(
+                    label, (state.selected on state.calendar).numeric(), (state.otherDay on state.calendar).numeric(),
+                ).joinToString("\n") else state.calendarOrder.joinToString("\n") { (state.selected on it).numeric() }
+                facilitator.shareText(text)
+            }
+        }
+        SideEffect {
+            state.resetConverter = if (showReset) resetDates else null
+            state.shareConverter = shareDates
+        }
     }
     DisposableEffect(state) {
         onDispose {
@@ -131,7 +162,7 @@ fun Converter(state: CalendarState) {
                 onResetActionChange = { reset = it },
                 onResetButtonVisibilityChange = { visible = it },
                 onCapacityChange = { fits = it },
-                timeZones = { TimeZones(state, landscape) },
+                timeZones = { active -> TimeZones(state, landscape, active) },
                 dates = {
                     val controls: @Composable () -> Unit = {
                         CalendarPickerContent(
@@ -142,7 +173,7 @@ fun Converter(state: CalendarState) {
                             isGradient = true,
                             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                         )
-                        DateWheels(state, state.calendar, state.selected) { state.selected = it }
+                        DateWheels(state, state.calendar, state.selected, state.converterConfirms) { state.selected = it }
                     }
                     Column(Modifier.padding(horizontal = 24.dp)) {
                         ConverterPanes(
@@ -158,7 +189,7 @@ fun Converter(state: CalendarState) {
                             },
                             distancePicker = {
                                 TextWithSlideAnimation(state.distanceLabel())
-                                DateWheels(state, state.calendar, state.otherDay) { state.otherDay = it }
+                                DateWheels(state, state.calendar, state.otherDay, state.converterConfirms) { state.otherDay = it }
                             },
                         )
                     }
@@ -169,14 +200,15 @@ fun Converter(state: CalendarState) {
 }
 
 @Composable
-private fun TimeZones(state: CalendarState, landscape: Boolean) {
+private fun TimeZones(state: CalendarState, landscape: Boolean, active: Boolean) {
     var millis by remember { mutableLongStateOf(Clock.System.now().toEpochMilliseconds()) }
     val zones = remember {
         val now = millis.toDouble()
         (zones().split(",") + listOf("UTC", localZone())).distinct()
             .associateWith { offsetMinutes(it, now) }.entries.sortedBy { it.value }.map { it.key }
     }
-    val selected = remember { mutableStateListOf(zones.indexOf(localZone()), zones.indexOf("UTC")) }
+    val defaults = remember { listOf(zones.indexOf(localZone()), zones.indexOf("UTC")) }
+    val selected = remember { mutableStateListOf(defaults[0], defaults[1]) }
     val offsets = remember(millis) { mutableMapOf<Int, Int>() }
     fun offset(index: Int) = offsets.getOrPut(index) { offsetMinutes(zones[index], millis.toDouble()) }
     fun Int.pad() = toString().padStart(2, '0')
@@ -192,7 +224,7 @@ private fun TimeZones(state: CalendarState, landscape: Boolean) {
             onZone = { selected[which] = it },
             onHour = { millis += (it - minutes / 60) * 3600000L },
             onMinute = { millis += (it - minutes % 60) * 60000L },
-            pendingConfirms = remember { mutableStateListOf() },
+            pendingConfirms = state.converterConfirms,
             modifier = modifier,
         )
     }
@@ -202,6 +234,18 @@ private fun TimeZones(state: CalendarState, landscape: Boolean) {
         val minutes = (millis / 60000 + offset(it)).mod(1440)
         "${zones[it]}: ${minutes / 60}:${(minutes % 60).pad()}".num()
     }
-    SideEffect { state.zonesText = summary }
+    val reset = remember {
+        {
+            selected[0] = defaults[0]
+            selected[1] = defaults[1]
+            millis = Clock.System.now().toEpochMilliseconds()
+        }
+    }
+    val share = remember(summary) { { facilitator: ShareFacilitator -> facilitator.shareText(summary) } }
+    val changed = timeZonesNeedReset(millis, Clock.System.now().toEpochMilliseconds(), selected != defaults)
+    if (active) SideEffect {
+        state.resetConverter = if (changed) reset else null
+        state.shareConverter = share
+    }
     TimeZonePanes(landscape, text, { Wheels(0, it) }, { Wheels(1, it) })
 }

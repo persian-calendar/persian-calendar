@@ -27,6 +27,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -59,7 +60,6 @@ import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.about_license_title
-import com.byagowi.persiancalendar.shared.generated.resources.clear
 import com.byagowi.persiancalendar.shared.generated.resources.navigate_up
 import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_ui
 import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_ui_bold
@@ -75,10 +75,10 @@ import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.DrawerArrowDrawable
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
+import com.byagowi.persiancalendar.ui.converter.ConverterActions
 import com.byagowi.persiancalendar.ui.converter.ConverterModePicker
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
 import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.backspaceIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.searchIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.shareIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
@@ -274,7 +274,7 @@ class CalendarState {
         if (hours.all { it.isEmpty() }) savedNotes.remove(day) else savedNotes[day] = hours
     }
 
-    var zonesText by mutableStateOf("")
+    val converterConfirms = mutableStateListOf<() -> Unit>()
     var astronomyMode by mutableStateOf(AstronomyMode.EARTH)
     var astronomyAction by mutableStateOf<SkyAction?>(null)
     var tropical by mutableStateOf(false)
@@ -427,7 +427,7 @@ private fun App(state: CalendarState) {
 @Composable
 private fun RowScope.HeaderActions(state: CalendarState) {
     TodayActionButton(state.selected != state.current && state.screen in listOf(
-        RailDestination.Calendar, RailDestination.Converter, RailDestination.Astronomy,
+        RailDestination.Calendar, RailDestination.Astronomy,
     )) { state.selected = state.current }
     if (state.screen == RailDestination.Astronomy) {
         AstronomyActions(state)
@@ -437,20 +437,18 @@ private fun RowScope.HeaderActions(state: CalendarState) {
             state.openSearch(keyboard = false)
         }
         CalendarMenu(state)
-    } else if (state.screen == RailDestination.Converter && state.mode.backspaceReset) {
-        state.resetConverter?.let { AppIconButton(backspaceIcon, stringResource(Res.string.clear), onClick = it) }
-        val share = ShareFacilitator.create(stringResource(state.mode.titleRes))
-        state.shareConverter?.let { action -> AppIconButton(shareIcon, stringResource(Res.string.share)) { action(share) } }
     } else if (state.screen == RailDestination.Converter) {
         val share = ShareFacilitator.create(stringResource(state.mode.titleRes))
-        val distance = if (state.mode == ConverterScreenMode.DISTANCE) state.distanceLabel() else ""
-        AppIconButton(shareIcon, stringResource(Res.string.share)) {
-            val text = when (state.mode) {
-                ConverterScreenMode.TIME_ZONES -> state.zonesText
-                ConverterScreenMode.DISTANCE -> distance
-                else -> state.calendarOrder.joinToString("\n") { (state.selected on it).numeric() }
-            }
-            share.shareText(text)
+        val reset = state.resetConverter
+        val action = state.shareConverter
+        ConverterActions(
+            mode = state.mode,
+            resetVisible = reset != null,
+            onReset = { reset?.invoke() },
+            pendingConfirms = state.converterConfirms,
+            canShare = action != null,
+        ) {
+            AppIconButton(shareIcon, stringResource(Res.string.share)) { action?.invoke(share) }
         }
     }
 }
