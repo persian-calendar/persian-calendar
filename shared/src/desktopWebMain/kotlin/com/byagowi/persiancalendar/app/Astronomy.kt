@@ -1,7 +1,7 @@
 package com.byagowi.persiancalendar.app
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -45,8 +46,10 @@ import com.byagowi.persiancalendar.shared.generated.resources.next_x
 import com.byagowi.persiancalendar.shared.generated.resources.notosanssymbolsregularzodiacsubset
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.spaced_colon
+import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.sun
 import com.byagowi.persiancalendar.shared.generated.resources.year_name
+import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyDetails
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyLayout
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
@@ -76,6 +79,7 @@ import io.github.cosinekitty.astronomy.Time
 import io.github.cosinekitty.astronomy.seasons
 import io.github.persiancalendar.calendar.PersianDate
 import kotlin.time.Clock
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -90,17 +94,40 @@ internal fun Long.timeLabel(withSeconds: Boolean = false): String {
 internal fun Long.labelWithTime(withSeconds: Boolean = false, calendar: Calendar = Calendar.SHAMSI) =
     "${timeLabel(withSeconds)}${spacedComma}${Jdn.fromUtcMillis(this).label(calendar)}"
 
-// Keep the calendar as the only source of the day, even during a fast fling.
-internal class AstronomyTime(private val state: CalendarState, private val offset: Long) : MutableLongState {
-    private val timeOfDay = mutableLongStateOf((Clock.System.now().toEpochMilliseconds() + offset).mod(dayMillis))
+// Keep the selected day in sync with the date picker, including during a fling.
+internal class AstronomyTime(
+    private val state: CalendarState,
+    private val zone: String = localZone(),
+    now: Long = Clock.System.now().toEpochMilliseconds(),
+) : MutableLongState {
+    private val instant = mutableLongStateOf(now)
+    private var lastTick = now
+
+    fun local(millis: Long) = millis + offsetMinutes(zone, millis.toDouble()) * 60_000L
 
     override var longValue: Long
-        get() = state.selected.utcStart() + timeOfDay.longValue - offset
-        set(value) {
-            val local = value + offset
-            state.selected = Jdn.fromUtcMillis(local)
-            timeOfDay.longValue = local.mod(dayMillis)
+        get() {
+            val millis = instant.longValue
+            val wallTime = local(millis)
+            val days = state.selected - Jdn.fromUtcMillis(wallTime)
+            if (days == 0) return millis
+            val target = millis + days * dayMillis
+            return target + (wallTime + days * dayMillis - local(target))
         }
+        set(value) {
+            state.selected = Jdn.fromUtcMillis(local(value))
+            instant.longValue = value
+        }
+
+    fun tick(now: Long) {
+        longValue += now - lastTick
+        lastTick = now
+    }
+
+    fun reset() {
+        lastTick = Clock.System.now().toEpochMilliseconds()
+        longValue = lastTick
+    }
 
     override fun component1() = longValue
     override fun component2(): (Long) -> Unit = { longValue = it }
@@ -109,20 +136,27 @@ internal class AstronomyTime(private val state: CalendarState, private val offse
 @Composable
 fun Astronomy(state: CalendarState) {
     val mode = state.astronomyMode
-    val offset = (state.location[2] * 3600000).toLong()
-    val time = remember(state, offset) { AstronomyTime(state, offset) }
-    val local = time.longValue + offset
+    val time = remember(state) { AstronomyTime(state) }
+    LaunchedEffect(time) {
+        while (true) {
+            delay(10_000L - time.longValue.mod(10_000L))
+            time.tick(Clock.System.now().toEpochMilliseconds())
+        }
+    }
+    val millis = time.longValue
+    val local = time.local(millis)
+    val offset = local - millis
     val day = state.selected
     if (state.mapOpen) {
-        WorldMap(state, time.longValue, offset)
+        WorldMap(state, millis, offset)
         return
     }
     val observer = remember(state.savedLocation) {
         if (state.savedLocation != null) Observer(state.location[0], state.location[1], 0.0) else null
     }
-    val sky = remember(time.longValue, observer) { AstronomyState(time.longValue, observer) }
+    val sky = remember(millis, observer) { AstronomyState(millis, observer) }
     state.astronomyAction?.let { action ->
-        SkyDialog(action, state, time.longValue, offset) { state.astronomyAction = null }
+        SkyDialog(action, state, millis, offset) { state.astronomyAction = null }
     }
     DisposableEffect(Unit) {
         onDispose { state.astronomyAction = null }
@@ -145,11 +179,11 @@ fun Astronomy(state: CalendarState) {
             mode = mode,
             isTropical = state.tropical,
             eclipses = eclipses,
-            formatEclipse = { (it + offset).labelWithTime() },
             yearName = stringResource(Res.string.year_name) + stringResource(Res.string.spaced_colon) + animal,
             equinoxes = instants.map {
                 val instant = it.toMillisecondsSince1970()
                 instant to (instant + offset).labelWithTime(withSeconds = true)
+            formatEclipse = { time.local(it).labelWithTime(calendar = state.mainCalendar) },
             },
             southernHemisphere = state.location[0] < 0,
             spacedColon = stringResource(Res.string.spaced_colon),
@@ -161,8 +195,13 @@ fun Astronomy(state: CalendarState) {
     val slider: @Composable () -> Unit = {
         AstronomyTimeBar(
             time = time,
-            label = local.labelWithTime(),
-            labelModifier = Modifier.fillMaxWidth().clickable { state.picking = true },
+            label = local.labelWithTime(calendar = state.mainCalendar),
+            labelModifier = Modifier.fillMaxWidth().combinedClickable(
+                onClick = { state.picking = true },
+                onClickLabel = stringResource(Res.string.select_date),
+                onLongClick = time::reset,
+                onLongClickLabel = stringResource(Res.string.today),
+            ),
         ) { previous ->
             AppIconButton(
                 if (previous) keyboardArrowLeftIcon else keyboardArrowRightIcon,

@@ -344,7 +344,8 @@ private fun App(state: CalendarState) {
             delay(60000)
             state.now = Clock.System.now().toEpochMilliseconds()
             val date = today()
-            if (state.selected == state.current) state.selected = date
+            // Astronomy advances its own clock, which may cross midnight at a different time.
+            if (state.screen != RailDestination.Astronomy && state.selected == state.current) state.selected = date
             state.current = date
         }
     }

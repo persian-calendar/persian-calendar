@@ -20,6 +20,17 @@ import kotlin.test.assertTrue
 
 class DesktopTest {
     @Test
+    fun dateSelectionPreservesWallTimeAcrossDaylightSaving() {
+        val state = CalendarState()
+        val day = Jdn(Calendar.GREGORIAN, 2026, 3, 7)
+        state.selected = day
+        val noon = day.utcStart() + 17 * 3_600_000L
+        val time = AstronomyTime(state, "America/New_York", noon)
+        state.selected += 1
+        assertEquals(noon + 23 * 3_600_000L, time.longValue)
+    }
+
+    @Test
     fun utcDaysStartAtMidnightOnBothSidesOfTheEpoch() {
         val epoch = Jdn(Calendar.GREGORIAN, 1970, 1, 1)
         assertEquals(epoch - 1, Jdn.fromUtcMillis(-1L))
@@ -85,10 +96,25 @@ class DesktopTest {
     }
 
     @Test
+    fun astronomyFollowsElapsedTimeAfterDraggingAndAcrossMidnight() {
+        val state = CalendarState()
+        val day = Jdn(Calendar.GREGORIAN, 2027, 1, 1)
+        state.selected = day
+        val now = day.utcStart() - 12_600_000L
+        val time = AstronomyTime(state, "Asia/Tehran", now)
+        time.tick(now + 21 * 60_000L)
+        assertEquals(now + 21 * 60_000L, time.longValue)
+        time.longValue = now + dayMillis - 1000L
+        time.tick(now + 21 * 60_000L + 2000L)
+        assertEquals(day + 1, state.selected)
+        assertEquals(now + dayMillis + 1000L, time.longValue)
+    }
+
+    @Test
     fun zodiacDragAndDatePickerShareOneDay() {
         val state = CalendarState()
         val offset = 12_600_000L
-        val time = AstronomyTime(state, offset)
+        val time = AstronomyTime(state, "Asia/Tehran")
         val midnight = state.selected.utcStart() - offset
         for (delta in listOf(-1L, 0L, 20 * dayMillis, -35 * dayMillis + 1234)) {
             time.longValue = midnight + delta
