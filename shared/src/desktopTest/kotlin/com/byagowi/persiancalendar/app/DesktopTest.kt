@@ -10,6 +10,7 @@ class DesktopTest {
     fun shortcutsRespectSearchAndCalendarDirection() {
         val state = CalendarState()
         val day = state.selected
+
         fun press(key: String, command: Boolean = false) = state.shortcut(key, command, modified = false)
         assertTrue(press("f", command = true))
         assertTrue(state.searching)

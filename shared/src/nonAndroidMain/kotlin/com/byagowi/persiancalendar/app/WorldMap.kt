@@ -44,7 +44,9 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             var editing by remember { mutableStateOf(point) }
             LaunchedEffect(point) {
                 if (point == null) {
-                    if (!supportsLocation) editing = here else {
+                    if (!supportsLocation) {
+                        editing = here
+                    } else {
                         locating = true
                         locate({ lat, lon ->
                             locating = false
@@ -60,7 +62,10 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             editing?.let {
                 LocationDialog(
                     state, listOf(it.latitude, it.longitude, state.location[2]), gpsFailed,
-                    { gpsFailed = false; dismiss() },
+                    {
+                        gpsFailed = false
+                        dismiss()
+                    },
                 ) { lat, lon -> mark(EarthPosition(lat, lon)) }
             }
         },
@@ -71,9 +76,15 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
         MapCanvas(layer, millis, Jdn.fromUtcMillis(local), globe, grid, start, marker, destination, tap, closeGlobe)
         if (locating) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         when (layer) {
-            MapType.NONE, MapType.TECTONIC_PLATES, MapType.TIME_ZONES -> ""
-            else -> if (layer.isCrescentVisibility) Jdn.fromUtcMillis(local).label(state.mainCalendar)
-            else local.labelWithTime(calendar = state.mainCalendar)
+            MapType.NONE, MapType.TECTONIC_PLATES, MapType.TIME_ZONES -> {
+                ""
+            }
+            else -> {
+                if (layer.isCrescentVisibility)
+                    Jdn.fromUtcMillis(local).label(state.mainCalendar)
+                else
+                    local.labelWithTime(calendar = state.mainCalendar)
+            }
         }
     }
 }

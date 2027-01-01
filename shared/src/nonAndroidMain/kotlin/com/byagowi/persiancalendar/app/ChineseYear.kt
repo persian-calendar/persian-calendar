@@ -9,7 +9,9 @@ import io.github.persiancalendar.calendar.CivilDate
 
 // Lunar months start on the civil day of the new moon in China (UTC+8).
 private const val chinaOffset = 8 * 3_600_000L
+
 private fun Time.chinaDay() = Jdn.fromUtcMillis(toMillisecondsSince1970() + chinaOffset)
+
 private fun Jdn.chinaMidnight() = Time.fromMillisecondsSince1970(utcStart() - chinaOffset)
 
 private fun chineseNewYear(year: Int): Jdn? {
@@ -23,6 +25,7 @@ private fun chineseNewYear(year: Int): Jdn? {
     }
 
     fun newMoon(day: Jdn, limit: Double = 32.0) = searchMoonPhase(0.0, day.chinaMidnight(), limit)?.chinaDay()
+
     fun solarTerm(day: Jdn) = (sunPosition(day.chinaMidnight()).elon / 30).toInt()
 
     // Month 11 contains the winter solstice. A leap month before month 1

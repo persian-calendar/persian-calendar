@@ -50,8 +50,11 @@ actual abstract class ShareFacilitator private actual constructor() {
 
     actual fun openHtmlInBrowser(html: String) {
         runCatching {
-            CustomTabsIntent.Builder().build()
-                .also { it.intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }.launchUrl(
+            CustomTabsIntent
+                .Builder()
+                .build()
+                .also { it.intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                .launchUrl(
                     context,
                     context.saveAsCacheFile("persian-calendar.html") { it.writeText(html) },
                 )
@@ -64,7 +67,9 @@ actual abstract class ShareFacilitator private actual constructor() {
     ): Uri {
         val exports = File(cacheDir, "exports")
         val now = System.currentTimeMillis()
-        exports.listFiles()?.filter { now - it.lastModified() > 7.days.inWholeMilliseconds }
+        exports
+            .listFiles()
+            ?.filter { now - it.lastModified() > 7.days.inWholeMilliseconds }
             ?.forEach { it.deleteRecursively() }
         val directory = File(exports, UUID.randomUUID().toString())
         directory.mkdirs()
@@ -86,8 +91,12 @@ actual abstract class ShareFacilitator private actual constructor() {
 
     private fun Context.shareText(text: String) {
         runCatching {
-            ShareCompat.IntentBuilder(this).setType("text/plain").setChooserTitle(chooserTitle)
-                .setText(text).startChooser()
+            ShareCompat
+                .IntentBuilder(this)
+                .setType("text/plain")
+                .setChooserTitle(chooserTitle)
+                .setText(text)
+                .startChooser()
         }.onFailure(logException)
     }
 

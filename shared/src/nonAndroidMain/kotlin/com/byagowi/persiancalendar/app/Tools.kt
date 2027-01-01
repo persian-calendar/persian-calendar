@@ -61,16 +61,20 @@ fun About(licenses: Boolean, buildCommit: String?, showLicenses: () -> Unit) {
         header = { modifier ->
             AboutHeader(
                 stringResource(Res.string.version, numeral.format(stringResource(Res.string.app_version), skipSeparators = true)) +
-                    " • $platform$revision\n" + stringResource(
+                    " • $platform$revision\n" +
+                    stringResource(
                         Res.string.year_version, (supportedYearOfIranCalendar - 1).num(), supportedYearOfIranCalendar.num(),
                     ),
                 modifier,
             ) {
                 val rotation by animateFloatAsState(taps * 360f)
                 Image(painterResource(Res.drawable.splash_icon), stringResource(Res.string.app_name),
-                    Modifier.fillMaxSize().clickable {
-                        if (++taps % 10 == 0) periodicTable = true
-                    }.padding(50.dp).rotate(rotation))
+                    Modifier
+                        .fillMaxSize()
+                        .clickable {
+                            if (++taps % 10 == 0) periodicTable = true
+                        }.padding(50.dp)
+                        .rotate(rotation))
             }
         },
         surface = { modifier, _, content -> Panel(modifier.fillMaxWidth()) { content() } },

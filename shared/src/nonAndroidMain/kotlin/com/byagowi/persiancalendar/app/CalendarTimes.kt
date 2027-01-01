@@ -61,18 +61,20 @@ import io.github.cosinekitty.astronomy.eclipticGeoMoon
 import io.github.cosinekitty.astronomy.sunPosition
 import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.PrayTimes
-import kotlin.math.sqrt
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.sqrt
 
 @Composable
 internal fun CalendarTimes(state: CalendarState) {
     var expanded by remember { mutableStateOf(getItem("expandedTimes") == "true") }
+
     fun toggle() {
         expanded = !expanded
         setItem("expandedTimes", expanded.toString())
     }
+
     fun settings() {
         state.locationSettings = true
         state.navigate(RailDestination.Settings)
@@ -90,16 +92,25 @@ internal fun CalendarTimes(state: CalendarState) {
         methodLabel = if (state.method != CalculationMethod.Tehran) stringResource(state.method.titleStringRes) else null,
         toggle = ::toggle,
         openSettings = ::settings,
-        showSun = today && hour.isFinite() && times.sunrise in 0.0..24.0 &&
-            times.sunset in 0.0..24.0 && times.sunrise < times.sunset,
+        showSun =
+            today && hour.isFinite() && times.sunrise in 0.0..24.0 &&
+                times.sunset in 0.0..24.0 && times.sunrise < times.sunset,
         overview = { sun ->
-            val time = remember(now, state.selected) {
-                Time.fromMillisecondsSince1970(now + (state.selected - state.current) * dayMillis)
-            }
+            val time =
+                remember(now, state.selected) {
+                    Time.fromMillisecondsSince1970(now + (state.selected - state.current) * dayMillis)
+                }
             if (sun) {
                 Daylight(times, hour, time, state.dark)
-            } else CalendarMoon(time, state.location[0] < 0, Modifier.padding(vertical = 15.dp).size(70.dp).screenBounds(SHARED_CONTENT_KEY_MOON)
-                .clickable { state.navigate(RailDestination.Astronomy) })
+            } else {
+                CalendarMoon(time, state.location[0] < 0,
+                    Modifier
+                        .padding(vertical = 15.dp)
+                        .size(70.dp)
+                        .screenBounds(SHARED_CONTENT_KEY_MOON)
+                        .clickable { state.navigate(RailDestination.Astronomy) }
+                )
+            }
         },
         times = {
             PrayerTimeGrid(
@@ -146,9 +157,12 @@ private fun Daylight(times: PrayTimes, hour: Double, time: Time, dark: Boolean) 
     val noon = stringResource(Res.string.midday_sun_view)
     val set = stringResource(Res.string.sunset_sun_view)
     val length = stringResource(Res.string.length_of_day) + ": " + durationLabel(sunset - sunrise)
-    val remaining = if (hour in sunrise..sunset) {
-        stringResource(Res.string.remaining_daylight) + ": " + durationLabel(sunset - hour)
-    } else ""
+    val remaining =
+        if (hour in sunrise..sunset) {
+            stringResource(Res.string.remaining_daylight) + ": " + durationLabel(sunset - hour)
+        } else {
+            ""
+        }
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)
     val secondary = LocalContentColor.current.copy(alpha = AppBlendAlpha)
@@ -160,36 +174,44 @@ private fun Daylight(times: PrayTimes, hour: Double, time: Time, dark: Boolean) 
     val moon = rememberMoonRenderer()
     val phase = remember(time) { eclipticGeoMoon(time).lon - sunPosition(time).elon }
     val fraction = rememberDaylightAnimation()
-    Spacer(Modifier.fillMaxWidth().height(100.dp).semantics {
-        contentDescription = "$length\n$remaining".trim()
-    }.drawWithCache {
-        val width = size.width
-        val height = size.height
-        val rtl = layoutDirection == LayoutDirection.Rtl
-        fun x(value: Float) = width * if (rtl) 1f - value else value
-        val graph = DaylightGraph(width, height, day, midday, night, line)
-        val radius = sqrt(width * height * .002f)
-        onDrawBehind {
-            val value = fraction.value * progress
-            val center = graph.draw(this, value)
-            if (value in .17f..0.83f) {
-                val tint = lerp(Color(0xfffff9c4), Color(0xffff9100), value)
-                rotate(fraction.value * if (rtl) -900f else 900f, center) {
-                    translate(center.x - radius, center.y - radius) {
-                        with(sun) { draw(Size(radius * 2, radius * 2), colorFilter = ColorFilter.tint(tint)) }
-                    }
-                }
-            } else moon.draw(this, phase, center, radius)
+    Spacer(
+        Modifier
+            .fillMaxWidth()
+            .height(100.dp)
+            .semantics {
+                contentDescription = "$length\n$remaining".trim()
+            }.drawWithCache {
+                val width = size.width
+                val height = size.height
+                val rtl = layoutDirection == LayoutDirection.Rtl
 
-            fun label(text: String, at: Float, baseline: Float, color: Color) {
-                val layout = measurer.measure(text, style)
-                drawText(layout, color = color, topLeft = Offset(x(at) - layout.size.width / 2f, height * baseline - layout.firstBaseline))
+                fun x(value: Float) = width * if (rtl) 1f - value else value
+                val graph = DaylightGraph(width, height, day, midday, night, line)
+                val radius = sqrt(width * height * .002f)
+                onDrawBehind {
+                    val value = fraction.value * progress
+                    val center = graph.draw(this, value)
+                    if (value in .17f..0.83f) {
+                        val tint = lerp(Color(0xfffff9c4), Color(0xffff9100), value)
+                        rotate(fraction.value * if (rtl) -900f else 900f, center) {
+                            translate(center.x - radius, center.y - radius) {
+                                with(sun) { draw(Size(radius * 2, radius * 2), colorFilter = ColorFilter.tint(tint)) }
+                            }
+                        }
+                    } else {
+                        moon.draw(this, phase, center, radius)
+                    }
+
+                    fun label(text: String, at: Float, baseline: Float, color: Color) {
+                        val layout = measurer.measure(text, style)
+                        drawText(layout, color = color, topLeft = Offset(x(at) - layout.size.width / 2f, height * baseline - layout.firstBaseline))
+                    }
+                    label(rise, .17f, .2f, Color(0xffff9800))
+                    label(set, .83f, .2f, Color(0xfff22424))
+                    label(noon, .5f, .94f, Color(0xffffc107))
+                    label(length, .3f, .94f, secondary)
+                    if (remaining.isNotEmpty()) label(remaining, .7f, .94f, secondary)
+                }
             }
-            label(rise, .17f, .2f, Color(0xffff9800))
-            label(set, .83f, .2f, Color(0xfff22424))
-            label(noon, .5f, .94f, Color(0xffffc107))
-            label(length, .3f, .94f, secondary)
-            if (remaining.isNotEmpty()) label(remaining, .7f, .94f, secondary)
-        }
-    })
+    )
 }

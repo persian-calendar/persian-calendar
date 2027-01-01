@@ -72,31 +72,44 @@ internal fun MapCanvas(
 ) {
     val sunIcon = painterResource(AstronomyMode.SUN.icon)
     val moonIcon = painterResource(AstronomyMode.MOON.icon)
-    val kaaba = if (marker && origin != null && getItem("qibla") != "false") {
-        painterResource(Res.drawable.kaaba)
-    } else null
+    val kaaba =
+        if (marker && origin != null && getItem("qibla") != "false") {
+            painterResource(Res.drawable.kaaba)
+        } else {
+            null
+        }
     val measure = rememberTextMeasurer()
     val kilometer = stringResource(Res.string.kilometer)
-    val distance = remember(origin, target, kilometer) {
-        if (origin != null && target != null) {
-            numeral.formatLongNumber(origin.toEarthHeading(target).km) + " " + kilometer
-        } else null
-    }
-    val frame by produceState(MapLayer(MapType.NONE), layer, if (layer.isCrescentVisibility) day.value else millis) {
-        value = when (layer) {
-            MapType.NONE, MapType.TIME_ZONES, MapType.TECTONIC_PLATES -> MapLayer(layer)
-            MapType.DAY_NIGHT, MapType.MOON_VISIBILITY -> skyMap(millis, layer)
-            MapType.MAGNETIC_FIELD_STRENGTH, MapType.MAGNETIC_DECLINATION, MapType.MAGNETIC_INCLINATION ->
-                MapLayer(layer, magneticMap(millis, layer))
-            else -> {
-                val (year, month, date) = day.toCivilDate()
-                val map = CrescentVisibilityMap()
-                // Yield periodically so the browser can draw and cancel stale work.
-                map.update(Time(year, month, date, 0, 0, .0), layer, threads = 1) { delay(1) }
-                MapLayer(layer, map.bitmap)
+    val distance =
+        remember(origin, target, kilometer) {
+            if (origin != null && target != null) {
+                numeral.formatLongNumber(origin.toEarthHeading(target).km) + " " + kilometer
+            } else {
+                null
             }
         }
+    val frame by produceState(MapLayer(MapType.NONE), layer, if (layer.isCrescentVisibility) day.value else millis) {
+        value =
+            when (layer) {
+                MapType.NONE, MapType.TIME_ZONES, MapType.TECTONIC_PLATES -> {
+                    MapLayer(layer)
+                }
+                MapType.DAY_NIGHT, MapType.MOON_VISIBILITY -> {
+                    skyMap(millis, layer)
+                }
+                MapType.MAGNETIC_FIELD_STRENGTH, MapType.MAGNETIC_DECLINATION, MapType.MAGNETIC_INCLINATION -> {
+                    MapLayer(layer, magneticMap(millis, layer))
+                }
+                else -> {
+                    val (year, month, date) = day.toCivilDate()
+                    val map = CrescentVisibilityMap()
+                    // Yield periodically so the browser can draw and cancel stale work.
+                    map.update(Time(year, month, date, 0, 0, .0), layer, threads = 1) { delay(1) }
+                    MapLayer(layer, map.bitmap)
+                }
+            }
     }
+
     fun DrawScope.drawMap(frame: MapLayer, scale: Float) {
         drawWorldMap(frame, scale, grid, marker, origin, target,
             decorations = {
@@ -112,10 +125,11 @@ internal fun MapCanvas(
                 }
             },
             drawDistance = {
-                val text = measure.measure(
-                    distance.orEmpty(),
-                    TextStyle(color = Color.Black, fontSize = (worldMapWidth * .01f).toSp()),
-                )
+                val text =
+                    measure.measure(
+                        distance.orEmpty(),
+                        TextStyle(color = Color.Black, fontSize = (worldMapWidth * .01f).toSp()),
+                    )
                 drawText(text, topLeft = Offset(-text.size.width / 2f, -text.firstBaseline - 2 * density))
             },
         )
@@ -132,15 +146,17 @@ private val projection by lazy { RuntimeEffect.makeForShader(globeCanvasShader) 
 @Composable
 private fun Globe(texture: ImageBitmap) {
     var viewport by remember { mutableStateOf(IntSize.Zero) }
-    val shader = remember(texture, viewport) {
-        val matrix = Matrix33.makeScale(
-            viewport.width.coerceAtLeast(1).toFloat() / texture.width,
-            viewport.height.coerceAtLeast(1).toFloat() / texture.height,
-        )
-        RuntimeShaderBuilder(projection).apply {
-            child("content", ImageShader(texture).skiaShader.makeWithLocalMatrix(matrix))
+    val shader =
+        remember(texture, viewport) {
+            val matrix =
+                Matrix33.makeScale(
+                    viewport.width.coerceAtLeast(1).toFloat() / texture.width,
+                    viewport.height.coerceAtLeast(1).toFloat() / texture.height,
+                )
+            RuntimeShaderBuilder(projection).apply {
+                child("content", ImageShader(texture).skiaShader.makeWithLocalMatrix(matrix))
+            }
         }
-    }
     GlobeCanvas(rememberGlobeZoom(), Modifier.onSizeChanged { viewport = it }) { size, time, yaw, pitch, zoom ->
         shader.uniform("u_resolution", size.width, size.height)
         shader.uniform("u_time", time)

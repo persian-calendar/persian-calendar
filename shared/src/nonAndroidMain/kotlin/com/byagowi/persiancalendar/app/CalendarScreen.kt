@@ -83,8 +83,8 @@ import com.byagowi.persiancalendar.ui.common.screenBounds
 import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
 import io.github.cosinekitty.astronomy.Time
 import io.github.persiancalendar.calendar.AbstractDate
-import kotlin.time.Clock
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 
 @Composable
 fun CalendarScreen(state: CalendarState) {
@@ -96,8 +96,11 @@ fun CalendarScreen(state: CalendarState) {
             wide = wide,
             pagerSize = homeCalendarPagerSize(wide, maxWidth, paneHeight, 0.dp),
             availableHeight = paneHeight,
-            modifier = if (paneHeight > maxHeight) Modifier.verticalScroll(rememberScrollState()).height(paneHeight)
-            else Modifier,
+            modifier =
+                if (paneHeight > maxHeight)
+                    Modifier.verticalScroll(rememberScrollState()).height(paneHeight)
+                else
+                    Modifier,
             grid = {
                 val grid = if (wide) it else it.fillMaxWidth().heightIn(max = maxHeight)
                 CalendarGrid(state, grid, wide, verticalSwipe = paneHeight == maxHeight)
@@ -119,7 +122,12 @@ internal fun calendarMonthColors(state: CalendarState): MonthColors {
         contentColor = LocalContentColor.current,
         appointments = primary,
         holidays = primary,
-        todayOutline = if (state.dark) primary else androidx.compose.ui.graphics.Color(0xff7a90c8),
+        todayOutline =
+            if (state.dark)
+                primary
+            else
+                androidx.compose.ui.graphics
+                    .Color(0xff7a90c8),
         indicatorFill = LocalContentColor.current.copy(alpha = if (state.dark) .75f else 1f),
         holidaysFill = primary.copy(alpha = if (state.dark) .1f else .125f),
     )
@@ -137,18 +145,28 @@ internal fun CalendarGrid(
     weekArrows: PageArrowAction? = null,
 ) {
     val weekMode = weekStartDay != null
-    val swipe = if (!verticalSwipe) Modifier else Modifier.detectSwipe {
-        { up ->
-            if (weekMode) state.closePage()
-            else state.calendarOptions.swipe(state, up)
-        }
-    }
+    val swipe =
+        if (!verticalSwipe)
+            Modifier
+        else
+            Modifier.detectSwipe {
+                { up ->
+                    if (weekMode)
+                        state.closePage()
+                    else
+                        state.calendarOptions.swipe(state, up)
+                }
+            }
     BoxWithConstraints(modifier.then(swipe)) {
         if (maxWidth <= 96.dp) return@BoxWithConstraints
         val primary = darkColors.primary
-        val cell = if (weekSize != null) weekSize.height / 2
-        else if (wide) minOf(80.dp, (maxHeight - 12.dp).coerceAtLeast(0.dp) / 7)
-        else minOf(60.dp, maxWidth * .12f, maxHeight * .65f / 7)
+        val cell =
+            if (weekSize != null)
+                weekSize.height / 2
+            else if (wide)
+                minOf(80.dp, (maxHeight - 12.dp).coerceAtLeast(0.dp) / 7)
+            else
+                minOf(60.dp, maxWidth * .12f, maxHeight * .65f / 7)
         val options = state.calendarOptions
         val measurer = rememberTextMeasurer(cacheSize = 48)
         val content = LocalContentColor.current
@@ -159,55 +177,59 @@ internal fun CalendarGrid(
         var anchor by remember(calendar) { mutableStateOf(state.selected) }
         val distance = calendar.getMonthsDistance(anchor, state.selected)
         val pager = if (weekMode) null else calendarPagerState(-distance)
-        val grid = calendarDaysTable<Unit>(
-            mainCalendar = state.mainCalendar,
-            mainCalendarNumeral = numeral,
-            numeral = numeral,
-            weekStart = state.weekStart,
-            weekEnds = state.weekends,
-            weekDayTitle = { weekdays[it.ordinal] },
-            shortTitle = { shortWeekdays[it.ordinal] },
-            monthColors = calendarMonthColors(state),
-            todayCircleWidth = 2.dp,
-            useLargeDigits = true,
-            isArabicScript = state.rtl,
-            isShowWeekOfYearEnabled = state.weekNumbers,
-            eventsKey = state.eventGroups,
-            dayDecoration = { day, _ ->
-                val events = remember(day, state.eventGroups, state.hijriOffset) { day.events(state.eventGroups) }
-                val hasNote = day in state.notes || day in state.deviceEvents
-                val header = listOfNotNull(
-                    secondary?.let { digits.format((day on it).dayOfMonth) },
-                    options.shifts?.title(day, abbreviated = true),
-                ).joinToString(" ")
-                DayDecoration(events.any { it.isHoliday }, Modifier.drawBehind {
-                    if (header.isNotEmpty()) {
-                        val diameter = this.size.minDimension
-                        val sizeRatio = if (digits.isArabicIndicVariants) 15 else 11
-                        val baseline = this.size.height / 2 - diameter * (if (digits.isArabicIndicVariants) 7 else 10) / 40
-                        val text = measurer.measure(header, style.copy(fontSize = (diameter * sizeRatio / 40).toSp()))
-                        drawText(text, topLeft = Offset((this.size.width - text.size.width) / 2, baseline - text.firstBaseline))
-                    }
-                    val radius = this.size.minDimension / 20
-                    val offset = if (hasNote && events.isNotEmpty()) radius * 1.5f else 0f
-                    val y = center.y + radius * 6
-                    if (hasNote) drawCircle(primary, radius, Offset(center.x + offset, y))
-                    if (events.isNotEmpty()) drawCircle(content, radius, Offset(center.x - offset, y))
-                })
-            },
-            dayDescription = { day, _ -> day.label(state.mainCalendar) },
-            suggestedPagerSize = DpSize(maxWidth, cell.coerceAtLeast(32.dp) * if (weekMode) 2 else 7),
-            isWeekMode = weekMode,
-            addEvent = { state.addEvent(it) },
-            onWeekClick = {
-                state.selected = it
-                state.openCalendarView(CalendarView.WeekView)
-            },
-            today = state.current,
-            setSelectedDay = select,
-            arrowAction = weekArrows ?: requireNotNull(pager).monthArrows(),
-            modifier = Modifier.fillMaxWidth(),
-        )
+        val grid =
+            calendarDaysTable<Unit>(
+                mainCalendar = state.mainCalendar,
+                mainCalendarNumeral = numeral,
+                numeral = numeral,
+                weekStart = state.weekStart,
+                weekEnds = state.weekends,
+                weekDayTitle = { weekdays[it.ordinal] },
+                shortTitle = { shortWeekdays[it.ordinal] },
+                monthColors = calendarMonthColors(state),
+                todayCircleWidth = 2.dp,
+                useLargeDigits = true,
+                isArabicScript = state.rtl,
+                isShowWeekOfYearEnabled = state.weekNumbers,
+                eventsKey = state.eventGroups,
+                dayDecoration = { day, _ ->
+                    val events = remember(day, state.eventGroups, state.hijriOffset) { day.events(state.eventGroups) }
+                    val hasNote = day in state.notes || day in state.deviceEvents
+                    val header =
+                        listOfNotNull(
+                            secondary?.let { digits.format((day on it).dayOfMonth) },
+                            options.shifts?.title(day, abbreviated = true),
+                        ).joinToString(" ")
+                    DayDecoration(events.any { it.isHoliday },
+                        Modifier.drawBehind {
+                            if (header.isNotEmpty()) {
+                                val diameter = this.size.minDimension
+                                val sizeRatio = if (digits.isArabicIndicVariants) 15 else 11
+                                val baseline = this.size.height / 2 - diameter * (if (digits.isArabicIndicVariants) 7 else 10) / 40
+                                val text = measurer.measure(header, style.copy(fontSize = (diameter * sizeRatio / 40).toSp()))
+                                drawText(text, topLeft = Offset((this.size.width - text.size.width) / 2, baseline - text.firstBaseline))
+                            }
+                            val radius = this.size.minDimension / 20
+                            val offset = if (hasNote && events.isNotEmpty()) radius * 1.5f else 0f
+                            val y = center.y + radius * 6
+                            if (hasNote) drawCircle(primary, radius, Offset(center.x + offset, y))
+                            if (events.isNotEmpty()) drawCircle(content, radius, Offset(center.x - offset, y))
+                        }
+                    )
+                },
+                dayDescription = { day, _ -> day.label(state.mainCalendar) },
+                suggestedPagerSize = DpSize(maxWidth, cell.coerceAtLeast(32.dp) * if (weekMode) 2 else 7),
+                isWeekMode = weekMode,
+                addEvent = { state.addEvent(it) },
+                onWeekClick = {
+                    state.selected = it
+                    state.openCalendarView(CalendarView.WeekView)
+                },
+                today = state.current,
+                setSelectedDay = select,
+                arrowAction = weekArrows ?: requireNotNull(pager).monthArrows(),
+                modifier = Modifier.fillMaxWidth(),
+            )
         if (pager == null) {
             val start = calendar.getMonthStartFromMonthsDistance(state.selected, 0)
             val week = requireNotNull(weekStartDay).getWeekOfYear(Jdn(calendar, start.year, 1, 1), state.weekStart)
@@ -248,17 +270,25 @@ fun ColumnScope.DateDetails(state: CalendarState, skip: Calendar? = null, expand
         formatDate = AbstractDate::numeric,
         copyDate = share::shareText,
         distance = { state.distanceLabel(state.current) },
-        modifier = if (skip != null) Modifier else Modifier
-            .clickable(onClickLabel = stringResource(Res.string.date_details)) { state.expanded = !state.expanded }
-            .padding(vertical = 12.dp),
+        modifier =
+            if (skip != null)
+                Modifier
+            else
+                Modifier
+                    .clickable(onClickLabel = stringResource(Res.string.date_details)) { state.expanded = !state.expanded }
+                    .padding(vertical = 12.dp),
         moon = {
-            val time = remember(day, state.current) {
-                Time.fromMillisecondsSince1970(Clock.System.now().toEpochMilliseconds() + (day - state.current) * dayMillis)
-            }
+            val time =
+                remember(day, state.current) {
+                    Time.fromMillisecondsSince1970(Clock.System.now().toEpochMilliseconds() + (day - state.current) * dayMillis)
+                }
             val astronomy = stringResource(Res.string.astronomy)
             CalendarMoon(
                 time, state.location[0] < 0,
-                Modifier.padding(end = 8.dp).size(20.dp).screenBounds(SHARED_CONTENT_KEY_MOON)
+                Modifier
+                    .padding(end = 8.dp)
+                    .size(20.dp)
+                    .screenBounds(SHARED_CONTENT_KEY_MOON)
                     .semantics { contentDescription = astronomy }
                     .clickable { state.navigate(RailDestination.Astronomy) },
             )
@@ -282,34 +312,44 @@ private fun Agenda(state: CalendarState, modifier: Modifier, wide: Boolean) {
         ) { tab ->
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 when (tab) {
-                    DetailsTab.Calendar -> DateDetails(state)
-                    DetailsTab.Times -> if (state.savedLocation != null) CalendarTimes(state)
-                    DetailsTab.Events -> SelectedDayEvents(day, events.isEmpty(), state.eventsLoading) {
-                        state.EventCards(day, events, it, compact = false)
+                    DetailsTab.Calendar -> {
+                        DateDetails(state)
+                    }
+                    DetailsTab.Times -> {
+                        if (state.savedLocation != null) CalendarTimes(state)
+                    }
+                    DetailsTab.Events -> {
+                        SelectedDayEvents(day, events.isEmpty(), state.eventsLoading) {
+                            state.EventCards(day, events, it, compact = false)
+                        }
                     }
                 }
             }
         }
     }
     Panel(modifier) {
-        if (wide) HoursGrid(state, day, 1, Modifier.fillMaxSize()) { events, scroll, _ ->
-            Details(events, scroll)
-        } else Details(state.entries(day, includeNotes = true, includeShift = false), null)
+        if (wide)
+            HoursGrid(state, day, 1, Modifier.fillMaxSize()) { events, scroll, _ ->
+                Details(events, scroll)
+            }
+        else
+            Details(state.entries(day, includeNotes = true, includeShift = false), null)
     }
 }
 
 internal fun noteKey(day: Jdn, hour: Int) = "note:${day.value}:$hour"
 
-internal fun readNotes(): Map<Jdn, List<String>> = buildMap<Jdn, MutableList<String>> {
-    storageKeys().forEach { key ->
-        if (!key.startsWith("note:")) return@forEach
-        val day = key.substringAfter(':').substringBefore(':').toLongOrNull() ?: return@forEach
-        val hour = key.substringAfterLast(':').toIntOrNull() ?: return@forEach
-        if (hour !in 0..23 || key != "note:$day:$hour") return@forEach
-        val text = getItem(key)?.takeIf { it.isNotBlank() } ?: return@forEach
-        getOrPut(Jdn(day)) { MutableList(24) { "" } }[hour] = text
+internal fun readNotes(): Map<Jdn, List<String>> =
+    buildMap<Jdn, MutableList<String>> {
+        storageKeys().forEach { key ->
+            if (!key.startsWith("note:")) return@forEach
+            val day = key.substringAfter(':').substringBefore(':').toLongOrNull() ?: return@forEach
+            val hour = key.substringAfterLast(':').toIntOrNull() ?: return@forEach
+            if (hour !in 0..23 || key != "note:$day:$hour") return@forEach
+            val text = getItem(key)?.takeIf { it.isNotBlank() } ?: return@forEach
+            getOrPut(Jdn(day)) { MutableList(24) { "" } }[hour] = text
+        }
     }
-}
 
 @Composable
 internal fun HoursGrid(
@@ -329,24 +369,26 @@ internal fun HoursGrid(
     val events = List(count) { state.entries(first + it, includeNotes = true, includeShift = content == null) }
     val allDay = events.map { entries -> entries.filter { it.hour == null && it.device?.segment == null } }
     page?.setAddAction?.invoke { state.addEvent() }
-    val timed = List(count) { column ->
-        val day = first + column
-        buildList {
-            state.deviceEvents[day].orEmpty().forEach { event ->
-                event.segment?.let { add(event to it) }
-            }
-            state.notes[day].orEmpty().forEachIndexed { hour, note ->
-                if (note.isNotBlank()) {
-                    val event = DeviceEvent(note, hour * 60) {
-                        state.selected = day
-                        state.noteHour = hour
+    val timed =
+        List(count) { column ->
+            val day = first + column
+            buildList {
+                state.deviceEvents[day].orEmpty().forEach { event ->
+                    event.segment?.let { add(event to it) }
+                }
+                state.notes[day].orEmpty().forEachIndexed { hour, note ->
+                    if (note.isNotBlank()) {
+                        val event =
+                            DeviceEvent(note, hour * 60) {
+                                state.selected = day
+                                state.noteHour = hour
+                            }
+                        val start = hour * 3_600_000L
+                        add(event to DeviceEventDaySegment(start, start + 3_600_000L, hour.toFloat(), hour + 1f))
                     }
-                    val start = hour * 3_600_000L
-                    add(event to DeviceEventDaySegment(start, start + 3_600_000L, hour.toFloat(), hour + 1f))
                 }
             }
         }
-    }
     val now = state.now
     val local = now + offsetMinutes(localZone(), now.toDouble()) * 60_000L
     BoxWithConstraints(modifier) {
@@ -356,9 +398,13 @@ internal fun HoursGrid(
             local.mod(Jdn.dayMillis) / 3_600_000f,
             formatMinutes = { hourLabel(it / 60.0) },
             describeCell = { day, hour -> day.label(state.mainCalendar) + spacedComma + "$hour:00".num() },
-            scrollableModifier = if (page != null) Modifier else Modifier.calendarEdgeSwipe(scroll) {
-                state.calendarOptions.swipe(state, it)
-            },
+            scrollableModifier =
+                if (page != null)
+                    Modifier
+                else
+                    Modifier.calendarEdgeSwipe(scroll) {
+                        state.calendarOptions.swipe(state, it)
+                    },
             timedEvents = timed,
             eventTitle = { it.title },
             eventColor = { MaterialTheme.colorScheme.primary },

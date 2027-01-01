@@ -16,9 +16,10 @@ internal actual fun calendarPrinter(): (() -> Unit)? {
         if (view.window == null) return@print
         val renderer = UIGraphicsImageRenderer(bounds = view.bounds)
         var captured = false
-        val image = renderer.imageWithActions {
-            captured = view.drawViewHierarchyInRect(view.bounds, afterScreenUpdates = true)
-        }
+        val image =
+            renderer.imageWithActions {
+                captured = view.drawViewHierarchyInRect(view.bounds, afterScreenUpdates = true)
+            }
         if (!captured) return@print
         val printer = UIPrintInteractionController.sharedPrintController()
         printer.printingItem = image

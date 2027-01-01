@@ -9,10 +9,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.dseg7classicminibolditalicsubset
+import org.jetbrains.compose.resources.Font
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.atan2
-import org.jetbrains.compose.resources.Font
 
 // Core Motion reports downward gravity. Reconstruct portrait beta and gamma for the level.
 internal fun reportGravity(
@@ -28,10 +28,14 @@ internal data class DeviceOrientation(val beta: Double, val gamma: Double, val h
 internal fun rememberOrientation(stopped: Boolean): DeviceOrientation? {
     var reading by remember { mutableStateOf<DeviceOrientation?>(null) }
     LifecycleResumeEffect(stopped) {
-        val remove = if (stopped) null else listen { beta, gamma, heading, rotation ->
-            val north = if (heading.isFinite()) (heading + rotation).mod(360.0) else reading?.heading
-            reading = DeviceOrientation(beta, gamma, north, rotation)
-        }
+        val remove =
+            if (stopped)
+                null
+            else
+                listen { beta, gamma, heading, rotation ->
+                    val north = if (heading.isFinite()) (heading + rotation).mod(360.0) else reading?.heading
+                    reading = DeviceOrientation(beta, gamma, north, rotation)
+                }
         onPauseOrDispose { remove?.invoke() }
     }
     return reading

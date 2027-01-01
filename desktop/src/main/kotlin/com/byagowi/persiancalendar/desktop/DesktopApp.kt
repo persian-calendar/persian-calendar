@@ -17,20 +17,21 @@ import org.jetbrains.compose.resources.painterResource
 
 internal fun CalendarState.handleKey(event: KeyEvent): Boolean {
     if (event.type != KeyEventType.KeyDown) return false
-    val key = when (event.key) {
-        Key.Escape -> "Escape"
-        Key.F -> "f"
-        Key.N -> "n"
-        Key.W -> "w"
-        Key.M -> "m"
-        Key.Y -> "y"
-        Key.A -> "a"
-        Key.DirectionLeft -> "ArrowLeft"
-        Key.DirectionRight -> "ArrowRight"
-        Key.PageUp -> "PageUp"
-        Key.PageDown -> "PageDown"
-        else -> return false
-    }
+    val key =
+        when (event.key) {
+            Key.Escape -> "Escape"
+            Key.F -> "f"
+            Key.N -> "n"
+            Key.W -> "w"
+            Key.M -> "m"
+            Key.Y -> "y"
+            Key.A -> "a"
+            Key.DirectionLeft -> "ArrowLeft"
+            Key.DirectionRight -> "ArrowRight"
+            Key.PageUp -> "PageUp"
+            Key.PageDown -> "PageDown"
+            else -> return false
+        }
     return shortcut(key, event.isCtrlPressed || event.isMetaPressed, event.isShiftPressed || event.isAltPressed)
 }
 

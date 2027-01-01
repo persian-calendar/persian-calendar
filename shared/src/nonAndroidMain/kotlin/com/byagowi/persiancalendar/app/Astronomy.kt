@@ -33,15 +33,16 @@ import com.byagowi.persiancalendar.utils.toObserver
 import com.byagowi.persiancalendar.utils.upcomingEclipses
 import io.github.cosinekitty.astronomy.Observer
 import io.github.cosinekitty.astronomy.Time
-import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 
 internal fun Long.timeLabel(withSeconds: Boolean = false): String {
     val seconds = mod(dayMillis) / 1000
+
     fun twoDigits(value: Long) = (value % 60).toString().padStart(2, '0')
     val time = "${seconds / 3600}:${twoDigits(seconds / 60)}" + if (withSeconds) ":${twoDigits(seconds)}" else ""
     return time.num()
@@ -88,6 +89,7 @@ internal class AstronomyTime(
     }
 
     override fun component1() = longValue
+
     override fun component2(): (Long) -> Unit = { longValue = it }
 }
 
@@ -99,6 +101,7 @@ internal fun Astronomy(state: CalendarState, time: AstronomyTime, mapOpen: Boole
     val mode = state.astronomyMode
     val scope = rememberCoroutineScope()
     var movement by remember { mutableStateOf<Job?>(null) }
+
     fun moveTo(target: Long) {
         movement?.cancel()
         movement = scope.launch { animateToTime(time, target) }
@@ -127,9 +130,10 @@ internal fun Astronomy(state: CalendarState, time: AstronomyTime, mapOpen: Boole
     }
     val size = LocalWindowInfo.current.containerDpSize
     val details: @Composable (Modifier) -> Unit = { modifier ->
-        val eclipses = remember(day, observer) {
-            upcomingEclipses(Time.fromMillisecondsSince1970(millis), observer)
-        }
+        val eclipses =
+            remember(day, observer) {
+                upcomingEclipses(Time.fromMillisecondsSince1970(millis), observer)
+            }
         val persian = day.toPersianDate()
         val isPersian = state.language == "fa"
         val chineseYear = remember(day) { day.chineseCycleYear() }
@@ -140,21 +144,23 @@ internal fun Astronomy(state: CalendarState, time: AstronomyTime, mapOpen: Boole
             isTropical = state.tropical,
             eclipses = eclipses,
             formatEclipse = { time.local(it).labelWithTime(calendar = state.mainCalendar) },
-            yearName = zodiacYearName(
-                persian, chineseYear, numeral, stringResource(Res.string.spaced_colon), spacedComma,
-                isPersian = isPersian,
-                persianFirst = isPersian || state.language == "azb" || state.language == "glk",
-                withEmoji = true,
-                withOldEraName = isPersian,
-            ) { name, label ->
-                when (state.language) {
-                    "ja", "zh-CN", "zh-TW" -> "$name（$label）"
-                    else -> "$name ($label)"
-                }
-            },
-            equinoxes = instants.map { instant ->
-                instant to time.local(instant).labelWithTime(withSeconds = true, calendar = state.mainCalendar)
-            },
+            yearName =
+                zodiacYearName(
+                    persian, chineseYear, numeral, stringResource(Res.string.spaced_colon), spacedComma,
+                    isPersian = isPersian,
+                    persianFirst = isPersian || state.language == "azb" || state.language == "glk",
+                    withEmoji = true,
+                    withOldEraName = isPersian,
+                ) { name, label ->
+                    when (state.language) {
+                        "ja", "zh-CN", "zh-TW" -> "$name（$label）"
+                        else -> "$name ($label)"
+                    }
+                },
+            equinoxes =
+                instants.map { instant ->
+                    instant to time.local(instant).labelWithTime(withSeconds = true, calendar = state.mainCalendar)
+                },
             southernHemisphere = state.location[0] < 0,
             spacedColon = stringResource(Res.string.spaced_colon),
             spacedComma = spacedComma,

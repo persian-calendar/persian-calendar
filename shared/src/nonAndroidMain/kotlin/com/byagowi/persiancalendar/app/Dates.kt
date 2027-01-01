@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.byagowi.persiancalendar.entities.Calendar
+import com.byagowi.persiancalendar.entities.EventKeys
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.eventDayKey
@@ -14,7 +15,6 @@ import com.byagowi.persiancalendar.entities.isHolidayFor
 import com.byagowi.persiancalendar.entities.occursInPersianYear
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.entities.EventKeys
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.aban
 import com.byagowi.persiancalendar.shared.generated.resources.afghan_holidays
@@ -113,59 +113,71 @@ internal val holidayTitle get() = names.holidayTitle
 
 internal suspend fun loadDateNames(environment: ResourceEnvironment, language: String) {
     val title = getString(environment, Res.string.app_name)
-    val weekdays = listOf(
-        Res.string.saturday, Res.string.sunday, Res.string.monday, Res.string.tuesday,
-        Res.string.wednesday, Res.string.thursday, Res.string.friday,
-    ).map { getString(environment, it) }
-    val shortWeekdays = listOf(
-        Res.string.saturday_short, Res.string.sunday_short, Res.string.monday_short, Res.string.tuesday_short,
-        Res.string.wednesday_short, Res.string.thursday_short, Res.string.friday_short,
-    ).map { getString(environment, it) }
-    val months = mapOf(
-        Calendar.SHAMSI to listOf(
-            Res.string.farvardin, Res.string.ordibehesht, Res.string.khordad, Res.string.tir,
-            Res.string.mordad, Res.string.shahrivar, Res.string.mehr, Res.string.aban,
-            Res.string.azar, Res.string.dey, Res.string.bahman, Res.string.esfand,
-        ),
-        Calendar.ISLAMIC to listOf(
-            Res.string.muharram, Res.string.safar, Res.string.rabi_alawwal, Res.string.rabi_althani,
-            Res.string.jumada_al_awwal, Res.string.jumada_al_thani, Res.string.rajab, Res.string.shabaan,
-            Res.string.ramadan, Res.string.shawwal, Res.string.dhu_al_qidah, Res.string.dhu_al_hijjah,
-        ),
-        Calendar.GREGORIAN to listOf(
-            Res.string.january, Res.string.february, Res.string.march, Res.string.april,
-            Res.string.may, Res.string.june, Res.string.july, Res.string.august,
-            Res.string.september, Res.string.october, Res.string.november, Res.string.december,
-        ),
-    ).mapValues { (_, names) -> names.map { getString(environment, it) } }
-    val loaded = DateNames(
-        weekdays, shortWeekdays, months,
-        if (language == "fa") getString(environment, Res.string.month_variants).split(" ") else null,
-        getString(environment, Res.string.spaced_comma),
-        getString(environment, Res.string.shift_work_off),
-        getString(environment, Res.string.holiday_title),
-    )
+    val weekdays =
+        listOf(
+            Res.string.saturday, Res.string.sunday, Res.string.monday, Res.string.tuesday,
+            Res.string.wednesday, Res.string.thursday, Res.string.friday,
+        ).map { getString(environment, it) }
+    val shortWeekdays =
+        listOf(
+            Res.string.saturday_short, Res.string.sunday_short, Res.string.monday_short, Res.string.tuesday_short,
+            Res.string.wednesday_short, Res.string.thursday_short, Res.string.friday_short,
+        ).map { getString(environment, it) }
+    val months =
+        mapOf(
+            Calendar.SHAMSI to
+                listOf(
+                    Res.string.farvardin, Res.string.ordibehesht, Res.string.khordad, Res.string.tir,
+                    Res.string.mordad, Res.string.shahrivar, Res.string.mehr, Res.string.aban,
+                    Res.string.azar, Res.string.dey, Res.string.bahman, Res.string.esfand,
+                ),
+            Calendar.ISLAMIC to
+                listOf(
+                    Res.string.muharram, Res.string.safar, Res.string.rabi_alawwal, Res.string.rabi_althani,
+                    Res.string.jumada_al_awwal, Res.string.jumada_al_thani, Res.string.rajab, Res.string.shabaan,
+                    Res.string.ramadan, Res.string.shawwal, Res.string.dhu_al_qidah, Res.string.dhu_al_hijjah,
+                ),
+            Calendar.GREGORIAN to
+                listOf(
+                    Res.string.january, Res.string.february, Res.string.march, Res.string.april,
+                    Res.string.may, Res.string.june, Res.string.july, Res.string.august,
+                    Res.string.september, Res.string.october, Res.string.november, Res.string.december,
+                ),
+        ).mapValues { (_, names) -> names.map { getString(environment, it) } }
+    val loaded =
+        DateNames(
+            weekdays, shortWeekdays, months,
+            if (language == "fa") getString(environment, Res.string.month_variants).split(" ") else null,
+            getString(environment, Res.string.spaced_comma),
+            getString(environment, Res.string.shift_work_off),
+            getString(environment, Res.string.holiday_title),
+        )
     currentCoroutineContext().ensureActive()
     names = loaded
     setTitle(title)
 }
 
 var numeral by mutableStateOf(if (getItem("digits") == "false") Numeral.ARABIC else Numeral.PERSIAN)
+
 fun Any.num() = numeral.format(toString())
+
 fun AbstractDate.numeric() = "$year/$month/$dayOfMonth".num()
+
 fun monthNames(calendar: Calendar): List<String> {
     if (calendar == Calendar.GREGORIAN && englishMonths) names.variants?.let { return it }
     return names.months.getValue(calendar)
 }
 
 fun AbstractDate.monthName(): String {
-    val calendar = when (this) {
-        is CivilDate -> Calendar.GREGORIAN
-        is IslamicDate -> Calendar.ISLAMIC
-        else -> Calendar.SHAMSI
-    }
+    val calendar =
+        when (this) {
+            is CivilDate -> Calendar.GREGORIAN
+            is IslamicDate -> Calendar.ISLAMIC
+            else -> Calendar.SHAMSI
+        }
     return monthNames(calendar)[month - 1]
 }
+
 fun Jdn.label(calendar: Calendar = Calendar.SHAMSI) = (this on calendar).let { "${it.dayOfMonth.num()} ${it.monthName()} ${it.year.num()}" }
 
 enum class EventGroup(val title: StringResource, val key: String) {
@@ -187,22 +199,36 @@ internal fun CalendarRecord.forGroups(
     val recurring = recurringYear != null
     val always = metadata["alwaysDisplayed"] == true
     val includeWithHolidays = isHoliday || (!recurring && always)
-    val enabled = when (source) {
-        EventSource.Iran -> EventGroup.Other in groups ||
-            (includeWithHolidays && EventGroup.Holidays in groups) ||
-            (!recurring && calendar == Calendar.GREGORIAN && EventGroup.International in groups)
-        EventSource.IranFormer -> EventGroup.Other in groups || (isHoliday && EventGroup.Holidays in groups)
-        EventSource.Afghanistan -> EventGroup.AfghanOther in groups ||
-            (includeWithHolidays && EventGroup.AfghanHolidays in groups)
-        EventSource.AncientIran -> EventGroup.Ancient in groups
-        EventSource.International -> EventGroup.International in groups
-        EventSource.Nepal -> false
-    }
+    val enabled =
+        when (source) {
+            EventSource.Iran -> {
+                EventGroup.Other in groups ||
+                    (includeWithHolidays && EventGroup.Holidays in groups) ||
+                    (!recurring && calendar == Calendar.GREGORIAN && EventGroup.International in groups)
+            }
+            EventSource.IranFormer -> {
+                EventGroup.Other in groups || (isHoliday && EventGroup.Holidays in groups)
+            }
+            EventSource.Afghanistan -> {
+                EventGroup.AfghanOther in groups ||
+                    (includeWithHolidays && EventGroup.AfghanHolidays in groups)
+            }
+            EventSource.AncientIran -> {
+                EventGroup.Ancient in groups
+            }
+            EventSource.International -> {
+                EventGroup.International in groups
+            }
+            EventSource.Nepal -> {
+                false
+            }
+        }
     if (!enabled) return null
-    val holiday = isHolidayFor(
-        iranHolidays = EventGroup.Holidays in groups,
-        afghanistanHolidays = EventGroup.AfghanHolidays in groups,
-    )
+    val holiday =
+        isHolidayFor(
+            iranHolidays = EventGroup.Holidays in groups,
+            afghanistanHolidays = EventGroup.AfghanHolidays in groups,
+        )
     if (!always && !holiday && calendar == Calendar.ISLAMIC && source == EventSource.Iran && !inIran) return null
     // The title describes the official holiday even when its highlighting is disabled.
     if (!isHoliday && !recurring) return this
@@ -236,11 +262,12 @@ internal fun Calendar.recurringEvents(year: Int, groups: Set<EventGroup>): Map<I
 fun Jdn.events(groups: Set<EventGroup>): List<CalendarRecord> {
     if (groups.isEmpty()) return emptyList()
     val year = toPersianDate().year
-    return eventsByDay.flatMap { (calendar, days) ->
-        val date = this on calendar
-        val key = date.eventDayKey
-        days[key].orEmpty().mapNotNull { it.forGroups(calendar, groups) } +
-            calendar.recurringEvents(date.year, groups)[key].orEmpty()
-    }.filter { it.source.occursInPersianYear(year, it.metadata) }
+    return eventsByDay
+        .flatMap { (calendar, days) ->
+            val date = this on calendar
+            val key = date.eventDayKey
+            days[key].orEmpty().mapNotNull { it.forGroups(calendar, groups) } +
+                calendar.recurringEvents(date.year, groups)[key].orEmpty()
+        }.filter { it.source.occursInPersianYear(year, it.metadata) }
         .sortedWith(compareBy({ !it.isHoliday }, { it.source == EventSource.Afghanistan }))
 }

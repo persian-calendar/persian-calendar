@@ -28,10 +28,10 @@ import com.byagowi.persiancalendar.ui.calendar.CalendarDetails
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimeGrid
 import com.byagowi.persiancalendar.ui.common.CalendarProgress
+import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.jetbrains.compose.resources.stringResource
 
 class CalendarLayoutTest {
     @OptIn(ExperimentalComposeUiApi::class)
@@ -45,8 +45,10 @@ class CalendarLayoutTest {
                 }
             }.use { scene ->
                 scene.render().close()
-                val tabs = scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(true) }
-                    .filter { SemanticsProperties.Selected in it.config }
+                val tabs =
+                    scene.semanticsOwners
+                        .flatMap { it.getAllSemanticsNodes(true) }
+                        .filter { SemanticsProperties.Selected in it.config }
                 assertEquals(3, tabs.size)
                 val left = tabs.minOf { it.boundsInRoot.left }
                 val right = tabs.maxOf { it.boundsInRoot.right }
@@ -58,17 +60,22 @@ class CalendarLayoutTest {
     @OptIn(ExperimentalComposeUiApi::class)
     @Test
     fun historicalDateFollowsExpansionAndAncientEvents() {
-        val state = CalendarState().apply {
-            selected = Jdn(Calendar.SHAMSI, 1405, 10, 11)
-            eventGroups = emptySet()
-            zodiac = true
-        }
+        val state =
+            CalendarState().apply {
+                selected = Jdn(Calendar.SHAMSI, 1405, 10, 11)
+                eventGroups = emptySet()
+                zodiac = true
+            }
         ImageComposeScene(530, 970) { CalendarApp(state) }.use { scene ->
             var frame = 0L
+
             fun showsHistoricalDate(): Boolean {
                 repeat(40) { scene.render(frame++ * 16_000_000L).close() }
                 return scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(false) }.any { node ->
-                    node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { "سروش و دی ماه" in it.text }
+                    node.config
+                        .getOrNull(SemanticsProperties.Text)
+                        .orEmpty()
+                        .any { "سروش و دی ماه" in it.text }
                 }
             }
             assertTrue(!showsHistoricalDate())
@@ -106,12 +113,19 @@ class CalendarLayoutTest {
         state.openCalendarView(CalendarView.YearView)
         ImageComposeScene(540, 800) { CalendarApp(state) }.use { scene ->
             var frame = 0L
+
             fun settle() = repeat(40) { scene.render(frame++ * 16_000_000L).close() }
             settle()
             val title = (target on calendar).monthName() + " " + selected.year.num()
-            val point = scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(false) }.first { node ->
-                node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == title }
-            }.boundsInRoot.center
+            val point =
+                scene.semanticsOwners
+                    .flatMap { it.getAllSemanticsNodes(false) }
+                    .first { node ->
+                        node.config
+                            .getOrNull(SemanticsProperties.Text)
+                            .orEmpty()
+                            .any { it.text == title }
+                    }.boundsInRoot.center
             scene.sendPointerEvent(PointerEventType.Press, point, timeMillis = frame * 16, type = PointerType.Touch)
             scene.sendPointerEvent(PointerEventType.Release, point, timeMillis = ++frame * 16, type = PointerType.Touch)
             settle()
@@ -131,12 +145,19 @@ class CalendarLayoutTest {
             }
         }.use { scene ->
             var frame = 0L
-            fun render() = List(50) {
-                scene.render(frame++ * 16_000_000L).close()
-                scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(false) }.firstOrNull { node ->
-                    node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.endsWith(" / 7") }
-                }?.boundsInRoot
-            }.filterNotNull()
+
+            fun render() =
+                List(50) {
+                    scene.render(frame++ * 16_000_000L).close()
+                    scene.semanticsOwners
+                        .flatMap { it.getAllSemanticsNodes(false) }
+                        .firstOrNull { node ->
+                            node.config
+                                .getOrNull(SemanticsProperties.ContentDescription)
+                                .orEmpty()
+                                .any { it.endsWith(" / 7") }
+                        }?.boundsInRoot
+                }.filterNotNull()
             render()
             expanded.value = true
             val opening = render()
@@ -168,10 +189,19 @@ class CalendarLayoutTest {
                 CalendarApp(state)
             }.use { scene ->
                 var frame = 0L
+
                 fun render(count: Int) = repeat(count) { scene.render(frame++ * 16_000_000L).close() }
                 render(25)
-                fun label(text: String) = scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(mergingEnabled = true) }
-                    .first { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == text } }
+
+                fun label(text: String) =
+                    scene.semanticsOwners
+                        .flatMap { it.getAllSemanticsNodes(mergingEnabled = true) }
+                        .first { node ->
+                            node.config
+                                .getOrNull(SemanticsProperties.Text)
+                                .orEmpty()
+                                .any { it.text == text }
+                        }
                 val point = label(title).boundsInRoot.center
                 scene.sendPointerEvent(PointerEventType.Press, point, timeMillis = frame * 16, type = PointerType.Touch)
                 scene.sendPointerEvent(PointerEventType.Release, point, timeMillis = ++frame * 16, type = PointerType.Touch)
@@ -203,9 +233,13 @@ class CalendarLayoutTest {
             CalendarApp(state)
         }.use { scene ->
             var frame = 0L
+
             fun settle() = repeat(50) { scene.render(frame++ * 16_000_000L).close() }
-            fun button(title: String) = scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(true) }
-                .first { title in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+
+            fun button(title: String) =
+                scene.semanticsOwners
+                    .flatMap { it.getAllSemanticsNodes(true) }
+                    .first { title in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
             settle()
             for (title in listOf(single, week)) {
                 val point = button(title).boundsInRoot.center
@@ -225,14 +259,17 @@ class CalendarLayoutTest {
         val state = CalendarState()
         ImageComposeScene(500, 720) { CalendarApp(state) }.use { scene ->
             var frame = 0L
+
             fun render(count: Int) {
                 repeat(count) { scene.render(frame++ * 16_000_000L).close() }
             }
-            fun hasCalendarTabs() = scene.semanticsOwners.any { owner ->
-                owner.getAllSemanticsNodes(mergingEnabled = false).any {
-                    it.config.getOrNull(SemanticsProperties.Role) == Role.Tab
+
+            fun hasCalendarTabs() =
+                scene.semanticsOwners.any { owner ->
+                    owner.getAllSemanticsNodes(mergingEnabled = false).any {
+                        it.config.getOrNull(SemanticsProperties.Role) == Role.Tab
+                    }
                 }
-            }
             render(30)
             assertTrue(hasCalendarTabs())
             state.updateRoute("compass")
@@ -263,12 +300,19 @@ class CalendarLayoutTest {
             )
         }.use { scene ->
             var frame = 0L
-            fun positions() = List(60) {
-                scene.render(frame++ * 16_000_000L).close()
-                scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(mergingEnabled = false) }
-                    .filter { it.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text == "Noon" }
-                    .map { it.positionInRoot.y }
-            }
+
+            fun positions() =
+                List(60) {
+                    scene.render(frame++ * 16_000_000L).close()
+                    scene.semanticsOwners
+                        .flatMap { it.getAllSemanticsNodes(mergingEnabled = false) }
+                        .filter {
+                            it.config
+                                .getOrNull(SemanticsProperties.Text)
+                                ?.singleOrNull()
+                                ?.text == "Noon"
+                        }.map { it.positionInRoot.y }
+                }
             val top = positions().last().single()
             expanded.value = true
             val opening = positions()
@@ -299,8 +343,10 @@ class CalendarLayoutTest {
         ImageComposeScene(540, 600) { CalendarApp(state) }.use { scene ->
             repeat(20) { scene.render(it * 16_000_000L).close() }
             assertTrue(state.visibleEventsDay != null)
-            val target = scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(mergingEnabled = false) }
-                .first { day.label(state.mainCalendar) in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+            val target =
+                scene.semanticsOwners
+                    .flatMap { it.getAllSemanticsNodes(mergingEnabled = false) }
+                    .first { day.label(state.mainCalendar) in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
             val point = target.boundsInRoot.center
             scene.sendPointerEvent(PointerEventType.Press, point, timeMillis = 320L, type = PointerType.Touch)
             scene.sendPointerEvent(PointerEventType.Release, point, timeMillis = 336L, type = PointerType.Touch)
@@ -318,15 +364,20 @@ class CalendarLayoutTest {
         val day = state.selected
         ImageComposeScene(540, 390) { CalendarApp(state) }.use { scene ->
             var time = 0L
+
             fun frame() {
                 time += 16
                 scene.render(time * 1_000_000).close()
             }
-            fun tabTop() = scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(mergingEnabled = true) }
-                .first { it.config.getOrNull(SemanticsProperties.Role) == Role.Tab }
-                .positionInRoot.y
+
+            fun tabTop() =
+                scene.semanticsOwners
+                    .flatMap { it.getAllSemanticsNodes(mergingEnabled = true) }
+                    .first { it.config.getOrNull(SemanticsProperties.Role) == Role.Tab }
+                    .positionInRoot.y
             repeat(20) { frame() }
             val initial = tabTop()
+
             fun touch(type: PointerEventType, y: Float) {
                 scene.sendPointerEvent(type, Offset(200f, y), timeMillis = time, type = PointerType.Touch)
                 frame()

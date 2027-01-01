@@ -95,18 +95,21 @@ fun CalendarState.timesAt(date: Jdn): PrayTimes {
 fun hourLabel(hour: Double): String = prayerHourLabel(hour).num()
 
 @Composable
-internal fun prayerLabels() = listOf(
-    stringResource(Res.string.prayer_athan, stringResource(Res.string.fajr)),
-    stringResource(Res.string.sunrise), stringResource(Res.string.dhuhr), stringResource(Res.string.asr),
-    stringResource(Res.string.sunset), stringResource(Res.string.maghrib), stringResource(Res.string.isha),
-    stringResource(Res.string.midnight),
-)
+internal fun prayerLabels() =
+    listOf(
+        stringResource(Res.string.prayer_athan, stringResource(Res.string.fajr)),
+        stringResource(Res.string.sunrise), stringResource(Res.string.dhuhr), stringResource(Res.string.asr),
+        stringResource(Res.string.sunset), stringResource(Res.string.maghrib), stringResource(Res.string.isha),
+        stringResource(Res.string.midnight),
+    )
 
 @Composable
-fun prayerTimes(state: CalendarState): String = with(state.timesAt(state.selected)) {
-    prayerLabels().zip(listOf(fajr, sunrise, dhuhr, asr, sunset, maghrib, isha, midnight))
-        .joinToString("　") { (title, hour) -> "$title ${hourLabel(hour)}" }
-}
+fun prayerTimes(state: CalendarState): String =
+    with(state.timesAt(state.selected)) {
+        prayerLabels()
+            .zip(listOf(fajr, sunrise, dhuhr, asr, sunset, maghrib, isha, midnight))
+            .joinToString("　") { (title, hour) -> "$title ${hourLabel(hour)}" }
+    }
 
 @Composable
 private fun Option(title: String, summary: String?, checked: Boolean, change: (Boolean) -> Unit) {
@@ -145,11 +148,12 @@ fun Settings(state: CalendarState) {
 
 @Composable
 private fun InterfaceSettings(state: CalendarState) {
-    val themes = mapOf(
-        "system" to stringResource(Res.string.theme_default),
-        "dark" to stringResource(Res.string.theme_dark),
-        "light" to stringResource(Res.string.theme_light),
-    )
+    val themes =
+        mapOf(
+            "system" to stringResource(Res.string.theme_default),
+            "dark" to stringResource(Res.string.theme_dark),
+            "light" to stringResource(Res.string.theme_light),
+        )
     InterfacePreferences(
         themeName = themes[state.theme],
         languageName = languages[state.language],
@@ -180,9 +184,13 @@ private fun CalendarSettings(state: CalendarState) {
             onDismissRequest = close,
             afghanistanFirst = localZone() == "Asia/Kabul",
             iranTitle = if (state.language == "fa") null else "Iran",
-            labels = if (state.language == "fa") emptyMap() else EventGroup.entries.associate {
-                it.key to stringResource(it.title)
-            },
+            labels =
+                if (state.language == "fa")
+                    emptyMap()
+                else
+                    EventGroup.entries.associate {
+                        it.key to stringResource(it.title)
+                    },
         ) { keys ->
             val groups = EventGroup.entries.filter { it.key in keys }.toSet()
             state.eventGroups = groups
@@ -248,17 +256,22 @@ private fun LocationSettings(state: CalendarState) {
     LocationPreferences(
         summary = state.cityName ?: state.savedLocation?.take(2)?.joinToString(spacedComma) { it.num() },
         hasLocation = state.savedLocation != null,
-        gps = if (!supportsLocation) null else { close ->
-            var editing by remember { mutableStateOf<List<Double>?>(null) }
-            var failed by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) {
-                locate({ lat, lon -> editing = listOf(lat, lon, state.location[2]) }, {
-                    failed = true
-                    editing = state.location
-                })
-            }
-            editing?.let { LocationDialog(state, it, failed, close) }
-        },
+        gps =
+            if (!supportsLocation) {
+                null
+            } else {
+                { close ->
+                    var editing by remember { mutableStateOf<List<Double>?>(null) }
+                    var failed by remember { mutableStateOf(false) }
+                    LaunchedEffect(Unit) {
+                        locate({ lat, lon -> editing = listOf(lat, lon, state.location[2]) }, {
+                            failed = true
+                            editing = state.location
+                        })
+                    }
+                    editing?.let { LocationDialog(state, it, failed, close) }
+                }
+            },
         city = { close ->
             CityPicker(
                 cities = remember { citiesStore.values.filter { it.key != "CUSTOM" } },

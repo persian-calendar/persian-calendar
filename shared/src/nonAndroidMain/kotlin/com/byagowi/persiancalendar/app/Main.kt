@@ -84,21 +84,22 @@ import io.github.persiancalendar.calendar.IslamicDate
 import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import io.github.persiancalendar.praytimes.MidnightMethod
-import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 
 @Composable
 fun CalendarApp(state: CalendarState, enableTransparency: Boolean = false) {
     val dark = isSystemInDarkTheme()
     SideEffect { state.systemDark = dark }
-    val family = FontFamily(
-        Font(Res.font.noto_naskh_arabic_ui),
-        Font(Res.font.noto_naskh_arabic_ui_bold, FontWeight.Bold),
-    )
+    val family =
+        FontFamily(
+            Font(Res.font.noto_naskh_arabic_ui),
+            Font(Res.font.noto_naskh_arabic_ui_bold, FontWeight.Bold),
+        )
     CalendarApp(state, family, enableTransparency)
 }
 
@@ -107,30 +108,34 @@ fun CalendarApp(state: CalendarState, enableTransparency: Boolean = false) {
 fun CalendarApp(state: CalendarState, family: FontFamily, enableTransparency: Boolean = false) {
     val colors = if (state.dark) darkColors else lightColors
     val base = MaterialTheme.typography
-    val typography = remember(base, family) {
-        val rasterization = FontRasterizationSettings(
-            smoothing = FontSmoothing.AntiAlias,
-            hinting = FontHinting.Slight,
-            subpixelPositioning = false,
-            autoHintingForced = false,
-        )
-        val platform = PlatformTextStyle(null, PlatformParagraphStyle(rasterization))
-        styledTypography(base, family, bold = false) {
-            // Skia trims the leading Android reserves for Arabic fallback glyphs.
-            copy(
-                platformStyle = platform,
-                lineHeight = when (fontSize) {
-                    12.sp -> 22.sp
-                    45.sp -> 84.sp
-                    else -> fontSize * 1.73f
-                },
-                lineHeightStyle = LineHeightStyle(
-                    alignment = if (fontSize >= 32.sp) LineHeightStyle.Alignment.Center else LineHeightStyle.Alignment(.4f),
-                    trim = LineHeightStyle.Trim.None,
-                ),
-            )
+    val typography =
+        remember(base, family) {
+            val rasterization =
+                FontRasterizationSettings(
+                    smoothing = FontSmoothing.AntiAlias,
+                    hinting = FontHinting.Slight,
+                    subpixelPositioning = false,
+                    autoHintingForced = false,
+                )
+            val platform = PlatformTextStyle(null, PlatformParagraphStyle(rasterization))
+            styledTypography(base, family, bold = false) {
+                // Skia trims the leading Android reserves for Arabic fallback glyphs.
+                copy(
+                    platformStyle = platform,
+                    lineHeight =
+                        when (fontSize) {
+                            12.sp -> 22.sp
+                            45.sp -> 84.sp
+                            else -> fontSize * 1.73f
+                        },
+                    lineHeightStyle =
+                        LineHeightStyle(
+                            alignment = if (fontSize >= 32.sp) LineHeightStyle.Alignment.Center else LineHeightStyle.Alignment(.4f),
+                            trim = LineHeightStyle.Trim.None,
+                        ),
+                )
+            }
         }
-    }
     CompositionLocalProvider(
         LocalLayoutDirection provides if (state.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
     ) {
@@ -142,13 +147,15 @@ fun CalendarApp(state: CalendarState, family: FontFamily, enableTransparency: Bo
                     loadDateNames(environment, state.language)
                     ready = true
                 }
-                if (ready) Surface(
-                    modifier = Modifier.fillMaxSize().background(
-                        headerGradient(state.dark), alpha = if (enableTransparency) .75f else 1f,
-                    ),
-                    color = Color.Transparent,
-                    contentColor = colors.onBackground,
-                ) { App(state) }
+                if (ready)
+                    Surface(
+                        modifier =
+                            Modifier.fillMaxSize().background(
+                                headerGradient(state.dark), alpha = if (enableTransparency) .75f else 1f,
+                            ),
+                        color = Color.Transparent,
+                        contentColor = colors.onBackground,
+                    ) { App(state) }
             }
         }
     }
@@ -159,31 +166,36 @@ private val destinations = RailDestination.entries - RailDestination.Exit
 private fun screenFor(path: String) =
     destinations.find { it.name.lowercase() == path.substringBefore("/") } ?: RailDestination.Calendar
 
-private fun calendarPageFor(path: String) = if (path.startsWith("calendar/")) {
-    CalendarView.entries.find { it.page == path.substringAfter('/') }
-} else null
+private fun calendarPageFor(path: String) =
+    if (path.startsWith("calendar/")) {
+        CalendarView.entries.find { it.page == path.substringAfter('/') }
+    } else {
+        null
+    }
 
 private fun <T : Enum<T>> List<T>.saved(key: String, default: T): T {
     val name = getItem(key)
     return find { it.name == name } ?: default
 }
 
-internal val languages = mapOf(
-    "fa" to "فارسی", "en" to "English", "ps" to "پښتو", "ar" to "العربية",
-    "azb" to "تۆرکجه", "ckb" to "کوردی", "de" to "Deutsch", "es" to "Español",
-    "fr" to "Français", "glk" to "گيلکي", "id" to "Bahasa Indonesia", "it" to "Italiano",
-    "ja" to "日本語", "ku" to "Kurdî", "ne" to "नेपाली", "ota" to "عثمانى",
-    "pa-PK" to "پنجابی", "pt" to "Português", "ru" to "Русский", "ta" to "தமிழ்",
-    "tg" to "Тоҷикӣ", "tr" to "Türkçe", "uk" to "Українська", "ur" to "اردو",
-    "zh-CN" to "中文", "zh-TW" to "繁體中文",
-)
+internal val languages =
+    mapOf(
+        "fa" to "فارسی", "en" to "English", "ps" to "پښتو", "ar" to "العربية",
+        "azb" to "تۆرکجه", "ckb" to "کوردی", "de" to "Deutsch", "es" to "Español",
+        "fr" to "Français", "glk" to "گيلکي", "id" to "Bahasa Indonesia", "it" to "Italiano",
+        "ja" to "日本語", "ku" to "Kurdî", "ne" to "नेपाली", "ota" to "عثمانى",
+        "pa-PK" to "پنجابی", "pt" to "Português", "ru" to "Русский", "ta" to "தமிழ்",
+        "tg" to "Тоҷикӣ", "tr" to "Türkçe", "uk" to "Українська", "ur" to "اردو",
+        "zh-CN" to "中文", "zh-TW" to "繁體中文",
+    )
 
-internal fun CityItem.localizedName(language: String) = when (language) {
-    "fa" -> fa
-    "ar" -> ar
-    "ckb" -> ckb
-    else -> en
-}.ifBlank { en }
+internal fun CityItem.localizedName(language: String) =
+    when (language) {
+        "fa" -> fa
+        "ar" -> ar
+        "ckb" -> ckb
+        else -> en
+    }.ifBlank { en }
 
 class CalendarState(internal val buildCommit: String? = null) {
     var language by mutableStateOf(getItem("language")?.takeIf { it in languages } ?: "fa")
@@ -224,8 +236,10 @@ class CalendarState(internal val buildCommit: String? = null) {
     internal fun addEvent(day: Jdn = selected, hour: Int? = null) {
         selected = day
         val create = createDeviceEvent
-        if (showDeviceEvents && create != null) create(day, hour)
-        else noteHour = hour ?: 9
+        if (showDeviceEvents && create != null)
+            create(day, hour)
+        else
+            noteHour = hour ?: 9
     }
 
     internal var visibleEventsDay by mutableStateOf<Jdn?>(null)
@@ -238,9 +252,11 @@ class CalendarState(internal val buildCommit: String? = null) {
     var shareConverter by mutableStateOf<((ShareFacilitator) -> Unit)?>(null)
     var mode by mutableStateOf(ConverterScreenMode.CONVERTER)
     var calendarOrder by mutableStateOf(
-        getItem("calendarOrder")?.split(",")?.mapNotNull { name ->
-            calendars.find { it.name == name }
-        }?.takeIf { it.isNotEmpty() && it.distinct().size == it.size } ?: calendars,
+        getItem("calendarOrder")
+            ?.split(",")
+            ?.mapNotNull { name ->
+                calendars.find { it.name == name }
+            }?.takeIf { it.isNotEmpty() && it.distinct().size == it.size } ?: calendars,
     )
     val mainCalendar get() = calendarOrder.first()
     val secondaryCalendar get() = calendarOrder.getOrNull(1).takeIf { calendarOptions.secondary }
@@ -343,6 +359,7 @@ class CalendarState(internal val buildCommit: String? = null) {
     fun navigate(destination: RailDestination) = navigateTo(destination.name.lowercase())
 
     internal var railCollapsed = true
+
     fun shortcut(key: String, command: Boolean, modified: Boolean): Boolean {
         if (picking || noteHour != null || calendarOptions.dialog != null || !railCollapsed) return false
         if (key == "Escape" && '/' in path) {
@@ -393,9 +410,10 @@ private fun App(state: CalendarState) {
         destinations = destinations,
         selected = { it == state.screen }, onSelect = state::navigate,
         header = {
-            val season = remember(state.current) {
-                Season.fromTimeInMillis(Clock.System.now().toEpochMilliseconds(), null)
-            }
+            val season =
+                remember(state.current) {
+                    Season.fromTimeInMillis(Clock.System.now().toEpochMilliseconds(), null)
+                }
             NavigationRailHeader(season, false, state.dark) { state.toggleTheme() }
         },
     ) { rail ->
@@ -434,41 +452,63 @@ private fun Destination(
     Column(Modifier.fillMaxSize()) {
         if (screen != RailDestination.Compass && screen != RailDestination.Astronomy && !mapOpen && calendarPage == null) {
             CalendarSearchBar(screen == RailDestination.Calendar && state.searching) { searching ->
-                if (searching) EventSearch(state, requestFocus = state.keyboardSearch)
-                else AppTopBar(
-                    navigationIcon = {
-                        if (licenses) {
-                            NavigationArrow(1f, action = state::closePage)
-                        } else navigationIcon()
-                    },
-                    title = {
-                        when {
-                            licenses -> Text(stringResource(Res.string.about_license_title))
-                            screen == RailDestination.Calendar -> CalendarTitle(state)
-                            screen == RailDestination.Converter -> ConverterModePicker(state.mode, { state.mode = it })
-                            else -> Text(stringResource(screen.title))
-                        }
-                    },
-                    actions = { if (!licenses) HeaderActions(state, screen) },
-                )
+                if (searching)
+                    EventSearch(state, requestFocus = state.keyboardSearch)
+                else
+                    AppTopBar(
+                        navigationIcon = {
+                            if (licenses) {
+                                NavigationArrow(1f, action = state::closePage)
+                            } else {
+                                navigationIcon()
+                            }
+                        },
+                        title = {
+                            when {
+                                licenses -> Text(stringResource(Res.string.about_license_title))
+                                screen == RailDestination.Calendar -> CalendarTitle(state)
+                                screen == RailDestination.Converter -> ConverterModePicker(state.mode, { state.mode = it })
+                                else -> Text(stringResource(screen.title))
+                            }
+                        },
+                        actions = { if (!licenses) HeaderActions(state, screen) },
+                    )
             }
         }
         when (screen) {
-            RailDestination.Calendar -> if (calendarPage == null) CalendarScreen(state) else CalendarViews(state, calendarPage)
-            RailDestination.Converter -> Converter(state)
-            RailDestination.Compass -> when {
-                path == "compass/level" -> Level(state::closePage)
-                mapOpen -> WorldMap(
-                    state,
-                    remember { Clock.System.now().toEpochMilliseconds() },
-                    (state.location[2] * 3_600_000).toLong(),
-                )
-                else -> Compass(state, navigationIcon)
+            RailDestination.Calendar -> {
+                if (calendarPage == null) CalendarScreen(state) else CalendarViews(state, calendarPage)
             }
-            RailDestination.Astronomy -> Astronomy(state, remember { astronomyTime.value }, mapOpen, navigationIcon)
-            RailDestination.Settings -> Settings(state)
-            RailDestination.About -> About(licenses, state.buildCommit) { state.openPage("licenses") }
-            RailDestination.Exit -> Unit
+            RailDestination.Converter -> {
+                Converter(state)
+            }
+            RailDestination.Compass -> {
+                when {
+                    path == "compass/level" -> {
+                        Level(state::closePage)
+                    }
+                    mapOpen -> {
+                        WorldMap(
+                            state,
+                            remember { Clock.System.now().toEpochMilliseconds() },
+                            (state.location[2] * 3_600_000).toLong(),
+                        )
+                    }
+                    else -> {
+                        Compass(state, navigationIcon)
+                    }
+                }
+            }
+            RailDestination.Astronomy -> {
+                Astronomy(state, remember { astronomyTime.value }, mapOpen, navigationIcon)
+            }
+            RailDestination.Settings -> {
+                Settings(state)
+            }
+            RailDestination.About -> {
+                About(licenses, state.buildCommit) { state.openPage("licenses") }
+            }
+            RailDestination.Exit -> {}
         }
     }
 }

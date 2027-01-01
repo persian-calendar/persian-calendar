@@ -32,17 +32,18 @@ import com.byagowi.persiancalendar.ui.common.AngleDisplay
 import com.byagowi.persiancalendar.ui.compass.CompassPage
 import com.byagowi.persiancalendar.ui.compass.CompassPath
 import io.github.cosinekitty.astronomy.Observer
-import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private fun EarthPosition.label(): String {
     fun dms(value: Double): String {
         val full = abs(value)
         val fraction = full - full.toInt()
+
         fun two(v: Double) = v.toInt().toString().padStart(2, '0')
         return "${full.toInt()}°${two(fraction * 60)}′${two(fraction * 3600 % 60)}″"
     }
@@ -54,9 +55,10 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
     val (latitude, longitude, zone) = state.location
     val offset = (zone * 3600000).toLong()
 
-    val position = remember(state.savedLocation) {
-        if (state.savedLocation != null) EarthPosition(latitude, longitude) else null
-    }
+    val position =
+        remember(state.savedLocation) {
+            if (state.savedLocation != null) EarthPosition(latitude, longitude) else null
+        }
     val observer = remember(position) { position?.let { Observer(latitude, longitude, 0.0) } }
     val bearing = remember(position) { position?.toEarthHeading(kaabaLocation) }
     var trueNorth by remember { mutableStateOf(getItem("trueNorth") != "false") }
@@ -64,9 +66,10 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
     var stopped by remember { mutableStateOf(false) }
     val orientation = rememberOrientation(stopped)
     val now = state.now
-    val declination = remember(position, now) {
-        if (position == null) 0f else magneticDeclination(latitude, longitude, now)
-    }
+    val declination =
+        remember(position, now) {
+            if (position == null) 0f else magneticDeclination(latitude, longitude, now)
+        }
     val angle = orientation?.heading?.toFloat() ?: 0f
     val scope = rememberCoroutineScope()
     val path = remember { CompassPath() }
@@ -109,14 +112,17 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
             scope.launch {
                 snackbar.currentSnackbarData?.dismiss()
                 val enable = missingSensor && !stopped && canRequestOrientation()
-                val action = when {
-                    enable -> enableSensor
-                    position == null -> setLocation
-                    else -> null
-                }
+                val action =
+                    when {
+                        enable -> enableSensor
+                        position == null -> setLocation
+                        else -> null
+                    }
                 if (snackbar.showSnackbar(help, action, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
-                    if (enable) requestOrientation {
-                        scope.launch { snackbar.showSnackbar(denied) }
+                    if (enable) {
+                        requestOrientation {
+                            scope.launch { snackbar.showSnackbar(denied) }
+                        }
                     } else {
                         state.locationSettings = true
                         state.navigate(RailDestination.Settings)

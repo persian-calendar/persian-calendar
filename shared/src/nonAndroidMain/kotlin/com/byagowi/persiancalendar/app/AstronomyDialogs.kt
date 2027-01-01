@@ -34,10 +34,11 @@ import org.jetbrains.compose.resources.stringResource
 fun ColumnScope.CalendarZodiac(state: CalendarState, expanded: Boolean) {
     val date = state.selected.toPersianDate()
     val sign = Zodiac.fromPersianCalendar(date)
-    val inScorpio = remember(state.selected, state.location, state.scorpio) {
-        val noon = state.selected.utcStart() + ((12 - state.location[2]) * 3600000).toLong()
-        state.scorpio && eclipticGeoMoon(Time.fromMillisecondsSince1970(noon)).lon in Zodiac.scorpioRange
-    }
+    val inScorpio =
+        remember(state.selected, state.location, state.scorpio) {
+            val noon = state.selected.utcStart() + ((12 - state.location[2]) * 3600000).toLong()
+            state.scorpio && eclipticGeoMoon(Time.fromMillisecondsSince1970(noon)).lon in Zodiac.scorpioRange
+        }
     val isPersian = state.language == "fa"
     val animal = ChineseZodiac.fromPersianCalendar(date).format(false, isPersian, isPersian)
     AnimatedVisibility(inScorpio) {
@@ -53,6 +54,7 @@ fun SkyDialog(action: SkyAction, state: CalendarState, millis: Long, offset: Lon
     val day = state.selected
     if (action == SkyAction.MoonInScorpio) {
         val calendar = state.mainCalendar
+
         fun midnight(date: Jdn) = Time.fromMillisecondsSince1970(date.utcStart() - offset)
         ScorpioDialog(
             (day on calendar).year, numeral, spacedComma,
@@ -79,30 +81,35 @@ fun SkyDialog(action: SkyAction, state: CalendarState, millis: Long, offset: Lon
     val (lat, lon) = state.location
     val city = state.cityName?.let { spacedComma + it }.orEmpty()
     when (action) {
-        SkyAction.Horoscope -> HoroscopeContent(
-            time, numeral, state.rtl, state.savedLocation?.let { Coordinates(lat, lon, 0.0) },
-            local.labelWithTime() + city, onDismissRequest = dismiss,
-        )
-        SkyAction.YearHoroscope -> {
-            val location = HoroscopeLocation(
-                Coordinates(35.68, 51.42, 0.0), citiesStore.getValue("TEHRAN").localizedName(state.language),
-                formatDate = { (it + 12600000L).labelWithTime(true, state.mainCalendar) },
-                otherDates = {
-                    val date = Jdn.fromUtcMillis(it + 12600000L)
-                    state.calendarOrder.drop(1).joinToString(spacedComma) { type -> date.label(type) }
-                },
+        SkyAction.Horoscope -> {
+            HoroscopeContent(
+                time, numeral, state.rtl, state.savedLocation?.let { Coordinates(lat, lon, 0.0) },
+                local.labelWithTime() + city, onDismissRequest = dismiss,
             )
+        }
+        SkyAction.YearHoroscope -> {
+            val location =
+                HoroscopeLocation(
+                    Coordinates(35.68, 51.42, 0.0), citiesStore.getValue("TEHRAN").localizedName(state.language),
+                    formatDate = { (it + 12600000L).labelWithTime(true, state.mainCalendar) },
+                    otherDates = {
+                        val date = Jdn.fromUtcMillis(it + 12600000L)
+                        state.calendarOrder.drop(1).joinToString(spacedComma) { type -> date.label(type) }
+                    },
+                )
             YearHoroscopeContent(
                 day.toPersianDate().year, location, numeral, state.rtl, state.language == "fa",
                 state.mainCalendar == Calendar.SHAMSI || state.language == "fa", spacedComma,
                 isTalkBackEnabled = false, onDismissRequest = dismiss,
             )
         }
-        SkyAction.PlanetaryHours -> PlanetaryHoursContent(
-            day.label(state.mainCalendar) + city,
-            planetaryHours(day, local.mod(dayMillis) / 3600000.0, day == state.current, state::timesAt),
-            ::hourLabel, emptyMessage = stringResource(Res.string.no_sun), onDismissRequest = dismiss,
-        )
-        SkyAction.MoonInScorpio, SkyAction.DatePicker, SkyAction.Map -> Unit
+        SkyAction.PlanetaryHours -> {
+            PlanetaryHoursContent(
+                day.label(state.mainCalendar) + city,
+                planetaryHours(day, local.mod(dayMillis) / 3600000.0, day == state.current, state::timesAt),
+                ::hourLabel, emptyMessage = stringResource(Res.string.no_sun), onDismissRequest = dismiss,
+            )
+        }
+        SkyAction.MoonInScorpio, SkyAction.DatePicker, SkyAction.Map -> {}
     }
 }

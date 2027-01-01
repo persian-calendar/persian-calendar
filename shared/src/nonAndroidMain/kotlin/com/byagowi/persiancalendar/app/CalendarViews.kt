@@ -126,8 +126,11 @@ private fun Year(state: CalendarState) {
         title = {
             val yearOffset = yearViewOffset(list)
             val selecting = yearViewIsInYearSelection(scale)
-            val secondary = if (calendar != state.mainCalendar) state.mainCalendar
-            else state.secondaryCalendar
+            val secondary =
+                if (calendar != state.mainCalendar)
+                    state.mainCalendar
+                else
+                    state.secondaryCalendar
             CalendarToolbarTitle(
                 title = "",
                 subtitle = yearSubtitle(state.current, calendar, secondary, numeral, yearOffset, selecting),
@@ -162,10 +165,11 @@ private fun Year(state: CalendarState) {
                     holiday = events.any { it.isHoliday },
                     event = events.isNotEmpty(),
                     appointment = day in state.deviceEvents || day in state.notes,
-                    header = listOfNotNull(
-                        secondary?.let { (day on it).dayOfMonth.num() },
-                        state.calendarOptions.shifts?.title(day, abbreviated = true),
-                    ).joinToString(" "),
+                    header =
+                        listOfNotNull(
+                            secondary?.let { (day on it).dayOfMonth.num() },
+                            state.calendarOptions.shifts?.title(day, abbreviated = true),
+                        ).joinToString(" "),
                 )
             }
         }
@@ -189,12 +193,18 @@ internal fun MutableMap<Jdn, MutableList<DeviceEvent>>.addOccurrence(
     val finalDay = if (end <= start) day else Jdn.fromUtcMillis(localMillis(end - 1))
     for (value in maxOf(day.value, first.value)..minOf(finalDay.value, last.value)) {
         val minutes = if (allDay || value != day.value) null else (localStart.mod(Jdn.dayMillis) / 60_000).toInt()
-        val segment = if (allDay) null else {
-            val from = if (value == day.value) localStart.mod(Jdn.dayMillis) else 0L
-            val until = if (value == finalDay.value) localMillis(maxOf(start, end - 1)).mod(Jdn.dayMillis) + 1
-            else Jdn.dayMillis
-            DeviceEventDaySegment(from, until, from / 3_600_000f, until / 3_600_000f)
-        }
+        val segment =
+            if (allDay) {
+                null
+            } else {
+                val from = if (value == day.value) localStart.mod(Jdn.dayMillis) else 0L
+                val until =
+                    if (value == finalDay.value)
+                        localMillis(maxOf(start, end - 1)).mod(Jdn.dayMillis) + 1
+                    else
+                        Jdn.dayMillis
+                DeviceEventDaySegment(from, until, from / 3_600_000f, until / 3_600_000f)
+            }
         getOrPut(Jdn(value)) { mutableListOf() }.add(DeviceEvent(title, minutes, segment, open))
     }
 }
@@ -238,27 +248,34 @@ internal fun CalendarState.EventCards(day: Jdn, events: List<Entry>, modifier: M
         val tooltip = key(day, event.title) { rememberTooltipState(isPersistent = true) }
         CalendarEventCard(label, background, compact, onClick = {
             when {
-                event.device != null -> event.device.open()
+                event.device != null -> {
+                    event.device.open()
+                }
                 event.hour != null -> {
                     selected = day
                     noteHour = event.hour
                 }
-                event.source != null -> scope.launch {
-                    if (tooltip.isVisible) tooltip.dismiss() else tooltip.show()
+                event.source != null -> {
+                    scope.launch {
+                        if (tooltip.isVisible) tooltip.dismiss() else tooltip.show()
+                    }
                 }
                 compact -> {
                     selected = day
                     closePage()
                 }
-                else -> calendarOptions.dialog = CalendarView.Shifts
+                else -> {
+                    calendarOptions.dialog = CalendarView.Shifts
+                }
             }
         }) { _, shape ->
             val source = event.source
             if (source != null) {
                 val uri = LocalUriHandler.current
-                val title = event.title.removeSurrounding(
-                    holidayTitle.substringBefore("%1\$s"), holidayTitle.substringAfter("%1\$s"),
-                )
+                val title =
+                    event.title.removeSurrounding(
+                        holidayTitle.substringBefore("%1\$s"), holidayTitle.substringAfter("%1\$s"),
+                    )
                 EventSourcePopup(
                     source, event.holiday, false, shape, tooltip, LocalLayoutDirection.current,
                     title = day.label(mainCalendar),
@@ -268,7 +285,8 @@ internal fun CalendarState.EventCards(day: Jdn, events: List<Entry>, modifier: M
                     locationSettings = false
                     navigate(RailDestination.Settings)
                 }
-            } else if (event.hour != null || event.device != null) CalendarEventSource(null, false, true, shape)
+            } else if (event.hour != null || event.device != null)
+                CalendarEventSource(null, false, true, shape)
         }
     }
 }
@@ -307,14 +325,15 @@ private fun Schedule(state: CalendarState) {
         datePicker = { day, close, select -> DateDialog(state, day, close, select) },
         surface = { padding, content -> Panel(padding.fillMaxSize()) { Box(Modifier.fillMaxSize(), content = content) } },
         printItem = { _, dismiss ->
-            if (print != null) AppDropdownMenuItem({ Text(stringResource(Res.string.print)) }) {
-                dismiss()
-                scope.launch {
-                    // Let the menu close before capturing the calendar.
-                    delay(250)
-                    print()
+            if (print != null)
+                AppDropdownMenuItem({ Text(stringResource(Res.string.print)) }) {
+                    dismiss()
+                    scope.launch {
+                        // Let the menu close before capturing the calendar.
+                        delay(250)
+                        print()
+                    }
                 }
-            }
         },
     )
 }
@@ -343,8 +362,9 @@ internal fun WeekEvents(
         shape = MaterialTheme.shapes.small,
     ) { column, content ->
         val day = start + column
-        if (showDayNames) Text(weekdays[day.weekDay.ordinal], Modifier.fillMaxWidth(),
-            maxLines = 1, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
+        if (showDayNames)
+            Text(weekdays[day.weekDay.ordinal], Modifier.fillMaxWidth(),
+                maxLines = 1, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
         content()
     }
 }
@@ -353,13 +373,16 @@ internal fun WeekEvents(
 private fun eventClick(state: CalendarState): (Jdn, Entry, SnackbarHostState) -> Unit {
     val scope = rememberCoroutineScope()
     return { day, entry, snackbar ->
-        if (entry.device != null) entry.device.open()
-        else if (entry.hour != null) {
+        if (entry.device != null) {
+            entry.device.open()
+        } else if (entry.hour != null) {
             state.selected = day
             state.noteHour = entry.hour
-        } else scope.launch {
-            snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(entry.title)
+        } else {
+            scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                snackbar.showSnackbar(entry.title)
+            }
         }
     }
 }
@@ -401,9 +424,10 @@ private fun Month(state: CalendarState) {
 @Composable
 internal fun PrayerDialog(state: CalendarState, close: () -> Unit) {
     val date = state.selected on state.mainCalendar
-    val report = MonthlyPrayerReport(
-        state.mainCalendar, date, state.method.isJafari, numeral, state::timesAt, ::hourLabel,
-    )
+    val report =
+        MonthlyPrayerReport(
+            state.mainCalendar, date, state.method.isJafari, numeral, state::timesAt, ::hourLabel,
+        )
     PrayerReportDialog(report, date.monthName() + " " + date.year.num(), close) {
         state.selected = it
         close()

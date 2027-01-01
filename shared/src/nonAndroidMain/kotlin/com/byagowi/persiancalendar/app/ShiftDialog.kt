@@ -33,22 +33,25 @@ internal fun ShiftPlan.title(day: Jdn, abbreviated: Boolean = false): String? {
 }
 
 private fun ShiftPlan.save() {
-    setItem("shifts", buildString {
-        appendLine(start.value)
-        appendLine(recurs)
-        for (record in records) appendLine(record.length.toString() + ":" + record.type)
-    })
+    setItem("shifts",
+        buildString {
+            appendLine(start.value)
+            appendLine(recurs)
+            for (record in records) appendLine(record.length.toString() + ":" + record.type)
+        }
+    )
 }
 
 internal fun readShifts(): ShiftPlan? {
     val lines = getItem("shifts")?.lines() ?: return null
     val start = lines.first().toLongOrNull() ?: return null
     val recurs = lines.getOrNull(1)?.toBooleanStrictOrNull() ?: return null
-    val records = lines.drop(2).mapNotNull { line ->
-        val length = line.substringBefore(':').toIntOrNull() ?: return@mapNotNull null
-        val type = line.substringAfter(':', "")
-        if (length in 1..99 && type.isNotBlank()) ShiftWorkRecord(type, length) else null
-    }
+    val records =
+        lines.drop(2).mapNotNull { line ->
+            val length = line.substringBefore(':').toIntOrNull() ?: return@mapNotNull null
+            val type = line.substringAfter(':', "")
+            if (length in 1..99 && type.isNotBlank()) ShiftWorkRecord(type, length) else null
+        }
     return if (records.isEmpty()) null else ShiftPlan(Jdn(start), recurs, records)
 }
 
@@ -58,10 +61,11 @@ internal fun ShiftDialog(state: CalendarState, close: () -> Unit) {
     val morning = stringResource(Res.string.shift_work_morning)
     val evening = stringResource(Res.string.shift_work_evening)
     val night = stringResource(Res.string.shift_work_night)
-    val types = listOf(
-        morning, shiftOff, evening, night, stringResource(Res.string.leave),
-        "$morning/$night", "$morning/$evening", "$evening/$night",
-    )
+    val types =
+        listOf(
+            morning, shiftOff, evening, night, stringResource(Res.string.leave),
+            "$morning/$night", "$morning/$evening", "$evening/$night",
+        )
     // Wasm string resources may be empty until their first asynchronous load finishes.
     if (types.any { it.isBlank() }) return
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {

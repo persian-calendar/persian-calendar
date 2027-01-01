@@ -31,10 +31,10 @@ import com.byagowi.persiancalendar.ui.converter.ConverterContent
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
 import com.byagowi.persiancalendar.ui.converter.DateConversion
 import com.byagowi.persiancalendar.ui.converter.TimeZoneConverter
-import kotlin.math.abs
-import kotlin.time.Clock
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import kotlin.time.Clock
 
 @Composable
 internal fun CalendarState.distanceLabel(from: Jdn = otherDay): String {
@@ -97,21 +97,27 @@ fun Converter(state: CalendarState) {
     } else if (mode != ConverterScreenMode.TIME_ZONES) {
         val distance = mode == ConverterScreenMode.DISTANCE
         val showReset = state.selected != state.current || (distance && state.otherDay != state.current)
-        val resetDates = remember(state, distance) {
-            {
-                state.selected = state.current
-                if (distance) state.otherDay = state.current
+        val resetDates =
+            remember(state, distance) {
+                {
+                    state.selected = state.current
+                    if (distance) state.otherDay = state.current
+                }
             }
-        }
         val label = if (distance) state.distanceLabel() else ""
-        val shareDates = remember(state, distance, label) {
-            { facilitator: ShareFacilitator ->
-                val text = if (distance) listOf(
-                    label, (state.selected on state.calendar).numeric(), (state.otherDay on state.calendar).numeric(),
-                ).joinToString("\n") else state.calendarOrder.joinToString("\n") { (state.selected on it).numeric() }
-                facilitator.shareText(text)
+        val shareDates =
+            remember(state, distance, label) {
+                { facilitator: ShareFacilitator ->
+                    val text =
+                        if (distance)
+                            listOf(
+                                label, (state.selected on state.calendar).numeric(), (state.otherDay on state.calendar).numeric(),
+                            ).joinToString("\n")
+                        else
+                            state.calendarOrder.joinToString("\n") { (state.selected on it).numeric() }
+                    facilitator.shareText(text)
+                }
             }
-        }
         SideEffect {
             state.resetConverter = if (showReset) resetDates else null
             state.shareConverter = shareDates
@@ -163,11 +169,20 @@ fun Converter(state: CalendarState) {
 @Composable
 private fun TimeZones(state: CalendarState, landscape: Boolean, active: Boolean) {
     val local = remember { localZone() }
-    val zones = remember {
-        val now = Clock.System.now().toEpochMilliseconds().toDouble()
-        (zones().split(",") + listOf("UTC", local)).distinct()
-            .associateWith { offsetMinutes(it, now) }.entries.sortedBy { it.value }.map { it.key }
-    }
+    val zones =
+        remember {
+            val now =
+                Clock.System
+                    .now()
+                    .toEpochMilliseconds()
+                    .toDouble()
+            (zones().split(",") + listOf("UTC", local))
+                .distinct()
+                .associateWith { offsetMinutes(it, now) }
+                .entries
+                .sortedBy { it.value }
+                .map { it.key }
+        }
     TimeZoneConverter(
         zones, local, numeral, landscape, state.converterConfirms,
         offsetMinutes = { zone, millis -> offsetMinutes(zone, millis.toDouble()) },

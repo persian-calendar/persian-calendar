@@ -23,8 +23,8 @@ import com.byagowi.persiancalendar.ui.calendar.CalendarToolbarTitle
 import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
-import kotlin.time.Clock
 import org.jetbrains.compose.resources.StringResource
+import kotlin.time.Clock
 
 enum class CalendarView(val title: StringResource, val page: String? = null) {
     Shifts(Res.string.shift_work_settings),
@@ -95,20 +95,24 @@ private fun CalendarState.secondaryTitle(secondary: Calendar): String {
 internal fun CalendarMenu(state: CalendarState) {
     val options = state.calendarOptions
     OverflowMenu(grouped = true) { close ->
-        fun swipe(view: CalendarView) = CalendarSwipe(
-            title = view.title,
-            preferred = options.preferred(view),
-            onToggle = { options.toggleSwipe(view) },
-            onClick = { state.openCalendarView(view) },
-        )
+        fun swipe(view: CalendarView) =
+            CalendarSwipe(
+                title = view.title,
+                preferred = options.preferred(view),
+                onToggle = { options.toggleSwipe(view) },
+                onClick = { state.openCalendarView(view) },
+            )
         CalendarMenuItems(
             close = close,
             selectDate = { state.picking = true },
             shiftWork = { state.openCalendarView(CalendarView.Shifts) },
             monthPrayers = if (state.savedLocation == null) null else ({ state.openCalendarView(CalendarView.Prayers) }),
-            planetaryHours = if (state.savedLocation != null && state.zodiac) {
-                { state.openCalendarView(CalendarView.PlanetaryHours) }
-            } else null,
+            planetaryHours =
+                if (state.savedLocation != null && state.zodiac) {
+                    { state.openCalendarView(CalendarView.PlanetaryHours) }
+                } else {
+                    null
+                },
             swipeUp = upViews.map(::swipe),
             swipeDown = downViews.map(::swipe),
             weekNumbers = state.weekNumbers,
@@ -123,14 +127,18 @@ internal fun CalendarMenu(state: CalendarState) {
     }
     val close = { options.dialog = null }
     when (options.dialog) {
-        CalendarView.Shifts -> ShiftDialog(state, close)
+        CalendarView.Shifts -> {
+            ShiftDialog(state, close)
+        }
         CalendarView.PlanetaryHours -> {
             val offset = (state.location[2] * 3600000).toLong()
             val now = remember { Clock.System.now().toEpochMilliseconds() }
             val millis = now + (state.selected - Jdn.fromUtcMillis(now + offset)) * dayMillis
             SkyDialog(SkyAction.PlanetaryHours, state, millis, offset, close)
         }
-        CalendarView.Prayers -> PrayerDialog(state, close)
-        else -> Unit
+        CalendarView.Prayers -> {
+            PrayerDialog(state, close)
+        }
+        else -> {}
     }
 }

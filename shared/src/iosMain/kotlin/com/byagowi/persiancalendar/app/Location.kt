@@ -53,7 +53,9 @@ private class LocationRequest(
     private fun finish(location: CLLocation?) {
         manager.delegate = null
         if (!requests.remove(this)) return
-        if (location == null || location.horizontalAccuracy < 0) failed()
-        else location.coordinate.useContents { found(latitude, longitude) }
+        if (location == null || location.horizontalAccuracy < 0)
+            failed()
+        else
+            location.coordinate.useContents { found(latitude, longitude) }
     }
 }

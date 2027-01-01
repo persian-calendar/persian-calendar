@@ -37,8 +37,11 @@ actual abstract class ShareFacilitator private actual constructor() {
     protected abstract val viewController: UIViewController
 
     actual fun shareImageBitmap(imageBitmap: ImageBitmap) {
-        val bytes = Image.makeFromBitmap(imageBitmap.asSkiaBitmap())
-            .encodeToData(EncodedImageFormat.PNG)?.bytes ?: return
+        val bytes =
+            Image
+                .makeFromBitmap(imageBitmap.asSkiaBitmap())
+                .encodeToData(EncodedImageFormat.PNG)
+                ?.bytes ?: return
         val image = UIImage(data = bytes.toNSData())
         present(listOf(image))
     }
@@ -69,6 +72,7 @@ actual abstract class ShareFacilitator private actual constructor() {
     }
 }
 
-private fun ByteArray.toNSData(): NSData = usePinned { pinned ->
-    NSData.create(bytes = pinned.addressOf(0), length = size.toULong())
-}
+private fun ByteArray.toNSData(): NSData =
+    usePinned { pinned ->
+        NSData.create(bytes = pinned.addressOf(0), length = size.toULong())
+    }

@@ -42,8 +42,11 @@ actual abstract class ShareFacilitator private actual constructor() {
     protected abstract val clipboard: ClipboardManager
 
     actual fun shareImageBitmap(imageBitmap: ImageBitmap) {
-        val bytes = Image.makeFromBitmap(imageBitmap.asSkiaBitmap())
-            .encodeToData(EncodedImageFormat.PNG)?.bytes ?: return
+        val bytes =
+            Image
+                .makeFromBitmap(imageBitmap.asSkiaBitmap())
+                .encodeToData(EncodedImageFormat.PNG)
+                ?.bytes ?: return
         val uint8 = Uint8Array(bytes.map { (it.toInt() and 0xFF).toJsNumber() }.toJsArray())
         download(blob(uint8, "image/png"), "result.png")
     }

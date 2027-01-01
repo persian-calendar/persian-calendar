@@ -38,10 +38,11 @@ class CalendarStateTest {
         val date = state.selected on calendar
         val queried = mutableListOf<Jdn>()
         for (jafari in listOf(false, true)) {
-            val report = MonthlyPrayerReport(calendar, date, jafari, numeral, {
-                queried.add(it)
-                state.timesAt(it)
-            }, ::hourLabel)
+            val report =
+                MonthlyPrayerReport(calendar, date, jafari, numeral, {
+                    queried.add(it)
+                    state.timesAt(it)
+                }, ::hourLabel)
             assertEquals(PrayTime.IMSAK, report.columns.first())
             assertEquals(jafari, PrayTime.SUNSET in report.columns)
             val last = calendar.getMonthLength(date.year, date.month)
@@ -110,6 +111,7 @@ class CalendarStateTest {
     fun solarEclipseDependsOnTheSavedObserver() {
         val state = CalendarState()
         val start = Time(2027, 1, 1, 1, 30, 0.0)
+
         fun solar() = upcomingEclipses(start, state.astronomyObserver()).single { it.first }
         state.savedLocation = null
         val global = solar()

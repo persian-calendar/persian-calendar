@@ -28,6 +28,7 @@ import com.byagowi.persiancalendar.ui.level.LevelFeedback
 import com.byagowi.persiancalendar.ui.level.LevelScreenContent
 import com.byagowi.persiancalendar.ui.level.LevelTilt
 import com.byagowi.persiancalendar.ui.utils.performConfirm
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.asin
@@ -35,7 +36,6 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.time.TimeSource
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun Level(onBack: () -> Unit) {
@@ -69,13 +69,19 @@ internal fun Level(onBack: () -> Unit) {
             },
             tilt = tilt,
             angleFont = angleFont,
-            sensorStatus = if (sensor != null) null else ({
-                if (canEnable && !stopped) {
-                    TextButton(onClick = { requestOrientation { canEnable = false } }) {
-                        Text(stringResource(Res.string.enable_sensor))
-                    }
-                } else Text(stringResource(Res.string.no_sensor), style = MaterialTheme.typography.bodySmall)
-            }),
+            sensorStatus =
+                if (sensor != null)
+                    null
+                else
+                    ({
+                        if (canEnable && !stopped) {
+                            TextButton(onClick = { requestOrientation { canEnable = false } }) {
+                                Text(stringResource(Res.string.enable_sensor))
+                            }
+                        } else {
+                            Text(stringResource(Res.string.no_sensor), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }),
         )
     }
 }
