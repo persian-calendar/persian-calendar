@@ -36,7 +36,6 @@ import kotlin.math.min
 
 class OrientationProvider(
     context: Context,
-    private val invalidate: () -> Unit,
     private val setOrientation: (LevelTilt) -> Unit,
 ) :
     SensorEventListener {
@@ -91,7 +90,6 @@ class OrientationProvider(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) SensorManager.SENSOR_DELAY_GAME
             else SensorManager.SENSOR_DELAY_FASTEST,
         )
-        invalidate()
     }
 
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}

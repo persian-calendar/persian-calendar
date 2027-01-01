@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.ui.level
 
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Spring
@@ -69,14 +70,14 @@ fun LevelScreenContent(
     numeral: Numeral,
     openCompass: () -> Unit,
     navigationIcon: @Composable () -> Unit,
-    showTwoAngles: Boolean,
-    angles: @Composable (Boolean) -> Unit,
+    tilt: LevelTilt,
+    angleFont: FontFamily,
     modifier: Modifier = Modifier,
     isGradient: Boolean = true,
     surface: @Composable (CornerBasedShape, @Composable () -> Unit) -> Unit = { shape, content ->
         Surface(shape = shape, content = content)
     },
-    bubble: @Composable () -> Unit,
+    sensorStatus: (@Composable () -> Unit)? = null,
 ) {
     var flipped by rememberSaveable { mutableStateOf(false) }
     Column(modifier) {
@@ -98,13 +99,18 @@ fun LevelScreenContent(
         surface(shape) {
             LevelContent(
                 flipped, fullscreen, dpi, numeral, top, openCompass,
-                angles = { Crossfade(showTwoAngles) { angles(it) } },
+                angles = {
+                    if (sensorStatus != null) sensorStatus()
+                    else Crossfade(tilt.second != null) { two ->
+                        if (two == (tilt.second != null)) LevelAngles(tilt, angleFont)
+                    }
+                },
             ) {
                 Box(Modifier.screenElement(SHARED_CONTENT_KEY_STOP)) { StopButton(stopped, isGradient = isGradient, onIsStoppedChange = onStoppedChange) }
             }
         }
     }
-    Box(Modifier.padding(horizontal = 52.dp, vertical = 58.dp).screenBounds(SHARED_CONTENT_KEY_LEVEL)) { bubble() }
+    Box(Modifier.padding(horizontal = 52.dp, vertical = 58.dp).screenBounds(SHARED_CONTENT_KEY_LEVEL)) { LevelBubble(tilt) }
     Box(Modifier.fillMaxSize()) {
         ShrinkingFloatingActionButton(
             modifier = Modifier.align(Alignment.TopCenter).padding(top = 72.dp),

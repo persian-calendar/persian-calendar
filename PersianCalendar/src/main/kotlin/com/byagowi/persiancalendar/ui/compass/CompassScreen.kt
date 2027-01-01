@@ -10,10 +10,6 @@ import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -30,10 +26,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.core.app.ActivityCompat
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
@@ -43,6 +38,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.PREF_SHOW_QIBLA_IN_COMPASS
 import com.byagowi.persiancalendar.PREF_TRUE_NORTH_IN_COMPASS
+import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.kaabaLocation
@@ -51,6 +47,7 @@ import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.showQibla
 import com.byagowi.persiancalendar.global.showTrueNorth
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -63,13 +60,11 @@ import com.byagowi.persiancalendar.shared.generated.resources.qibla
 import com.byagowi.persiancalendar.shared.generated.resources.south
 import com.byagowi.persiancalendar.shared.generated.resources.west
 import com.byagowi.persiancalendar.ui.common.AngleDisplay
+import com.byagowi.persiancalendar.ui.common.angleFont
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.NavigationOpenNavigationRailIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
-import com.byagowi.persiancalendar.ui.common.StopButton
-import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
-import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.ui.theme.appSliderColor
 import com.byagowi.persiancalendar.ui.utils.ChangesHapticFeedback
 import com.byagowi.persiancalendar.ui.utils.SensorEventAnnouncer
@@ -78,6 +73,7 @@ import com.byagowi.persiancalendar.utils.formatCoordinateISO6709
 import com.byagowi.persiancalendar.utils.handleAngleWrappingDegrees
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.toEarthPosition
+import com.byagowi.persiancalendar.utils.toObserver
 import java.util.GregorianCalendar
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -143,77 +139,61 @@ fun SharedTransitionScope.CompassScreen(
         stringResource(Res.string.calibrate_compass_summary),
     )
 
-    Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            AppTopBar(
-                title = {
-                    CompassTitle(
-                        title = if (isSliderShown) Clock(time).toBasicFormatString() else stringResource(Res.string.compass),
-                        subtitle = cityName ?: coordinates?.run {
-                            formatCoordinateISO6709(latitude, longitude, elevation.takeIf { it != 0.0 })
-                        },
-                    )
-                },
-                navigationIcon = {
-                    if (noBackStackAction != null) NavigationNavigateUpIcon(noBackStackAction)
-                    else NavigationOpenNavigationRailIcon(openNavigationRail)
-                },
-                actions = {
-                    if (coordinates != null) CompassPathButton(path)
-                    if (coordinates != null) ThreeDotsDropdownMenu { closeMenu ->
-                        CompassOptions(
-                            trueNorth = showTrueNorth,
-                            qibla = showQibla,
-                            onTrueNorthChange = { context.preferences.edit { putBoolean(PREF_TRUE_NORTH_IN_COMPASS, it) } },
-                            onQiblaChange = { context.preferences.edit { putBoolean(PREF_SHOW_QIBLA_IN_COMPASS, it) } },
-                            traditionalDay = if (isAstronomicalExtraFeaturesEnabled && language.isPersianOrDari) {
-                                today.toIslamicDate().dayOfMonth
-                            } else null,
-                            close = closeMenu,
-                        )
-                        if (BuildConfig.DEVELOPMENT) AppDropdownMenuItem({ Text("Do a rotation") }) {
-                            closeMenu()
-                            coroutineScope.launch {
-                                val [from, to] = listOf(0f to 360f, 360f to 0f).random()
-                                animate(
-                                    initialValue = from,
-                                    targetValue = to,
-                                    animationSpec = tween(10_000),
-                                ) { value, _ -> angle.floatValue = value }
-                            }
-                        }
-                    }
-                },
+    CompassPage(
+        path = path,
+        title = if (isSliderShown) Clock(time).toBasicFormatString() else stringResource(Res.string.compass),
+        subtitle = cityName ?: coordinates?.run {
+            formatCoordinateISO6709(latitude, longitude, elevation.takeIf { it != 0.0 })
+        },
+        trueNorth = showTrueNorth,
+        qibla = showQibla,
+        onTrueNorthChange = { context.preferences.edit { putBoolean(PREF_TRUE_NORTH_IN_COMPASS, it) } },
+        onQiblaChange = { context.preferences.edit { putBoolean(PREF_SHOW_QIBLA_IN_COMPASS, it) } },
+        traditionalDay = if (isAstronomicalExtraFeaturesEnabled && language.isPersianOrDari) {
+            today.toIslamicDate().dayOfMonth
+        } else null,
+        stopped = isStopped,
+        onStoppedChange = { isStopped = it },
+        snackbar = snackbarHostState,
+        openLevel = navigateToLevel,
+        openMap = navigateToMap,
+        showHelp = {
+            showSnackbarMessage(
+                if (sensorNotFound) compassNotFoundString else calibrateCompassSummaryString,
+                duration = SnackbarDuration.Long,
             )
         },
+        navigationIcon = {
+            if (noBackStackAction != null) NavigationNavigateUpIcon(noBackStackAction)
+            else NavigationOpenNavigationRailIcon(openNavigationRail)
+        },
+        surface = { surfaceModifier, content -> ScreenSurface(surfaceModifier) { content() } },
+        angleDisplay = { Angle(angle, declination.value) },
+        heading = { angle.floatValue },
+        declination = declination.value,
+        bearing = qiblaHeading,
+        observer = coordinates?.toObserver(),
+        instant = time.timeInMillis,
+        sunProgress = (Clock(time).value / 24).toFloat(),
+        numeral = numeral,
+        kaaba = painterResource(R.drawable.kaaba),
         modifier = modifier,
-    ) { paddingValues ->
-        ScreenSurface(Modifier.padding(top = paddingValues.calculateTopPadding())) {
-            CompassContent(
-                path = path,
-                sliderColors = appSliderColor(),
-                snackbar = snackbarHostState,
-                openLevel = navigateToLevel,
-                openMap = navigateToMap,
-                showHelp = {
-                    showSnackbarMessage(
-                        if (sensorNotFound) compassNotFoundString else calibrateCompassSummaryString,
-                        duration = SnackbarDuration.Long,
-                    )
-                },
-                angle = { Angle(angle, declination.value) },
-                stop = { StopButton(isStopped, isGradient = isGradient) { isStopped = it } },
-            ) {
-                Compass(
-                    declination = declination.value,
-                    qiblaHeading = qiblaHeading,
-                    time = time,
-                    angle = angle,
-                )
+        isGradient = isGradient,
+        sliderColors = appSliderColor(),
+        extraOptions = { closeMenu ->
+            if (BuildConfig.DEVELOPMENT) AppDropdownMenuItem({ Text("Do a rotation") }) {
+                closeMenu()
+                coroutineScope.launch {
+                    val [from, to] = listOf(0f to 360f, 360f to 0f).random()
+                    animate(
+                        initialValue = from,
+                        targetValue = to,
+                        animationSpec = tween(10_000),
+                    ) { value, _ -> angle.floatValue = value }
+                }
             }
-        }
-    }
+        },
+    )
 
     val lifecycleOwner = LocalLifecycleOwner.current
     val northString by rememberUpdatedState(stringResource(Res.string.north))
@@ -344,13 +324,7 @@ private fun Angle(angle: MutableFloatState, declination: Float) {
         }
     }
     ChangesHapticFeedback { angleToDisplay }
-    val context = LocalContext.current
-    val angleDisplay = remember { AngleDisplay(context, "0", "888") }
-    Canvas(Modifier.fillMaxSize()) {
-        val degrees = angleToDisplay ?: return@Canvas
-        angleDisplay.updatePlacement(center.x.roundToInt(), center.y.roundToInt())
-        angleDisplay.draw(drawContext.canvas.nativeCanvas, degrees.toFloat())
-    }
+    angleToDisplay?.let { AngleDisplay(it.toString(), angleFont) }
 }
 
 internal fun compassDegrees(angle: Float): Int? =

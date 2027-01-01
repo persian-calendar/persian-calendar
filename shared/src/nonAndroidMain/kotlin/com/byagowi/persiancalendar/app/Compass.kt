@@ -1,7 +1,5 @@
 package com.byagowi.persiancalendar.app
 
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.SnackbarDuration
@@ -10,14 +8,10 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.pointerInput
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.entities.kaabaLocation
@@ -34,15 +28,9 @@ import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.qibla
 import com.byagowi.persiancalendar.shared.generated.resources.set_location
 import com.byagowi.persiancalendar.ui.RailDestination
-import com.byagowi.persiancalendar.ui.common.OverflowMenu
-import com.byagowi.persiancalendar.ui.common.StopButton
-import com.byagowi.persiancalendar.ui.compass.CompassCanvas
-import com.byagowi.persiancalendar.ui.compass.CompassContent
-import com.byagowi.persiancalendar.ui.compass.CompassOptions
+import com.byagowi.persiancalendar.ui.common.AngleDisplay
+import com.byagowi.persiancalendar.ui.compass.CompassPage
 import com.byagowi.persiancalendar.ui.compass.CompassPath
-import com.byagowi.persiancalendar.ui.compass.CompassPathButton
-import com.byagowi.persiancalendar.ui.compass.CompassTitle
-import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import io.github.cosinekitty.astronomy.Observer
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -85,35 +73,6 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
     val hours = path.slider.value
     val instant = now + (hours * 60).roundToInt() * 60000L
     val local = instant + offset
-    AppTopBar(
-        navigationIcon = navigationIcon,
-        title = {
-            CompassTitle(
-                title = if (hours == 0f) stringResource(Res.string.compass) else local.timeLabel(),
-                subtitle = position?.let { state.cityName ?: remember(it) { it.label() } },
-            )
-        },
-        actions = {
-            if (position != null) {
-                CompassPathButton(path)
-                OverflowMenu { close ->
-                    CompassOptions(
-                        trueNorth, qibla,
-                        onTrueNorthChange = {
-                            trueNorth = it
-                            setItem("trueNorth", it.toString())
-                        },
-                        onQiblaChange = {
-                            qibla = it
-                            setItem("qibla", it.toString())
-                        },
-                        traditionalDay = if (state.zodiac) state.current.toIslamicDate().dayOfMonth else null,
-                        close = close,
-                    )
-                }
-            }
-        },
-    )
     val snackbar = remember { SnackbarHostState() }
     val missingSensor = orientation?.heading == null
     val help = stringResource(if (missingSensor) Res.string.compass_not_found else Res.string.calibrate_compass_summary)
@@ -123,55 +82,58 @@ internal fun Compass(state: CalendarState, navigationIcon: @Composable () -> Uni
             if (snackbar.currentSnackbarData == null) snackbar.showSnackbar(help)
         }
     }
-    Panel(Modifier.fillMaxSize()) {
-        val enableSensor = stringResource(Res.string.enable_sensor)
-        val setLocation = stringResource(Res.string.set_location)
-        val denied = stringResource(Res.string.denied)
-        CompassContent(
-            path = path,
-            snackbar = snackbar,
-            openLevel = { state.openPage("level") },
-            openMap = { state.openPage("map") },
-            angle = { AngleDisplay((angle + if (trueNorth) declination else 0f).roundToInt().mod(360).toString()) },
-            stop = { StopButton(stopped) { stopped = it } },
-            showHelp = {
-                scope.launch {
-                    snackbar.currentSnackbarData?.dismiss()
-                    val enable = missingSensor && !stopped && canRequestOrientation()
-                    val action = when {
-                        enable -> enableSensor
-                        position == null -> setLocation
-                        else -> null
-                    }
-                    if (snackbar.showSnackbar(help, action, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
-                        if (enable) requestOrientation {
-                            scope.launch { snackbar.showSnackbar(denied) }
-                        } else {
-                            state.locationSettings = true
-                            state.navigate(RailDestination.Settings)
-                        }
+    val enableSensor = stringResource(Res.string.enable_sensor)
+    val setLocation = stringResource(Res.string.set_location)
+    val denied = stringResource(Res.string.denied)
+    CompassPage(
+        path = path,
+        title = if (hours == 0f) stringResource(Res.string.compass) else local.timeLabel(),
+        subtitle = position?.let { state.cityName ?: remember(it) { it.label() } },
+        trueNorth = trueNorth,
+        qibla = qibla,
+        onTrueNorthChange = {
+            trueNorth = it
+            setItem("trueNorth", it.toString())
+        },
+        onQiblaChange = {
+            qibla = it
+            setItem("qibla", it.toString())
+        },
+        traditionalDay = if (state.zodiac) state.current.toIslamicDate().dayOfMonth else null,
+        stopped = stopped,
+        onStoppedChange = { stopped = it },
+        snackbar = snackbar,
+        openLevel = { state.openPage("level") },
+        openMap = { state.openPage("map") },
+        showHelp = {
+            scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                val enable = missingSensor && !stopped && canRequestOrientation()
+                val action = when {
+                    enable -> enableSensor
+                    position == null -> setLocation
+                    else -> null
+                }
+                if (snackbar.showSnackbar(help, action, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                    if (enable) requestOrientation {
+                        scope.launch { snackbar.showSnackbar(denied) }
+                    } else {
+                        state.locationSettings = true
+                        state.navigate(RailDestination.Settings)
                     }
                 }
-            },
-        ) {
-            var zoom by remember { mutableFloatStateOf(1f) }
-            val scale = rememberTransformableState { _, factor, _, _ -> zoom = (zoom * factor).coerceIn(1f, 2f) }
-            CompassCanvas(
-                angle = { angle }, declination = declination, trueNorth = trueNorth,
-                qibla = bearing.takeIf { qibla }, observer = observer, timeInMillis = instant,
-                sunProgress = local.mod(dayMillis).toFloat() / dayMillis, numeral = numeral,
-                kaaba = painterResource(Res.drawable.kaaba), zoom = zoom,
-                modifier = Modifier.fillMaxSize().transformable(scale).pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            if (event.type == PointerEventType.Scroll) {
-                                zoom = (zoom - event.changes.first().scrollDelta.y * .1f).coerceIn(1f, 2f)
-                            }
-                        }
-                    }
-                },
-            )
-        }
-    }
+            }
+        },
+        navigationIcon = navigationIcon,
+        surface = { modifier, content -> Panel(modifier.fillMaxSize()) { content() } },
+        angleDisplay = { AngleDisplay((angle + if (trueNorth) declination else 0f).roundToInt().mod(360).toString(), angleFont) },
+        heading = { angle },
+        declination = declination,
+        bearing = bearing,
+        observer = observer,
+        instant = instant,
+        sunProgress = local.mod(dayMillis).toFloat() / dayMillis,
+        numeral = numeral,
+        kaaba = painterResource(Res.drawable.kaaba),
+    )
 }
