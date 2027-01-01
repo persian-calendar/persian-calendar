@@ -12,7 +12,6 @@ import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
-import com.byagowi.persiancalendar.entities.orderedOtherCalendars
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.month_pray_times
 import com.byagowi.persiancalendar.shared.generated.resources.planetary_hours
@@ -70,7 +69,7 @@ class CalendarOptions {
 @Composable
 internal fun CalendarTitle(state: CalendarState) {
     val date = state.selected on state.mainCalendar
-    val secondary = state.calendarOrder.getOrNull(1).takeIf { state.calendarOptions.secondary }
+    val secondary = state.secondaryCalendar
     CalendarToolbarTitle(
         title = if (secondary == null) date.monthName() else "${date.monthName()} ${date.year.num()}",
         subtitle = if (secondary == null) date.year.num() else state.secondaryTitle(secondary),
@@ -114,19 +113,12 @@ internal fun CalendarMenu(state: CalendarState) {
             swipeDown = downViews.map(::swipe),
             weekNumbers = state.weekNumbers,
             calendars = state.calendarOrder,
-            secondaryCalendar = state.calendarOrder.getOrNull(1).takeIf { options.secondary },
+            secondaryCalendar = state.secondaryCalendar,
             onWeekNumbersChange = {
                 state.weekNumbers = it
                 setItem("weeks", it.toString())
             },
-            onSecondaryCalendarChange = { calendar ->
-                options.secondary = calendar != null
-                setItem("secondary", options.secondary.toString())
-                if (calendar != null) {
-                    state.calendarOrder = listOf(state.mainCalendar) + state.calendarOrder.orderedOtherCalendars(calendar)
-                    setItem("calendarOrder", state.calendarOrder.joinToString(",") { it.name })
-                }
-            },
+            onSecondaryCalendarChange = state::selectSecondaryCalendar,
         )
     }
     val close = { options.dialog = null }

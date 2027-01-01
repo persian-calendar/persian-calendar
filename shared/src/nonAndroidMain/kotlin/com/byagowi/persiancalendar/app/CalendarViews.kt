@@ -132,7 +132,7 @@ private fun Year(state: CalendarState) {
             val yearOffset = yearViewOffset(list)
             val selecting = yearViewIsInYearSelection(scale)
             val secondary = if (calendar != state.mainCalendar) state.mainCalendar
-            else state.calendarOrder.getOrNull(1).takeIf { state.calendarOptions.secondary }
+            else state.secondaryCalendar
             CalendarToolbarTitle(
                 title = "",
                 subtitle = yearSubtitle(state.current, calendar, secondary, numeral, yearOffset, selecting),
@@ -157,7 +157,7 @@ private fun Year(state: CalendarState) {
             },
             yearEvents = {},
         ) { date, _ ->
-            val secondary = state.calendarOrder.getOrNull(1).takeIf { state.calendarOptions.secondary }
+            val secondary = state.secondaryCalendar
             YearMonth(
                 calendar, date, state.current, state.selected, state.weekStart, state.weekends,
                 state.weekNumbers, numeral, calendarMonthColors(state), weekday = { shortWeekdays[it.ordinal] },

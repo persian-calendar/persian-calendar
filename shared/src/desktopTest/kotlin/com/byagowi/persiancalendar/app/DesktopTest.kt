@@ -37,6 +37,18 @@ import kotlin.test.assertTrue
 
 class DesktopTest {
     @Test
+    fun secondaryCalendarFollowsVisibilityAndAvailableCalendars() {
+        val state = CalendarState()
+        state.calendarOrder = listOf(Calendar.SHAMSI, Calendar.ISLAMIC)
+        state.calendarOptions.secondary = false
+        assertEquals(null, state.secondaryCalendar)
+        state.calendarOptions.secondary = true
+        assertEquals(Calendar.ISLAMIC, state.secondaryCalendar)
+        state.calendarOrder = listOf(Calendar.SHAMSI)
+        assertEquals(null, state.secondaryCalendar)
+    }
+
+    @Test
     fun changingSecondaryCalendarKeepsTheRemainingOrder() {
         val calendars = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC, Calendar.NEPALI)
         val others = calendars.orderedOtherCalendars(Calendar.ISLAMIC)

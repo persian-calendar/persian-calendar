@@ -55,6 +55,7 @@ import com.byagowi.persiancalendar.entities.CityItem
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Season
 import com.byagowi.persiancalendar.entities.WeekDay
+import com.byagowi.persiancalendar.entities.orderedOtherCalendars
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -242,6 +243,7 @@ class CalendarState(internal val buildCommit: String? = null) {
         }?.takeIf { it.isNotEmpty() && it.distinct().size == it.size } ?: calendars,
     )
     val mainCalendar get() = calendarOrder.first()
+    val secondaryCalendar get() = calendarOrder.getOrNull(1).takeIf { calendarOptions.secondary }
     var calendar by mutableStateOf(mainCalendar)
     var weekStart by mutableStateOf(WeekDay.entries.saved("weekStart", WeekDay.SATURDAY))
     var weekends by mutableStateOf(
@@ -311,6 +313,14 @@ class CalendarState(internal val buildCommit: String? = null) {
     internal fun updateRoute(target: String) {
         path = target
         calendarOptions.dialog = null
+    }
+
+    fun selectSecondaryCalendar(calendar: Calendar?) {
+        calendarOptions.secondary = calendar != null
+        setItem("secondary", calendarOptions.secondary.toString())
+        if (calendar == null) return
+        calendarOrder = listOf(mainCalendar) + calendarOrder.orderedOtherCalendars(calendar)
+        setItem("calendarOrder", calendarOrder.joinToString(",") { it.name })
     }
 
     fun openCalendarView(view: CalendarView) {
