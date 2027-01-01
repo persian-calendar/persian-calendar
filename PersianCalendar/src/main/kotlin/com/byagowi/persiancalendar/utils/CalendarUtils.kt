@@ -9,6 +9,7 @@ import android.provider.CalendarContract
 import androidx.annotation.PluralsRes
 import androidx.core.app.ActivityCompat
 import com.byagowi.persiancalendar.EN_DASH
+import com.byagowi.persiancalendar.ui.calendar.createSearchRegex
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.RLM
 import com.byagowi.persiancalendar.entities.Calendar
@@ -328,9 +329,6 @@ internal fun deviceCalendarQuerySettings() = DeviceCalendarQuerySettings(
     holidayIds = buildSet { eventCalendarsIdsAsHoliday.forEach { add(it) } },
     numeral = numeral,
 )
-
-fun createSearchRegex(searchTerm: String): Regex =
-    Regex("\\b" + Regex.escape(searchTerm), RegexOption.IGNORE_CASE)
 
 fun Context.readDaysDeviceEvents(
     jdn: Jdn,

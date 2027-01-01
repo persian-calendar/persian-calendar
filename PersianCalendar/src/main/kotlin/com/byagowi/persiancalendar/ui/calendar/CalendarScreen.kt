@@ -44,13 +44,10 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -60,9 +57,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.ReadOnlyComposable
@@ -198,7 +193,6 @@ import com.byagowi.persiancalendar.ui.common.CalendarsOverview
 import com.byagowi.persiancalendar.ui.common.DatePickerDialog
 import com.byagowi.persiancalendar.ui.common.NavigationMenuArrow
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
-import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowDownIcon
@@ -217,7 +211,6 @@ import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
 import com.byagowi.persiancalendar.utils.AddEventData
 import com.byagowi.persiancalendar.utils.addEvent
 import com.byagowi.persiancalendar.utils.calendar
-import com.byagowi.persiancalendar.utils.createSearchRegex
 import com.byagowi.persiancalendar.utils.getEnabledAlarms
 import com.byagowi.persiancalendar.utils.hasAnyWidgetUpdateRecently
 import com.byagowi.persiancalendar.utils.logException
@@ -531,7 +524,6 @@ fun SharedTransitionScope.CalendarScreen(
                 ) {
                     if (isInSearchValue) Search(
                         requestFocus = keyboardSearch,
-                        coroutineScope = coroutineScope,
                         closeSearch = { isInSearch = false },
                         today = today,
                         deviceCalendarEventsCache = deviceCalendarEventsCache,
@@ -1164,7 +1156,6 @@ private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
 @Composable
 private fun Search(
     requestFocus: Boolean,
-    coroutineScope: CoroutineScope,
     closeSearch: () -> Unit,
     today: Jdn,
     deviceCalendarEventsCache: DeviceCalendarEventsCache,
@@ -1177,77 +1168,17 @@ private fun Search(
         }.onSuccess { closeSearch() }.onFailure { alpha = 1f }
     }
     val repository = eventsRepository
-    val enabledEvents = remember(key1 = today) { repository.getEnabledEvents(today) }
-    val textFieldState = rememberTextFieldState()
-    val searchTerm = textFieldState.text.toString()
-    val deviceResults = deviceCalendarEventsCache.rememberDeviceCalendarSearch(searchTerm, today)
-    val items = remember(searchTerm, deviceResults, enabledEvents) {
-        if (searchTerm.isBlank()) return@remember emptyList()
-        val regex = createSearchRegex(searchTerm)
-        deviceResults.data + enabledEvents.asSequence().filter {
-            regex.containsMatchIn(it.title) || run {
-                (it.metadata[EventsRepository.EVENT_ALIAS] as? String)?.let {
-                    regex.containsMatchIn(it)
-                } ?: false
-            }
-        }.take(50).toList()
-    }
-
-    val searchBarState = rememberSearchBarState()
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(requestFocus) { if (requestFocus) focusRequester.requestFocus() }
-    val gradientHeight = WindowInsets.safeDrawing.getTop(LocalDensity.current)
-    CalendarSearchBar(
-        textFieldState, searchBarState, Modifier.focusRequester(focusRequester),
-        onClose = {
-            coroutineScope.launch {
-                searchBarState.animateToCollapsed()
-                closeSearch()
-            }
-        },
-    ) {
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-            Box(Modifier.expandedSearchTopGradient(gradientHeight = gradientHeight)) {
-                val lazyListState = rememberLazyListState()
-                LazyColumn(
-                    state = lazyListState,
-                    contentPadding = WindowInsets.safeDrawing.only(
-                        sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-                    ).asPaddingValues(),
-                ) {
-                    items(items) {
-                        Box(
-                            Modifier
-                                .clickable {
-                                    coroutineScope.launch { searchBarState.animateToCollapsed() }
-                                    closeSearch()
-                                    bringEvent(it)
-                                }
-                                .fillMaxWidth()
-                                .padding(vertical = 20.dp, horizontal = 24.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            AnimatedContent(
-                                targetState = it.title,
-                                transitionSpec = appCrossfadeSpec,
-                            ) { title ->
-                                val titleDirection =
-                                    title.directionality ?: LocalLayoutDirection.current
-                                CompositionLocalProvider(LocalLayoutDirection provides titleDirection) {
-                                    Text(
-                                        title,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                ScrollShadow(lazyListState)
-            }
-        }
-    }
+    val enabledEvents = remember(today, repository) { repository.getEnabledEvents(today) }
+    EventSearchContent(
+        requestFocus, enabledEvents,
+        titleOf = { it.title },
+        aliasOf = { it.metadata[EventsRepository.EVENT_ALIAS] as? String },
+        personalResults = { deviceCalendarEventsCache.rememberDeviceCalendarSearch(it, today).data },
+        onClose = closeSearch,
+        modifier = Modifier.expandedSearchTopGradient(WindowInsets.safeDrawing.getTop(LocalDensity.current)),
+        direction = { it.directionality },
+        onSelect = bringEvent,
+    )
 }
 
 @Composable
