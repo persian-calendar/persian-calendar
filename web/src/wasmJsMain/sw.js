@@ -4,9 +4,23 @@ const cacheName = prefix + revision
 const urls = new Set(assets.map(path => new URL(path, self.registration.scope).href))
 
 self.addEventListener("install", event => {
-    event.waitUntil(caches.open(cacheName).then(cache =>
-        cache.addAll([...urls].map(url => new Request(url, { cache: "reload" })))
-    ))
+    event.waitUntil((async () => {
+        const cache = await caches.open(cacheName)
+        const pending = new Set(urls)
+        // Webpack includes the content hash in each Wasm filename.
+        for (const key of await caches.keys()) {
+            if (!key.startsWith(prefix) || key === cacheName) continue
+            for (const url of pending) {
+                if (!/\/[0-9a-f]{20}\.wasm$/.test(url)) continue
+                const hit = await caches.match(url, { cacheName: key })
+                if (hit) {
+                    await cache.put(url, hit)
+                    pending.delete(url)
+                }
+            }
+        }
+        await cache.addAll([...pending].map(url => new Request(url, { cache: "reload" })))
+    })())
 })
 
 self.addEventListener("activate", event => {
