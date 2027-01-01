@@ -184,7 +184,7 @@ internal fun CityItem.localizedName(language: String) = when (language) {
     else -> en
 }.ifBlank { en }
 
-class CalendarState {
+class CalendarState(internal val buildCommit: String? = null) {
     var language by mutableStateOf(getItem("language")?.takeIf { it in languages } ?: "fa")
         private set
     val rtl get() = language in setOf("fa", "ps", "ar", "azb", "ckb", "glk", "ota", "pa-PK", "ur")
@@ -457,7 +457,7 @@ private fun Destination(
             }
             RailDestination.Astronomy -> Astronomy(state, remember { astronomyTime.value }, mapOpen, navigationIcon)
             RailDestination.Settings -> Settings(state)
-            RailDestination.About -> About(licenses) { state.openPage("licenses") }
+            RailDestination.About -> About(licenses, state.buildCommit) { state.openPage("licenses") }
             RailDestination.Exit -> Unit
         }
     }

@@ -53,7 +53,7 @@ internal actual fun localDate(): String = js("new Date().toLocaleDateString('sv-
 internal actual fun localZone(): String = js("Intl.DateTimeFormat().resolvedOptions().timeZone")
 
 fun browserCalendarState(): CalendarState {
-    val state = CalendarState()
+    val state = CalendarState(document.querySelector("meta[name=build-commit]")?.getAttribute("content"))
     applyLanguage(state.language, state.rtl)
     window.addEventListener("languagechange", { event ->
         if (event.isTrusted) applyLanguage(state.language, state.rtl)

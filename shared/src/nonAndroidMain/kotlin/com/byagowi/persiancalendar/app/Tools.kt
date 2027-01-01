@@ -37,7 +37,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun About(licenses: Boolean, showLicenses: () -> Unit) {
+fun About(licenses: Boolean, buildCommit: String?, showLicenses: () -> Unit) {
     var taps by remember { mutableIntStateOf(0) }
     var periodicTable by remember { mutableStateOf(false) }
     if (periodicTable) PeriodicTableContent({ periodicTable = false })
@@ -53,13 +53,15 @@ fun About(licenses: Boolean, showLicenses: () -> Unit) {
         return
     }
     val subject = stringResource(Res.string.app_name)
+    val platform = if (isBrowser) stringResource(Res.string.web_platform) else platformName
+    val revision = if (buildCommit.isNullOrBlank()) "" else " • \u2066$buildCommit\u2069"
     AboutPage(
         showHelp = true,
         navigateToLicenses = showLicenses,
         header = { modifier ->
             AboutHeader(
                 stringResource(Res.string.version, numeral.format(stringResource(Res.string.app_version), skipSeparators = true)) +
-                    " • " + (if (isBrowser) stringResource(Res.string.web_platform) else platformName) + "\n" + stringResource(
+                    " • $platform$revision\n" + stringResource(
                         Res.string.year_version, (supportedYearOfIranCalendar - 1).num(), supportedYearOfIranCalendar.num(),
                     ),
                 modifier,

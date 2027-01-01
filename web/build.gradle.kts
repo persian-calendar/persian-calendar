@@ -43,7 +43,18 @@ kotlin {
 }
 
 val launcherIcon = rootProject.file("fastlane/metadata/android/en-US/images/icon.png")
+val webCommit = providers.environmentVariable("GITHUB_SHA").orElse(
+    providers.exec {
+        commandLine("git", "rev-parse", "HEAD")
+        isIgnoreExitValue = true
+    }.standardOutput.asText,
+).map { it.trim().take(12) }
+
 tasks.named<Copy>("wasmJsProcessResources") {
+    inputs.property("webCommit", webCommit)
+    filesMatching("index.html") {
+        filter { line -> line.replace("<!-- build-commit -->", """<meta name="build-commit" content="${webCommit.get()}">""") }
+    }
     inputs.file(launcherIcon)
     doLast {
         val icon = ImageIO.read(launcherIcon)
