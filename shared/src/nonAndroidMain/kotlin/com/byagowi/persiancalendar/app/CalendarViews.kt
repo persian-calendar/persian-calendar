@@ -1,7 +1,6 @@
 package com.byagowi.persiancalendar.app
 
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,10 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.columns
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,7 +21,6 @@ import androidx.compose.foundation.layout.rows
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -58,7 +55,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -93,6 +89,10 @@ import com.byagowi.persiancalendar.ui.calendar.WeekModeTransition
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
 import com.byagowi.persiancalendar.ui.calendar.description
 import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreenContent
+import com.byagowi.persiancalendar.ui.calendar.yearview.YearScreenContent
+import com.byagowi.persiancalendar.ui.calendar.yearview.YearViewCommand
+import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewLazyListState
+import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewOffset
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.AppModesDropDown
@@ -110,8 +110,6 @@ import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-
-private const val middle = 5000
 
 @Composable
 internal fun CalendarViews(state: CalendarState, view: CalendarView) {
@@ -167,17 +165,12 @@ private fun Week(state: CalendarState) {
 private fun Year(state: CalendarState) {
     val close = state::closePage
     var calendar by remember { mutableStateOf(state.mainCalendar) }
-    var origin by remember { mutableStateOf(state.selected) }
-    val list = rememberLazyListState(middle)
+    val offset = calendar.getMonthsDistance(state.current, state.selected)
+    val list = yearViewLazyListState(state.current, offset, calendar)
+    val scale = remember { mutableFloatStateOf(1f) }
     val scope = rememberCoroutineScope()
-    val index = list.firstVisibleItemIndex
-    val visibleYear = (origin on calendar).year + index - middle
-    fun select(day: Jdn) {
-        state.selected = day
-        close()
-    }
-    fun jump(to: Int) {
-        scope.launch { list.animateScrollToItem(to.coerceIn(0, middle * 2 - 1)) }
+    fun jump(command: YearViewCommand) {
+        scope.launch { command.execute(list, scale) }
     }
     AppTopBar(
         navigationIcon = { NavigationArrow(1f, action = close) },
@@ -191,35 +184,23 @@ private fun Year(state: CalendarState) {
             }
         },
         actions = {
-            TodayActionButton(visibleYear != (state.current on calendar).year) {
-                origin = state.current
-                scope.launch { list.scrollToItem(middle) }
-            }
+            TodayActionButton(yearViewOffset(list) != 0) { jump(YearViewCommand.TodayMonth) }
             val unit = stringResource(Res.string.year)
-            AppIconButton(keyboardArrowDownIcon, stringResource(Res.string.next_x, unit)) { jump(index + 1) }
-            AppIconButton(keyboardArrowUpIcon, stringResource(Res.string.previous_x, unit)) { jump(index - 1) }
+            AppIconButton(keyboardArrowDownIcon, stringResource(Res.string.next_x, unit)) { jump(YearViewCommand.NextMonth) }
+            AppIconButton(keyboardArrowUpIcon, stringResource(Res.string.previous_x, unit)) { jump(YearViewCommand.PreviousMonth) }
         },
     )
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val landscape = maxWidth > maxHeight
-        val rows = if (landscape) 3 else 4
-        val columns = 12 / rows
-        val height = maxOf(136.dp, (maxHeight - 24.dp) / rows)
-        val cell = minOf((maxWidth / columns - 8.dp) / if (state.weekNumbers) 8 else 7, (height - 24.dp) / 7, 25.dp)
-            .coerceAtLeast(1.dp)
-        LazyColumn(state = list) {
-            items(middle * 2) { year ->
-                repeat(rows) { row ->
-                    Row(Modifier.fillMaxWidth().height(height)) {
-                        repeat(columns) { column ->
-                            val start = Jdn(calendar, (origin on calendar).year + year - middle, row * columns + column + 1, 1)
-                            MiniMonth(state, calendar, start, cell, Modifier.weight(1f), ::select)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(24.dp))
-            }
-        }
+        YearScreenContent(
+            calendar, state.calendarOrder, state.calendarOrder, { calendar = it },
+            state.current, offset, list, scale, maxWidth, maxHeight, 24.dp, maxWidth > maxHeight, numeral,
+            monthTitle = { it.monthName() + " " + it.year.num() },
+            selectMonth = {
+                if (it != offset) state.selected = Jdn(calendar.getMonthStartFromMonthsDistance(state.current, it))
+                close()
+            },
+            yearEvents = {},
+        ) { date, _ -> MiniMonth(state, calendar, Jdn(date)) }
     }
 }
 
@@ -465,22 +446,15 @@ private fun Month(state: CalendarState) {
 }
 
 @Composable
-private fun MiniMonth(state: CalendarState, calendar: Calendar, start: Jdn, cell: Dp, modifier: Modifier, select: (Jdn) -> Unit) {
+private fun MiniMonth(state: CalendarState, calendar: Calendar, start: Jdn) {
     val date = start on calendar
     val offset = start.weekDay - state.weekStart
     val length = calendar.getMonthLength(date.year, date.month)
     val color = LocalContentColor.current
-    val selected = state.selected - start in 0 until length
-    val font = with(LocalDensity.current) { (cell * .74f).coerceAtMost(15.dp).toSp() }
-    Surface(
-        modifier = modifier.padding(4.dp).fillMaxHeight(),
-        onClick = { select(if (selected) state.selected else start) },
-        shape = MaterialTheme.shapes.large,
-        color = color.copy(alpha = .1f), contentColor = color,
-        border = if (selected) BorderStroke(2.dp, color.copy(alpha = .15f)) else null,
-    ) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val cell = minOf(maxWidth / if (state.weekNumbers) 8 else 7, maxHeight / 7)
+        val font = with(LocalDensity.current) { (cell * .74f).coerceAtMost(15.dp).toSp() }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(date.monthName() + " " + date.year.num(), style = MaterialTheme.typography.bodySmall)
             repeat(7) { row ->
                 Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     if (state.weekNumbers) {

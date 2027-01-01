@@ -224,7 +224,7 @@ import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.millisOn
 import com.byagowi.persiancalendar.utils.monthFormatForSecondaryCalendar
 import com.byagowi.persiancalendar.utils.monthName
-import com.byagowi.persiancalendar.utils.otherCalendarFormat
+import com.byagowi.persiancalendar.ui.calendar.yearview.otherCalendarFormat
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.requestExactAlarmAccess
 import com.byagowi.persiancalendar.utils.viewEvent
@@ -311,7 +311,7 @@ fun SharedTransitionScope.CalendarScreen(
     val yearViewLazyListState = if (isYearView) yearViewLazyListState(
         today,
         selectedMonthOffset,
-        yearViewCalendar,
+        yearViewCalendar ?: mainCalendar,
     ) else null
     val yearViewScale = if (isYearView) rememberSaveable { mutableFloatStateOf(1f) } else null
 
@@ -1317,11 +1317,11 @@ private fun SharedTransitionScope.Toolbar(
                         val formattedYear = numeral.format(yearViewYear)
                         if (yearViewCalendar != mainCalendar) {
                             val mainCalendarTitle =
-                                otherCalendarFormat(yearViewYear, yearViewCalendar, mainCalendar)
+                                otherCalendarFormat(yearViewYear, yearViewCalendar, mainCalendar, numeral)
                             language.inParentheses.format(formattedYear, mainCalendarTitle)
                         } else if (secondaryCalendar == null) formattedYear else {
                             val secondaryTitle =
-                                otherCalendarFormat(yearViewYear, mainCalendar, secondaryCalendar)
+                                otherCalendarFormat(yearViewYear, mainCalendar, secondaryCalendar, numeral)
                             language.inParentheses.format(formattedYear, secondaryTitle)
                         }
                     }

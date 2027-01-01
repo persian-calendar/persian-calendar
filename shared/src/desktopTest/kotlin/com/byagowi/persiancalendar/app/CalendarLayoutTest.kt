@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.use
+import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.athan
 import com.byagowi.persiancalendar.shared.generated.resources.day_view
@@ -27,6 +28,31 @@ import kotlin.test.assertTrue
 import org.jetbrains.compose.resources.stringResource
 
 class CalendarLayoutTest {
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
+    fun yearViewOpensTheChosenMonth() {
+        val state = CalendarState()
+        val calendar = state.mainCalendar
+        val selected = state.selected on calendar
+        val month = if (selected.month == 1) 2 else 1
+        val target = Jdn(calendar, selected.year, month, 1)
+        state.openCalendarView(CalendarView.YearView)
+        ImageComposeScene(540, 800) { CalendarApp(state) }.use { scene ->
+            var frame = 0L
+            fun settle() = repeat(40) { scene.render(frame++ * 16_000_000L).close() }
+            settle()
+            val title = (target on calendar).monthName() + " " + selected.year.num()
+            val point = scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(false) }.first { node ->
+                node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == title }
+            }.boundsInRoot.center
+            scene.sendPointerEvent(PointerEventType.Press, point, timeMillis = frame * 16, type = PointerType.Touch)
+            scene.sendPointerEvent(PointerEventType.Release, point, timeMillis = ++frame * 16, type = PointerType.Touch)
+            settle()
+            assertEquals(target, state.selected)
+            assertEquals(null, state.calendarPage)
+        }
+    }
+
     @OptIn(ExperimentalComposeUiApi::class)
     @Test
     fun calendarProgressExpandsAndCollapsesVertically() {

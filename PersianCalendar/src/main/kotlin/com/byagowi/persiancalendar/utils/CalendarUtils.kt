@@ -508,15 +508,6 @@ fun getSecondaryCalendarNumeral(secondaryCalendar: Calendar?) = when {
     else -> secondaryCalendar?.preferredNumeral ?: Numeral.ARABIC
 }
 
-fun otherCalendarFormat(
-    yearViewYear: Int, calendar: Calendar, otherCalendar: Calendar,
-): String {
-    return listOf(
-        Jdn(calendar.createDate(yearViewYear, 1, 1)),
-        Jdn(calendar.createDate(yearViewYear + 1, 1, 1)) - 1,
-    ).joinToString(EN_DASH) { numeral.format((it on otherCalendar).year) }
-}
-
 fun dateStringOfOtherCalendars(jdn: Jdn, separator: String): String? {
     return enabledCalendars.drop(1).takeIf { it.isNotEmpty() }
         ?.joinToString(separator) { formatDate(jdn on it) }

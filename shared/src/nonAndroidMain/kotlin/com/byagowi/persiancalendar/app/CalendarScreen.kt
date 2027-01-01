@@ -42,8 +42,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -80,10 +82,15 @@ import com.byagowi.persiancalendar.ui.calendar.CalendarDetailPager
 import com.byagowi.persiancalendar.ui.calendar.CalendarDetails
 import com.byagowi.persiancalendar.ui.calendar.CalendarPanes
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
+import com.byagowi.persiancalendar.ui.calendar.calendarpager.CalendarMonthPager
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.DayDecoration
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.MonthColors
+import com.byagowi.persiancalendar.ui.calendar.calendarpager.applyOffset
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarDaysTable
+import com.byagowi.persiancalendar.ui.calendar.calendarpager.calendarPagerState
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.homeCalendarPagerSize
+import com.byagowi.persiancalendar.ui.calendar.calendarpager.monthArrows
+import com.byagowi.persiancalendar.ui.calendar.calendarpager.pageForMonthsDistance
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
 import com.byagowi.persiancalendar.ui.common.CalendarProgress
 import com.byagowi.persiancalendar.ui.common.CalendarWeekday
@@ -145,23 +152,11 @@ internal fun CalendarGrid(
     weekMode: Boolean = false,
     verticalSwipe: Boolean = true,
 ) {
-    fun shift(direction: Int, year: Boolean = false) {
-        if (weekMode) state.selected += direction * 7
-        else state.shiftMonth(direction * if (year) 12 else 1)
-    }
     val size = LocalWindowInfo.current.containerDpSize
     val threshold = with(androidx.compose.ui.platform.LocalDensity.current) { 60.dp.toPx() }
-    var drag by remember { mutableFloatStateOf(0f) }
     var vertical by remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(
         modifier.draggable(
-            state = rememberDraggableState { drag += it },
-            orientation = Orientation.Horizontal,
-            onDragStarted = { drag = 0f },
-            onDragStopped = {
-                if (abs(drag) > threshold) shift(if (drag > 0) 1 else -1)
-            },
-        ).draggable(
             state = rememberDraggableState { vertical += it },
             orientation = Orientation.Vertical,
             enabled = verticalSwipe,
@@ -185,6 +180,10 @@ internal fun CalendarGrid(
         val style = MaterialTheme.typography.bodySmall.copy(color = content.copy(alpha = .7f))
         val secondary = state.calendarOrder[1].takeIf { options.secondary }
         val digits = if (numeral.isArabic) numeral else secondary?.preferredNumeral ?: Numeral.ARABIC
+        val calendar = state.mainCalendar
+        var anchor by remember(calendar) { mutableStateOf(state.selected) }
+        val distance = calendar.getMonthsDistance(anchor, state.selected)
+        val pager = if (weekMode) null else calendarPagerState(-distance)
         val grid = calendarDaysTable<Unit>(
             mainCalendar = state.mainCalendar,
             mainCalendarNumeral = numeral,
@@ -231,12 +230,30 @@ internal fun CalendarGrid(
             },
             today = state.current,
             setSelectedDay = { state.selected = it },
-            arrowAction = { previous, year -> shift(if (previous) -1 else 1, year) },
+            arrowAction = pager?.monthArrows() ?: { previous, _ -> state.selected += if (previous) -7 else 7 },
             modifier = Modifier.fillMaxWidth(),
         )
-        val start = state.mainCalendar.getMonthStartFromMonthsDistance(state.selected, 0)
-        val week = if (weekMode) state.selected.getWeekOfYear(Jdn(state.mainCalendar, start.year, 1, 1), state.weekStart) else null
-        grid(start, Jdn(start), Unit, week, state.selected != state.current, state.selected)
+        if (pager == null) {
+            val start = calendar.getMonthStartFromMonthsDistance(state.selected, 0)
+            val week = state.selected.getWeekOfYear(Jdn(calendar, start.year, 1, 1), state.weekStart)
+            grid(start, Jdn(start), Unit, week, state.selected != state.current, state.selected)
+        } else {
+            LaunchedEffect(pager, anchor, distance) {
+                val target = pageForMonthsDistance(-distance)
+                if (-applyOffset(target) != distance) {
+                    anchor = state.selected
+                    return@LaunchedEffect
+                }
+                if (target != pager.currentPage) pager.scrollToPage(target)
+                snapshotFlow { pager.settledPage }.collect { page ->
+                    val delta = -applyOffset(page) - calendar.getMonthsDistance(anchor, state.selected)
+                    if (delta != 0) state.shiftMonth(delta)
+                }
+            }
+            CalendarMonthPager(pager, calendar, anchor) { start, day ->
+                grid(start, day, Unit, null, state.selected != state.current, state.selected)
+            }
+        }
     }
 }
 
