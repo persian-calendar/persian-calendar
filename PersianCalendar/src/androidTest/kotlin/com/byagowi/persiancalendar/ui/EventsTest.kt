@@ -78,7 +78,8 @@ class EventsTest {
     fun eventCacheTracksCalendarVisibilityAndIgnoresUnrelatedRefreshes() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val previous = IslamicDate.useUmmAlQura
-        try {
+        val previousOffset = IslamicDate.islamicOffset
+        val result = runCatching {
             val cache = EventCache()
             val calendars = listOf(Calendar.SHAMSI)
             cache.refresh(context, Language.FA, Numeral.PERSIAN, calendars)
@@ -87,9 +88,10 @@ class EventsTest {
             assertSame(original, cache.repository)
             cache.refresh(context, Language.FA, Numeral.PERSIAN, calendars + Calendar.ISLAMIC)
             assertNotSame(original, cache.repository)
-        } finally {
-            IslamicDate.useUmmAlQura = previous
         }
+        IslamicDate.useUmmAlQura = previous
+        IslamicDate.islamicOffset = previousOffset
+        result.getOrThrow()
     }
 
     @Test
