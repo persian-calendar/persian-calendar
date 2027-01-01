@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidPath
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -485,27 +484,19 @@ private fun SharedTransitionScope.SolarDisplay(
                         val canvas = this.drawContext.canvas.nativeCanvas
                         colorTextPaint.textSize = radius / 11
                         colorTextPaint.alpha = 255
-                        repeat(8) {
-                            val color = Color.Gray.copy(alpha = (9 - it) / 50f)
-                            drawCircle(color, radius / 10 * (it + 2))
-                        }
-                        drawCircle(Color(0xFFEEBB22), radius / 35)
-                        astronomyState.heliocentricPlanets.forEachIndexed { i, ecliptic ->
-                            rotate(degrees = -ecliptic.elon.toFloat() + 90) {
-                                textPath.rewind()
-                                val rectSize = radius / 9 * (1 + i) * .95f
-                                textPath.asAndroidPath().addArc(
-                                    radius - rectSize,
-                                    radius - rectSize,
-                                    radius + rectSize,
-                                    radius + rectSize,
-                                    180f, 180f,
-                                )
-                                canvas.drawTextOnPath(
-                                    heliocentricPlanetsTitles[i],
-                                    textPath.asAndroidPath(), 0f, 0f, colorTextPaint,
-                                )
-                            }
+                        drawHeliocentricOrbits(astronomyState) { i, rectSize ->
+                            textPath.rewind()
+                            textPath.asAndroidPath().addArc(
+                                radius - rectSize,
+                                radius - rectSize,
+                                radius + rectSize,
+                                radius + rectSize,
+                                180f, 180f,
+                            )
+                            canvas.drawTextOnPath(
+                                heliocentricPlanetsTitles[i],
+                                textPath.asAndroidPath(), 0f, 0f, colorTextPaint,
+                            )
                         }
                     }
                 }

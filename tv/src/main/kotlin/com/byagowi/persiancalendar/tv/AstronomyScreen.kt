@@ -23,10 +23,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
@@ -39,6 +36,7 @@ import com.byagowi.persiancalendar.ui.astronomy.LunarAge
 import com.byagowi.persiancalendar.ui.astronomy.PlanetaryHourRow
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.astronomy.drawZodiac
+import com.byagowi.persiancalendar.ui.astronomy.drawZodiacBodies
 import com.byagowi.persiancalendar.ui.astronomy.geocentricPlanetsList
 import com.byagowi.persiancalendar.ui.astronomy.planetaryHours
 import com.byagowi.persiancalendar.ui.astronomy.rememberMoonRenderer
@@ -181,16 +179,17 @@ private fun ZodiacChart(sky: AstronomyState, tropical: Boolean, modifier: Modifi
         translate(radius - diameter / 2, radius - diameter / 2) {
             with(earth) { draw(Size(diameter, diameter)) }
         }
-        rotate(90f - sky.sun.elon.toFloat()) {
-            translate(radius - diameter / 2, radius * .4f - diameter / 2) {
+        drawZodiacBodies(
+            sky, path, moon,
+            moonY = radius - diameter,
+            moonRadius = diameter / 4,
+            orbitColor = colors.onSurface.copy(alpha = .24f),
+            orbitWidth = 1.dp.toPx(),
+            moonMarker = colors.onSurfaceVariant,
+        ) { y, sunRadius ->
+            translate(radius - sunRadius, y - sunRadius) {
                 with(sun) { draw(Size(diameter, diameter)) }
             }
-            translate(radius) { drawPath(path, Color(0xFFEEBB22)) }
-        }
-        drawCircle(colors.onSurface.copy(alpha = .24f), diameter, style = Stroke(1.dp.toPx()))
-        rotate(90f - sky.moon.lon.toFloat()) {
-            moon.draw(this, sky.phase, Offset(radius, radius - diameter), diameter / 4)
-            translate(radius) { drawPath(path, colors.onSurfaceVariant) }
         }
     }
 }

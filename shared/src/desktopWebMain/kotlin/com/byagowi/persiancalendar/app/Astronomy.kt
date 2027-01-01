@@ -27,8 +27,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -58,7 +56,10 @@ import com.byagowi.persiancalendar.ui.astronomy.AstronomyTimeBar
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.astronomy.MoonDisplay
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
+import com.byagowi.persiancalendar.ui.astronomy.drawGeocentricLabels
+import com.byagowi.persiancalendar.ui.astronomy.drawHeliocentricOrbits
 import com.byagowi.persiancalendar.ui.astronomy.drawZodiac
+import com.byagowi.persiancalendar.ui.astronomy.drawZodiacBodies
 import com.byagowi.persiancalendar.ui.astronomy.geocentricPlanetsList
 import com.byagowi.persiancalendar.ui.astronomy.rememberMoonRenderer
 import com.byagowi.persiancalendar.ui.astronomy.zodiacDrag
@@ -229,27 +230,13 @@ private fun Orbit(
                         label(Zodiac.entries[index].symbol, r * .25f, 1f / 7, Color(0x38808080), symbolFont)
                     }
                     body(earth, r, r / 12)
-                    rotate(90f - sky.sun.elon.toFloat()) {
-                        body(sun, r / 2.5f, r / 8)
-                        translate(left = r) { drawPath(triangle, Color(0xffeebb22)) }
-                    }
-                    drawCircle(Color(0x40808080), r * .25f, style = Stroke(r / 140))
-                    rotate(90f - sky.moon.lon.toFloat()) {
-                        moon.draw(this, sky.phase, Offset(r, r * (sky.moon.dist / .002569).toFloat() * .75f), r / 15.2f)
-                        translate(left = r) { drawPath(triangle, Color(0x78808080)) }
-                    }
-                    sky.geocentricPlanets.forEachIndexed { i, body ->
-                        rotate(270f - body.elon.toFloat()) {
-                            label(names[i], r + r * listOf(.37f, .45f, .66f, .74f, .82f)[i], 1f / 15, Color.Gray)
-                        }
+                    drawZodiacBodies(sky, triangle, moon) { y, radius -> body(sun, y, radius) }
+                    drawGeocentricLabels(sky) { i ->
+                        label(names[i], r + r * listOf(.37f, .45f, .66f, .74f, .82f)[i], 1f / 15, Color.Gray)
                     }
                 } else {
-                    repeat(8) { drawCircle(Color.Gray.copy(alpha = (9 - it) / 50f), r / 10 * (it + 2)) }
-                    drawCircle(Color(0xffeebb22), r / 35)
-                    sky.heliocentricPlanets.forEachIndexed { i, body ->
-                        rotate(90f - body.elon.toFloat()) {
-                            label(names[i], r - r / 9 * (1 + i) * .95f, 1f / 11, style.color)
-                        }
+                    drawHeliocentricOrbits(sky) { i, orbitRadius ->
+                        label(names[i], r - orbitRadius, 1f / 11, style.color)
                     }
                 }
             }

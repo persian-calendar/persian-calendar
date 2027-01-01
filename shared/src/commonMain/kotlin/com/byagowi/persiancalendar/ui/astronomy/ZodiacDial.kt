@@ -11,7 +11,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.util.lerp
 
 @Composable
@@ -90,5 +92,47 @@ inline fun DrawScope.drawZodiac(
                 label(index)
             }
         }
+    }
+}
+
+inline fun DrawScope.drawZodiacBodies(
+    sky: AstronomyState,
+    triangle: Path,
+    moon: MoonRenderer,
+    // Scale by the mean lunar distance in AU. TV uses a fixed orbit.
+    moonY: Float = center.x * (sky.moon.dist / .002569).toFloat() * .75f,
+    moonRadius: Float = center.x / 15.2f,
+    orbitColor: Color = Color(0x40808080),
+    orbitWidth: Float = center.x / 140,
+    moonMarker: Color = Color(0x78808080),
+    drawSun: DrawScope.(y: Float, radius: Float) -> Unit,
+) {
+    val r = center.x
+    rotate(90f - sky.sun.elon.toFloat()) {
+        drawSun(r / 2.5f, r / 8)
+        translate(r) { drawPath(triangle, Color(0xFFEEBB22)) }
+    }
+    drawCircle(orbitColor, r / 4, style = Stroke(orbitWidth))
+    rotate(90f - sky.moon.lon.toFloat()) {
+        moon.draw(this, sky.phase, Offset(r, moonY), moonRadius)
+        translate(r) { drawPath(triangle, moonMarker) }
+    }
+}
+
+inline fun DrawScope.drawGeocentricLabels(sky: AstronomyState, label: DrawScope.(Int) -> Unit) {
+    sky.geocentricPlanets.forEachIndexed { i, body ->
+        rotate(270f - body.elon.toFloat()) { label(i) }
+    }
+}
+
+inline fun DrawScope.drawHeliocentricOrbits(
+    sky: AstronomyState,
+    label: DrawScope.(index: Int, orbitRadius: Float) -> Unit,
+) {
+    val r = center.x
+    repeat(8) { drawCircle(Color.Gray.copy(alpha = (9 - it) / 50f), r / 10 * (it + 2)) }
+    drawCircle(Color(0xFFEEBB22), r / 35)
+    sky.heliocentricPlanets.forEachIndexed { i, body ->
+        rotate(90f - body.elon.toFloat()) { label(i, r / 9 * (1 + i) * .95f) }
     }
 }

@@ -9,13 +9,8 @@ import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidPath
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -102,44 +97,31 @@ fun EarthView(
         }
         val cr = radius / 8f
         solarDraw.earth(nativeCanvas, radius, radius, cr / 1.5f, state.sun)
-        val sunDegree = state.sun.elon.toFloat()
-        rotate(degrees = -sunDegree + 90) {
-            solarDraw.sun(nativeCanvas, radius, radius / 2.5f, cr)
-            translate(left = radius) { drawPath(trianglePath, Color(0xFFEEBB22)) }
-        }
-        val moonDegree = state.moon.lon.toFloat()
-        drawCircle(Color(0x40808080), radius * .25f, style = Stroke(unit))
-        rotate(degrees = -moonDegree + 90) {
-            val moonDistance = state.moon.dist / 0.002569 // Lunar distance in AU
-            moonRenderer.draw(
-                this, state.phase, Offset(radius, radius * moonDistance.toFloat() * .75f), cr / 1.9f,
-            )
-            translate(left = radius) { drawPath(trianglePath, Color(0x78808080)) }
+        drawZodiacBodies(state, trianglePath, moonRenderer) { y, sunRadius ->
+            solarDraw.sun(nativeCanvas, radius, y, sunRadius)
         }
         colorTextPaint.textSize = radius / 15
         colorTextPaint.alpha = 120
-        state.geocentricPlanets.forEachIndexed { i, ecliptic ->
-            rotate(degrees = -ecliptic.elon.toFloat() + 270) {
-                val r = when (i) {
-                    0 -> 2.5f
-                    1 -> 3.25f
-                    2 -> 5.25f
-                    3 -> 6f
-                    4 -> 6.75f
-                    else -> 0f
-                }
-                val rectSize = radius / 9 * (1 + r) * .95f
-                textPath.rewind()
-                textPath.asAndroidPath().addArc(
-                    radius - rectSize, radius - rectSize,
-                    radius + rectSize, radius + rectSize,
-                    0f, 180f,
-                )
-                nativeCanvas.drawTextOnPath(
-                    geocentricPlanetsTitles[i],
-                    textPath.asAndroidPath(), 0f, 0f, colorTextPaint,
-                )
+        drawGeocentricLabels(state) { i ->
+            val r = when (i) {
+                0 -> 2.5f
+                1 -> 3.25f
+                2 -> 5.25f
+                3 -> 6f
+                4 -> 6.75f
+                else -> 0f
             }
+            val rectSize = radius / 9 * (1 + r) * .95f
+            textPath.rewind()
+            textPath.asAndroidPath().addArc(
+                radius - rectSize, radius - rectSize,
+                radius + rectSize, radius + rectSize,
+                0f, 180f,
+            )
+            nativeCanvas.drawTextOnPath(
+                geocentricPlanetsTitles[i],
+                textPath.asAndroidPath(), 0f, 0f, colorTextPaint,
+            )
         }
     }
 }
