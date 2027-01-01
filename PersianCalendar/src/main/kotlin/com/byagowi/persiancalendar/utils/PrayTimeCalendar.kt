@@ -4,7 +4,7 @@ import android.os.Build
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.PrayTime
-import com.byagowi.persiancalendar.entities.PrayTime.Companion.get
+import com.byagowi.persiancalendar.entities.get
 import io.github.persiancalendar.praytimes.PrayTimes
 import java.util.GregorianCalendar
 import java.util.SimpleTimeZone
@@ -13,10 +13,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 internal fun PrayTimes.nextPrayerToday(times: List<PrayTime>, clock: Clock): PrayTime? =
-    times.asSequence().filter {
-        val hour = this[it].value
-        hour.isFinite() && hour > clock.value
-    }.minByOrNull { this[it].value }
+    nextPrayerToday(times, clock.value)
 
 internal data class UpcomingPrayer(val prayer: PrayTime, val time: Clock, val tomorrow: Boolean)
 

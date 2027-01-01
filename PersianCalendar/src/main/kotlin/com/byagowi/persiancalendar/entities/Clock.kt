@@ -11,12 +11,15 @@ import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.pmString
 import com.byagowi.persiancalendar.global.spacedAndInDates
 import com.byagowi.persiancalendar.shared.R
+import io.github.persiancalendar.praytimes.PrayTimes
 import java.util.GregorianCalendar
 import java.util.Locale
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+
+operator fun PrayTimes.get(prayer: PrayTime) = Clock(hourOf(prayer))
 
 @JvmInline
 value class Clock(val value: Double/*A real number, usually [0-24), portion of a day*/) {

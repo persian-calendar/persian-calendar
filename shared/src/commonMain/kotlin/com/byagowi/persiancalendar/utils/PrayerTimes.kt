@@ -1,6 +1,8 @@
 package com.byagowi.persiancalendar.utils
 
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.PrayTime
+import com.byagowi.persiancalendar.entities.hourOf
 import io.github.persiancalendar.praytimes.AsrMethod
 import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.Coordinates
@@ -23,6 +25,12 @@ fun Jdn.prayerTimesAt(
     val (year, month, day) = toCivilDate()
     return PrayTimes(method, year, month, day, offsetHours, coordinates, method.resolveAsr(hanafi), highLatitudes, midnight)
 }
+
+fun PrayTimes.nextPrayerToday(times: List<PrayTime>, hour: Double): PrayTime? =
+    times.asSequence().filter {
+        val time = hourOf(it)
+        time.isFinite() && time > hour
+    }.minByOrNull { hourOf(it) }
 
 fun prayerHourLabel(hour: Double): String {
     if (!hour.isFinite()) return "—"

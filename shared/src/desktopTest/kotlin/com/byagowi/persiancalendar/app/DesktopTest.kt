@@ -4,15 +4,18 @@ import androidx.compose.ui.geometry.Offset
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
+import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.ui.astronomy.zodiacAngleDelta
+import com.byagowi.persiancalendar.ui.calendar.daylightProgress
 import com.byagowi.persiancalendar.ui.converter.timeZoneLabel
 import com.byagowi.persiancalendar.ui.map.drawWrappedBody
 import com.byagowi.persiancalendar.ui.map.forEachNightPixel
 import com.byagowi.persiancalendar.ui.map.globePitch
 import com.byagowi.persiancalendar.ui.map.worldMapWidth
+import com.byagowi.persiancalendar.utils.nextPrayerToday
 import com.byagowi.persiancalendar.utils.prayerHourLabel
 import com.byagowi.persiancalendar.utils.upcomingEclipses
 import io.github.cosinekitty.astronomy.EclipseKind
@@ -24,6 +27,27 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopTest {
+    @Test
+    fun daylightTracksTheHorizonAndHandlesMissingSunrise() {
+        assertEquals(.17f, daylightProgress(6.0, 6.0, 18.0))
+        assertEquals(.5f, daylightProgress(12.0, 6.0, 18.0))
+        assertEquals(.83f, daylightProgress(18.0, 6.0, 18.0))
+        assertEquals(0f, daylightProgress(12.0, Double.NaN, 18.0))
+        assertEquals(0f, daylightProgress(12.0, 12.0, 12.0))
+    }
+
+    @Test
+    fun nextPrayerUsesOnlyVisibleTimesAndStopsAtTheLastOne() {
+        val state = CalendarState()
+        state.savedLocation = defaultLocation
+        val times = state.timesAt(Jdn(Calendar.GREGORIAN, 2027, 1, 1))
+        val compact = PrayTime.allTimes(true).filter { it.isAlwaysShown(true) }
+        assertEquals(PrayTime.DHUHR, times.nextPrayerToday(compact, times.fajr))
+        assertEquals(PrayTime.SUNRISE, times.nextPrayerToday(PrayTime.allTimes(true), times.fajr))
+        assertEquals(null, times.nextPrayerToday(compact, times.maghrib))
+        assertFalse(PrayTime.SUNSET in PrayTime.allTimes(false))
+    }
+
     @Test
     fun portraitGravityMatchesTheLevelAxes() {
         fun tilt(x: Double, y: Double, z: Double): Tilt {
