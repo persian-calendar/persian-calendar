@@ -18,11 +18,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.PREF_ATHAN_GAP
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.athan_gap_summary
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.validAthanGap
@@ -34,6 +34,7 @@ fun AthanGapDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val numeral = LocalCalendarText.current.numeral
     val context = LocalContext.current
     var minutes by rememberSaveable {
         mutableStateOf(
@@ -53,9 +54,10 @@ fun AthanGapDialog(
                 enabled = gap != null,
                 onClick = {
                     onDismissRequest()
-                    if (gap != null) context.preferences.edit {
-                        putString(PREF_ATHAN_GAP, "$gap")
-                    }
+                    if (gap != null)
+                        context.preferences.edit {
+                            putString(PREF_ATHAN_GAP, "$gap")
+                        }
                 },
             ) { Text(stringResource(Res.string.accept)) }
         },

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -49,35 +51,50 @@ import com.byagowi.persiancalendar.shared.R as SharedR
 @Composable
 internal fun AboutScreen(state: TvState, focusRequester: FocusRequester) {
     val context = LocalContext.current
-    val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+    val version =
+        remember {
+            context.packageManager
+                .getPackageInfo(context.packageName, 0)
+                .versionName
+                .orEmpty()
+        }
     val sections = remember { credits.replace("\r\n", "\n").split("\n----\n").map(String::trim) }
     var selected by rememberSaveable { mutableIntStateOf(-1) }
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        TvPanel(Modifier.weight(1f).fillMaxHeight()) {
-            Column(
-                Modifier.fillMaxWidth().remoteScroll(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Image(painterResource(R.mipmap.ic_launcher), contentDescription = null, modifier = Modifier.size(72.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        TvHeader(stringResource(SharedR.string.about))
+        Row(
+            Modifier.fillMaxWidth().fillMaxHeight(.25f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 TvTitle(stringResource(R.string.tv_name))
-                TvText(stringResource(SharedR.string.version, state.format(version)))
-                TvText(stringResource(R.string.tv_help), muted = true)
-                TvTitle(stringResource(SharedR.string.device_information))
-                TvText("${Build.MANUFACTURER} · ${Build.MODEL}")
-                TvText(stringResource(R.string.tv_system, state.format(Build.VERSION.RELEASE), state.format(Build.VERSION.SDK_INT)))
-                val window = LocalWindowInfo.current.containerSize
-                TvText(stringResource(R.string.tv_resolution, state.format(window.width), state.format(window.height)))
+                TvText(stringResource(SharedR.string.version, state.format(version)), muted = true)
+            }
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                Image(painterResource(R.mipmap.ic_launcher), contentDescription = null, modifier = Modifier.size(108.dp))
             }
         }
-        TvPanel(Modifier.weight(1.05f).fillMaxHeight()) {
-            TvTitle(stringResource(SharedR.string.licenses))
-            TvText(stringResource(SharedR.string.about_license_sum), muted = true)
-            LazyColumn(
-                Modifier.focusRequester(focusRequester).padding(4.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                itemsIndexed(sections) { index, section ->
-                    TvAction(section.substringBefore('\n'), Modifier.fillMaxWidth()) { selected = index }
+        TvPanel(Modifier.fillMaxSize()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.weight(1f).remoteScroll(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    TvText(stringResource(R.string.tv_help), muted = true)
+                    TvTitle(stringResource(SharedR.string.device_information))
+                    TvText("${Build.MANUFACTURER} · ${Build.MODEL}")
+                    TvText(stringResource(R.string.tv_system, state.format(Build.VERSION.RELEASE), state.format(Build.VERSION.SDK_INT)))
+                    val window = LocalWindowInfo.current.containerSize
+                    TvText(stringResource(R.string.tv_resolution, state.format(window.width), state.format(window.height)))
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TvTitle(stringResource(SharedR.string.licenses))
+                    TvText(stringResource(SharedR.string.about_license_sum), muted = true)
+                    LazyColumn(
+                        Modifier.focusRequester(focusRequester).padding(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        itemsIndexed(sections) { index, section ->
+                            TvListItem(section.substringBefore('\n'), Modifier.fillMaxWidth()) { selected = index }
+                        }
+                    }
                 }
             }
         }
@@ -102,12 +119,15 @@ private fun Modifier.remoteScroll(): Modifier {
         .onFocusChanged { focused = it.hasFocus }
         .onPreviewKeyEvent { key ->
             if (key.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-            val direction = when {
-                key.key == Key.DirectionUp && scroll.canScrollBackward -> -1
-                key.key == Key.DirectionDown && scroll.canScrollForward -> 1
-                else -> return@onPreviewKeyEvent false
-            }
+            val direction =
+                when {
+                    key.key == Key.DirectionUp && scroll.canScrollBackward -> -1
+                    key.key == Key.DirectionDown && scroll.canScrollForward -> 1
+                    else -> return@onPreviewKeyEvent false
+                }
             scope.launch { scroll.animateScrollBy(scroll.viewportSize * .7f * direction) }
             true
-        }.focusable(enabled = scroll.maxValue > 0).padding(10.dp).verticalScroll(scroll)
+        }.focusable(enabled = scroll.maxValue > 0)
+        .padding(10.dp)
+        .verticalScroll(scroll)
 }

@@ -23,11 +23,12 @@ expect fun debugLog(vararg message: Any?)
 val supportedYearOfIranCalendar: Int get() = IranianIslamicDateConverter.latestSupportedYearOfIran
 
 val AbstractDate.calendar: Calendar
-    get() = when (this) {
-        is IslamicDate -> Calendar.ISLAMIC
-        is CivilDate -> Calendar.GREGORIAN
-        is NepaliDate -> Calendar.NEPALI
-        else -> Calendar.SHAMSI
-    }
+    get() =
+        when (this) {
+            is IslamicDate -> Calendar.ISLAMIC
+            is CivilDate -> Calendar.GREGORIAN
+            is NepaliDate -> Calendar.NEPALI
+            else -> Calendar.SHAMSI
+        }
 
 val AbstractDate.monthLength get() = this.calendar.getMonthLength(this.year, this.month)

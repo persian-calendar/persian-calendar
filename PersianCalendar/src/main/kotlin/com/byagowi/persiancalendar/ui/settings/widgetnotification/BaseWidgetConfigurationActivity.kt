@@ -25,7 +25,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_TEXT_SCALE
 import com.byagowi.persiancalendar.PREF_WIDGET_TEXT_SCALE
-import com.byagowi.persiancalendar.global.updateStoredPreference
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.widget_text_size
 import com.byagowi.persiancalendar.ui.preferencesUpdateToken
@@ -45,7 +45,7 @@ abstract class BaseWidgetConfigurationActivity : BaseConfigurationActivity(
 
     override fun onAcceptClick() {
         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
-        updateStoredPreference(this)
+        appSettings.reloadPreferences(this)
         update(this, false)
         finish()
     }
@@ -63,8 +63,11 @@ abstract class BaseWidgetConfigurationActivity : BaseConfigurationActivity(
 
         run {
             // on age widget plain clicks, id is set as the action so next try that
-            val id = intent.action?.takeIf { it.startsWith(AppWidgetManager.EXTRA_APPWIDGET_ID) }
-                ?.replace(AppWidgetManager.EXTRA_APPWIDGET_ID, "")?.toIntOrNull()
+            val id =
+                intent.action
+                    ?.takeIf { it.startsWith(AppWidgetManager.EXTRA_APPWIDGET_ID) }
+                    ?.replace(AppWidgetManager.EXTRA_APPWIDGET_ID, "")
+                    ?.toIntOrNull()
             if (id != null) return@lazy id
         }
 
@@ -74,9 +77,10 @@ abstract class BaseWidgetConfigurationActivity : BaseConfigurationActivity(
 
     @Composable
     final override fun Header() {
-        val size = AppWidgetManager.getInstance(this)?.getWidgetSize(
-            LocalResources.current, appWidgetId,
-        ) ?: DpSize(100.dp, 100.dp)
+        val size =
+            AppWidgetManager.getInstance(this)?.getWidgetSize(
+                LocalResources.current, appWidgetId,
+            ) ?: DpSize(100.dp, 100.dp)
         Box(
             if (isLandscape()) {
                 Modifier
@@ -118,9 +122,10 @@ abstract class BaseWidgetConfigurationActivity : BaseConfigurationActivity(
         val preferences = LocalContext.current.preferences
         SettingsSlider(
             title = stringResource(Res.string.widget_text_size),
-            value = preferencesUpdateToken.let {
-                preferences.getFloat(key, DEFAULT_WIDGET_TEXT_SCALE)
-            },
+            value =
+                preferencesUpdateToken.let {
+                    preferences.getFloat(key, DEFAULT_WIDGET_TEXT_SCALE)
+                },
             valueRange = .65f..3f,
             visibleScale = 14f,
             defaultValue = 1f,

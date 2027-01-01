@@ -13,10 +13,11 @@ class DeviceEventInterval(
     val isAllDay: Boolean,
     displayTimeZone: TimeZone,
 ) {
-    private val timeZone = when {
-        isAllDay -> TimeZone.getTimeZone("UTC")
-        else -> (displayTimeZone.clone() as? TimeZone).debugAssertNotNull ?: displayTimeZone
-    }
+    private val timeZone =
+        when {
+            isAllDay -> TimeZone.getTimeZone("UTC")
+            else -> (displayTimeZone.clone() as? TimeZone).debugAssertNotNull ?: displayTimeZone
+        }
     val start: GregorianCalendar get() = calendarAt(beginMillis)
     val end: GregorianCalendar get() = calendarAt(endMillis)
     val date: CivilDate get() = start.toCivilDate()
@@ -52,27 +53,34 @@ class DeviceEventInterval(
         val wallEndHour = if (clippedEnd == dayEnd) 24f else hourAt(clippedEnd)
         // The fixed wall-clock grid has one row for the repeated DST hour. Keep an occurrence
         // crossing that backward transition visible with its elapsed span when clocks reverse.
-        val endHour = if (wallEndHour <= startHour && clippedEnd > clippedStart) {
-            (startHour + (clippedEnd - clippedStart) / 3_600_000f).coerceAtMost(24f)
-        } else wallEndHour
+        val endHour =
+            if (wallEndHour <= startHour && clippedEnd > clippedStart) {
+                (startHour + (clippedEnd - clippedStart) / 3_600_000f).coerceAtMost(24f)
+            } else {
+                wallEndHour
+            }
         return DeviceEventDaySegment(clippedStart, clippedEnd, startHour, endHour)
     }
 
-    private fun hourAt(millis: Long): Float = calendarAt(millis).let {
-        it[GregorianCalendar.HOUR_OF_DAY] + it[GregorianCalendar.MINUTE] / 60f + it[GregorianCalendar.SECOND] / 3600f + it[GregorianCalendar.MILLISECOND] / 3_600_000f
-    }
+    private fun hourAt(millis: Long): Float =
+        calendarAt(millis).let {
+            it[GregorianCalendar.HOUR_OF_DAY] + it[GregorianCalendar.MINUTE] / 60f + it[GregorianCalendar.SECOND] / 3600f + it[GregorianCalendar.MILLISECOND] / 3_600_000f
+        }
 
     companion object {
         /** Earliest valid instant of a civil date; skipped dates resolve to the following day. */
         fun startOfDay(date: CivilDate, timeZone: TimeZone): GregorianCalendar {
-            val start = GregorianCalendar(timeZone).apply {
-                clear()
-                set(date.year, date.month - 1, date.dayOfMonth)
-            }
-            val wallMidnight = GregorianCalendar(TimeZone.getTimeZone("UTC")).apply {
-                clear()
-                set(date.year, date.month - 1, date.dayOfMonth)
-            }.timeInMillis
+            val start =
+                GregorianCalendar(timeZone).apply {
+                    clear()
+                    set(date.year, date.month - 1, date.dayOfMonth)
+                }
+            val wallMidnight =
+                GregorianCalendar(TimeZone.getTimeZone("UTC"))
+                    .apply {
+                        clear()
+                        set(date.year, date.month - 1, date.dayOfMonth)
+                    }.timeInMillis
             var resolved = start.timeInMillis
 
             val previousOffset = timeZone.getOffset(resolved - 86_400_000L)
@@ -86,8 +94,10 @@ class DeviceEventInterval(
                 var after = resolved
                 while (before + 1 < after) {
                     val middle = before + (after - before) / 2
-                    if (middle + timeZone.getOffset(middle) >= wallMidnight) after = middle
-                    else before = middle
+                    if (middle + timeZone.getOffset(middle) >= wallMidnight)
+                        after = middle
+                    else
+                        before = middle
                 }
                 resolved = after
             }
@@ -95,7 +105,3 @@ class DeviceEventInterval(
         }
     }
 }
-
-data class DeviceEventDaySegment(
-    val startMillis: Long, val endMillis: Long, val startHour: Float, val endHour: Float,
-)

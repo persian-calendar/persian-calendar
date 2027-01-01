@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">صاف کرو</string>
+    <string name="date_details">تاریخ دا ویروہ</string>
+    <string name="hour_note">ایس گھنٹے دا نوٹ</string>
+    <string name="browser_only">صرف ایس براؤزر وچ محفوظ ہوندا اے</string>
+    <string name="choose_city">شہر چُنو</string>
+    <string name="search_city">شہر لبھو</string>
+    <string name="utc_offset">UTC نال ویلے دا فرق</string>
+    <string name="save_location">تھاں محفوظ کرو</string>
+    <string name="map_only">صرف نقشے تے وکھاؤ</string>
+    <string name="destination">نقشے تے منزل چُنو</string>
+    <string name="layers">نقشے دیاں تہواں</string>
+    <string name="gps_failed">تھاں نہیں لبھی۔ نقاط درج کرو۔</string>
+    <string name="ruler">اندازے لئی پیمانہ</string>
+    <string name="enable_sensor">سینسر چالو کرو</string>
+    <string name="no_sensor">سینسر دا ڈیٹا نہیں</string>
+    <string name="denied">سینسر ورتن دی اجازت نہیں ملی</string>
+    <string name="leave">چھٹی</string>
+    <string name="shift_type">شفٹ دی قسم</string>
+    <string name="no_sun">ایس تاریخ نوں سورج نہیں چڑھدا یا نہیں ڈُبدا</string>
+    <string name="abjad">ابجد</string>
+    <string name="entry">داخلہ</string>
+    <string name="exit_time">نکاس</string>
+    <string name="iran_holidays">ایران دیاں سرکاری چھٹیاں</string>
+    <string name="iran_other">ایران دیاں ہور تقریباں</string>
+    <string name="ancient">پرانے ایران دے تہوار</string>
+    <string name="international">بین الاقوامی تقریباں</string>
+    <string name="afghan_holidays">افغانستان دیاں سرکاری چھٹیاں</string>
+    <string name="afghan_other">افغانستان دیاں ہور تقریباں</string>
+    <string name="web_platform">ویب</string>
+    <string name="update_checking">اپ ڈیٹ لبھ رہے آں…</string>
+    <string name="update_current">ایپ اپ ٹو ڈیٹ اے</string>
+    <string name="update_downloading">نواں ورژن ڈاؤن لوڈ ہو ریا اے…</string>
+    <string name="update_ready">اپ ڈیٹ تیار اے</string>
+    <string name="update_failed">اپ ڈیٹ نئیں ہو سکیا</string>
+    <string name="update_restart">فیر شروع کرو</string>
+</resources>

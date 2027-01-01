@@ -25,9 +25,10 @@ import com.byagowi.persiancalendar.PREF_SELECTED_DATE_AGE_WIDGET_START
 import com.byagowi.persiancalendar.PREF_SELECTED_WIDGET_BACKGROUND_COLOR
 import com.byagowi.persiancalendar.PREF_SELECTED_WIDGET_TEXT_COLOR
 import com.byagowi.persiancalendar.PREF_TITLE_AGE_WIDGET
+import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.prefersWidgetsDynamicColors
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.age_widget_title
 import com.byagowi.persiancalendar.shared.generated.resources.select_date
@@ -48,7 +49,6 @@ import com.byagowi.persiancalendar.utils.putJdn
 import org.jetbrains.compose.resources.stringResource
 
 class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
-
     private var draftTitle by mutableStateOf("")
     override val previewKey get() = draftTitle
 
@@ -78,13 +78,13 @@ class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
         // Put today's jdn if it wasn't set by the dialog, maybe a day counter is meant
         if (preferences.getJdnOrNull(PREF_SELECTED_DATE_AGE_WIDGET + appWidgetId) == null) {
             preferences.edit {
-                putJdn(PREF_SELECTED_DATE_AGE_WIDGET + appWidgetId, Jdn.today())
+                putJdn(PREF_SELECTED_DATE_AGE_WIDGET + appWidgetId, Jdn.today(calendarTimeZone))
             }
         }
     }
 
     override fun preview(size: DpSize): RemoteViews =
-        createAgeRemoteViews(this, size, appWidgetId, Jdn.today(), preferences, draftTitle)
+        createAgeRemoteViews(this, size, appWidgetId, Jdn.today(calendarTimeZone), preferences, draftTitle)
 
     @Composable
     override fun ColumnScope.Settings() {
@@ -92,9 +92,10 @@ class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
         BackHandler(onBack = ::finish)
         val context = LocalContext.current
         OutlinedTextField(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp, horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp, horizontal = 16.dp),
             value = draftTitle,
             onValueChange = { draftTitle = it },
             label = { Text(stringResource(Res.string.age_widget_title)) },
@@ -102,7 +103,7 @@ class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
 
         val primaryKey = PREF_SELECTED_DATE_AGE_WIDGET + appWidgetId
         // Ideally this should be updated with time but doesn't worth to for now
-        val today = remember { Jdn.today() }
+        val today = remember { Jdn.today(calendarTimeZone) }
         var primaryJdn by remember {
             mutableStateOf(context.preferences.getJdnOrNull(primaryKey) ?: today)
         }
@@ -136,8 +137,8 @@ class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
 
         TextScaleSettings()
 
-        WidgetDynamicColorsGlobalSettings(prefersWidgetsDynamicColors)
-        AnimatedVisibility(!prefersWidgetsDynamicColors) {
+        WidgetDynamicColorsGlobalSettings(appSettings.widgets.dynamicColors)
+        AnimatedVisibility(!appSettings.widgets.dynamicColors) {
             SettingsColor(
                 title = stringResource(Res.string.widget_text_color),
                 summary = stringResource(Res.string.select_widgets_text_color),
@@ -145,7 +146,7 @@ class WidgetAgeConfigureActivity : BaseWidgetConfigurationActivity() {
                 key = PREF_SELECTED_WIDGET_TEXT_COLOR + appWidgetId,
             )
         }
-        AnimatedVisibility(!prefersWidgetsDynamicColors) {
+        AnimatedVisibility(!appSettings.widgets.dynamicColors) {
             SettingsColor(
                 title = stringResource(Res.string.widget_background_color),
                 summary = stringResource(Res.string.select_widgets_background_color),

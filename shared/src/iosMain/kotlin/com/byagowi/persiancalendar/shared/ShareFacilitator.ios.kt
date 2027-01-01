@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlinx.cinterop.BetaInteropApi::class)
 
 package com.byagowi.persiancalendar.shared
 
@@ -20,6 +20,7 @@ import platform.Foundation.writeToFile
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIImage
 import platform.UIKit.UIViewController
+import platform.UIKit.popoverPresentationController
 
 @Suppress("EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
 actual abstract class ShareFacilitator private actual constructor() {
@@ -36,9 +37,12 @@ actual abstract class ShareFacilitator private actual constructor() {
     protected abstract val viewController: UIViewController
 
     actual fun shareImageBitmap(imageBitmap: ImageBitmap) {
-        val bytes = Image.makeFromBitmap(imageBitmap.asSkiaBitmap())
-            .encodeToData(EncodedImageFormat.PNG)?.bytes ?: return
-        val image = UIImage(data = bytes.toNSData()) ?: return
+        val bytes =
+            Image
+                .makeFromBitmap(imageBitmap.asSkiaBitmap())
+                .encodeToData(EncodedImageFormat.PNG)
+                ?.bytes ?: return
+        val image = UIImage(data = bytes.toNSData())
         present(listOf(image))
     }
 
@@ -54,13 +58,9 @@ actual abstract class ShareFacilitator private actual constructor() {
 
     private fun present(items: List<Any>) {
         val activity = UIActivityViewController(activityItems = items, applicationActivities = null)
-        val view = viewController.view
-        if (view != null) {
-            val popover = activity.popoverPresentationController
-            if (popover != null) {
-                popover.sourceView = view
-                popover.sourceRect = view.bounds
-            }
+        activity.popoverPresentationController?.let { popover ->
+            popover.sourceView = viewController.view
+            popover.sourceRect = viewController.view.bounds
         }
         viewController.presentViewController(activity, animated = true, completion = null)
     }
@@ -72,6 +72,7 @@ actual abstract class ShareFacilitator private actual constructor() {
     }
 }
 
-private fun ByteArray.toNSData(): NSData = usePinned { pinned ->
-    NSData.create(bytes = pinned.addressOf(0), length = size.toULong())
-}
+private fun ByteArray.toNSData(): NSData =
+    usePinned { pinned ->
+        NSData.create(bytes = pinned.addressOf(0), length = size.toULong())
+    }

@@ -15,21 +15,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.cutoutPath
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -38,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -46,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -66,17 +56,12 @@ import androidx.compose.ui.unit.toSize
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import com.byagowi.persiancalendar.BuildConfig
+import com.byagowi.persiancalendar.DEFAULT_DYNAMIC_ICON_ENABLED
 import com.byagowi.persiancalendar.LOG_TAG
 import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
 import com.byagowi.persiancalendar.PREF_THEME_CYBERPUNK
 import com.byagowi.persiancalendar.R
-import com.byagowi.persiancalendar.global.coordinates
-import com.byagowi.persiancalendar.global.customImageName
-import com.byagowi.persiancalendar.global.isCyberpunk
-import com.byagowi.persiancalendar.global.isDynamicIconEnabled
-import com.byagowi.persiancalendar.global.isTalkBackEnabled
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.service.PersianCalendarTileService
 import com.byagowi.persiancalendar.service.PersianCalendarWallpaperService
 import com.byagowi.persiancalendar.shared.ShareFacilitator
@@ -84,18 +69,13 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.add_quick_settings_tile
 import com.byagowi.persiancalendar.shared.generated.resources.add_widget
-import com.byagowi.persiancalendar.shared.generated.resources.athan
-import com.byagowi.persiancalendar.shared.generated.resources.athan_disabled_summary
-import com.byagowi.persiancalendar.shared.generated.resources.calendar
 import com.byagowi.persiancalendar.shared.generated.resources.dynamic_icon
 import com.byagowi.persiancalendar.shared.generated.resources.live_wallpaper_settings
-import com.byagowi.persiancalendar.shared.generated.resources.location
-import com.byagowi.persiancalendar.shared.generated.resources.prayer_times_settings_hint
-import com.byagowi.persiancalendar.shared.generated.resources.pref_notification
-import com.byagowi.persiancalendar.shared.generated.resources.pref_ui
-import com.byagowi.persiancalendar.shared.generated.resources.pref_widget
 import com.byagowi.persiancalendar.shared.generated.resources.screensaver_settings
 import com.byagowi.persiancalendar.shared.generated.resources.settings
+import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.about.ColorSchemeDemoDialog
 import com.byagowi.persiancalendar.ui.about.ConverterDialog
 import com.byagowi.persiancalendar.ui.about.DynamicColorsDialog
@@ -111,11 +91,11 @@ import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.DialogSurface
 import com.byagowi.persiancalendar.ui.common.NavigationOpenNavigationRailIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
-import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
 import com.byagowi.persiancalendar.ui.common.appTransformable
 import com.byagowi.persiancalendar.ui.icons.material.filled.checkIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.settingsIcon
+import com.byagowi.persiancalendar.ui.preferencesUpdateToken
 import com.byagowi.persiancalendar.ui.settings.interfacecalendar.CalendarSettings
 import com.byagowi.persiancalendar.ui.settings.interfacecalendar.InterfaceSettings
 import com.byagowi.persiancalendar.ui.settings.locationathan.AthanSettings
@@ -124,9 +104,10 @@ import com.byagowi.persiancalendar.ui.settings.wallpaper.WallpaperConfigurationA
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.AddWidgetDialog
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.NotificationSettings
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.WidgetSettings
+import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.appDialogProperties
-import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
+import com.byagowi.persiancalendar.ui.touchExplorationEnabled
 import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.ui.utils.rememberSeparatingFold
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
@@ -135,11 +116,11 @@ import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.showUnsupportedActionToast
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedTransitionScope.SettingsScreen(
+    hasEvents: Boolean,
     openNavigationRail: () -> Unit,
     deviceEventsCache: DeviceCalendarEventsCache,
     navigateToMap: () -> Unit,
@@ -148,13 +129,15 @@ fun SharedTransitionScope.SettingsScreen(
     destinationItem: String?,
     modifier: Modifier = Modifier,
 ) {
+    val coordinates = LocalContext.current.appSettings.location.coordinates
+    val isTalkBackEnabled = touchExplorationEnabled()
     val cutoutPath = WindowInsets.cutoutPath
     Scaffold(
         modifier = modifier,
         containerColor = Color.Transparent,
         topBar = {
             Column(Modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
-                TopAppBar(
+                AppTopBar(
                     windowInsets = WindowInsets(),
                     title = {
                         AnimatedContent(
@@ -162,7 +145,6 @@ fun SharedTransitionScope.SettingsScreen(
                             transitionSpec = appCrossfadeSpec,
                         ) { state -> Text(state) }
                     },
-                    colors = appTopAppBarColors(),
                     navigationIcon = {
                         NavigationOpenNavigationRailIcon(openNavigationRail)
                     },
@@ -176,7 +158,8 @@ fun SharedTransitionScope.SettingsScreen(
                             ThreeDotsDropdownMenu { closeMenu ->
                                 MenuItems(
                                     openAddWidgetDialog = {
-                                        closeMenu(); showAddWidgetDialog = true
+                                        closeMenu()
+                                        showAddWidgetDialog = true
                                     },
                                     closeMenu = closeMenu,
                                     cutoutPath = cutoutPath,
@@ -190,134 +173,35 @@ fun SharedTransitionScope.SettingsScreen(
         },
     ) { paddingValues ->
         Column(Modifier.padding(top = paddingValues.calculateTopPadding())) {
-            val pagerState = rememberPagerState(
-                initialPage = initialTab.ordinal,
-                pageCount = SettingsTab.entries::size,
-            )
-            val coroutineScope = rememberCoroutineScope()
-
-            val listStates = SettingsTab.entries.map { rememberLazyListState() }
+            val pagerState =
+                rememberPagerState(
+                    initialPage = initialTab.ordinal,
+                    pageCount = SettingsTab.entries::size,
+                )
             val fold = rememberSeparatingFold()
-            val expanded = fold != null || LocalWindowInfo.current.containerDpSize.width >= 840.dp
-            val selectTab: (Int) -> Unit = { index ->
-                coroutineScope.launch {
-                    if (expanded) pagerState.scrollToPage(index)
-                    else pagerState.animateScrollToPage(index)
-                }
-            }
-
-            @Composable
-            fun Options() {
-                ScreenSurface {
-                    val disableStickyHeader = isTalkBackEnabled || customImageName != null
-                    HorizontalPager(state = pagerState) { index ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .windowInsetsPadding(
-                                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-                                ),
-                        ) {
-                            val listState = listStates[index]
-                            LazyColumn(
-                                state = listState,
-                                contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding()),
-                            ) {
-                                SettingsTab.entries[index].content(
-                                    this@LazyColumn,
-                                    listState,
-                                    disableStickyHeader,
-                                    destination,
-                                    destinationItem,
-                                    navigateToMap,
-                                    deviceEventsCache,
-                                )
-                            }
-                            ScrollShadow(listState)
-                        }
-                    }
-                }
-            }
-
-            if (expanded) SettingsPanes(
-                fold = fold,
-                pagerState = pagerState,
-                selectTab = selectTab,
-            ) { Options() } else {
-                SettingsTabs(SettingsTab.categories, pagerState.currentPage, isLandscape(), selectTab)
-                Options()
-            }
+            val disableStickyHeader = isTalkBackEnabled || LocalAppearance.current.customImageName != null
+            SettingsPage(
+                categories = SettingsCategory.entries,
+                state = pagerState,
+                landscape = isLandscape(),
+                expanded = fold != null || useSettingsPanes(),
+                panes = { select, options -> SettingsPanes(fold, pagerState, select, options) },
+                surface = { options -> ScreenSurface { options() } },
+                hasLocation = coordinates != null,
+                interfaceOptions = { InterfaceSettings(destination = destination) },
+                calendarOptions = { CalendarSettings(hasEvents, destination, destinationItem, deviceEventsCache) },
+                locationOptions = { LocationSettings(navigateToMap = navigateToMap) },
+                athanOptions = { AthanSettings(destination) },
+                notificationOptions = { NotificationSettings() },
+                widgetOptions = { WidgetSettings() },
+                bottomPadding = paddingValues.calculateBottomPadding(),
+                disableStickyHeader = disableStickyHeader,
+            )
         }
     }
 }
 
-enum class SettingsTab(
-    private val category: SettingsCategory,
-    val content: LazyListScope.(
-        listState: LazyListState,
-        disableStickyHeader: Boolean,
-        destination: String?,
-        destinationItem: String?,
-        navigateToMap: () -> Unit,
-        deviceEventsCache: DeviceCalendarEventsCache,
-    ) -> Unit,
-) {
-    InterfaceCalendar(
-        SettingsCategory.InterfaceCalendar,
-        content = { listState, disableStickyHeader, destination, destinationItem, _, deviceEventsCache ->
-            settingsSection(
-                canScrollBackward = listState.canScrollBackward,
-                disableStickyHeader = disableStickyHeader,
-                title = Res.string.pref_ui,
-            ) { InterfaceSettings(destination = destination) }
-            settingsSection(
-                canScrollBackward = listState.canScrollBackward,
-                disableStickyHeader = disableStickyHeader,
-                title = Res.string.calendar,
-            ) { CalendarSettings(destination, destinationItem, deviceEventsCache) }
-        },
-    ),
-    WidgetNotification(
-        SettingsCategory.WidgetNotification,
-        content = { listState, disableStickyHeader, _, _, _, _ ->
-            settingsSection(
-                canScrollBackward = listState.canScrollBackward,
-                disableStickyHeader = disableStickyHeader,
-                title = Res.string.pref_notification,
-            ) { NotificationSettings() }
-            settingsSection(
-                canScrollBackward = listState.canScrollBackward,
-                disableStickyHeader = disableStickyHeader,
-                title = Res.string.pref_widget,
-            ) { WidgetSettings() }
-        },
-    ),
-    LocationAthan(
-        SettingsCategory.LocationAthan,
-        content = { listState, disableStickyHeader, destination, _, navigateToMap, _ ->
-            settingsSection(
-                canScrollBackward = listState.canScrollBackward,
-                disableStickyHeader = disableStickyHeader,
-                title = Res.string.location,
-                subtitle = {
-                    if (coordinates == null) stringResource(Res.string.prayer_times_settings_hint) else null
-                },
-            ) { LocationSettings(navigateToMap = navigateToMap) }
-            settingsSection(
-                canScrollBackward = listState.canScrollBackward,
-                disableStickyHeader = disableStickyHeader,
-                title = Res.string.athan,
-                subtitle = {
-                    if (coordinates == null) stringResource(Res.string.athan_disabled_summary) else null
-                },
-            ) { AthanSettings(destination) }
-        },
-    );
-
-    companion object {
-        internal val categories = entries.map { it.category }
-    }
-}
+typealias SettingsTab = SettingsCategory
 
 @Composable
 private fun MenuItems(
@@ -325,33 +209,41 @@ private fun MenuItems(
     closeMenu: () -> Unit,
     cutoutPath: Path?,
 ) {
+    val language = LocalCalendarText.current.language
+    val mainCalendar = LocalCalendars.current.mainCalendar
     val context = LocalContext.current
     val resources = LocalResources.current
     AppDropdownMenuItem(
         text = { Text(stringResource(Res.string.live_wallpaper_settings)) },
         trailingIcon = {
             val componentName = ComponentName(context, PersianCalendarWallpaperService::class.java)
-            val isCurrent = runCatching {
-                WallpaperManager.getInstance(context)?.wallpaperInfo?.component == componentName
-            }.getOrNull() ?: false
-            if (BuildConfig.DEVELOPMENT || isCurrent) Box(
-                Modifier.clickable {
-                    closeMenu()
-                    runCatching {
-                        val intent = if (isCurrent) Intent(
-                            context,
-                            WallpaperConfigurationActivity::class.java,
-                        ) else Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
-                            WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
-                            componentName,
-                        )
-                        context.startActivity(intent)
-                    }.onFailure(logException).onFailure { showUnsupportedActionToast(context) }
-                },
-            ) {
-                val icon = if (isCurrent) settingsIcon else checkIcon
-                Icon(imageVector = icon, contentDescription = stringResource(Res.string.accept))
-            }
+            val isCurrent =
+                runCatching {
+                    WallpaperManager.getInstance(context)?.wallpaperInfo?.component == componentName
+                }.getOrNull() ?: false
+            if (BuildConfig.DEVELOPMENT || isCurrent)
+                Box(
+                    Modifier.clickable {
+                        closeMenu()
+                        runCatching {
+                            val intent =
+                                if (isCurrent)
+                                    Intent(
+                                        context,
+                                        WallpaperConfigurationActivity::class.java,
+                                    )
+                                else
+                                    Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
+                                        WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                                        componentName,
+                                    )
+                            context.startActivity(intent)
+                        }.onFailure(logException).onFailure { showUnsupportedActionToast(context) }
+                    },
+                ) {
+                    val icon = if (isCurrent) settingsIcon else checkIcon
+                    Icon(imageVector = icon, contentDescription = stringResource(Res.string.accept))
+                }
         },
     ) {
         closeMenu()
@@ -380,22 +272,26 @@ private fun MenuItems(
         }
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && runCatching {
-            AppWidgetManager.getInstance(
-                context,
-            )?.isRequestPinAppWidgetSupported
+            AppWidgetManager
+                .getInstance(
+                    context,
+                )?.isRequestPinAppWidgetSupported
         }.getOrNull() == true) {
         AppDropdownMenuItem(
             text = { Text(stringResource(Res.string.add_widget)) },
             onClick = openAddWidgetDialog,
         )
     }
-    if (supportsDynamicIcon(mainCalendar, language)) AppDropdownMenuCheckableItem(
-        text = { Text(stringResource(Res.string.dynamic_icon)) },
-        isChecked = isDynamicIconEnabled,
-    ) {
-        context.preferences.edit { putBoolean(PREF_DYNAMIC_ICON_ENABLED, it) }
-        closeMenu()
-    }
+    if (supportsDynamicIcon(mainCalendar, language))
+        AppDropdownMenuCheckableItem(
+            text = { Text(stringResource(Res.string.dynamic_icon)) },
+            isChecked = preferencesUpdateToken.let {
+                context.preferences.getBoolean(PREF_DYNAMIC_ICON_ENABLED, DEFAULT_DYNAMIC_ICON_ENABLED)
+            },
+        ) {
+            context.preferences.edit { putBoolean(PREF_DYNAMIC_ICON_ENABLED, it) }
+            closeMenu()
+        }
 
     if (!BuildConfig.DEVELOPMENT) return // Rest are development only functionalities
     run {
@@ -435,7 +331,7 @@ private fun MenuItems(
     }
     AppDropdownMenuCheckableItem(
         text = { Text("Cyberpunk") },
-        isChecked = isCyberpunk,
+        isChecked = LocalAppearance.current.isCyberpunk,
         onValueChange = {
             context.preferences.edit { putBoolean(PREF_THEME_CYBERPUNK, it) }
             closeMenu()
@@ -460,20 +356,28 @@ private fun MenuItems(
     HorizontalDivider()
 
     var command by remember { mutableStateOf("") }
-    if (command.isNotBlank()) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        val result = remember(command) {
-            Runtime.getRuntime()?.exec(command)?.inputStream?.bufferedReader()?.readText().orEmpty()
+    if (command.isNotBlank())
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            val result =
+                remember(command) {
+                    Runtime
+                        .getRuntime()
+                        ?.exec(command)
+                        ?.inputStream
+                        ?.bufferedReader()
+                        ?.readText()
+                        .orEmpty()
+                }
+            val shareFacilitator = ShareFacilitator.create(stringResource(Res.string.settings))
+            AppDialog(
+                onDismissRequest = { command = "" },
+                neutralButton = {
+                    TextButton(
+                        onClick = { shareFacilitator.shareTextFile(result, "log.txt", "text/plain") },
+                    ) { Text("Share") }
+                },
+            ) { Text(result) }
         }
-        val shareFacilitator = ShareFacilitator.create(stringResource(Res.string.settings))
-        AppDialog(
-            onDismissRequest = { command = "" },
-            neutralButton = {
-                TextButton(
-                    onClick = { shareFacilitator.shareTextFile(result, "log.txt", "text/plain") },
-                ) { Text("Share") }
-            },
-        ) { Text(result) }
-    }
     listOf(
         "Filtered Log Viewer" to "logcat -v raw -t 500 *:S $LOG_TAG:V AndroidRuntime:E",
         "Unfiltered Log Viewer" to "logcat -v raw -t 500",
@@ -528,8 +432,7 @@ private fun CutoutDialog(
                         disableHorizontalLimit = true,
                         disableVerticalLimit = true,
                         scaleRange = .75f..2f,
-                    )
-                    .graphicsLayer {
+                    ).graphicsLayer {
                         this.scaleX = scale.floatValue
                         this.scaleY = scale.floatValue
                         this.translationX = offsetX.floatValue

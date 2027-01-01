@@ -18,7 +18,6 @@ import kotlin.math.roundToInt
 
 @kotlin.jvm.JvmInline
 value class LunarAge private constructor(private val fraction: Double) {
-
     val isAscending get() = fraction < .5
 
     val days get() = fraction * PERIOD

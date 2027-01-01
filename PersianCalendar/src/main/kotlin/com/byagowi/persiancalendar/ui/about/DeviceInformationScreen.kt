@@ -128,33 +128,37 @@ fun SharedTransitionScope.DeviceInformationScreen(
         val context = LocalContext.current
         val primaryColor = MaterialTheme.colorScheme.primary
         val activity = LocalActivity.current
-        val insets = listOf(
-            "captionBar" to WindowInsets.captionBar,
-            "displayCutout" to WindowInsets.displayCutout,
-            "ime" to WindowInsets.ime,
-            "mandatorySystemGestures" to WindowInsets.mandatorySystemGestures,
-            "navigationBars" to WindowInsets.navigationBars,
-            "statusBars" to WindowInsets.statusBars,
-            "systemBars" to WindowInsets.systemBars,
-            "systemGestures" to WindowInsets.systemGestures,
-            "tappableElement" to WindowInsets.tappableElement,
-            "waterfall" to WindowInsets.waterfall,
-            "safeDrawing" to WindowInsets.safeDrawing,
-            "safeGestures" to WindowInsets.safeGestures,
-            "safeContent" to WindowInsets.safeContent,
-        ).joinToString("\n") {
-            if (it.second.toString().startsWith(it.first)) "${it.second}" else {
-                "${it.first}: ${it.second}"
+        val insets =
+            listOf(
+                "captionBar" to WindowInsets.captionBar,
+                "displayCutout" to WindowInsets.displayCutout,
+                "ime" to WindowInsets.ime,
+                "mandatorySystemGestures" to WindowInsets.mandatorySystemGestures,
+                "navigationBars" to WindowInsets.navigationBars,
+                "statusBars" to WindowInsets.statusBars,
+                "systemBars" to WindowInsets.systemBars,
+                "systemGestures" to WindowInsets.systemGestures,
+                "tappableElement" to WindowInsets.tappableElement,
+                "waterfall" to WindowInsets.waterfall,
+                "safeDrawing" to WindowInsets.safeDrawing,
+                "safeGestures" to WindowInsets.safeGestures,
+                "safeContent" to WindowInsets.safeContent,
+            ).joinToString("\n") {
+                if (it.second.toString().startsWith(it.first)) {
+                    "${it.second}"
+                } else {
+                    "${it.first}: ${it.second}"
+                }
+            } + "\ncutoutPath: " + WindowInsets.cutoutPath?.toSvg(false)
+        val items =
+            remember(primaryColor) {
+                createItemsList(
+                    activity ?: return@remember emptyList(),
+                    primaryColor,
+                    insets,
+                    Runtime.getRuntime() ?: return@remember emptyList(),
+                )
             }
-        } + "\ncutoutPath: " + WindowInsets.cutoutPath?.toSvg(false)
-        val items = remember(primaryColor) {
-            createItemsList(
-                activity ?: return@remember emptyList(),
-                primaryColor,
-                insets,
-                Runtime.getRuntime() ?: return@remember emptyList(),
-            )
-        }
         val shareFacilitator =
             ShareFacilitator.create(stringResource(Res.string.device_information))
         LargeTopAppBar(
@@ -180,9 +184,10 @@ fun SharedTransitionScope.DeviceInformationScreen(
                 ) {
                     runCatching {
                         context.startActivity(
-                            Intent(Intent.ACTION_MAIN).setClassName(
-                                "com.android.systemui", "com.android.systemui.egg.MLandActivity",
-                            ).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            Intent(Intent.ACTION_MAIN)
+                                .setClassName(
+                                    "com.android.systemui", "com.android.systemui.egg.MLandActivity",
+                                ).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                         )
                     }.onFailure(logException).onFailure { showUnsupportedActionToast(context) }
                 }
@@ -193,9 +198,11 @@ fun SharedTransitionScope.DeviceInformationScreen(
                 val listState = rememberLazyListState()
                 LazyColumn(
                     state = listState,
-                    contentPadding = WindowInsets.safeDrawing.only(
-                        sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-                    ).asPaddingValues(),
+                    contentPadding =
+                        WindowInsets.safeDrawing
+                            .only(
+                                sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+                            ).asPaddingValues(),
                 ) {
                     item {
                         Box(
@@ -206,10 +213,11 @@ fun SharedTransitionScope.DeviceInformationScreen(
                         ) { OverviewTopBar(Modifier.padding(horizontal = 16.dp)) }
                     }
                     itemsIndexed(items) { i, item ->
-                        if (i > 0) HorizontalDivider(
-                            Modifier.padding(horizontal = 20.dp),
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = .5f),
-                        )
+                        if (i > 0)
+                            HorizontalDivider(
+                                Modifier.padding(horizontal = 20.dp),
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = .5f),
+                            )
                         Column(Modifier.padding(vertical = 4.dp, horizontal = 24.dp)) {
                             Text(item.title, fontWeight = FontWeight.Bold)
                             Row {
@@ -220,9 +228,10 @@ fun SharedTransitionScope.DeviceInformationScreen(
                                     }
                                 }
                                 Spacer(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxWidth(),
+                                    modifier =
+                                        Modifier
+                                            .weight(1f)
+                                            .fillMaxWidth(),
                                 )
                                 Text(item.version)
                             }
@@ -240,7 +249,9 @@ private fun sdkNumber(): String {
         val minor = Build.getMinorSdkVersion(Build.VERSION.SDK_INT_FULL)
         val major = Build.VERSION.SDK_INT
         if (minor > 0) "$major.$minor" else major.toString()
-    } else Build.VERSION.SDK_INT.toString()
+    } else {
+        Build.VERSION.SDK_INT.toString()
+    }
 }
 
 @Composable
@@ -248,21 +259,22 @@ private fun OverviewTopBar(modifier: Modifier = Modifier) {
     var showScheduleDialog by rememberSaveable { mutableStateOf(false) }
     if (showScheduleDialog) ScheduleAlarm { showScheduleDialog = false }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-        val keyItems = remember {
-            listOf(
-                Triple(androidIcon, Build.VERSION.RELEASE) { showScheduleDialog = true },
-                Triple(
-                    settingsIcon,
-                    "API " + sdkNumber(),
-                ) { showScheduleDialog = true },
-                Triple(motorcycleIcon, Build.SUPPORTED_ABIS[0]) {
-                    showScheduleDialog = true
-                },
-                Triple(mobileInfoOutlinedIcon, Build.MODEL) {
-                    showScheduleDialog = true
-                },
-            )
-        }
+        val keyItems =
+            remember {
+                listOf(
+                    Triple(androidIcon, Build.VERSION.RELEASE) { showScheduleDialog = true },
+                    Triple(
+                        settingsIcon,
+                        "API " + sdkNumber(),
+                    ) { showScheduleDialog = true },
+                    Triple(motorcycleIcon, Build.SUPPORTED_ABIS[0]) {
+                        showScheduleDialog = true
+                    },
+                    Triple(mobileInfoOutlinedIcon, Build.MODEL) {
+                        showScheduleDialog = true
+                    },
+                )
+            }
         var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
         keyItems.forEachIndexed { i, [icon, title, action] ->
             val clickHandler = createEasterEggClickHandler(action)
@@ -379,19 +391,22 @@ private fun OverviewTopBar(modifier: Modifier = Modifier) {
 
 // https://stackoverflow.com/a/68822715
 // instead android.text.format.Formatter.formatShortFileSize() to control its locale
-private fun humanReadableByteCountBin(bytes: Long): String = when {
-    bytes >= 1 shl 30 -> "%.1f GB".format(Locale.ENGLISH, bytes.toDouble() / (1 shl 30))
-    bytes >= 1 shl 20 -> "%.1f MB".format(Locale.ENGLISH, bytes.toDouble() / (1 shl 20))
-    bytes >= 1 shl 10 -> "%.0f kB".format(Locale.ENGLISH, bytes.toDouble() / (1 shl 10))
-    else -> "$bytes bytes"
-}
+private fun humanReadableByteCountBin(bytes: Long): String =
+    when {
+        bytes >= 1 shl 30 -> "%.1f GB".format(Locale.ENGLISH, bytes.toDouble() / (1 shl 30))
+        bytes >= 1 shl 20 -> "%.1f MB".format(Locale.ENGLISH, bytes.toDouble() / (1 shl 20))
+        bytes >= 1 shl 10 -> "%.0f kB".format(Locale.ENGLISH, bytes.toDouble() / (1 shl 10))
+        else -> "$bytes bytes"
+    }
 
 private data class Item(val title: String, val content: CharSequence?, val version: String = "")
 
 @Suppress("PrivateApi")
 private fun getSystemProperty(key: String?): String? {
     return runCatching {
-        Class.forName("android.os.SystemProperties").getDeclaredMethod("get", String::class.java)
+        Class
+            .forName("android.os.SystemProperties")
+            .getDeclaredMethod("get", String::class.java)
             .invoke(null, key) as? String
     }.getOrNull()
 }
@@ -400,7 +415,9 @@ private fun getSystemProperty(key: String?): String? {
 fun isMiuiOptimizationDisabled(): Boolean {
     val sysProp = getSystemProperty("persist.sys.miui_optimization")
     return sysProp == "0" || sysProp == "false" || runCatching {
-        Class.forName("android.miui.AppOpsUtils").getDeclaredMethod("isXOptMode")
+        Class
+            .forName("android.miui.AppOpsUtils")
+            .getDeclaredMethod("isXOptMode")
             .invoke(null) as? Boolean
     }.getOrNull() ?: false
 }
@@ -415,15 +432,21 @@ private fun createItemsList(
         "CPU Instructions Sets",
         buildString {
             append(Build.SUPPORTED_ABIS.joinToString(", "))
-            if (BuildConfig.DEVELOPMENT) runCatching {
-                appendLine()
-                append("Kernel architecture: ")
-                append(
-                    runtime.exec(
-                        arrayOf("uname", "-m"),
-                    )?.inputStream?.bufferedReader()?.readText().orEmpty().trim(),
-                )
-            }.getOrNull().debugAssertNotNull
+            if (BuildConfig.DEVELOPMENT)
+                runCatching {
+                    appendLine()
+                    append("Kernel architecture: ")
+                    append(
+                        runtime
+                            .exec(
+                                arrayOf("uname", "-m"),
+                            )?.inputStream
+                            ?.bufferedReader()
+                            ?.readText()
+                            .orEmpty()
+                            .trim(),
+                    )
+                }.getOrNull().debugAssertNotNull
             System.getProperty("os.arch", null)?.let {
                 appendLine()
                 append("os.arch: $it")
@@ -437,28 +460,37 @@ private fun createItemsList(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val value = Build.VERSION.RELEASE_OR_PREVIEW_DISPLAY
                 if (value != Build.VERSION.RELEASE) "Release or preview display: $value" else null
-            } else null,
+            } else {
+                null
+            },
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val value = Build.VERSION.RELEASE_OR_CODENAME
                 if (value != Build.VERSION.RELEASE) "Release or codename: $value" else null
-            } else null,
+            } else {
+                null
+            },
             runCatching {
                 val semPlatformIntField =
                     Build.VERSION::class.java.getDeclaredField("SEM_PLATFORM_INT")
                 val version = semPlatformIntField.getInt(null) - 90000
-                val oneUiVersion = when {
-                    version < 0 -> 1.0
-                    else -> ((version / 10000).toString() + "." + version % 10000 / 100).toDouble()
-                }
+                val oneUiVersion =
+                    when {
+                        version < 0 -> 1.0
+                        else -> ((version / 10000).toString() + "." + version % 10000 / 100).toDouble()
+                    }
                 if (version < 1.0) "Samsung eXperience" else "One UI version: $oneUiVersion"
             }.getOrNull(),
             "Incremental: " + Build.VERSION.INCREMENTAL,
             run {
-                val miuiVersion = getSystemProperty("ro.miui.ui.version.name")?.takeIf {
-                    it.isNotEmpty()
-                } ?: return@run null
+                val miuiVersion =
+                    getSystemProperty("ro.miui.ui.version.name")?.takeIf {
+                        it.isNotEmpty()
+                    } ?: return@run null
                 val displayVersion =
-                    Build.VERSION.INCREMENTAL.substringBefore('.').trimStart('V').toIntOrNull()
+                    Build.VERSION.INCREMENTAL
+                        .substringBefore('.')
+                        .trimStart('V')
+                        .toIntOrNull()
                 "MIUI Version: $miuiVersion ($displayVersion) (optimization: ${isMiuiOptimizationDisabled()})"
             },
         ).joinToString("\n"),
@@ -504,9 +536,10 @@ private fun createItemsList(
         "RAM (Activity Manager)",
         buildString {
             val activityManager = activity.getSystemService<ActivityManager>()
-            val memoryInfo = ActivityManager.MemoryInfo().also {
-                activityManager?.getMemoryInfo(it)
-            }
+            val memoryInfo =
+                ActivityManager.MemoryInfo().also {
+                    activityManager?.getMemoryInfo(it)
+                }
             appendLine(
                 listOf(
                     "Available Memory" to memoryInfo.availMem,
@@ -515,7 +548,9 @@ private fun createItemsList(
                 ).let {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
                         it + ("Free Memory" to memoryInfo.freeMem)
-                    } else it
+                    } else {
+                        it
+                    }
                 }.joinToString("\n") { [title, bytes] ->
                     title + ": " + humanReadableByteCountBin(bytes)
                 },
@@ -536,47 +571,64 @@ private fun createItemsList(
     ),
     Item(
         "Battery",
-        activity.getSystemService<BatteryManager>()?.let {
-            listOf("Charging: ${it.isCharging}") + listOf(
-                "Capacity" to BatteryManager.BATTERY_PROPERTY_CAPACITY,
-                "Charge Counter" to BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER,
-                "Current Avg" to BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE,
-                "Current Now" to BatteryManager.BATTERY_PROPERTY_CURRENT_NOW,
-                "Energy Counter" to BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER,
-            ).map { [title: String, id: Int] -> "$title: ${it.getLongProperty(id)}" }
-        }?.joinToString("\n"),
+        activity
+            .getSystemService<BatteryManager>()
+            ?.let {
+                listOf("Charging: ${it.isCharging}") +
+                    listOf(
+                        "Capacity" to BatteryManager.BATTERY_PROPERTY_CAPACITY,
+                        "Charge Counter" to BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER,
+                        "Current Avg" to BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE,
+                        "Current Now" to BatteryManager.BATTERY_PROPERTY_CURRENT_NOW,
+                        "Energy Counter" to BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER,
+                    ).map { [title: String, id: Int] -> "$title: ${it.getLongProperty(id)}" }
+            }?.joinToString("\n"),
     ),
     Item("App Standby Bucket", appStandbyStatus(activity)),
-    Item("Display Metrics", activity.resources?.displayMetrics?.toString().orEmpty()),
+    Item("Display Metrics",
+        activity.resources
+            ?.displayMetrics
+            ?.toString()
+            .orEmpty()
+    ),
     Item(
         "Display Cutout",
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) run {
-            val cutout =
-                activity.window?.decorView?.rootWindowInsets?.displayCutout ?: return@run "None"
-            listOf(
-                "Safe Inset Top" to cutout.safeInsetTop,
-                "Safe Inset Right" to cutout.safeInsetRight,
-                "Safe Inset Bottom" to cutout.safeInsetBottom,
-                "Safe Inset Left" to cutout.safeInsetLeft,
-                "Rects" to cutout.boundingRects.joinToString(","),
-            ).joinToString("\n") { [key, detail] -> "$key: $detail" }
-        } else "None",
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+            run {
+                val cutout =
+                    activity.window
+                        ?.decorView
+                        ?.rootWindowInsets
+                        ?.displayCutout ?: return@run "None"
+                listOf(
+                    "Safe Inset Top" to cutout.safeInsetTop,
+                    "Safe Inset Right" to cutout.safeInsetRight,
+                    "Safe Inset Bottom" to cutout.safeInsetBottom,
+                    "Safe Inset Left" to cutout.safeInsetLeft,
+                    "Rects" to cutout.boundingRects.joinToString(","),
+                ).joinToString("\n") { [key, detail] -> "$key: $detail" }
+            }
+        else
+            "None",
     ),
     Item("Insets", insets),
     Item(
         "Display Rounded Corners",
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) run {
-            val insets = activity.window?.decorView?.rootWindowInsets ?: return@run "None"
-            listOf(
-                "Top Left Corner" to RoundedCorner.POSITION_TOP_LEFT,
-                "Top Right Corner" to RoundedCorner.POSITION_TOP_RIGHT,
-                "Bottom Right Corner" to RoundedCorner.POSITION_BOTTOM_RIGHT,
-                "Bottom Left Corner" to RoundedCorner.POSITION_BOTTOM_LEFT,
-            ).joinToString("\n") { [title, id] ->
-                val corner = insets.getRoundedCorner(id) ?: return@joinToString "$title: null"
-                "$title: radius=${corner.radius} center=${corner.center}"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+            run {
+                val insets = activity.window?.decorView?.rootWindowInsets ?: return@run "None"
+                listOf(
+                    "Top Left Corner" to RoundedCorner.POSITION_TOP_LEFT,
+                    "Top Right Corner" to RoundedCorner.POSITION_TOP_RIGHT,
+                    "Bottom Right Corner" to RoundedCorner.POSITION_BOTTOM_RIGHT,
+                    "Bottom Left Corner" to RoundedCorner.POSITION_BOTTOM_LEFT,
+                ).joinToString("\n") { [title, id] ->
+                    val corner = insets.getRoundedCorner(id) ?: return@joinToString "$title: null"
+                    "$title: radius=${corner.radius} center=${corner.center}"
+                }
             }
-        } else "None",
+        else
+            "None",
     ),
     Item(
         "Display Features",
@@ -602,60 +654,77 @@ private fun createItemsList(
                     |Originating Package Name: $originatingPackageName
                     |Initiating Package Signing Info: $initiatingPackageSigningInfo
                     |Installer Package Name: ${
-                        @Suppress("DEPRECATION") activity.packageManager?.getInstallerPackageName(
-                            activity.packageName,
-                        ).orEmpty()
+                        @Suppress("DEPRECATION") activity.packageManager
+                            ?.getInstallerPackageName(
+                                activity.packageName,
+                            ).orEmpty()
                     }
                     """.trimMargin("|").trim()
                 }
-            } else @Suppress("DEPRECATION") run {
-                activity.packageManager?.getInstallerPackageName(activity.packageName).orEmpty()
+            } else {
+                @Suppress("DEPRECATION") run {
+                    activity.packageManager?.getInstallerPackageName(activity.packageName).orEmpty()
+                }
             }
         }.onFailure(logException).getOrNull(),
     ),
     Item(
         "Sensors",
-        activity.getSystemService<SensorManager>()?.getSensorList(Sensor.TYPE_ALL)
+        activity
+            .getSystemService<SensorManager>()
+            ?.getSensorList(Sensor.TYPE_ALL)
             ?.joinToString("\n"),
     ),
     Item(
         "Input Device",
-        InputDevice.getDeviceIds()?.map(InputDevice::getDevice).orEmpty().joinToString(),
+        InputDevice
+            .getDeviceIds()
+            ?.map(InputDevice::getDevice)
+            .orEmpty()
+            .joinToString(),
     ),
     Item(
         "System Features", activity.packageManager?.systemAvailableFeatures?.joinToString("\n"),
     ),
-) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) listOf(
-    Item(
-        "Is Cross Window Blur Enabled",
-        activity.window?.windowManager?.isCrossWindowBlurEnabled.toString(),
-    ),
-) else emptyList()) + (runCatching {
+) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+    listOf(
+        Item(
+            "Is Cross Window Blur Enabled",
+            activity.window
+                ?.windowManager
+                ?.isCrossWindowBlurEnabled
+                .toString(),
+        ),
+    )
+else
+    emptyList()) + (runCatching {
     // Quick kung fu to create a gl context, https://stackoverflow.com/a/27092070
     val display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
     val versions = IntArray(2)
     EGL14.eglInitialize(display, versions, 0, versions, 1)
-    val configAttr = intArrayOf(
-        EGL14.EGL_COLOR_BUFFER_TYPE,
-        EGL14.EGL_RGB_BUFFER,
-        EGL14.EGL_LEVEL,
-        0,
-        EGL14.EGL_RENDERABLE_TYPE,
-        EGL14.EGL_OPENGL_ES2_BIT,
-        EGL14.EGL_SURFACE_TYPE,
-        EGL14.EGL_PBUFFER_BIT,
-        EGL14.EGL_NONE,
-    )
+    val configAttr =
+        intArrayOf(
+            EGL14.EGL_COLOR_BUFFER_TYPE,
+            EGL14.EGL_RGB_BUFFER,
+            EGL14.EGL_LEVEL,
+            0,
+            EGL14.EGL_RENDERABLE_TYPE,
+            EGL14.EGL_OPENGL_ES2_BIT,
+            EGL14.EGL_SURFACE_TYPE,
+            EGL14.EGL_PBUFFER_BIT,
+            EGL14.EGL_NONE,
+        )
     val configs = arrayOfNulls<EGLConfig?>(1)
     val configsCount = IntArray(1)
     EGL14.eglChooseConfig(display, configAttr, 0, configs, 0, 1, configsCount, 0)
     if (configsCount[0] != 0) {
-        val surf = EGL14.eglCreatePbufferSurface(
-            display,
-            configs[0],
-            intArrayOf(EGL14.EGL_WIDTH, 64, EGL14.EGL_HEIGHT, 64, EGL14.EGL_NONE),
-            0,
-        )
+        val surf =
+            EGL14.eglCreatePbufferSurface(
+                display,
+                configs[0],
+                intArrayOf(EGL14.EGL_WIDTH, 64, EGL14.EGL_HEIGHT, 64, EGL14.EGL_NONE),
+                0,
+            )
         EGL14.eglMakeCurrent(
             display, surf, surf,
             EGL14.eglCreateContext(
@@ -674,71 +743,88 @@ private fun createItemsList(
                 "GL_VERSION" to GLES20.GL_VERSION,
                 "GL_RENDERER" to GLES20.GL_RENDERER,
                 "GL_VENDOR" to GLES20.GL_VENDOR,
-            ).map { [title: String, id: Int] -> "$title: ${GLES20.glGetString(id)}" } + listOf(
-                "GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS" to GLES20.GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS,
-                "GL_MAX_CUBE_MAP_TEXTURE_SIZE" to GLES20.GL_MAX_CUBE_MAP_TEXTURE_SIZE,
-                "GL_MAX_FRAGMENT_UNIFORM_VECTORS" to GLES20.GL_MAX_FRAGMENT_UNIFORM_VECTORS,
-                "GL_MAX_RENDERBUFFER_SIZE" to GLES20.GL_MAX_RENDERBUFFER_SIZE,
-                "GL_MAX_TEXTURE_IMAGE_UNITS" to GLES20.GL_MAX_TEXTURE_IMAGE_UNITS,
-                "GL_MAX_TEXTURE_SIZE" to GLES20.GL_MAX_TEXTURE_SIZE,
-                "GL_MAX_VARYING_VECTORS" to GLES20.GL_MAX_VARYING_VECTORS,
-                "GL_MAX_VERTEX_ATTRIBS" to GLES20.GL_MAX_VERTEX_ATTRIBS,
-                "GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS" to GLES20.GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS,
-                "GL_MAX_VERTEX_UNIFORM_VECTORS" to GLES20.GL_MAX_VERTEX_UNIFORM_VECTORS,
-                "GL_MAX_VIEWPORT_DIMS" to GLES20.GL_MAX_VIEWPORT_DIMS,
-            ).map { [title: String, id: Int] ->
-                val intBuffer = IntArray(1)
-                GLES10.glGetIntegerv(id, intBuffer, 0)
-                "$title: ${intBuffer[0]}"
-            }).joinToString("\n"),
+            ).map { [title: String, id: Int] -> "$title: ${GLES20.glGetString(id)}" } +
+                listOf(
+                    "GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS" to GLES20.GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS,
+                    "GL_MAX_CUBE_MAP_TEXTURE_SIZE" to GLES20.GL_MAX_CUBE_MAP_TEXTURE_SIZE,
+                    "GL_MAX_FRAGMENT_UNIFORM_VECTORS" to GLES20.GL_MAX_FRAGMENT_UNIFORM_VECTORS,
+                    "GL_MAX_RENDERBUFFER_SIZE" to GLES20.GL_MAX_RENDERBUFFER_SIZE,
+                    "GL_MAX_TEXTURE_IMAGE_UNITS" to GLES20.GL_MAX_TEXTURE_IMAGE_UNITS,
+                    "GL_MAX_TEXTURE_SIZE" to GLES20.GL_MAX_TEXTURE_SIZE,
+                    "GL_MAX_VARYING_VECTORS" to GLES20.GL_MAX_VARYING_VECTORS,
+                    "GL_MAX_VERTEX_ATTRIBS" to GLES20.GL_MAX_VERTEX_ATTRIBS,
+                    "GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS" to GLES20.GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS,
+                    "GL_MAX_VERTEX_UNIFORM_VECTORS" to GLES20.GL_MAX_VERTEX_UNIFORM_VECTORS,
+                    "GL_MAX_VIEWPORT_DIMS" to GLES20.GL_MAX_VIEWPORT_DIMS,
+                ).map { [title: String, id: Int] ->
+                    val intBuffer = IntArray(1)
+                    GLES10.glGetIntegerv(id, intBuffer, 0)
+                    "$title: ${intBuffer[0]}"
+                }
+            ).joinToString("\n"),
         ),
         Item(
             "OpenGL Extensions",
             buildAnnotatedString {
                 val extensions =
-                    GLES20.glGetString(GLES20.GL_EXTENSIONS)?.trim().orEmpty().split(" ")
+                    GLES20
+                        .glGetString(GLES20.GL_EXTENSIONS)
+                        ?.trim()
+                        .orEmpty()
+                        .split(" ")
                 val regex = Regex("GL_([a-zA-Z]+)_(.+)")
                 extensions.forEachIndexed { i, it ->
                     if (i != 0) appendLine()
 
-                    if (!regex.matches(it)) append(it) else withLink(
-                        LinkAnnotation.Url(
-                            url = it.replace(
-                                regex,
-                                "https://www.khronos.org/registry/OpenGL/extensions/$1/$1_$2.txt",
+                    if (!regex.matches(it))
+                        append(it)
+                    else
+                        withLink(
+                            LinkAnnotation.Url(
+                                url =
+                                    it.replace(
+                                        regex,
+                                        "https://www.khronos.org/registry/OpenGL/extensions/$1/$1_$2.txt",
+                                    ),
+                                styles =
+                                    TextLinkStyles(
+                                        SpanStyle(
+                                            color = primaryColor,
+                                            textDecoration = TextDecoration.Underline,
+                                        ),
+                                    ),
                             ),
-                            styles = TextLinkStyles(
-                                SpanStyle(
-                                    color = primaryColor,
-                                    textDecoration = TextDecoration.Underline,
-                                ),
-                            ),
-                        ),
-                    ) { append(it) }
+                        ) { append(it) }
                 }
             },
         ),
     )
 }.onFailure(logException).getOrDefault(emptyList()))
 
-private fun generateHtmlReport(items: List<Item>) = createHTML().html {
-    head {
-        meta(charset = "utf8")
-        style { unsafe { +"td { padding: .5em; border-top: 1px solid lightgray }" } }
-    }
-    body {
-        h1 { +"Device Information" }
-        table {
-            thead { tr { th { +"Item" }; th { +"Value" } } }
-            tbody {
-                items.forEach {
+private fun generateHtmlReport(items: List<Item>) =
+    createHTML().html {
+        head {
+            meta(charset = "utf8")
+            style { unsafe { +"td { padding: .5em; border-top: 1px solid lightgray }" } }
+        }
+        body {
+            h1 { +"Device Information" }
+            table {
+                thead {
                     tr {
-                        th { +(it.title + if (it.version.isEmpty()) "" else " (${it.version})") }
-                        th { +it.content.toString() }
+                        th { +"Item" }
+                        th { +"Value" }
+                    }
+                }
+                tbody {
+                    items.forEach {
+                        tr {
+                            th { +(it.title + if (it.version.isEmpty()) "" else " (${it.version})") }
+                            th { +it.content.toString() }
+                        }
                     }
                 }
             }
+            script { unsafe { +"print()" } }
         }
-        script { unsafe { +"print()" } }
     }
-}

@@ -3,6 +3,7 @@ package com.byagowi.persiancalendar.tv
 import androidx.compose.ui.input.key.Key
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -70,9 +71,11 @@ class CalendarTest {
     @Test
     fun generatedEventsRespectGroupsAliasesAndOneTimeRules() {
         assertTrue(iranEvents(nowruz, nowruz, false, false, true).isEmpty())
-        assertTrue(iranEvents(nowruz, nowruz, true, false, true).any {
-            it.holiday && "نوروز" in it.title
-        })
+        assertTrue(
+            iranEvents(nowruz, nowruz, true, false, true).any {
+                it.holiday && "نوروز" in it.title
+            }
+        )
         val mother = Jdn(Calendar.ISLAMIC, 1447, 6, 20)
         assertTrue(iranEvents(mother, mother, true, false, false).matching("روز مادر").isNotEmpty())
         val eclipse = Jdn(Calendar.SHAMSI, 1401, 8, 3)
@@ -91,22 +94,17 @@ class CalendarTest {
     }
 
     @Test
-    fun shiftsRespectTheirStartDurationAndRepeatSetting() {
+    fun shiftPlanRoundTripsAndTranslatesBuiltInTitles() {
         val records = listOf(ShiftWorkRecord("Work:night", 2), ShiftWorkRecord("Off", 1))
         val plan = ShiftPlan(nowruz, true, records)
-        assertNull(plan.shift(nowruz - 1))
-        assertEquals("Work:night", plan.shift(nowruz + 1))
-        assertEquals("Off", plan.shift(nowruz + 2))
-        assertEquals("Work:night", plan.shift(nowruz + 3))
-        assertNull(plan.copy(recurs = false).shift(nowruz + 3))
         val types = listOf("Work", "Off")
         val encoded = plan.encode(types)
-        assertEquals(plan, ShiftPlan.decode(encoded, types))
-        val translated = ShiftPlan.decode(encoded, listOf("کار", "تعطیل"))
+        assertEquals(plan, decodeShiftPlan(encoded, types))
+        val translated = decodeShiftPlan(encoded, listOf("کار", "تعطیل"))
         assertEquals("Work:night", translated?.shift(nowruz))
         assertEquals("تعطیل", translated?.shift(nowruz + 2))
-        assertNull(ShiftPlan.decode("${nowruz.value}\ntrue\n0:Work", types))
-        assertNull(ShiftPlan.decode("${nowruz.value}\ntrue\n1:", types))
-        assertNull(ShiftPlan.decode("invalid", types))
+        assertNull(decodeShiftPlan("${nowruz.value}\ntrue\n0:Work", types))
+        assertNull(decodeShiftPlan("${nowruz.value}\ntrue\n1:", types))
+        assertNull(decodeShiftPlan("invalid", types))
     }
 }

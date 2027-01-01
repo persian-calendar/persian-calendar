@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">مسح</string>
+    <string name="date_details">تفاصيل التاريخ</string>
+    <string name="hour_note">ملاحظة لهذه الساعة</string>
+    <string name="browser_only">تُحفظ في هذا المتصفح فقط</string>
+    <string name="choose_city">اختر مدينة</string>
+    <string name="search_city">ابحث عن مدينة</string>
+    <string name="utc_offset">فرق التوقيت عن UTC</string>
+    <string name="save_location">حفظ الموقع</string>
+    <string name="map_only">عرض على الخريطة فقط</string>
+    <string name="destination">اختر الوجهة على الخريطة</string>
+    <string name="layers">طبقات الخريطة</string>
+    <string name="gps_failed">تعذر تحديد الموقع. أدخل الإحداثيات.</string>
+    <string name="ruler">مسطرة تقريبية</string>
+    <string name="enable_sensor">تفعيل المستشعر</string>
+    <string name="no_sensor">لا توجد بيانات للمستشعر</string>
+    <string name="denied">رُفض الوصول إلى المستشعر</string>
+    <string name="leave">إجازة</string>
+    <string name="shift_type">نوع المناوبة</string>
+    <string name="no_sun">لا يحدث شروق أو غروب للشمس في هذا التاريخ</string>
+    <string name="abjad">أبجد</string>
+    <string name="entry">الدخول</string>
+    <string name="exit_time">الخروج</string>
+    <string name="iran_holidays">العطلات الرسمية في إيران</string>
+    <string name="iran_other">مناسبات أخرى في إيران</string>
+    <string name="ancient">مناسبات إيران القديمة</string>
+    <string name="international">المناسبات الدولية</string>
+    <string name="afghan_holidays">العطلات الرسمية في أفغانستان</string>
+    <string name="afghan_other">مناسبات أخرى في أفغانستان</string>
+    <string name="web_platform">الويب</string>
+    <string name="update_checking">جارٍ البحث عن تحديثات…</string>
+    <string name="update_current">التطبيق محدّث</string>
+    <string name="update_downloading">جارٍ تنزيل إصدار جديد…</string>
+    <string name="update_ready">التحديث جاهز</string>
+    <string name="update_failed">تعذّر تحديث التطبيق</string>
+    <string name="update_restart">إعادة التشغيل</string>
+</resources>

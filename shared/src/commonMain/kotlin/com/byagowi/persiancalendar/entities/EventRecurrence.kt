@@ -23,24 +23,46 @@ fun Calendar.forEachRecurringEvent(
     enabled: (EventSource, Boolean) -> Boolean = { _, _ -> true },
     emit: (CalendarRecord, AbstractDate) -> Unit,
 ) {
+    forEachRecurringRule(this, enabled, { rule, calendar -> getDateInstance(rule, year, calendar) }, emit)
+}
+
+fun Jdn.forEachRecurringEvent(
+    enabled: (EventSource, Boolean) -> Boolean,
+    emit: (CalendarRecord) -> Unit,
+) {
+    // Keep the original rule order across calendars for the daily agenda.
+    forEachRecurringRule(null, enabled, { rule, calendar ->
+        val date = this on calendar
+        date.takeIf { getDateInstance(rule, date.year, calendar) == date }
+    }) { record, _ -> emit(record) }
+}
+
+private inline fun forEachRecurringRule(
+    calendar: Calendar?,
+    enabled: (EventSource, Boolean) -> Boolean,
+    resolve: (Map<String, Any>, Calendar) -> AbstractDate?,
+    emit: (CalendarRecord, AbstractDate) -> Unit,
+) {
     for (rule in irregularRecurringEvents) {
-        if (eventCalendar(rule) != this) continue
+        val type = eventCalendar(rule) ?: continue
+        if (calendar != null && type != calendar) continue
         val source = EventSource.entries.firstOrNull { it.name == rule["type"] } ?: continue
         val holiday = (rule["holiday"] as? Boolean).debugAssertNotNull == true
         if (!enabled(source, holiday)) continue
-        val date = getDateInstance(rule, year, this) ?: continue
+        val date = resolve(rule, type) ?: continue
         val title = (rule["title"] as? String).debugAssertNotNull ?: continue
         emit(CalendarRecord(title, source, holiday, date.month, date.dayOfMonth, rule), date)
     }
 }
 
-fun eventCalendar(event: Map<String, Any>): Calendar? = when (event["calendar"]) {
-    "Gregorian" -> Calendar.GREGORIAN
-    "Persian" -> Calendar.SHAMSI
-    "Hijri" -> Calendar.ISLAMIC
-    "Nepali" -> Calendar.NEPALI
-    else -> null
-}
+fun eventCalendar(event: Map<String, Any>): Calendar? =
+    when (event["calendar"]) {
+        "Gregorian" -> Calendar.GREGORIAN
+        "Persian" -> Calendar.SHAMSI
+        "Hijri" -> Calendar.ISLAMIC
+        "Nepali" -> Calendar.NEPALI
+        else -> null
+    }
 
 fun getDateInstance(event: Map<String, Any>, year: Int, type: Calendar): AbstractDate? {
     return when (event["rule"]) {
@@ -77,6 +99,8 @@ fun getDateInstance(event: Map<String, Any>, year: Int, type: Calendar): Abstrac
             type.createDate(year, month, type.getNthWeekDayOfMonth(year, month, weekDay, nth))
         }
 
-        else -> null.debugAssertNotNull
+        else -> {
+            null.debugAssertNotNull
+        }
     }
 }

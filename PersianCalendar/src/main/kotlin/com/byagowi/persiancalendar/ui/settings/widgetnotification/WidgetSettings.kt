@@ -27,18 +27,8 @@ import com.byagowi.persiancalendar.PREF_WIDGETS_PREFER_SYSTEM_COLORS
 import com.byagowi.persiancalendar.PREF_WIDGET_CLOCK
 import com.byagowi.persiancalendar.PREF_WIDGET_IN_24
 import com.byagowi.persiancalendar.PREF_WIDGET_TRANSPARENCY
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
-import com.byagowi.persiancalendar.global.clockIn24
-import com.byagowi.persiancalendar.global.isCenterAlignWidgets
-import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
-import com.byagowi.persiancalendar.global.isWidgetClock
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.mainCalendar
-import com.byagowi.persiancalendar.global.numericalDatePreferred
-import com.byagowi.persiancalendar.global.prefersWidgetsDynamicColors
-import com.byagowi.persiancalendar.global.userSetTheme
-import com.byagowi.persiancalendar.global.whatToShowOnWidgets
-import com.byagowi.persiancalendar.global.widgetTransparency
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.center_align_widgets
 import com.byagowi.persiancalendar.shared.generated.resources.center_align_widgets_summary
@@ -63,6 +53,9 @@ import com.byagowi.persiancalendar.shared.generated.resources.widget_customizati
 import com.byagowi.persiancalendar.shared.generated.resources.widget_customization_times_location
 import com.byagowi.persiancalendar.shared.generated.resources.widget_prefer_device_colors
 import com.byagowi.persiancalendar.shared.generated.resources.widget_text_color
+import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.settings.SettingsColor
 import com.byagowi.persiancalendar.ui.settings.SettingsMultiSelect
 import com.byagowi.persiancalendar.ui.settings.SettingsSlider
@@ -74,54 +67,60 @@ import java.util.TimeZone
 // Consider that it is used both in MainActivity and WidgetConfigurationActivity
 @Composable
 fun WidgetSettings(modifier: Modifier = Modifier) {
+    val language = LocalCalendarText.current.language
+    val mainCalendar = LocalCalendars.current.mainCalendar
+    val widgets = LocalContext.current.appSettings.widgets
     Column(modifier) {
         WidgetColoringSettings()
         SettingsSwitch(
             key = PREF_NUMERICAL_DATE_PREFERRED,
-            value = numericalDatePreferred,
+            value = LocalCalendarText.current.numericalDatePreferred,
             title = stringResource(Res.string.prefer_linear_date),
             summary = stringResource(Res.string.prefer_linear_date_summary),
         )
         SettingsSwitch(
             key = PREF_WIDGET_CLOCK,
-            value = isWidgetClock,
+            value = widgets.clock,
             title = stringResource(Res.string.clock_on_widget),
             summary = stringResource(Res.string.showing_clock_on_widget),
         )
         SettingsSwitch(
             key = PREF_WIDGET_IN_24,
-            value = clockIn24,
+            value = LocalCalendarText.current.clockIn24,
             title = stringResource(Res.string.clock_in_24),
             summary = stringResource(Res.string.showing_clock_in_24),
         )
         SettingsSwitch(
             key = PREF_CENTER_ALIGN_WIDGETS,
-            value = isCenterAlignWidgets,
+            value = widgets.center,
             title = stringResource(Res.string.center_align_widgets),
             summary = stringResource(Res.string.center_align_widgets_summary),
         )
-        val isInIranTimeVisible = remember(language) {
-            (language.showIranTimeOption || mainCalendar == Calendar.SHAMSI) && TimeZone.getDefault()?.id != IRAN_TIMEZONE_ID
-        }
-        if (isInIranTimeVisible) SettingsSwitch(
-            key = PREF_IRAN_TIME,
-            value = isForcedIranTimeEnabled,
-            title = stringResource(Res.string.iran_time),
-            summary = stringResource(Res.string.showing_iran_time),
-        )
-        val widgetCustomizations = remember {
-            mapOf(
-                OTHER_CALENDARS_KEY to Res.string.widget_customization_other_calendars,
-                NON_HOLIDAYS_EVENTS_KEY to Res.string.widget_customization_non_holiday_events,
-                OWGHAT_KEY to Res.string.widget_customization_times,
-                OWGHAT_LOCATION_KEY to Res.string.widget_customization_times_location,
+        val isInIranTimeVisible =
+            remember(language) {
+                (language.showIranTimeOption || mainCalendar == Calendar.SHAMSI) && TimeZone.getDefault()?.id != IRAN_TIMEZONE_ID
+            }
+        if (isInIranTimeVisible)
+            SettingsSwitch(
+                key = PREF_IRAN_TIME,
+                value = LocalContext.current.appSettings.forceIranTime,
+                title = stringResource(Res.string.iran_time),
+                summary = stringResource(Res.string.showing_iran_time),
             )
-        }
+        val widgetCustomizations =
+            remember {
+                mapOf(
+                    OTHER_CALENDARS_KEY to Res.string.widget_customization_other_calendars,
+                    NON_HOLIDAYS_EVENTS_KEY to Res.string.widget_customization_non_holiday_events,
+                    OWGHAT_KEY to Res.string.widget_customization_times,
+                    OWGHAT_LOCATION_KEY to Res.string.widget_customization_times_location,
+                )
+            }
         SettingsMultiSelect(
             key = PREF_WHAT_TO_SHOW_WIDGETS,
             entries = widgetCustomizations.values.map { stringResource(it) },
             entryValues = remember { widgetCustomizations.keys.toList() },
-            persistedSet = whatToShowOnWidgets,
+            persistedSet = widgets.contents,
             dialogTitleRes = Res.string.which_one_to_show,
             title = stringResource(Res.string.customize_widget),
             summary = stringResource(Res.string.customize_widget_summary),
@@ -131,6 +130,7 @@ fun WidgetSettings(modifier: Modifier = Modifier) {
 
 @Composable
 fun WidgetColoringSettings(modifier: Modifier = Modifier) {
+    val prefersWidgetsDynamicColors = LocalContext.current.appSettings.widgets.dynamicColors
     Column(modifier = modifier) {
         WidgetDynamicColorsGlobalSettings(prefersWidgetsDynamicColors)
         AnimatedVisibility(!prefersWidgetsDynamicColors) {
@@ -158,23 +158,24 @@ fun WidgetDynamicColorsGlobalSettings(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        if (userSetTheme.isDynamicColors) Box(
-            Modifier
-                .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
-                .clearAndSetSemantics {},
-        ) {
-            SettingsSwitch(
-                key = PREF_WIDGETS_PREFER_SYSTEM_COLORS,
-                value = prefersWidgetsDynamicColors,
-                title = stringResource(Res.string.widget_prefer_device_colors),
-            )
-        }
+        if (LocalAppearance.current.theme.isDynamicColors)
+            Box(
+                Modifier
+                    .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
+                    .clearAndSetSemantics {},
+            ) {
+                SettingsSwitch(
+                    key = PREF_WIDGETS_PREFER_SYSTEM_COLORS,
+                    value = prefersWidgetsDynamicColors,
+                    title = stringResource(Res.string.widget_prefer_device_colors),
+                )
+            }
         AnimatedVisibility(prefersWidgetsDynamicColors) {
             val key = PREF_WIDGET_TRANSPARENCY
             val context = LocalContext.current
             SettingsSlider(
                 title = stringResource(Res.string.widget_background_transparency),
-                value = widgetTransparency,
+                value = LocalContext.current.appSettings.widgets.transparency,
                 defaultValue = DEFAULT_WIDGET_TRANSPARENCY,
                 onValueChange = { context.preferences.edit { putFloat(key, it) } },
             )

@@ -6,7 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +19,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -41,17 +42,24 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Icon
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Surface
+import androidx.tv.material3.Text
 import androidx.tv.material3.darkColorScheme
 import androidx.tv.material3.lightColorScheme
 import com.byagowi.persiancalendar.entities.Jdn
@@ -97,26 +105,29 @@ class TvActivity : ComponentActivity() {
     }
 }
 
-private val night = darkColorScheme(
-    background = Color(0xff11141c), onBackground = Color(0xffeceff9),
-    surface = Color(0xff202532), onSurface = Color(0xffeceff9),
-    primary = Color(0xffb3cdff), onPrimary = Color(0xff092959),
-    primaryContainer = Color(0xff344f7b), onPrimaryContainer = Color(0xfff0f4ff),
-)
-private val day = lightColorScheme(
-    background = Color(0xffe6edfa), onBackground = Color(0xff171f32),
-    surface = Color(0xfff9faff), onSurface = Color(0xff171f32),
-    primary = Color(0xff215492), onPrimary = Color.White,
-    primaryContainer = Color(0xffcddefb), onPrimaryContainer = Color(0xff102f61),
-)
+private val night =
+    darkColorScheme(
+        background = Color(0xff25262b), onBackground = Color(0xffe4e2e8),
+        surface = Color(0xff121318), onSurface = Color(0xffe4e2e8),
+        primary = Color(0xffb2c5ff), onPrimary = Color(0xff182e60),
+        primaryContainer = Color(0xff404659), onPrimaryContainer = Color(0xffe0e5ff),
+    )
+private val day =
+    lightColorScheme(
+        background = Color(0xffe1e2eb), onBackground = Color(0xff171f32),
+        surface = Color(0xfffbf8ff), onSurface = Color(0xff171f32),
+        primary = Color(0xff215492), onPrimary = Color.White,
+        primaryContainer = Color(0xffcddefb), onPrimaryContainer = Color(0xff102f61),
+    )
 
 @Composable
 private fun TvHome(state: TvState) {
     val context = LocalContext.current
     val compass = remember { hasCompass(context) }
-    val sections = remember {
-        Destination.entries.filter { it != Destination.Compass || compass || hasLevel(context) }
-    }
+    val sections =
+        remember {
+            Destination.entries.filter { it != Destination.Compass || compass || hasLevel(context) }
+        }
     val current = state.destination.takeIf { it in sections } ?: Destination.Calendar
     val rail = remember { FocusRequester() }
     val entry = remember(current) { FocusRequester() }
@@ -133,44 +144,78 @@ private fun TvHome(state: TvState) {
         MaterialTheme(colorScheme = colors) {
             CompositionLocalProvider(LocalContentColor provides colors.onBackground) {
                 Row(
-                    Modifier.fillMaxSize().background(Brush.linearGradient(listOf(colors.background, colors.surface)))
-                        .padding(horizontal = 32.dp, vertical = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                    Modifier.fillMaxSize().background(colors.background).background(
+                        Brush.linearGradient(listOf(colors.background, colors.onBackground.copy(alpha = .14f)))
+                    ),
                 ) {
                     Column(
-                        Modifier.width(144.dp).fillMaxHeight().onFocusChanged { inRail = it.hasFocus }
-                            .focusGroup().verticalScroll(rememberScrollState()).padding(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        Modifier
+                            .width(96.dp)
+                            .fillMaxHeight()
+                            .background(colors.surface)
+                            .onFocusChanged { inRail = it.hasFocus }
+                            .focusGroup()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 6.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Image(painterResource(R.mipmap.ic_launcher), stringResource(SharedR.string.app_name), Modifier.size(36.dp))
-                            TvTitle(state.time(state.now))
-                        }
+                        TvText(state.time(state.now), Modifier.padding(bottom = 6.dp))
                         sections.forEach { screen ->
                             val label = if (screen == Destination.Compass && !compass) SharedR.string.level else screen.title
                             val active = screen == current
-                            TvAction(
-                                text = stringResource(label),
-                                modifier = if (active) Modifier.fillMaxWidth().focusRequester(rail) else Modifier.fillMaxWidth(),
-                                selected = active,
+                            Surface(
+                                onClick = { if (active) body.requestFocus() else state.select(screen) },
+                                modifier =
+                                    (if (active) Modifier.focusRequester(rail) else Modifier)
+                                        .semantics { selected = active },
+                                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
+                                scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+                                colors =
+                                    ClickableSurfaceDefaults.colors(
+                                        containerColor = Color.Transparent, contentColor = colors.onSurface,
+                                        focusedContainerColor = colors.primary, focusedContentColor = colors.onPrimary,
+                                    ),
                             ) {
-                                if (active) body.requestFocus() else state.select(screen)
+                                Column(
+                                    Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Box(
+                                        Modifier
+                                            .background(
+                                                if (active) colors.primaryContainer else Color.Transparent, CircleShape,
+                                            ).padding(horizontal = 16.dp, vertical = 4.dp),
+                                    ) {
+                                        Icon(
+                                            screen.icon, null, Modifier.size(21.dp),
+                                            tint = if (active) colors.onPrimaryContainer else LocalContentColor.current,
+                                        )
+                                    }
+                                    Text(
+                                        stringResource(label), fontSize = 12.sp, lineHeight = 16.sp,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
                             }
                         }
                     }
                     Box(
-                        Modifier.weight(1f).fillMaxHeight().onFocusChanged { inBody = it.hasFocus }
-                            .focusRequester(body).focusRestorer().focusGroup(),
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(14.dp)
+                            .onFocusChanged { inBody = it.hasFocus }
+                            .focusRequester(body)
+                            .focusRestorer()
+                            .focusGroup(),
                     ) {
                         holder.SaveableStateProvider(current.name) {
                             val last = rememberSaveable { mutableStateOf<Long?>(null) }
-                            val restore = remember {
-                                if (current == Destination.Settings && state.enteringLocationSettings) null else last
-                            }
+                            val restore =
+                                remember {
+                                    if (current == Destination.Settings && state.enteringLocationSettings) null else last
+                                }
                             LaunchedEffect(current) {
                                 // Lazy items request their saved focus during the first layout.
                                 if (restore?.value != null) withFrameNanos {}

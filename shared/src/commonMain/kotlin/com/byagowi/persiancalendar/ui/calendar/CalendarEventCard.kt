@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.ui.calendar
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -38,7 +39,22 @@ import com.byagowi.persiancalendar.shared.generated.resources.personal_calendar
 import com.byagowi.persiancalendar.shared.generated.resources.tehran_university
 import com.byagowi.persiancalendar.shared.generated.resources.view_source
 import com.byagowi.persiancalendar.ui.theme.animateColor
+import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
+import com.byagowi.persiancalendar.ui.theme.noTransitionSpec
 import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun EventTransition(
+    title: String,
+    color: Color,
+    animateTitle: Boolean = true,
+    content: @Composable (String, Color) -> Unit,
+) {
+    val background by animateColor(color)
+    AnimatedContent(title, transitionSpec = if (animateTitle) appCrossfadeSpec else noTransitionSpec) {
+        content(it, background)
+    }
+}
 
 @Composable
 fun CalendarEventCard(
@@ -60,8 +76,7 @@ fun CalendarEventCard(
             .focusable(true)
             .semantics {
                 this.contentDescription = description
-            }
-            .padding(
+            }.padding(
                 horizontal = (if (compact) 6 else 8).dp,
                 vertical = (if (compact) 4 else 8).dp,
             ),
@@ -74,9 +89,10 @@ fun CalendarEventCard(
                 Text(
                     text = title,
                     color = contentColor,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        textDirection = TextDirection.Content,
-                    ),
+                    style =
+                        MaterialTheme.typography.bodyMedium.copy(
+                            textDirection = TextDirection.Content,
+                        ),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -94,25 +110,30 @@ fun CalendarEventSource(
     shape: Shape,
     modifier: Modifier = Modifier,
 ) {
-    val chipTextColor = when {
-        isPersonal -> MaterialTheme.colorScheme.onSurface
-        holiday -> MaterialTheme.colorScheme.onPrimaryFixed
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }.copy(alpha = .65f)
-    val chipBackgroundColor = when {
-        isPersonal -> MaterialTheme.colorScheme.surface
-        holiday -> MaterialTheme.colorScheme.primaryFixed
-        else -> MaterialTheme.colorScheme.surfaceContainerLow
-    }.copy(alpha = .65f)
-    val parts = if (isPersonal) {
-        listOf(stringResource(Res.string.personal_calendar))
-    } else when (source) {
-        EventSource.Iran, EventSource.IranFormer -> listOf(stringResource(Res.string.tehran_university))
-        EventSource.Afghanistan -> listOf(stringResource(Res.string.afghanistan))
-        EventSource.International -> listOf(stringResource(Res.string.international_source))
-        EventSource.AncientIran -> listOf(stringResource(Res.string.ancient_iran), stringResource(Res.string.jalali))
-        EventSource.Nepal, null -> emptyList()
-    }
+    val chipTextColor =
+        when {
+            isPersonal -> MaterialTheme.colorScheme.onSurface
+            holiday -> MaterialTheme.colorScheme.onPrimaryFixed
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        }.copy(alpha = .65f)
+    val chipBackgroundColor =
+        when {
+            isPersonal -> MaterialTheme.colorScheme.surface
+            holiday -> MaterialTheme.colorScheme.primaryFixed
+            else -> MaterialTheme.colorScheme.surfaceContainerLow
+        }.copy(alpha = .65f)
+    val parts =
+        if (isPersonal) {
+            listOf(stringResource(Res.string.personal_calendar))
+        } else {
+            when (source) {
+                EventSource.Iran, EventSource.IranFormer -> listOf(stringResource(Res.string.tehran_university))
+                EventSource.Afghanistan -> listOf(stringResource(Res.string.afghanistan))
+                EventSource.International -> listOf(stringResource(Res.string.international_source))
+                EventSource.AncientIran -> listOf(stringResource(Res.string.ancient_iran), stringResource(Res.string.jalali))
+                EventSource.Nepal, null -> emptyList()
+            }
+        }
     Row(
         Modifier
             .padding(start = 8.dp)
@@ -120,15 +141,16 @@ fun CalendarEventSource(
             .then(modifier),
     ) {
         parts.forEachIndexed { i, part ->
-            val partModifier = Modifier
-                .padding(start = if (i != 0) 2.dp else 0.dp)
-                .clip(MaterialTheme.shapes.extraSmall)
-                .heightIn(min = 20.dp)
-                .background(animateColor(chipBackgroundColor).value)
-                .padding(
-                    start = if (i == 0) 8.dp else 4.dp,
-                    end = if (i == parts.lastIndex) 8.dp else 4.dp,
-                )
+            val partModifier =
+                Modifier
+                    .padding(start = if (i != 0) 2.dp else 0.dp)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .heightIn(min = 20.dp)
+                    .background(animateColor(chipBackgroundColor).value)
+                    .padding(
+                        start = if (i == 0) 8.dp else 4.dp,
+                        end = if (i == parts.lastIndex) 8.dp else 4.dp,
+                    )
             val color by animateColor(chipTextColor)
             Text(
                 text = part,
@@ -141,12 +163,13 @@ fun CalendarEventSource(
 }
 
 @Composable
-fun EventSource.description(title: String): String? = when (this) {
-    EventSource.Afghanistan -> stringResource(Res.string.afghanistan)
-    EventSource.International -> stringResource(Res.string.international_source)
-    EventSource.AncientIran -> stringResource(Res.string.ancient_event_source)
-    EventSource.Iran -> stringResource(Res.string.iran_event_source, title)
-    else -> null
-}
+fun EventSource.description(title: String): String? =
+    when (this) {
+        EventSource.Afghanistan -> stringResource(Res.string.afghanistan)
+        EventSource.International -> stringResource(Res.string.international_source)
+        EventSource.AncientIran -> stringResource(Res.string.ancient_event_source)
+        EventSource.Iran -> stringResource(Res.string.iran_event_source, title)
+        else -> null
+    }
 
 fun eventTextColor(color: Color): Color = if (color.luminance() > .5) Color.Black else Color.White

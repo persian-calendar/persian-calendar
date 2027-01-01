@@ -18,30 +18,33 @@ import org.jetbrains.uast.UAnnotation
 class SuppressLintDetector : Detector(), SourceCodeScanner {
     override fun getApplicableUastTypes() = listOf(UAnnotation::class.java)
 
-    override fun createUastHandler(context: JavaContext) = object : UElementHandler() {
-        override fun visitAnnotation(node: UAnnotation) {
-            if (context.isVendoredSource()) return
-            if (node.qualifiedName != "android.annotation.SuppressLint") return
-            context.report(
-                issue = ISSUE,
-                location = context.getLocation(node),
-                message = "Use `kotlin.Suppress(...)` instead of `android.annotation.SuppressLint(...)`.",
-            )
+    override fun createUastHandler(context: JavaContext) =
+        object : UElementHandler() {
+            override fun visitAnnotation(node: UAnnotation) {
+                if (context.isVendoredSource()) return
+                if (node.qualifiedName != "android.annotation.SuppressLint") return
+                context.report(
+                    issue = ISSUE,
+                    location = context.getLocation(node),
+                    message = "Use `kotlin.Suppress(...)` instead of `android.annotation.SuppressLint(...)`.",
+                )
+            }
         }
-    }
 
     companion object {
-        val ISSUE = Issue.create(
-            id = "SuppressLintUsage",
-            briefDescription = "`android.annotation.SuppressLint` usage",
-            explanation = "Prefer `kotlin.Suppress(...)` over `android.annotation.SuppressLint(...)` so suppressions work across Kotlin targets.",
-            category = Category.CORRECTNESS,
-            priority = 6,
-            severity = Severity.WARNING,
-            implementation = Implementation(
-                SuppressLintDetector::class.java,
-                Scope.JAVA_FILE_SCOPE,
-            ),
-        )
+        val ISSUE =
+            Issue.create(
+                id = "SuppressLintUsage",
+                briefDescription = "`android.annotation.SuppressLint` usage",
+                explanation = "Prefer `kotlin.Suppress(...)` over `android.annotation.SuppressLint(...)` so suppressions work across Kotlin targets.",
+                category = Category.CORRECTNESS,
+                priority = 6,
+                severity = Severity.WARNING,
+                implementation =
+                    Implementation(
+                        SuppressLintDetector::class.java,
+                        Scope.JAVA_FILE_SCOPE,
+                    ),
+            )
     }
 }

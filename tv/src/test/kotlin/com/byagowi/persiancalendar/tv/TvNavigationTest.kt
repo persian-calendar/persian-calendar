@@ -115,9 +115,27 @@ class TvNavigationTest {
     }
 
     @Test
+    fun prayerShortcutReturnsToCalendarDetails() {
+        repeat(4) { press(Key.DirectionRight) }
+        focused(SharedR.string.today)
+        press(Key.DirectionDown)
+        focused(R.string.tv_prayers)
+        press(Key.DirectionCenter)
+        focused(SharedR.string.set_location)
+        back()
+        focused(R.string.tv_prayers)
+        press(Key.DirectionLeft)
+        focused(SharedR.string.events)
+    }
+
+    @Test
     fun locationShortcutSurvivesRecreationAndReturnsToPrayers() {
         back()
-        press(Key.DirectionDown)
+        repeat(5) { press(Key.DirectionDown) }
+        press(Key.DirectionCenter)
+        focused(SharedR.string.language)
+        back()
+        repeat(4) { press(Key.DirectionUp) }
         press(Key.DirectionCenter)
         focused(SharedR.string.set_location)
         press(Key.DirectionCenter)
@@ -156,7 +174,10 @@ class TvNavigationTest {
         dialog(Key.DirectionDown)
         dialog(Key.DirectionCenter)
         val activity = rule.activity
-        assertEquals("fa", activity.resources.configuration.locales[0].language)
+        assertEquals("fa",
+            activity.resources.configuration.locales[0]
+                .language
+        )
         focused(SharedR.string.language)
         rule.onNodeWithText(activity.getString(SharedR.string.persian_calendar), substring = true).assertExists()
     }
@@ -168,6 +189,7 @@ class TvNavigationTest {
         val manager = shadowOf(rule.activity.getSystemService(SensorManager::class.java))
         val sensor = SensorBuilder.newBuilder().setType(Sensor.TYPE_ROTATION_VECTOR).build()
         manager.addSensor(sensor)
+
         fun sendReading() {
             val sample = SensorEventBuilder.newBuilder(sensor, floatArrayOf(0f, 0f, 0f, 1f)).build()
             rule.runOnUiThread { manager.sendSensorEventToListeners(sample) }
@@ -222,7 +244,11 @@ class TvNavigationTest {
         back()
         press(Key.DirectionDown)
         press(Key.DirectionCenter)
-        press(Key.DirectionRight)
+        press(Key.DirectionLeft)
+        focused(SharedR.string.calendar)
+        press(Key.DirectionDown)
+        focused(SharedR.string.location)
+        press(Key.DirectionCenter)
         focused(R.string.tv_city)
         press(Key.DirectionCenter)
         dialog(Key.DirectionDown)
@@ -270,30 +296,40 @@ class TvNavigationTest {
     @Test
     fun resumingTheCalendarReplacesExternalEventsAndRechecksAccess() {
         val app = rule.activity.application
-        val provider = object : ContentProvider() {
-            @Volatile var title = "Original appointment"
-            override fun onCreate() = true
-            override fun getType(uri: Uri): String? = null
-            override fun insert(uri: Uri, values: ContentValues?): Uri? = null
-            override fun update(uri: Uri, values: ContentValues?, where: String?, args: Array<out String>?) = 0
-            override fun delete(uri: Uri, where: String?, args: Array<out String>?) = 0
-            override fun query(
-                uri: Uri, columns: Array<out String>?, where: String?, args: Array<out String>?, sort: String?,
-            ) = MatrixCursor(requireNotNull(columns)).apply {
-                val now = System.currentTimeMillis()
-                addRow(arrayOf<Any>(title, now, now + 60_000L, 0))
+        val provider =
+            object : ContentProvider() {
+                @Volatile var title = "Original appointment"
+
+                override fun onCreate() = true
+
+                override fun getType(uri: Uri): String? = null
+
+                override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+
+                override fun update(uri: Uri, values: ContentValues?, where: String?, args: Array<out String>?) = 0
+
+                override fun delete(uri: Uri, where: String?, args: Array<out String>?) = 0
+
+                override fun query(
+                    uri: Uri, columns: Array<out String>?, where: String?, args: Array<out String>?, sort: String?,
+                ) = MatrixCursor(requireNotNull(columns)).apply {
+                    val now = System.currentTimeMillis()
+                    addRow(arrayOf<Any>(title, now, now + 60_000L, 0))
+                }
             }
-        }
-        shadowOf(app.packageManager).addOrUpdateProvider(ProviderInfo().apply {
-            name = provider.javaClass.name
-            packageName = app.packageName
-            authority = CalendarContract.AUTHORITY
-            exported = true
-        })
+        shadowOf(app.packageManager).addOrUpdateProvider(
+            ProviderInfo().apply {
+                name = provider.javaClass.name
+                packageName = app.packageName
+                authority = CalendarContract.AUTHORITY
+                exported = true
+            }
+        )
         ShadowContentResolver.registerProviderInternal(CalendarContract.AUTHORITY, provider)
         shadowOf(app).grantPermissions(Manifest.permission.READ_CALENDAR)
         TvState(app).enableDeviceEvents(true)
         val scenario = rule.activityRule.scenario
+
         fun hasEvent(title: String) = rule.onAllNodes(hasText(title, substring = true)).fetchSemanticsNodes().isNotEmpty()
         scenario.recreate()
         rule.waitUntil(5_000) { hasEvent("Original appointment") }
@@ -345,8 +381,10 @@ class TvNavigationTest {
         rule.onNode(hasSetTextAction()).performTextInput("نوروز")
         rule.onNode(hasSetTextAction()).performImeAction()
         rule.waitUntil(5_000) {
-            rule.onAllNodes(hasText("Farvardin", substring = true) and hasText("نوروز", substring = true))
-                .fetchSemanticsNodes().isNotEmpty()
+            rule
+                .onAllNodes(hasText("Farvardin", substring = true) and hasText("نوروز", substring = true))
+                .fetchSemanticsNodes()
+                .isNotEmpty()
         }
         dialog(Key.DirectionDown)
         dialog(Key.DirectionCenter)

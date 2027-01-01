@@ -13,26 +13,29 @@ import org.junit.Assert.assertSame
 import org.junit.Test
 
 class WidgetConfigurationTest {
+    private val context = requireNotNull(ApplicationProvider.getApplicationContext<Context>())
+
     @Test
     @UiThreadTest
     fun previewReusesRootAndUpdatesText() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
         val preview = WidgetPreview(context)
+
         fun render(title: String) {
-            preview.render(RemoteViews(context.packageName, R.layout.widget_age).apply {
-                setTextViewText(R.id.textview_age_widget_title, title)
-            })
+            preview.render(
+                RemoteViews(context.packageName, R.layout.widget_age).apply {
+                    setTextViewText(R.id.textview_age_widget_title, title)
+                }
+            )
         }
         render("First")
         val root = preview.getChildAt(0)
         render("Updated")
         assertSame(root, preview.getChildAt(0))
-        assertEquals("Updated", preview.findViewById<TextView>(R.id.textview_age_widget_title).text)
+        assertEquals("Updated", preview.findViewById<TextView>(R.id.textview_age_widget_title)?.text)
     }
 
     @Test
     fun restoreOverlappingAgeWidgetIds() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("widget-restore-test", Context.MODE_PRIVATE)
         prefs.edit {
             clear()

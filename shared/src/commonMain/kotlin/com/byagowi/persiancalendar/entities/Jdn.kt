@@ -25,22 +25,37 @@ value class Jdn(val value: Long) : CommonParcelable {
         day: Int,
     ) : this(calendar.createDate(year, month, day))
 
-    val weekDay: WeekDay get() = WeekDay.entries[((value + 2L) % 7L).toInt()]
+    companion object {
+        private const val unixEpoch = 2_440_588L
+        const val dayMillis = 86_400_000L
 
-    infix fun on(calendar: Calendar): AbstractDate = when (calendar) {
-        Calendar.ISLAMIC -> toIslamicDate()
-        Calendar.GREGORIAN -> toCivilDate()
-        Calendar.SHAMSI -> toPersianDate()
-        Calendar.NEPALI -> toNepaliDate()
+        fun fromUtcMillis(millis: Long) = Jdn(millis.floorDiv(dayMillis) + unixEpoch)
     }
 
+    fun utcStart() = (value - unixEpoch) * dayMillis
+
+    val weekDay: WeekDay get() = WeekDay.entries[((value + 2L) % 7L).toInt()]
+
+    infix fun on(calendar: Calendar): AbstractDate =
+        when (calendar) {
+            Calendar.ISLAMIC -> toIslamicDate()
+            Calendar.GREGORIAN -> toCivilDate()
+            Calendar.SHAMSI -> toPersianDate()
+            Calendar.NEPALI -> toNepaliDate()
+        }
+
     fun toIslamicDate() = IslamicDate(value)
+
     fun toCivilDate() = CivilDate(value)
+
     fun toPersianDate() = PersianDate(value)
+
     fun toNepaliDate() = NepaliDate(value)
 
     operator fun compareTo(other: Jdn) = value compareTo other.value
+
     operator fun plus(other: Int): Jdn = Jdn(value + other)
+
     operator fun minus(other: Int): Jdn = Jdn(value - other)
 
     // Difference of two Jdn values in days

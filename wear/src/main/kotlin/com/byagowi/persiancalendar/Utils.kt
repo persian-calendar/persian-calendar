@@ -13,7 +13,8 @@ fun Context.requestComplicationsUpdate() {
         MonthComplicationService::class.java,
     ).forEach {
         val component = ComponentName(this, it)
-        ComplicationDataSourceUpdateRequester.create(this, component)
+        ComplicationDataSourceUpdateRequester
+            .create(this, component)
             .requestUpdateAll()
     }
 }

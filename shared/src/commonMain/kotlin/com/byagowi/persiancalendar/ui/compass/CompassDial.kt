@@ -21,16 +21,17 @@ import kotlin.math.cbrt
 import kotlin.math.min
 
 @Composable
-fun compassDirections(numeral: Numeral): List<String> = (0..<24).map {
-    when {
-        it == 0 -> stringResource(Res.string.north)
-        it == 6 -> stringResource(Res.string.east)
-        it == 12 -> stringResource(Res.string.south)
-        it == 18 -> stringResource(Res.string.west)
-        it % 3 == 0 -> numeral.format(it * 15) + "°" // Draw the text every alternate 45deg
-        else -> ""
+fun compassDirections(numeral: Numeral): List<String> =
+    (0..<24).map {
+        when {
+            it == 0 -> stringResource(Res.string.north)
+            it == 6 -> stringResource(Res.string.east)
+            it == 12 -> stringResource(Res.string.south)
+            it == 18 -> stringResource(Res.string.west)
+            it % 3 == 0 -> numeral.format(it * 15) + "°" // Draw the text every alternate 45deg
+            else -> ""
+        }
     }
-}
 
 fun compassRadius(cx: Float, cy: Float) = min(cx, cy) * 11f / 12
 

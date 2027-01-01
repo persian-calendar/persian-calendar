@@ -14,21 +14,23 @@ import java.util.concurrent.Executors
 class PrayerDeliveryTest {
     @Test
     fun concurrentDeliveriesClaimOneOccurrence() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = UUID.randomUUID().toString()
+        val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
+        val name = checkNotNull(UUID.randomUUID()).toString()
         val state = context.getSharedPreferences(name, Context.MODE_PRIVATE)
-        val pool = Executors.newFixedThreadPool(2)
+        val pool = checkNotNull(Executors.newFixedThreadPool(2))
         val start = CountDownLatch(1)
-        val outcome = runCatching {
-            val results = List(2) {
-                pool.submit<Boolean> {
-                    start.await()
-                    claimPrayer(state, state, PrayTime.FAJR, Jdn(2460000L))
-                }
+        val outcome =
+            runCatching {
+                val results =
+                    List(2) {
+                        pool.submit<Boolean> {
+                            start.await()
+                            claimPrayer(state, state, PrayTime.FAJR, Jdn(2460000L))
+                        }
+                    }
+                start.countDown()
+                assertEquals(1, results.count { it.get() == true })
             }
-            start.countDown()
-            assertEquals(1, results.count { it.get() })
-        }
         pool.shutdownNow()
         context.deleteSharedPreferences(name)
         outcome.getOrThrow()

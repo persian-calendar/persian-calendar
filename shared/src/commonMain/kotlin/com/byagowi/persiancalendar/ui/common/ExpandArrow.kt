@@ -21,11 +21,12 @@ fun ExpandArrow(
     contentDescription: String? = null,
     isLineStart: Boolean = false,
 ) {
-    val targetValue = when {
-        isExpanded && !isLineStart -> -180f
-        !isExpanded && isLineStart -> -90f
-        else -> 0f
-    } * if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+    val targetValue =
+        when {
+            isExpanded && !isLineStart -> -180f
+            !isExpanded && isLineStart -> -90f
+            else -> 0f
+        } * if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     val angle by animateFloatAsState(
         targetValue = targetValue,
         animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),

@@ -13,10 +13,11 @@ class CivilDayNavigationTest {
     @Test
     fun `day jumps preserve the wall clock in both directions across DST`() {
         fun checkDay(month: Int, day: Int, hour: Int, elapsedHours: Int) {
-            val calendar = GregorianCalendar(TimeZone.getTimeZone("America/New_York")).apply {
-                clear()
-                set(2026, month - 1, day, hour, 30)
-            }
+            val calendar =
+                GregorianCalendar(TimeZone.getTimeZone("America/New_York")).apply {
+                    clear()
+                    set(2026, month - 1, day, hour, 30)
+                }
             val start = calendar.timeInMillis
             val date = Jdn(calendar.toCivilDate())
             calendar.timeInMillis = calendar.millisOn(date + 1)

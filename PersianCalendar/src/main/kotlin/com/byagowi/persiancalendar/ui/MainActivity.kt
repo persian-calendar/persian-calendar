@@ -17,11 +17,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalView
 import com.byagowi.persiancalendar.R
-import com.byagowi.persiancalendar.global.initGlobal
-import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.calendarApp
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.ui.theme.AppTheme
 import com.byagowi.persiancalendar.ui.utils.initialDayFromIntent
 import com.byagowi.persiancalendar.ui.utils.isLight
+import com.byagowi.persiancalendar.utils.calendarText
 import com.byagowi.persiancalendar.utils.eventKey
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.startWorker
@@ -57,23 +58,25 @@ class MainActivity : BaseActivity() {
 
         val launchIntent = intent
         launchIntent?.getLongExtra(eventKey, -1L)?.takeIf { it != -1L }?.let { eventId ->
-            val viewIntent = Intent(Intent.ACTION_VIEW).setData(
-                ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId),
-            )
+            val viewIntent =
+                Intent(Intent.ACTION_VIEW).setData(
+                    ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId),
+                )
             listOf(
                 CalendarContract.EXTRA_EVENT_BEGIN_TIME,
                 CalendarContract.EXTRA_EVENT_END_TIME,
             ).forEach { key ->
-                if (launchIntent.hasExtra(key)) viewIntent.putExtra(
-                    key,
-                    launchIntent.getLongExtra(key, 0L),
-                )
+                if (launchIntent.hasExtra(key))
+                    viewIntent.putExtra(
+                        key,
+                        launchIntent.getLongExtra(key, 0L),
+                    )
             }
             runCatching { startActivity(viewIntent) }.onFailure(logException)
             return finish()
         }
 
-        initGlobal(this)
+        calendarApp.initializeCalendar(this)
 
         startWorker(this)
 
@@ -86,12 +89,12 @@ class MainActivity : BaseActivity() {
                 }
 
                 val view = LocalView.current
-                LaunchedEffect(language) {
+                LaunchedEffect(calendarText.language) {
                     onConfigurationChanged(resources.configuration)
                     view.dispatchConfigurationChanged(resources.configuration)
                 }
 
-                val initialJdn = initialDayFromIntent(intent)
+                val initialJdn = initialDayFromIntent(intent, calendarTimeZone)
                 App(
                     intentStartDestination = intent?.action,
                     initialJdn = initialJdn,
@@ -110,16 +113,23 @@ class MainActivity : BaseActivity() {
 
     private fun applyEdgeToEdge(isBackgroundColorLight: Boolean, isSurfaceColorLight: Boolean) {
         val statusBarStyle =
-            if (isBackgroundColorLight) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-            else SystemBarStyle.dark(Color.TRANSPARENT)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) enableEdgeToEdge(
-            statusBarStyle,
-            if (isSurfaceColorLight) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-            else SystemBarStyle.dark(Color.TRANSPARENT),
-        ) else enableEdgeToEdge(
-            statusBarStyle,
-            // Just don't tweak navigation bar in older Android versions, leave it to default
-        )
+            if (isBackgroundColorLight)
+                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+            else
+                SystemBarStyle.dark(Color.TRANSPARENT)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+            enableEdgeToEdge(
+                statusBarStyle,
+                if (isSurfaceColorLight)
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                else
+                    SystemBarStyle.dark(Color.TRANSPARENT),
+            )
+        else
+            enableEdgeToEdge(
+                statusBarStyle,
+                // Just don't tweak navigation bar in older Android versions, leave it to default
+            )
     }
 
     override fun onResume() {

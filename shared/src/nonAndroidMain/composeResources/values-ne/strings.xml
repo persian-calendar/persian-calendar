@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">मेटाउनुहोस्</string>
+    <string name="date_details">मितिको विवरण</string>
+    <string name="hour_note">यो घण्टाको टिपोट</string>
+    <string name="browser_only">यही ब्राउजरमा मात्र सुरक्षित हुन्छ</string>
+    <string name="choose_city">सहर छान्नुहोस्</string>
+    <string name="search_city">सहर खोज्नुहोस्</string>
+    <string name="utc_offset">UTC सँगको समयान्तर</string>
+    <string name="save_location">स्थान सुरक्षित गर्नुहोस्</string>
+    <string name="map_only">नक्सामा मात्र देखाउनुहोस्</string>
+    <string name="destination">नक्सामा गन्तव्य छान्नुहोस्</string>
+    <string name="layers">नक्साका तहहरू</string>
+    <string name="gps_failed">स्थान उपलब्ध छैन। निर्देशाङ्क प्रविष्ट गर्नुहोस्।</string>
+    <string name="ruler">अनुमानित मापनपट्टी</string>
+    <string name="enable_sensor">सेन्सर सक्रिय गर्नुहोस्</string>
+    <string name="no_sensor">सेन्सरको डेटा छैन</string>
+    <string name="denied">सेन्सर प्रयोग गर्ने अनुमति छैन</string>
+    <string name="leave">बिदा</string>
+    <string name="shift_type">पालोको प्रकार</string>
+    <string name="no_sun">यो मितिमा सूर्योदय वा सूर्यास्त हुँदैन</string>
+    <string name="abjad">अबजद</string>
+    <string name="entry">प्रवेश</string>
+    <string name="exit_time">निकास</string>
+    <string name="iran_holidays">इरानका सार्वजनिक बिदाहरू</string>
+    <string name="iran_other">इरानका अन्य कार्यक्रमहरू</string>
+    <string name="ancient">प्राचीन इरानका पर्वहरू</string>
+    <string name="international">अन्तर्राष्ट्रिय कार्यक्रमहरू</string>
+    <string name="afghan_holidays">अफगानिस्तानका सार्वजनिक बिदाहरू</string>
+    <string name="afghan_other">अफगानिस्तानका अन्य कार्यक्रमहरू</string>
+    <string name="web_platform">वेब</string>
+    <string name="update_checking">अपडेट जाँच गरिँदै छ…</string>
+    <string name="update_current">एप अद्यावधिक छ</string>
+    <string name="update_downloading">नयाँ संस्करण डाउनलोड हुँदै छ…</string>
+    <string name="update_ready">अपडेट तयार छ</string>
+    <string name="update_failed">अपडेट गर्न सकिएन</string>
+    <string name="update_restart">फेरि सुरु गर्नुहोस्</string>
+</resources>

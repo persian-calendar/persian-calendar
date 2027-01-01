@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">Пок кардан</string>
+    <string name="date_details">Тафсилоти сана</string>
+    <string name="hour_note">Ёддошти ин соат</string>
+    <string name="browser_only">Танҳо дар ҳамин браузер нигоҳ дошта мешавад</string>
+    <string name="choose_city">Интихоби шаҳр</string>
+    <string name="search_city">Ҷустуҷӯи шаҳр</string>
+    <string name="utc_offset">Фарқи вақт аз UTC</string>
+    <string name="save_location">Сабти макон</string>
+    <string name="map_only">Танҳо дар харита нишон додан</string>
+    <string name="destination">Дар харита макони таъинотро интихоб кунед</string>
+    <string name="layers">Қабатҳои харита</string>
+    <string name="gps_failed">Макон ёфт нашуд. Координатаҳоро ворид кунед.</string>
+    <string name="ruler">Ҷадвали тахминӣ</string>
+    <string name="enable_sensor">Фаъол кардани ҳисгар</string>
+    <string name="no_sensor">Маълумоти ҳисгар нест</string>
+    <string name="denied">Дастрасӣ ба ҳисгар рад шуд</string>
+    <string name="leave">Рухсатӣ</string>
+    <string name="shift_type">Навъи баст</string>
+    <string name="no_sun">Дар ин сана тулӯъ ё ғуруби офтоб рух намедиҳад</string>
+    <string name="abjad">Абҷад</string>
+    <string name="entry">Вуруд</string>
+    <string name="exit_time">Хуруҷ</string>
+    <string name="iran_holidays">Идҳои расмии Эрон</string>
+    <string name="iran_other">Дигар рӯйдодҳои Эрон</string>
+    <string name="ancient">Ҷашнҳои Эрони бостон</string>
+    <string name="international">Рӯйдодҳои байналмилалӣ</string>
+    <string name="afghan_holidays">Идҳои расмии Афғонистон</string>
+    <string name="afghan_other">Дигар рӯйдодҳои Афғонистон</string>
+    <string name="web_platform">Веб</string>
+    <string name="update_checking">Санҷиши навсозиҳо…</string>
+    <string name="update_current">Барнома нав аст</string>
+    <string name="update_downloading">Нусхаи нав боргирӣ мешавад…</string>
+    <string name="update_ready">Навсозӣ омода аст</string>
+    <string name="update_failed">Навсозӣ иҷро нашуд</string>
+    <string name="update_restart">Аз нав оғоз кардан</string>
+</resources>

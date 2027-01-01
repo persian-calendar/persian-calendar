@@ -6,9 +6,11 @@ plugins {
     id("io.github.persiancalendar.appbuildplugin")
 }
 
-val buildRevision = providers.gradleProperty("buildRevision")
-    .orElse(providers.of(io.github.persiancalendar.gradle.GitInfoValueSource::class) {})
-    .map { it.replace('/', '-') }
+val buildRevision =
+    providers
+        .gradleProperty("buildRevision")
+        .orElse(providers.of(io.github.persiancalendar.gradle.GitInfoValueSource::class) {})
+        .map { it.replace('/', '-') }
 
 android {
     compileSdk { version = release(37) { minorApiLevel = 2 } }
@@ -29,34 +31,35 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // It lowers the APK size and prevents crash in AboutScreen in API 21-23
         vectorDrawables.useSupportLibrary = true
-        androidResources.localeFilters += listOf(
-            "en",
-            "fa",
-            "ckb",
-            "ar",
-            "ur",
-            "ps",
-            "pa-rPK",
-            "glk",
-            "azb",
-            "ja",
-            "fr",
-            "es",
-            "tr",
-            "kmr",
-            "tg",
-            "ne",
-            "zh-rCN",
-            "zh-rTW",
-            "ru",
-            "uk",
-            "pt",
-            "it",
-            "ta",
-            "de",
-            "ota",
-            "in",
-        )
+        androidResources.localeFilters +=
+            listOf(
+                "en",
+                "fa",
+                "ckb",
+                "ar",
+                "ur",
+                "ps",
+                "pa-rPK",
+                "glk",
+                "azb",
+                "ja",
+                "fr",
+                "es",
+                "tr",
+                "kmr",
+                "tg",
+                "ne",
+                "zh-rCN",
+                "zh-rTW",
+                "ru",
+                "uk",
+                "pt",
+                "it",
+                "ta",
+                "de",
+                "ota",
+                "in",
+            )
         base.archivesName = "PersianCalendar-$versionName"
     }
 
@@ -121,19 +124,20 @@ android {
         checkTestSources = true
         checkGeneratedSources = true
         baseline = file("lint-baseline.xml") // To update: ./gradlew updateLintBaseline
-        disable += listOf(
-            "SelectableText",
-            "IconLocation",
-            "DuplicateStrings",
-            // https://github.com/slackhq/compose-lints/issues/567
-            "ComposeUnstableCollections",
-            "ComposeUnstableReceiver",
-            // Makes the CI fail in unrelated changes
-            "GradleDependency",
-            "AndroidGradlePluginVersion",
-            // Useless complain we don't care about
-            "SyntheticAccessor",
-        )
+        disable +=
+            listOf(
+                "SelectableText",
+                "IconLocation",
+                "DuplicateStrings",
+                // https://github.com/slackhq/compose-lints/issues/567
+                "ComposeUnstableCollections",
+                "ComposeUnstableReceiver",
+                // Makes the CI fail in unrelated changes
+                "GradleDependency",
+                "AndroidGradlePluginVersion",
+                // Useless complain we don't care about
+                "SyntheticAccessor",
+            )
     }
 }
 
@@ -163,6 +167,7 @@ dependencies {
 
     // Google/JetBrains
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.remoteviews)
     implementation(libs.androidx.window)
     implementation(libs.bundles.lifecycle)
     implementation(libs.browser)

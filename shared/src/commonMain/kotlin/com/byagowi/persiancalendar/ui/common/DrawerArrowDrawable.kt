@@ -69,23 +69,28 @@ fun DrawerArrowDrawable(
         // Rotate the whole canvas if spinning, if not, rotate it 180 to get
         // the arrow pointing the other way for RTL.
         translate(
-            left = this.size.width / 2 + if (quirks) {
-                // otherwise it won't match Icons.AutoMirrored.Default.ArrowBack
-                fraction * (if (isRtl) -1 else 1).dp.toPx()
-            } else 0f,
+            left =
+                this.size.width / 2 +
+                    if (quirks) {
+                        // otherwise it won't match Icons.AutoMirrored.Default.ArrowBack
+                        fraction * (if (isRtl) -1 else 1).dp.toPx()
+                    } else {
+                        0f
+                    },
             top = this.size.height / 2,
         ) {
             rotate(
-                degrees = if (spin) {
-                    // The whole canvas rotates as the transition happens
-                    lerp(
-                        start = if (isRtl) 0f else -180f,
-                        stop = if (isRtl) 180f else 0f,
-                        fraction = fraction,
-                    ) * if (verticalMirror xor isRtl) -1 else 1
-                } else {
-                    if (isRtl) 180f else 0f
-                },
+                degrees =
+                    if (spin) {
+                        // The whole canvas rotates as the transition happens
+                        lerp(
+                            start = if (isRtl) 0f else -180f,
+                            stop = if (isRtl) 180f else 0f,
+                            fraction = fraction,
+                        ) * if (verticalMirror xor isRtl) -1 else 1
+                    } else {
+                        if (isRtl) 180f else 0f
+                    },
                 pivot = Offset.Zero,
             ) { drawPath(path, contentColor, style = strokeStyle) }
         }
@@ -103,35 +108,41 @@ fun fillDrawerArrowPath(
     // the amount that overlaps w/ bar size when rotation is max
     val maxCutForBarSize = barThickness / 2 * ARROW_HEAD_ANGLE_COSINE
     // The length of middle bar
-    val barLength = if (quirks) {
-        // Otherwise it won't match Icons.Default.Menu
-        18 * dpToPx
-    } else 16 * dpToPx
+    val barLength =
+        if (quirks) {
+            // Otherwise it won't match Icons.Default.Menu
+            18 * dpToPx
+        } else {
+            16 * dpToPx
+        }
     // The space between bars when they are parallel
     val barGap = 3 * dpToPx
     // The length of top and bottom bars when they merge into an arrow
     val arrowHeadLength = 8 * dpToPx
     // Interpolated widths of arrow bars
-    val arrowHeadBarLength = run {
-        val finalValue = sqrt(arrowHeadLength * arrowHeadLength * 2)
-        lerp(start = barLength, stop = finalValue, fraction = fraction)
-    }
+    val arrowHeadBarLength =
+        run {
+            val finalValue = sqrt(arrowHeadLength * arrowHeadLength * 2)
+            lerp(start = barLength, stop = finalValue, fraction = fraction)
+        }
     // The length of the middle bar when arrow is shaped
-    val arrowShaftLength = run {
-        val finalValue = 16 * dpToPx
-        lerp(start = barLength, stop = finalValue, fraction = fraction)
-    }
+    val arrowShaftLength =
+        run {
+            val finalValue = 16 * dpToPx
+            lerp(start = barLength, stop = finalValue, fraction = fraction)
+        }
     // Interpolated size of middle bar
     val arrowShaftCut = lerp(start = 0f, stop = maxCutForBarSize, fraction = fraction)
     // The rotation of the top and bottom bars (that make the arrow head)
     val rotation = lerp(start = 0f, stop = ARROW_HEAD_ANGLE, fraction = fraction)
     val arrowWidth = arrowHeadBarLength * cos(rotation)
     val arrowHeight = arrowHeadBarLength * sin(rotation)
-    val topBottomBarOffset = lerp(
-        start = barGap + barThickness,
-        stop = -maxCutForBarSize,
-        fraction = fraction,
-    )
+    val topBottomBarOffset =
+        lerp(
+            start = barGap + barThickness,
+            stop = -maxCutForBarSize,
+            fraction = fraction,
+        )
     val arrowEdge = -arrowShaftLength / 2
     path.rewind()
     // draw middle bar

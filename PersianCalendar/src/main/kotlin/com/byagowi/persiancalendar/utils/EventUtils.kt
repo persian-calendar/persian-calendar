@@ -18,10 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceEventInterval
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.google_calendar_required
 import com.byagowi.persiancalendar.shared.generated.resources.install
@@ -40,25 +40,19 @@ data class AddEventData(
     val allDay: Boolean,
     val description: String?,
 ) {
-    fun asIntent(): Intent {
-        return Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI).also {
-            if (description != null) it.putExtra(
-                CalendarContract.Events.DESCRIPTION, description,
-            )
-            it.putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, beginTime.time)
-            it.putExtra(CalendarContract.EXTRA_EVENT_END_TIME, endTime.time)
-            it.putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, allDay)
-        }
-    }
+    fun asIntent(): Intent =
+        Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
+            .withEventTimes(beginTime.time, endTime.time, allDay)
+            .also { if (description != null) it.putExtra(CalendarContract.Events.DESCRIPTION, description) }
 
     companion object {
-        fun fromJdn(jdn: Jdn): AddEventData {
+        fun fromJdn(jdn: Jdn, mainCalendar: Calendar, calendarText: CalendarText): AddEventData {
             val utc = SimpleTimeZone(0, "UTC")
             return AddEventData(
                 beginTime = DeviceEventInterval.startOfDay(jdn.toCivilDate(), utc).time,
                 endTime = DeviceEventInterval.startOfDay((jdn + 1).toCivilDate(), utc).time,
                 allDay = true,
-                description = dayTitleSummary(jdn, jdn on mainCalendar),
+                description = calendarText.dayTitleSummary(jdn, jdn on mainCalendar),
             )
         }
 
@@ -84,6 +78,7 @@ data class AddEventData(
 
 private class AddEventContract : ActivityResultContract<AddEventData, Void?>() {
     override fun parseResult(resultCode: Int, intent: Intent?): Void? = null
+
     override fun createIntent(context: Context, input: AddEventData) = input.asIntent()
 }
 
@@ -93,9 +88,10 @@ fun addEvent(
     snackbarHostState: SnackbarHostState,
 ): (AddEventData) -> Unit {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val addEvent = rememberLauncherForActivityResult(AddEventContract()) {
-        refreshCalendarAfterActivityResult(lifecycle, refreshCalendar)
-    }
+    val addEvent =
+        rememberLauncherForActivityResult(AddEventContract()) {
+            refreshCalendarAfterActivityResult(lifecycle, refreshCalendar)
+        }
 
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -106,17 +102,19 @@ fun addEvent(
         val installButtonString = stringResource(Res.string.install)
         AskForCalendarPermissionDialog { isGranted ->
             refreshCalendarAfterActivityResult(lifecycle, refreshCalendar)
-            if (isGranted) runCatching { addEvent.launch(data) }.onFailure(logException).onFailure {
-                coroutineScope.launch {
-                    if (snackbarHostState.showSnackbar(
-                            message = googleCalendarRequiredString,
-                            duration = SnackbarDuration.Long,
-                            actionLabel = installButtonString,
-                            withDismissAction = true,
-                        ) == SnackbarResult.ActionPerformed
-                    ) context.bringMarketPage("com.google.android.calendar")
+            if (isGranted)
+                runCatching { addEvent.launch(data) }.onFailure(logException).onFailure {
+                    coroutineScope.launch {
+                        if (snackbarHostState.showSnackbar(
+                                message = googleCalendarRequiredString,
+                                duration = SnackbarDuration.Long,
+                                actionLabel = installButtonString,
+                                withDismissAction = true,
+                            ) == SnackbarResult.ActionPerformed
+                        )
+                            context.bringMarketPage("com.google.android.calendar")
+                    }
                 }
-            }
             addEventData = null
         }
     }
@@ -131,24 +129,29 @@ internal fun Intent.withOccurrence(event: CalendarEvent.DeviceCalendarEvent): In
 private class ViewEventContract :
     ActivityResultContract<CalendarEvent.DeviceCalendarEvent, Void?>() {
     override fun parseResult(resultCode: Int, intent: Intent?): Void? = null
+
     override fun createIntent(context: Context, input: CalendarEvent.DeviceCalendarEvent): Intent {
-        return Intent(Intent.ACTION_VIEW).setData(
-            ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, input.id),
-        ).withOccurrence(input)
+        return Intent(Intent.ACTION_VIEW)
+            .setData(
+                ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, input.id),
+            ).withOccurrence(input)
     }
 }
 
 @Composable
 fun viewEvent(refreshCalendar: () -> Unit): (CalendarEvent.DeviceCalendarEvent) -> Unit {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val launcher = rememberLauncherForActivityResult(ViewEventContract()) {
-        refreshCalendarAfterActivityResult(lifecycle, refreshCalendar)
-    }
+    val launcher =
+        rememberLauncherForActivityResult(ViewEventContract()) {
+            refreshCalendarAfterActivityResult(lifecycle, refreshCalendar)
+        }
     val context = LocalContext.current
     return { event ->
-        launcher.runCatching { launcher.launch(event) }.onFailure {
-            showUnsupportedActionToast(context)
-        }.onFailure(logException)
+        launcher
+            .runCatching { launcher.launch(event) }
+            .onFailure {
+                showUnsupportedActionToast(context)
+            }.onFailure(logException)
     }
 }
 

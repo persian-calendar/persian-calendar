@@ -23,11 +23,12 @@ internal fun monthStart(day: Jdn, calendar: Calendar, months: Int): Jdn {
     val next = calendar.getMonthStartFromMonthsDistance(day, months)
     // Month arithmetic counts year zero, but Persian and Islamic dates skip it.
     val year = (day on calendar).year
-    val target = when {
-        year > 0 && next.year <= 0 -> next.year - 1
-        year < 0 && next.year >= 0 -> next.year + 1
-        else -> next.year
-    }
+    val target =
+        when {
+            year > 0 && next.year <= 0 -> next.year - 1
+            year < 0 && next.year >= 0 -> next.year + 1
+            else -> next.year
+        }
     return Jdn(calendar, target, next.month, 1)
 }
 
@@ -51,32 +52,8 @@ internal fun TvDateAction(
     if (!open) return
     var value by rememberSaveable(day.value) { mutableLongStateOf(day.value) }
     val chosen = Jdn(value)
-    val date = chosen on calendar
     TvDialog(stringResource(SharedR.string.select_date), { open = false }) {
-        @Composable
-        fun step(unit: String, label: String, delta: (Int) -> Jdn) {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                val previous = delta(-1).value
-                val next = delta(1).value
-                val decrease = stringResource(SharedR.string.previous_x, unit)
-                val increase = stringResource(SharedR.string.next_x, unit)
-                TvAction("−", Modifier.semantics { contentDescription = decrease }, enabled = previous in supportedDates) {
-                    value = previous
-                }
-                TvText(label, Modifier.weight(1f))
-                TvAction("+", Modifier.semantics { contentDescription = increase }, enabled = next in supportedDates) {
-                    value = next
-                }
-            }
-        }
-        val year = stringResource(SharedR.string.year)
-        step(year, "$year  " + state.format(date.year)) { moveDate(chosen, calendar, it * 12) }
-        step(stringResource(SharedR.string.month), state.monthName(calendar, date.month)) { moveDate(chosen, calendar, it) }
-        step(stringResource(SharedR.string.day), state.weekday(chosen) + "  " + state.format(date.dayOfMonth)) { chosen + it }
+        DateSteps(state, chosen, calendar) { value = it.value }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TvAction(state.format("−10") + " " + stringResource(R.string.tv_date_jump)) {
                 value = moveDate(chosen, calendar, -120).value.coerceIn(supportedDates)
@@ -91,4 +68,34 @@ internal fun TvDateAction(
             }
         }
     }
+}
+
+@Composable
+internal fun DateSteps(state: TvState, chosen: Jdn, calendar: Calendar, select: (Jdn) -> Unit) {
+    val date = chosen on calendar
+
+    @Composable
+    fun step(unit: String, label: String, delta: (Int) -> Jdn) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            val previous = delta(-1)
+            val next = delta(1)
+            val decrease = stringResource(SharedR.string.previous_x, unit)
+            val increase = stringResource(SharedR.string.next_x, unit)
+            TvAction("−", Modifier.semantics { contentDescription = decrease }, enabled = previous.value in supportedDates) {
+                select(previous)
+            }
+            TvText(label, Modifier.weight(1f))
+            TvAction("+", Modifier.semantics { contentDescription = increase }, enabled = next.value in supportedDates) {
+                select(next)
+            }
+        }
+    }
+    val year = stringResource(SharedR.string.year)
+    step(year, "$year  " + state.format(date.year)) { moveDate(chosen, calendar, it * 12) }
+    step(stringResource(SharedR.string.month), state.monthName(calendar, date.month)) { moveDate(chosen, calendar, it) }
+    step(stringResource(SharedR.string.day), state.weekday(chosen) + "  " + state.format(date.dayOfMonth)) { chosen + it }
 }

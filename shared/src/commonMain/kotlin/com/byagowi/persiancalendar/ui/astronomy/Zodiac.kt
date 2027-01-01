@@ -68,14 +68,16 @@ enum class Zodiac(
     SAGITTARIUS(271.26, "♐", Res.string.sagittarius), // 240-270
     CAPRICORN(302.49, "♑", Res.string.capricorn), // 270-300
     AQUARIUS(311.72, "♒", Res.string.aquarius), // 300-330
-    PISCES(348.58, "♓", Res.string.pisces); // 330-360
+    PISCES(348.58, "♓", Res.string.pisces);
+    // 330-360
 
     // Some language have translation of Zodiac signs in a parenthesis which isn't always needed
     val shortTitle @Composable get() = stringResource(titleRes).substringBefore(" (")
 
     private val iauNextRangeStart: Double
-        get() = entries.getOrNull(ordinal + 1)?.iauRangeStart
-            ?: (ARIES.iauRangeStart + 360)
+        get() =
+            entries.getOrNull(ordinal + 1)?.iauRangeStart
+                ?: (ARIES.iauRangeStart + 360)
 
     val iauRange get() = listOf(iauRangeStart, iauNextRangeStart)
     val tropicalRange get() = listOf(ordinal * 30.0, (ordinal + 1) * 30.0)
@@ -86,8 +88,10 @@ enum class Zodiac(
 
         // Or can be named Falaki فلکی
         fun fromIau(longitude: Double): Zodiac {
-            return if (longitude < ARIES.iauRangeStart) PISCES
-            else entries.firstOrNull { longitude < it.iauNextRangeStart } ?: PISCES
+            return if (longitude < ARIES.iauRangeStart)
+                PISCES
+            else
+                entries.firstOrNull { longitude < it.iauNextRangeStart } ?: PISCES
         }
 
         // Or can be named Borji برجی in addition to اعتدالی ُTropical

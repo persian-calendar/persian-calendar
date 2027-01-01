@@ -11,7 +11,6 @@ import com.byagowi.persiancalendar.utils.startWorker
 import com.byagowi.persiancalendar.utils.update
 
 abstract class WidgetProvider : AppWidgetProvider() {
-
     // onReceive will be called on any kind of calls to widget provider
     // such as onUpdate so no need to implement that specifically
     override fun onReceive(context: Context?, intent: Intent?) {
@@ -61,23 +60,35 @@ abstract class WidgetProvider : AppWidgetProvider() {
 }
 
 class Widget1x1 : WidgetProvider()
+
 class Widget2x2 : WidgetProvider()
+
 class Widget4x1 : WidgetProvider()
+
 class Widget4x2 : WidgetProvider()
+
 class WidgetMap : WidgetProvider()
+
 class WidgetMoon : WidgetProvider()
+
 class WidgetSunView : WidgetProvider()
+
 class WidgetMonth : WidgetProvider()
+
 class WidgetMonthView : WidgetProvider()
+
 class WidgetSchedule : WidgetProvider()
+
 class WidgetWeekView : WidgetProvider()
 
 class AgeWidget : WidgetProvider() {
-    override val preferenceKeys = super.preferenceKeys + listOf(
-        PREF_SELECTED_WIDGET_BACKGROUND_COLOR,
-        PREF_SELECTED_WIDGET_TEXT_COLOR,
-        PREF_SELECTED_DATE_AGE_WIDGET,
-        PREF_SELECTED_DATE_AGE_WIDGET_START,
-        PREF_TITLE_AGE_WIDGET,
-    )
+    override val preferenceKeys =
+        super.preferenceKeys +
+            listOf(
+                PREF_SELECTED_WIDGET_BACKGROUND_COLOR,
+                PREF_SELECTED_WIDGET_TEXT_COLOR,
+                PREF_SELECTED_DATE_AGE_WIDGET,
+                PREF_SELECTED_DATE_AGE_WIDGET_START,
+                PREF_TITLE_AGE_WIDGET,
+            )
 }

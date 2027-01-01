@@ -53,6 +53,22 @@ import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
+const val deviceInformationHeader = "===Device Information==="
+
+private val deviceFields =
+    listOf(
+        "Manufacturer:", "Model:", "Android Version:", "App Version Code:", "Standby Bucket:",
+    )
+
+fun hasFeedbackMessage(message: String): Boolean {
+    val text = message.trimStart()
+    if (!text.startsWith(deviceInformationHeader)) return text.isNotEmpty()
+    return text.lineSequence().any { line ->
+        val content = line.trim()
+        content.isNotEmpty() && content != deviceInformationHeader && deviceFields.none(content::startsWith)
+    }
+}
+
 @Composable
 fun AboutActions(
     navigateToLicenses: () -> Unit,
@@ -74,9 +90,10 @@ fun AboutActions(
     var showMore by remember { mutableStateOf(false) }
     AnimatedVisibility(!showMore) {
         TextButton(
-            modifier = Modifier
-                .alpha(AppBlendAlpha)
-                .padding(horizontal = 24.dp, vertical = 8.dp),
+            modifier =
+                Modifier
+                    .alpha(AppBlendAlpha)
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
             onClick = { showMore = true },
         ) { Text(stringResource(Res.string.more)) }
     }
@@ -104,10 +121,11 @@ private fun AboutScreenButton(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier
-            .clickable(onClick = action)
-            .padding(start = 20.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
-            .fillMaxWidth(),
+        modifier =
+            modifier
+                .clickable(onClick = action)
+                .padding(start = 20.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
+                .fillMaxWidth(),
     ) {
         Row {
             Icon(
@@ -133,11 +151,12 @@ private fun Developers(isTalkBackEnabled: Boolean, modifier: Modifier = Modifier
         Text(
             stringResource(Res.string.about_developers),
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier
-                .padding(start = 24.dp, end = 12.dp, top = 12.dp)
-                .then(
-                    if (isTalkBackEnabled) Modifier else Modifier.clickable { ++refreshToken },
-                ),
+            modifier =
+                Modifier
+                    .padding(start = 24.dp, end = 12.dp, top = 12.dp)
+                    .then(
+                        if (isTalkBackEnabled) Modifier else Modifier.clickable { ++refreshToken },
+                    ),
         )
         CompositionLocalProvider(
             LocalLayoutDirection provides LayoutDirection.Ltr,
@@ -198,7 +217,6 @@ private val developers: List<Triple<String?, String, ImageVector>> by lazy(LazyT
             "roozbehp" to "Roozbeh Pournader",
             "MohammadHanifi" to "Mohammad Hanifi",
             "Developer-N" to "Mohsen Ahmadnia",
-
             "La-Volpe" to "Javad Arjmandi",
             "mehdisadeghi" to "Mehdi Sadeghi",
             "abbas-oveissi" to "Abbas Oveissi",

@@ -26,9 +26,10 @@ class LevelScreenTest {
 
     @Test
     fun stoppedLevelStaysStoppedAfterResume() {
-        val owner = object : LifecycleOwner {
-            override val lifecycle = LifecycleRegistry(this)
-        }
+        val owner =
+            object : LifecycleOwner {
+                override val lifecycle = LifecycleRegistry(this)
+            }
         val stopped = mutableStateOf(false)
         val calls = mutableListOf<String>()
         composeTestRule.setContent {
@@ -69,7 +70,8 @@ class LevelScreenTest {
             }
         }
         assert(!navigateUpIsCalled)
-        composeTestRule.onNodeWithContentDescription(navigateUpString)
+        composeTestRule
+            .onNodeWithContentDescription(navigateUpString)
             .assertHasClickAction()
             .performClick()
         assert(navigateUpIsCalled)
@@ -89,7 +91,8 @@ class LevelScreenTest {
             }
         }
         assert(!navigateToCompassIsCalled)
-        composeTestRule.onNodeWithContentDescription(compassString)
+        composeTestRule
+            .onNodeWithContentDescription(compassString)
             .assertHasClickAction()
             .performClick()
         assert(navigateToCompassIsCalled)

@@ -6,12 +6,6 @@ import android.graphics.Typeface
 import android.os.PowerManager
 import android.view.View
 import androidx.browser.customtabs.CustomTabsIntent
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -31,10 +25,6 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.SwitchColors
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.TopAppBarColors
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -70,21 +60,16 @@ import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.STORED_FONT_NAME
 import com.byagowi.persiancalendar.STORED_IMAGE_NAME
-import com.byagowi.persiancalendar.global.customFontName
-import com.byagowi.persiancalendar.global.customImageName
-import com.byagowi.persiancalendar.global.isBoldFont
-import com.byagowi.persiancalendar.global.isCyberpunk
-import com.byagowi.persiancalendar.global.isGradient
-import com.byagowi.persiancalendar.global.isHighTextContrastEnabled
-import com.byagowi.persiancalendar.global.isRedHolidays
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.systemDarkTheme
-import com.byagowi.persiancalendar.global.systemLightTheme
-import com.byagowi.persiancalendar.global.userSetTheme
+import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.MonthColors
 import com.byagowi.persiancalendar.ui.calendar.times.SunViewColors
+import com.byagowi.persiancalendar.ui.common.LocalDialogProperties
+import com.byagowi.persiancalendar.ui.common.LocalDialogSurfaceColor
 import com.byagowi.persiancalendar.ui.common.LocalNumberEditEffects
+import com.byagowi.persiancalendar.ui.common.LocalScrollShadowColor
 import com.byagowi.persiancalendar.ui.common.NumberEditEffects
+import com.byagowi.persiancalendar.ui.highTextContrastEnabled
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.ui.utils.getResourcesColor
 import com.byagowi.persiancalendar.ui.utils.isDynamicGrayscale
@@ -95,6 +80,7 @@ import java.io.File
 @Suppress("ComposeModifierMissing")
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
+    val language = LocalCalendarText.current.language
     MaterialExpressiveTheme(
         colorScheme = appColorScheme(),
         typography = resolveTypography(),
@@ -108,15 +94,20 @@ fun AppTheme(content: @Composable () -> Unit) {
         val context = LocalContext.current
         CompositionLocalProvider(
             LocalContentColor provides contentColor,
+            LocalDialogProperties provides { appDialogProperties(it) },
+            LocalDialogSurfaceColor provides { appDialogSurfaceColor() },
+            LocalScrollShadowColor provides { scrollShadowColor() },
             LocalNumberEditEffects provides { error, clear -> NumberEditEffects(error, clear) },
             LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
-            LocalUriHandler provides remember {
-                object : UriHandler {
-                    override fun openUri(uri: String) = runCatching {
-                        CustomTabsIntent.Builder().build().launchUrl(context, uri.toUri())
-                    }.getOrNull().debugAssertNotNull ?: Unit
-                }
-            },
+            LocalUriHandler provides
+                remember {
+                    object : UriHandler {
+                        override fun openUri(uri: String) =
+                            runCatching {
+                                CustomTabsIntent.Builder().build().launchUrl(context, uri.toUri())
+                            }.getOrNull().debugAssertNotNull ?: Unit
+                    }
+                },
         ) {
             Box(
                 Modifier
@@ -126,22 +117,25 @@ fun AppTheme(content: @Composable () -> Unit) {
                     // Don't move this upper to top of the chain so .clipToBounds can be applied to it
                     .background(appBackground()),
             ) {
-                val customImageName = customImageName
+                val customImageName = LocalAppearance.current.customImageName
                 if (customImageName != null) {
-                    val bitmap = remember(customImageName) {
-                        val file = File(context.filesDir, STORED_IMAGE_NAME).takeIf { it.exists() }
-                            ?: return@remember null
-                        (BitmapFactory.decodeFile(file.absolutePath)
-                            ?: null.debugAssertNotNull)?.asImageBitmap()
-                    }
+                    val bitmap =
+                        remember(customImageName) {
+                            val file =
+                                File(context.filesDir, STORED_IMAGE_NAME).takeIf { it.exists() }
+                                    ?: return@remember null
+                            (BitmapFactory.decodeFile(file.absolutePath)
+                                ?: null.debugAssertNotNull)?.asImageBitmap()
+                        }
                     if (bitmap != null) {
                         Image(
                             bitmap = bitmap,
                             contentDescription = null,
                             alpha = .5f,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .blur(6.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .blur(6.dp),
                             contentScale = ContentScale.Crop,
                         )
                         Box(
@@ -162,6 +156,7 @@ fun resolveCustomFontPath(context: Context): File? =
 
 @Composable
 fun resolveFontFile(): File? {
+    val customFontName = LocalAppearance.current.customFontName
     if (customFontName == null) return null
     val context = LocalContext.current
     return remember(context, customFontName) { resolveCustomFontPath(context) }
@@ -169,20 +164,22 @@ fun resolveFontFile(): File? {
 
 @Composable
 fun resolveAndroidCustomTypeface(): Typeface? {
+    val appearance = LocalAppearance.current
     val fontFile = resolveFontFile()
-    return remember(fontFile, customFontName, isBoldFont) {
+    return remember(fontFile, appearance.customFontName, appearance.isBoldFont) {
         fontFile?.let(Typeface::createFromFile).let {
-            if (isBoldFont) Typeface.create(it, Typeface.BOLD) else it
+            if (appearance.isBoldFont) Typeface.create(it, Typeface.BOLD) else it
         }
     }
 }
 
 @Composable
 fun resolveTypography(): Typography {
+    val appearance = LocalAppearance.current
     val typography = MaterialTheme.typography
     val fontFile = resolveFontFile()
-    val font = remember(fontFile, customFontName) { fontFile?.let { FontFamily(Font(it)) } }
-    val bold = isBoldFont
+    val font = remember(fontFile, appearance.customFontName) { fontFile?.let { FontFamily(Font(it)) } }
+    val bold = appearance.isBoldFont
     return remember(typography, font, bold) { styledTypography(typography, font, bold) }
 }
 
@@ -190,12 +187,15 @@ fun resolveTypography(): Typography {
 @Composable
 @ReadOnlyComposable
 private fun effectiveTheme(): Theme {
+    val appearance = LocalAppearance.current
     val isSystemInDarkTheme = isSystemInDarkTheme()
     val context = LocalContext.current
-    if (userSetTheme != Theme.SYSTEM_DEFAULT) return userSetTheme
+    if (appearance.theme != Theme.SYSTEM_DEFAULT) return appearance.theme
     return if (isSystemInDarkTheme) {
-        if (isPowerSaveMode(context)) Theme.BLACK else systemDarkTheme
-    } else systemLightTheme
+        if (isPowerSaveMode(context)) Theme.BLACK else appearance.systemDarkTheme
+    } else {
+        appearance.systemLightTheme
+    }
 }
 
 @Composable
@@ -203,22 +203,28 @@ private fun effectiveTheme(): Theme {
 fun appDialogSurfaceColor(): Color {
     val isCrossWindowBlur = LocalWindowInfo.current.isCrossWindowBlurEnabled
     val effectiveTheme = effectiveTheme()
-    return if (isCrossWindowBlur) when (effectiveTheme) {
-        Theme.DARK -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = .7f)
-        Theme.BLACK -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = .6f)
-        Theme.MODERN -> MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = .65f)
-        else -> MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = .8f)
-    } else MaterialTheme.colorScheme.surfaceContainerHigh
+    return if (isCrossWindowBlur)
+        when (effectiveTheme) {
+            Theme.DARK -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = .7f)
+            Theme.BLACK -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = .6f)
+            Theme.MODERN -> MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = .65f)
+            else -> MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = .8f)
+        }
+    else
+        MaterialTheme.colorScheme.surfaceContainerHigh
 }
 
 @Composable
 @ReadOnlyComposable
 fun appDialogProperties(usePlatformDefaultWidth: Boolean = true): DialogProperties {
-    return if (LocalWindowInfo.current.isCrossWindowBlurEnabled) DialogProperties(
-        blurBehindRadius = 16.dp,
-        scrimAlpha = .25f,
-        usePlatformDefaultWidth = usePlatformDefaultWidth,
-    ) else DialogProperties(usePlatformDefaultWidth = usePlatformDefaultWidth)
+    return if (LocalWindowInfo.current.isCrossWindowBlurEnabled)
+        DialogProperties(
+            blurBehindRadius = 16.dp,
+            scrimAlpha = .25f,
+            usePlatformDefaultWidth = usePlatformDefaultWidth,
+        )
+    else
+        DialogProperties(usePlatformDefaultWidth = usePlatformDefaultWidth)
 }
 
 private fun isPowerSaveMode(context: Context): Boolean =
@@ -230,82 +236,65 @@ private fun appColorScheme(): ColorScheme {
     val theme = effectiveTheme()
     val isDark = theme.isDark == true
     val context = LocalContext.current
-    val colorScheme = if (theme.isDynamicColors) {
-        if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else if (isDark) DefaultDarkColorScheme else DefaultLightColorScheme
-    val backgroundColor = if (theme.isDynamicColors) when (theme) {
-        Theme.LIGHT -> getResourcesColor(android.R.color.system_accent1_600)
-        Theme.DARK -> getResourcesColor(android.R.color.system_neutral1_800)
-        Theme.BLACK -> getResourcesColor(android.R.color.system_neutral1_1000)
-        Theme.MODERN -> colorScheme.surface
-        else -> null.debugAssertNotNull ?: Color.Transparent
-    } else when (theme) {
-        Theme.LIGHT -> Color(0xFF00695c)
-        Theme.DARK -> Color(0xFF2F3133)
-        Theme.BLACK -> Color.Black
-        Theme.AQUA -> Color(0xFF1A237E)
-        Theme.MODERN -> Color(0xFFFAFAFA)
-        else -> null.debugAssertNotNull ?: Color.Transparent
-    }
+    val colorScheme =
+        if (theme.isDynamicColors) {
+            if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        } else if (isDark) {
+            DefaultDarkColorScheme
+        } else {
+            DefaultLightColorScheme
+        }
+    val backgroundColor =
+        if (theme.isDynamicColors)
+            when (theme) {
+                Theme.LIGHT -> getResourcesColor(android.R.color.system_accent1_600)
+                Theme.DARK -> getResourcesColor(android.R.color.system_neutral1_800)
+                Theme.BLACK -> getResourcesColor(android.R.color.system_neutral1_1000)
+                Theme.MODERN -> colorScheme.surface
+                else -> null.debugAssertNotNull ?: Color.Transparent
+            }
+        else
+            when (theme) {
+                Theme.LIGHT -> Color(0xFF00695c)
+                Theme.DARK -> Color(0xFF2F3133)
+                Theme.BLACK -> Color.Black
+                Theme.AQUA -> Color(0xFF1A237E)
+                Theme.MODERN -> Color(0xFFFAFAFA)
+                else -> null.debugAssertNotNull ?: Color.Transparent
+            }
     return colorScheme.copy(
         background = backgroundColor,
-        onBackground = if (backgroundColor.isLight) DefaultLightColorScheme.onBackground
-        else DefaultDarkColorScheme.onBackground,
+        onBackground =
+            if (backgroundColor.isLight)
+                DefaultLightColorScheme.onBackground
+            else
+                DefaultDarkColorScheme.onBackground,
     )
 }
 
 @Composable
 @ReadOnlyComposable
 private fun appShapes(): Shapes {
-    return if (BuildConfig.DEVELOPMENT && isCyberpunk) Shapes(
-        extraSmall = CutCornerShape(MaterialTheme.shapes.extraSmall.topStart),
-        small = CutCornerShape(MaterialTheme.shapes.small.topStart),
-        medium = CutCornerShape(MaterialTheme.shapes.medium.topStart),
-        large = CutCornerShape(MaterialTheme.shapes.large.topStart),
-        extraLarge = CutCornerShape(MaterialTheme.shapes.extraLarge.topStart),
-    ) else MaterialTheme.shapes
+    return if (BuildConfig.DEVELOPMENT && LocalAppearance.current.isCyberpunk)
+        Shapes(
+            extraSmall = CutCornerShape(MaterialTheme.shapes.extraSmall.topStart),
+            small = CutCornerShape(MaterialTheme.shapes.small.topStart),
+            medium = CutCornerShape(MaterialTheme.shapes.medium.topStart),
+            large = CutCornerShape(MaterialTheme.shapes.large.topStart),
+            extraLarge = CutCornerShape(MaterialTheme.shapes.extraLarge.topStart),
+        )
+    else
+        MaterialTheme.shapes
 }
 
 @Composable
 @ReadOnlyComposable
-fun needsScreenSurfaceDragHandle(): Boolean = when (effectiveTheme()) {
-    Theme.BLACK -> true
-    Theme.MODERN -> !isGradient
-    else -> false
-}
-
-@Composable
-fun appTopAppBarColors(): TopAppBarColors {
-    return TopAppBarDefaults.topAppBarColors(
-        containerColor = Color.Transparent,
-        scrolledContainerColor = Color.Transparent,
-        navigationIconContentColor = LocalContentColor.current,
-        actionIconContentColor = LocalContentColor.current,
-        titleContentColor = LocalContentColor.current,
-    )
-}
-
-@Composable
-fun appSwitchColors(useUncheckedBorderColorForChecked: Boolean = false): SwitchColors {
-    val defaultColors = SwitchDefaults.colors()
-    return defaultColors.copy(
-        checkedThumbColor = animateColor(defaultColors.checkedThumbColor).value,
-        checkedTrackColor = animateColor(defaultColors.checkedTrackColor).value,
-        checkedBorderColor = animateColor(
-            if (useUncheckedBorderColorForChecked) defaultColors.uncheckedBorderColor
-            else defaultColors.checkedBorderColor,
-        ).value,
-        checkedIconColor = animateColor(defaultColors.checkedIconColor).value,
-        uncheckedThumbColor = animateColor(defaultColors.uncheckedThumbColor).value,
-        uncheckedTrackColor = animateColor(defaultColors.uncheckedTrackColor).value,
-        uncheckedBorderColor = animateColor(defaultColors.uncheckedBorderColor).value,
-        uncheckedIconColor = animateColor(defaultColors.uncheckedIconColor).value,
-    )
-}
-
-// This works better than (Enter|Exit)Transition.None in days screen switches for some reason
-private val noTransition = fadeIn(snap()) togetherWith fadeOut(snap())
-val noTransitionSpec: AnimatedContentTransitionScope<*>.() -> ContentTransform = { noTransition }
+fun needsScreenSurfaceDragHandle(): Boolean =
+    when (effectiveTheme()) {
+        Theme.BLACK -> true
+        Theme.MODERN -> !LocalAppearance.current.isGradient
+        else -> false
+    }
 
 @Composable
 @ReadOnlyComposable
@@ -314,44 +303,53 @@ fun isDynamicGrayscale(): Boolean =
 
 @Composable
 private fun appBackground(): Brush {
+    val isGradient = LocalAppearance.current.isGradient
     val theme = effectiveTheme()
     val backgroundGradientStart by animateColor(
-        if (!isGradient) MaterialTheme.colorScheme.background
-        else if (theme.isDynamicColors) getResourcesColor(
+        if (!isGradient)
+            MaterialTheme.colorScheme.background
+        else if (theme.isDynamicColors)
+            getResourcesColor(
+                when (theme) {
+                    Theme.LIGHT -> android.R.color.system_accent1_500
+                    Theme.DARK -> android.R.color.system_neutral1_700
+                    Theme.BLACK -> android.R.color.system_neutral1_1000
+                    Theme.MODERN -> android.R.color.system_accent1_0
+                    else -> null.debugAssertNotNull ?: android.R.color.transparent
+                },
+            )
+        else
             when (theme) {
-                Theme.LIGHT -> android.R.color.system_accent1_500
-                Theme.DARK -> android.R.color.system_neutral1_700
-                Theme.BLACK -> android.R.color.system_neutral1_1000
-                Theme.MODERN -> android.R.color.system_accent1_0
-                else -> null.debugAssertNotNull ?: android.R.color.transparent
+                Theme.LIGHT -> Color(0xFF00796B)
+                Theme.DARK -> Color(0xFF3E4042)
+                Theme.BLACK -> Color.Black
+                Theme.AQUA -> Color(0xFF00838F)
+                Theme.MODERN -> Color.White
+                else -> null.debugAssertNotNull ?: Color.Transparent
             },
-        ) else when (theme) {
-            Theme.LIGHT -> Color(0xFF00796B)
-            Theme.DARK -> Color(0xFF3E4042)
-            Theme.BLACK -> Color.Black
-            Theme.AQUA -> Color(0xFF00838F)
-            Theme.MODERN -> Color.White
-            else -> null.debugAssertNotNull ?: Color.Transparent
-        },
     )
     val backgroundGradientEnd by animateColor(
-        if (!isGradient) MaterialTheme.colorScheme.background
-        else if (theme.isDynamicColors) getResourcesColor(
+        if (!isGradient)
+            MaterialTheme.colorScheme.background
+        else if (theme.isDynamicColors)
+            getResourcesColor(
+                when (theme) {
+                    Theme.LIGHT -> android.R.color.system_accent1_900
+                    Theme.DARK -> android.R.color.system_neutral1_900
+                    Theme.BLACK -> android.R.color.system_neutral1_1000
+                    Theme.MODERN -> android.R.color.system_accent1_100
+                    else -> null.debugAssertNotNull ?: android.R.color.transparent
+                },
+            )
+        else
             when (theme) {
-                Theme.LIGHT -> android.R.color.system_accent1_900
-                Theme.DARK -> android.R.color.system_neutral1_900
-                Theme.BLACK -> android.R.color.system_neutral1_1000
-                Theme.MODERN -> android.R.color.system_accent1_100
-                else -> null.debugAssertNotNull ?: android.R.color.transparent
+                Theme.LIGHT -> Color(0xFF004D40)
+                Theme.DARK -> Color(0xFF191C1E)
+                Theme.BLACK -> Color.Black
+                Theme.AQUA -> Color(0xFF1A237E)
+                Theme.MODERN -> Color(0xFFE1E3E5)
+                else -> null.debugAssertNotNull ?: Color.Transparent
             },
-        ) else when (theme) {
-            Theme.LIGHT -> Color(0xFF004D40)
-            Theme.DARK -> Color(0xFF191C1E)
-            Theme.BLACK -> Color.Black
-            Theme.AQUA -> Color(0xFF1A237E)
-            Theme.MODERN -> Color(0xFFE1E3E5)
-            else -> null.debugAssertNotNull ?: Color.Transparent
-        },
     )
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     return Brush.linearGradient(
@@ -377,66 +375,85 @@ fun appSliderColor(): SliderColors {
 @Composable
 @ReadOnlyComposable
 fun appMonthColors(): MonthColors {
+    val isRedHolidays = LocalAppearance.current.isRedHolidays
+    val isHighTextContrastEnabled = highTextContrastEnabled()
     val theme = effectiveTheme()
-    val colorAppointments = if (theme.isDynamicColors) getResourcesColor(
-        when (theme) {
-            Theme.LIGHT -> android.R.color.system_accent1_200
-            Theme.DARK, Theme.BLACK -> android.R.color.system_accent1_200
-            Theme.MODERN -> android.R.color.system_accent1_400
-            else -> null.debugAssertNotNull ?: android.R.color.transparent
-        },
-    ) else when (theme) {
-        Theme.LIGHT -> Color(0xFF74BBEF)
-        Theme.DARK, Theme.BLACK -> Color(0xFF74BBEF)
-        Theme.AQUA -> Color(0xFF74BBEF)
-        Theme.MODERN -> Color(0xFF376E9F)
-        else -> null.debugAssertNotNull ?: Color.Transparent
-    }
-    val colorHolidays = if (theme.isDynamicColors && !isRedHolidays) getResourcesColor(
-        when (theme) {
-            Theme.LIGHT -> android.R.color.system_accent1_200
-            Theme.DARK, Theme.BLACK -> android.R.color.system_accent1_200
-            Theme.MODERN -> android.R.color.system_accent1_400
-            else -> null.debugAssertNotNull ?: android.R.color.transparent
-        },
-    ) else when (theme) {
-        Theme.LIGHT -> Color(0xFFFF8A65)
-        Theme.DARK, Theme.BLACK -> Color(0xFFE65100)
-        Theme.AQUA -> Color(0xFFFF8A65)
-        Theme.MODERN -> Color(0xFFE51C23)
-        else -> null.debugAssertNotNull ?: Color.Transparent
-    }
-    val holidayCircleAlpha = if (theme.isDynamicColors && !isRedHolidays) when (theme) {
-        Theme.LIGHT -> .125f
-        Theme.DARK -> .1f
-        Theme.BLACK -> .2f
-        Theme.MODERN -> .1f
-        else -> null.debugAssertNotNull ?: 0f
-    } else when (theme) {
-        Theme.LIGHT -> .10f
-        Theme.DARK -> .10f
-        Theme.BLACK -> .2f
-        Theme.AQUA -> .15f
-        Theme.MODERN -> .075f
-        else -> null.debugAssertNotNull ?: 0f
-    }
-    val holidaysFillColor = colorHolidays.copy(
-        alpha = if (isHighTextContrastEnabled) .2f else holidayCircleAlpha,
-    )
-    val todayOutlineColor = if (theme.isDynamicColors) getResourcesColor(
-        when (theme) {
-            Theme.LIGHT -> android.R.color.system_accent1_400
-            Theme.DARK, Theme.BLACK -> android.R.color.system_accent1_200
-            Theme.MODERN -> android.R.color.system_accent1_600
-            else -> null.debugAssertNotNull ?: android.R.color.transparent
-        },
-    ) else when (theme) {
-        Theme.LIGHT -> Color(0xFFFF7043)
-        Theme.DARK, Theme.BLACK -> Color(0xFF82B1FF)
-        Theme.AQUA -> Color(0xFFFF7043)
-        Theme.MODERN -> Color(0xFF42AFBF)
-        else -> null.debugAssertNotNull ?: Color.Transparent
-    }
+    val colorAppointments =
+        if (theme.isDynamicColors)
+            getResourcesColor(
+                when (theme) {
+                    Theme.LIGHT -> android.R.color.system_accent1_200
+                    Theme.DARK, Theme.BLACK -> android.R.color.system_accent1_200
+                    Theme.MODERN -> android.R.color.system_accent1_400
+                    else -> null.debugAssertNotNull ?: android.R.color.transparent
+                },
+            )
+        else
+            when (theme) {
+                Theme.LIGHT -> Color(0xFF74BBEF)
+                Theme.DARK, Theme.BLACK -> Color(0xFF74BBEF)
+                Theme.AQUA -> Color(0xFF74BBEF)
+                Theme.MODERN -> Color(0xFF376E9F)
+                else -> null.debugAssertNotNull ?: Color.Transparent
+            }
+    val colorHolidays =
+        if (theme.isDynamicColors && !isRedHolidays)
+            getResourcesColor(
+                when (theme) {
+                    Theme.LIGHT -> android.R.color.system_accent1_200
+                    Theme.DARK, Theme.BLACK -> android.R.color.system_accent1_200
+                    Theme.MODERN -> android.R.color.system_accent1_400
+                    else -> null.debugAssertNotNull ?: android.R.color.transparent
+                },
+            )
+        else
+            when (theme) {
+                Theme.LIGHT -> Color(0xFFFF8A65)
+                Theme.DARK, Theme.BLACK -> Color(0xFFE65100)
+                Theme.AQUA -> Color(0xFFFF8A65)
+                Theme.MODERN -> Color(0xFFE51C23)
+                else -> null.debugAssertNotNull ?: Color.Transparent
+            }
+    val holidayCircleAlpha =
+        if (theme.isDynamicColors && !isRedHolidays)
+            when (theme) {
+                Theme.LIGHT -> .125f
+                Theme.DARK -> .1f
+                Theme.BLACK -> .2f
+                Theme.MODERN -> .1f
+                else -> null.debugAssertNotNull ?: 0f
+            }
+        else
+            when (theme) {
+                Theme.LIGHT -> .10f
+                Theme.DARK -> .10f
+                Theme.BLACK -> .2f
+                Theme.AQUA -> .15f
+                Theme.MODERN -> .075f
+                else -> null.debugAssertNotNull ?: 0f
+            }
+    val holidaysFillColor =
+        colorHolidays.copy(
+            alpha = if (isHighTextContrastEnabled) .2f else holidayCircleAlpha,
+        )
+    val todayOutlineColor =
+        if (theme.isDynamicColors)
+            getResourcesColor(
+                when (theme) {
+                    Theme.LIGHT -> android.R.color.system_accent1_400
+                    Theme.DARK, Theme.BLACK -> android.R.color.system_accent1_200
+                    Theme.MODERN -> android.R.color.system_accent1_600
+                    else -> null.debugAssertNotNull ?: android.R.color.transparent
+                },
+            )
+        else
+            when (theme) {
+                Theme.LIGHT -> Color(0xFFFF7043)
+                Theme.DARK, Theme.BLACK -> Color(0xFF82B1FF)
+                Theme.AQUA -> Color(0xFFFF7043)
+                Theme.MODERN -> Color(0xFF42AFBF)
+                else -> null.debugAssertNotNull ?: Color.Transparent
+            }
     val indicatorFillColor =
         LocalContentColor.current.copy(alpha = if (theme.isDark == true) AppBlendAlpha else 1f)
     return MonthColors(
@@ -453,10 +470,13 @@ fun appMonthColors(): MonthColors {
 @ReadOnlyComposable
 fun nextTimeColor(): Color {
     val theme = effectiveTheme()
-    return if (theme.isDynamicColors) when (theme) {
-        Theme.LIGHT, Theme.MODERN -> getResourcesColor(android.R.color.system_accent1_500)
-        else -> MaterialTheme.colorScheme.primary
-    } else MaterialTheme.colorScheme.primary
+    return if (theme.isDynamicColors)
+        when (theme) {
+            Theme.LIGHT, Theme.MODERN -> getResourcesColor(android.R.color.system_accent1_500)
+            else -> MaterialTheme.colorScheme.primary
+        }
+    else
+        MaterialTheme.colorScheme.primary
 }
 
 @Composable
@@ -467,21 +487,33 @@ fun scrollShadowColor(): Color =
 @ReadOnlyComposable
 fun appSunViewColors(): SunViewColors {
     val theme = effectiveTheme()
-    val nightColor = if (theme.isDynamicColors) when (theme) {
-        Theme.DARK -> android.R.color.system_accent1_800
-        Theme.BLACK -> android.R.color.system_accent1_900
-        else -> android.R.color.system_accent1_700
-    } else R.color.sun_view_night_color
-    val dayColor = if (theme.isDynamicColors) when (theme) {
-        Theme.DARK -> android.R.color.system_accent1_600
-        Theme.BLACK -> android.R.color.system_accent1_800
-        else -> android.R.color.system_accent1_300
-    } else R.color.sun_view_day_color
-    val midDayColor = if (theme.isDynamicColors) when (theme) {
-        Theme.DARK -> android.R.color.system_accent1_400
-        Theme.BLACK -> android.R.color.system_accent1_600
-        else -> android.R.color.system_accent1_100
-    } else R.color.sun_view_midday_color
+    val nightColor =
+        if (theme.isDynamicColors)
+            when (theme) {
+                Theme.DARK -> android.R.color.system_accent1_800
+                Theme.BLACK -> android.R.color.system_accent1_900
+                else -> android.R.color.system_accent1_700
+            }
+        else
+            R.color.sun_view_night_color
+    val dayColor =
+        if (theme.isDynamicColors)
+            when (theme) {
+                Theme.DARK -> android.R.color.system_accent1_600
+                Theme.BLACK -> android.R.color.system_accent1_800
+                else -> android.R.color.system_accent1_300
+            }
+        else
+            R.color.sun_view_day_color
+    val midDayColor =
+        if (theme.isDynamicColors)
+            when (theme) {
+                Theme.DARK -> android.R.color.system_accent1_400
+                Theme.BLACK -> android.R.color.system_accent1_600
+                else -> android.R.color.system_accent1_100
+            }
+        else
+            R.color.sun_view_midday_color
     return SunViewColors(
         nightColor = getResourcesColor(nightColor),
         dayColor = getResourcesColor(dayColor),

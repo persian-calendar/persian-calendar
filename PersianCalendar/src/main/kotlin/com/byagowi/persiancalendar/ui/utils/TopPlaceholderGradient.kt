@@ -44,20 +44,23 @@ private fun Modifier.topPlaceholderGradient(
             val drawHeight = gradientHeight?.toFloat() ?: height
             val overflowPx = overflow.toPx()
             drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(topColor, Color.Transparent),
-                    startY = -height,
-                    // Equivalent to the original `endY = 0f` when drawHeight == height.
-                    endY = -height + drawHeight,
-                ),
-                topLeft = Offset(
-                    x = if (direction == LayoutDirection.Rtl) -overflowPx else 0f,
-                    y = -height,
-                ),
-                size = Size(
-                    width = size.width + overflowPx,
-                    height = drawHeight,
-                ),
+                brush =
+                    Brush.verticalGradient(
+                        colors = listOf(topColor, Color.Transparent),
+                        startY = -height,
+                        // Equivalent to the original `endY = 0f` when drawHeight == height.
+                        endY = -height + drawHeight,
+                    ),
+                topLeft =
+                    Offset(
+                        x = if (direction == LayoutDirection.Rtl) -overflowPx else 0f,
+                        y = -height,
+                    ),
+                size =
+                    Size(
+                        width = size.width + overflowPx,
+                        height = drawHeight,
+                    ),
             )
         }
 }

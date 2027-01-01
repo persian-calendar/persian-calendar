@@ -4,20 +4,12 @@ import android.view.View
 import android.view.ViewParent
 import android.view.Window
 import androidx.annotation.ColorRes
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.ZeroCornerSize
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalResources
@@ -57,21 +49,6 @@ fun materialCornerExtraLargeTop(): CornerBasedShape {
 fun materialCornerExtraLargeNoBottomEnd(): CornerBasedShape =
     MaterialTheme.shapes.extraLarge.copy(bottomEnd = ZeroCornerSize)
 
-@Composable
-fun Modifier.highlightItem(enabled: Boolean, isOnBackground: Boolean = false): Modifier {
-    if (!enabled) return this
-    val alpha = rememberSaveable { mutableFloatStateOf(.1f) }
-    if (isOnBackground) return this
-    LaunchedEffect(Unit) {
-        animate(
-            initialValue = alpha.floatValue,
-            targetValue = 0f,
-            animationSpec = tween(4000),
-        ) { value, _ -> alpha.floatValue = value }
-    }
-    return this.background(LocalContentColor.current.copy(alpha = alpha.floatValue))
-}
-
 fun View.findDialogWindow(): Window? =
     (this as? DialogWindowProvider ?: parent?.findDialogWindowProvider())?.window
 
@@ -82,9 +59,3 @@ private tailrec fun ViewParent.findDialogWindowProvider(): DialogWindowProvider?
 const val ExtraLargeShapeCornerSize = 28f
 const val LargeShapeCornerSize = 16f
 const val SmallShapeCornerSize = 8f
-
-// Plain items in settings should have this horizontal padding
-const val SettingsHorizontalPaddingItem = 24
-
-// Clickable items in settings should have this height
-const val SettingsItemHeight = SettingsHorizontalPaddingItem * 2

@@ -80,34 +80,5 @@
     <dimen name="widget_background_radius">16dp</dimen>
     <bool name="is_tablet">false</bool>
 
-    <!-- == Level == -->
-    <!-- Dimen -->
-    <dimen name="display_border">1dp</dimen>
-    <dimen name="level_border_width">5dp</dimen>
-    <dimen name="level_border_height">0dp</dimen>
-    <dimen name="marker_thickness">3dp</dimen>
-    <dimen name="bubble_padding">2dp</dimen>
-    <dimen name="bubble_padding_top">0dp</dimen>
-    <dimen name="bubble_padding_bottom">4dp</dimen>
-    <dimen name="bubble_padding_right">2dp</dimen>
-    <dimen name="bubble_padding_left">2dp</dimen>
     <dimen name="widget_month_week_number_width">32dp</dimen>
-    <!-- Color -->
-    <color name="black_reflect">#FF666666</color>
-    <color name="level_liquid_reflect">#FFE9DF00</color>
-    <color name="level_border_reflect">@color/black_reflect</color>
-    <color name="level_liquid_dark">#FFB1C800</color>
-    <color name="level_border">@android:color/black</color>
-    <!-- Markers -->
-    <color name="marker_stroke">#DD222222</color>
-    <color name="marker_reflect">@color/black_reflect</color>
-    <color name="marker_dark">@android:color/black</color>
-    <!-- Bubble -->
-    <color name="bubble_center">@android:color/white</color>
-    <color name="bubble_border">@color/level_liquid_dark</color>
-    <!-- Display -->
-    <color name="display_border">#FF333333</color>
-    <color name="display_dark">@android:color/black</color>
-    <color name="display_reflect">@color/black_reflect</color>
-
 </resources>

@@ -33,16 +33,18 @@ class MainComplicationService : SuspendingComplicationDataSourceService() {
         val date = Date()
         val preferences = dataStore.data.firstOrNull()
         val hideWeekDay = preferences?.get(complicationHideWeekDay) == true
-        val title = when {
-            hideWeekDay -> DateFormat.DAY
-            preferences?.get(complicationWeekdayInitial) == true -> "EEEEE"
-            else -> DateFormat.WEEKDAY
-        }.let { DateFormat.getPatternInstance(calendar, it, locale).format(date) }
-        val body = when {
-            hideWeekDay -> DateFormat.MONTH
-            preferences?.get(complicationMonthNumber) == true -> DateFormat.NUM_MONTH_DAY
-            else -> DateFormat.ABBR_MONTH_DAY
-        }.let { DateFormat.getPatternInstance(calendar, it, locale).format(date) }
+        val title =
+            when {
+                hideWeekDay -> DateFormat.DAY
+                preferences?.get(complicationWeekdayInitial) == true -> "EEEEE"
+                else -> DateFormat.WEEKDAY
+            }.let { DateFormat.getPatternInstance(calendar, it, locale).format(date) }
+        val body =
+            when {
+                hideWeekDay -> DateFormat.MONTH
+                preferences?.get(complicationMonthNumber) == true -> DateFormat.NUM_MONTH_DAY
+                else -> DateFormat.ABBR_MONTH_DAY
+            }.let { DateFormat.getPatternInstance(calendar, it, locale).format(date) }
         val dataBuilder = createComplicationData(title, body)
         dataBuilder.setTapAction(getTapAction())
         dataBuilder.setValidTimeRange(getValidTimeRange())
@@ -53,10 +55,11 @@ class MainComplicationService : SuspendingComplicationDataSourceService() {
         title: String,
         body: String,
     ): ShortTextComplicationData.Builder {
-        return ShortTextComplicationData.Builder(
-            text = PlainComplicationText.Builder(body).build(),
-            contentDescription = PlainComplicationText.Builder("$title\n$body").build(),
-        ).setTitle(PlainComplicationText.Builder(title).build())
+        return ShortTextComplicationData
+            .Builder(
+                text = PlainComplicationText.Builder(body).build(),
+                contentDescription = PlainComplicationText.Builder("$title\n$body").build(),
+            ).setTitle(PlainComplicationText.Builder(title).build())
     }
 }
 
@@ -69,14 +72,15 @@ class MonthComplicationService : SuspendingComplicationDataSourceService() {
         val calendar = Calendar.getInstance(locale)
         val formatter = DateFormat.getPatternInstance(calendar, DateFormat.ABBR_MONTH_DAY, locale)
         val title = formatter.format(Date())
-        val dataBuilder = run {
-            val date = Jdn.today().toPersianDate()
-            createRangedValueComplicationData(
-                title = title,
-                dayOfMonth = date.dayOfMonth,
-                monthDays = date.monthLength,
-            )
-        }
+        val dataBuilder =
+            run {
+                val date = Jdn.today().toPersianDate()
+                createRangedValueComplicationData(
+                    title = title,
+                    dayOfMonth = date.dayOfMonth,
+                    monthDays = date.monthLength,
+                )
+            }
         dataBuilder.setTapAction(getTapAction())
         dataBuilder.setValidTimeRange(getValidTimeRange())
         return dataBuilder.build()
@@ -88,12 +92,13 @@ class MonthComplicationService : SuspendingComplicationDataSourceService() {
         monthDays: Int,
     ): RangedValueComplicationData.Builder {
         val title = PlainComplicationText.Builder(title).build()
-        return RangedValueComplicationData.Builder(
-            min = 1f,
-            value = dayOfMonth.toFloat(),
-            max = monthDays.toFloat(),
-            contentDescription = title,
-        ).setTitle(title)
+        return RangedValueComplicationData
+            .Builder(
+                min = 1f,
+                value = dayOfMonth.toFloat(),
+                max = monthDays.toFloat(),
+                contentDescription = title,
+            ).setTitle(title)
     }
 }
 

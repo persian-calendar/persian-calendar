@@ -3,7 +3,7 @@
 val Project.libs: org.gradle.accessors.dm.LibrariesForLibs get() = extensions.getByType()
 
 plugins {
-    `kotlin-dsl`
+    `java-gradle-plugin`
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.plugin.serialization)
 }

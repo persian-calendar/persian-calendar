@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">クリア</string>
+    <string name="date_details">日付の詳細</string>
+    <string name="hour_note">この時間のメモ</string>
+    <string name="browser_only">このブラウザにのみ保存されます</string>
+    <string name="choose_city">都市を選択</string>
+    <string name="search_city">都市を検索</string>
+    <string name="utc_offset">UTC との時差</string>
+    <string name="save_location">位置を保存</string>
+    <string name="map_only">地図上にのみ表示</string>
+    <string name="destination">地図で目的地を選択してください</string>
+    <string name="layers">地図のレイヤー</string>
+    <string name="gps_failed">位置を取得できません。座標を入力してください。</string>
+    <string name="ruler">目安用の定規</string>
+    <string name="enable_sensor">センサーを有効にする</string>
+    <string name="no_sensor">センサーデータなし</string>
+    <string name="denied">センサーへのアクセスが拒否されました</string>
+    <string name="leave">休暇</string>
+    <string name="shift_type">シフトの種類</string>
+    <string name="no_sun">この日は日の出または日の入りがありません</string>
+    <string name="abjad">アブジャド</string>
+    <string name="entry">入る時刻</string>
+    <string name="exit_time">出る時刻</string>
+    <string name="iran_holidays">イランの祝日</string>
+    <string name="iran_other">イランのその他の行事</string>
+    <string name="ancient">古代イランの行事</string>
+    <string name="international">国際行事</string>
+    <string name="afghan_holidays">アフガニスタンの祝日</string>
+    <string name="afghan_other">アフガニスタンのその他の行事</string>
+    <string name="web_platform">ウェブ</string>
+    <string name="update_checking">更新を確認しています…</string>
+    <string name="update_current">最新の状態です</string>
+    <string name="update_downloading">新しいバージョンをダウンロードしています…</string>
+    <string name="update_ready">更新の準備ができました</string>
+    <string name="update_failed">更新できませんでした</string>
+    <string name="update_restart">再起動</string>
+</resources>

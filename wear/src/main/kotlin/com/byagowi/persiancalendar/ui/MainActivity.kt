@@ -66,42 +66,43 @@ private fun WearApp() {
                     backStack = backStack,
                     onBack = { backStack.removeLastOrNull() },
                     sceneStrategies = listOf(rememberSwipeDismissableSceneStrategy()),
-                    entryProvider = entryProvider {
-                        entry<Screen.Main> {
-                            MainScreen(
-                                localeUtils = localeUtils,
-                                today = today,
-                                preferences = preferences,
-                                navigateToUtilities = { backStack += Screen.Utilities },
-                                navigateToDay = { day -> backStack += Screen.Day(day = day) },
-                            )
-                        }
-                        entry<Screen.Utilities> {
-                            UtilitiesScreen(
-                                navigateToConverter = { backStack += Screen.Converter },
-                                navigateToCalendar = { backStack += Screen.Calendar },
-                                navigateToGlobe = { backStack += Screen.Globe },
-                                navigateToSettings = { backStack += Screen.Settings },
-                            )
-                        }
-                        entry<Screen.Converter> { ConverterScreen(today) }
-                        entry<Screen.Calendar> {
-                            CalendarScreen(
-                                today = today,
-                                localeUtils = localeUtils,
-                                preferences = preferences,
-                            ) { day -> backStack += Screen.Day(day) }
-                        }
-                        entry<Screen.Day> {
-                            DayScreen(
-                                preferences = preferences,
-                                localeUtils = localeUtils,
-                                day = it.day,
-                            )
-                        }
-                        entry<Screen.Globe> { GlobeScreen() }
-                        entry<Screen.Settings> { SettingsScreen(preferences, today) }
-                    },
+                    entryProvider =
+                        entryProvider {
+                            entry<Screen.Main> {
+                                MainScreen(
+                                    localeUtils = localeUtils,
+                                    today = today,
+                                    preferences = preferences,
+                                    navigateToUtilities = { backStack += Screen.Utilities },
+                                    navigateToDay = { day -> backStack += Screen.Day(day = day) },
+                                )
+                            }
+                            entry<Screen.Utilities> {
+                                UtilitiesScreen(
+                                    navigateToConverter = { backStack += Screen.Converter },
+                                    navigateToCalendar = { backStack += Screen.Calendar },
+                                    navigateToGlobe = { backStack += Screen.Globe },
+                                    navigateToSettings = { backStack += Screen.Settings },
+                                )
+                            }
+                            entry<Screen.Converter> { ConverterScreen(today) }
+                            entry<Screen.Calendar> {
+                                CalendarScreen(
+                                    today = today,
+                                    localeUtils = localeUtils,
+                                    preferences = preferences,
+                                ) { day -> backStack += Screen.Day(day) }
+                            }
+                            entry<Screen.Day> {
+                                DayScreen(
+                                    preferences = preferences,
+                                    localeUtils = localeUtils,
+                                    day = it.day,
+                                )
+                            }
+                            entry<Screen.Globe> { GlobeScreen() }
+                            entry<Screen.Settings> { SettingsScreen(preferences, today) }
+                        },
                 )
             }
         }
@@ -136,12 +137,13 @@ private fun updatedToday(): Jdn {
     var today by remember { mutableStateOf(Jdn.today()) }
 
     val currentState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    if (currentState.isAtLeast(Lifecycle.State.RESUMED)) LaunchedEffect(Unit) {
-        while (isActive) {
-            today = Jdn.today()
-            delay(30.seconds)
+    if (currentState.isAtLeast(Lifecycle.State.RESUMED))
+        LaunchedEffect(Unit) {
+            while (isActive) {
+                today = Jdn.today()
+                delay(30.seconds)
+            }
         }
-    }
 
     return today
 }

@@ -32,8 +32,11 @@ actual abstract class ShareFacilitator private actual constructor() {
 
     actual fun shareImageBitmap(imageBitmap: ImageBitmap) {
         runCatching {
-            val bytes = Image.makeFromBitmap(imageBitmap.asSkiaBitmap())
-                .encodeToData(EncodedImageFormat.PNG)?.bytes ?: return
+            val bytes =
+                Image
+                    .makeFromBitmap(imageBitmap.asSkiaBitmap())
+                    .encodeToData(EncodedImageFormat.PNG)
+                    ?.bytes ?: return
             val file = saveAsTempFile("result.png").apply { writeBytes(bytes) }
             openFile(file)
         }.onFailure(logException)

@@ -57,9 +57,10 @@ fun ColumnScope.EncourageActionLayout(
             )
             Spacer(Modifier.height(4.dp))
             Row(
-                modifier = Modifier
-                    .sizeIn(maxWidth = 400.dp)
-                    .align(Alignment.CenterHorizontally),
+                modifier =
+                    Modifier
+                        .sizeIn(maxWidth = 400.dp)
+                        .align(Alignment.CenterHorizontally),
             ) {
                 OutlinedButton(
                     onClick = {
@@ -76,12 +77,13 @@ fun ColumnScope.EncourageActionLayout(
                         acceptAction()
                     },
                     Modifier.weight(1f),
-                    colors = defaultButtonColors.copy(
-                        containerColor = animateColor(defaultButtonColors.containerColor).value,
-                        contentColor = animateColor(defaultButtonColors.contentColor).value,
-                        disabledContainerColor = animateColor(defaultButtonColors.disabledContainerColor).value,
-                        disabledContentColor = animateColor(defaultButtonColors.disabledContentColor).value,
-                    ),
+                    colors =
+                        defaultButtonColors.copy(
+                            containerColor = animateColor(defaultButtonColors.containerColor).value,
+                            contentColor = animateColor(defaultButtonColors.contentColor).value,
+                            disabledContainerColor = animateColor(defaultButtonColors.disabledContainerColor).value,
+                            disabledContentColor = animateColor(defaultButtonColors.disabledContentColor).value,
+                        ),
                 ) { Text(acceptButton, textAlign = TextAlign.Center) }
             }
         }

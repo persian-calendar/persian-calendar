@@ -23,7 +23,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.generated.districtsStore
-import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.common.AppDialogWithLazyColumn
 import com.byagowi.persiancalendar.ui.utils.SettingsHorizontalPaddingItem
 import com.byagowi.persiancalendar.ui.utils.SettingsItemHeight
@@ -38,11 +38,12 @@ fun ProvincesDialog(
     modifier: Modifier = Modifier,
 ) {
     var province by rememberSaveable { mutableStateOf<String?>(null) }
-    if (province != null) return DistrictsDialog(
-        province = province.orEmpty(),
-        onSuccess = onDismissRequest,
-        navigateUp = { province = null },
-    )
+    if (province != null)
+        return DistrictsDialog(
+            province = province.orEmpty(),
+            onSuccess = onDismissRequest,
+            navigateUp = { province = null },
+        )
     AppDialogWithLazyColumn(
         modifier = modifier,
         title = { Text("انتخاب استان") },
@@ -51,11 +52,12 @@ fun ProvincesDialog(
         items(districtsStore.keys.toList()) { provinceName ->
             Box(
                 contentAlignment = Alignment.CenterStart,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { province = provinceName }
-                    .defaultMinSize(minHeight = SettingsItemHeight.dp)
-                    .padding(horizontal = SettingsHorizontalPaddingItem.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { province = provinceName }
+                        .defaultMinSize(minHeight = SettingsItemHeight.dp)
+                        .padding(horizontal = SettingsHorizontalPaddingItem.dp),
             ) { Text(provinceName) }
         }
     }
@@ -68,12 +70,15 @@ fun DistrictsDialog(
     province: String,
     modifier: Modifier = Modifier,
 ) {
-    val districts = remember {
-        (districtsStore[province] ?: emptyList()).flatMap { county ->
-            val countyDetails = county.split(";")
-            countyDetails.drop(1).map { it.split(":") to countyDetails[0] }
-        }.sortedBy { [district, _] -> language.prepareForSort(district[0/*district name*/]) }
-    }
+    val language = LocalCalendarText.current.language
+    val districts =
+        remember {
+            (districtsStore[province] ?: emptyList())
+                .flatMap { county ->
+                    val countyDetails = county.split(";")
+                    countyDetails.drop(1).map { it.split(":") to countyDetails[0] }
+                }.sortedBy { [district, _] -> language.prepareForSort(district[0/*district name*/]) }
+        }
     val context = LocalContext.current
     AppDialogWithLazyColumn(
         title = { Text(province) },
@@ -83,19 +88,20 @@ fun DistrictsDialog(
         itemsIndexed(districts, { _, [district, _] -> district }) { index, [district, county] ->
             Box(
                 contentAlignment = Alignment.CenterStart,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        onSuccess()
-                        val coordinates = Coordinates(
-                            districts[index].first[1/*latitude*/].toDoubleOrNull() ?: 0.0,
-                            districts[index].first[2/*longitude*/].toDoubleOrNull() ?: 0.0,
-                            0.0,
-                        )
-                        context.preferences.saveLocation(coordinates, districts[index].first[0])
-                    }
-                    .defaultMinSize(minHeight = SettingsItemHeight.dp)
-                    .padding(horizontal = SettingsHorizontalPaddingItem.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onSuccess()
+                            val coordinates =
+                                Coordinates(
+                                    districts[index].first[1/*latitude*/].toDoubleOrNull() ?: 0.0,
+                                    districts[index].first[2/*longitude*/].toDoubleOrNull() ?: 0.0,
+                                    0.0,
+                                )
+                            context.preferences.saveLocation(coordinates, districts[index].first[0])
+                        }.defaultMinSize(minHeight = SettingsItemHeight.dp)
+                        .padding(horizontal = SettingsHorizontalPaddingItem.dp),
             ) {
                 Text(
                     buildAnnotatedString {

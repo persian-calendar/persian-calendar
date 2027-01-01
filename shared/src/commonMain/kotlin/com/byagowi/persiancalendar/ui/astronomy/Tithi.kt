@@ -81,7 +81,7 @@ object Tithi {
         val entry = theta / angle(0, 225, 0.0) // Interpolate in table
         val fraction = entry % 1
         return fraction * hinduSineTable(ceil(entry).toInt()) +
-                (1 - fraction) * hinduSineTable(floor(entry).toInt())
+            (1 - fraction) * hinduSineTable(floor(entry).toInt())
     }
 
     /**
@@ -104,7 +104,7 @@ object Tithi {
         val pos = next(0) { k -> amp <= hinduSineTable(k) }
         val below = hinduSineTable(pos - 1) // Lower value in table
         return angle(0, 225, 0.0) * (pos - 1 + // Interpolate
-                (amp - below) / (hinduSineTable(pos) - below))
+            (amp - below) / (hinduSineTable(pos) - below))
     }
 
     /**
@@ -175,13 +175,13 @@ object Tithi {
     fun hinduLunarDayFromMoment(tee: Double): Int =
         1 + quotient(hinduLunarPhase(tee).toInt(), 12)
 
-    private val tithiNamesInNepali = listOf(
-        "प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी (चौथी)", "पञ्चमी", "षष्ठी", "सप्तमी", "अष्टमी",
-        "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी", "पूर्णिमा",
-
-        "प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी (चौथी)", "पञ्चमी", "षष्ठी", "सप्तमी", "अष्टमी",
-        "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी", "अमावश्या (औंसी)",
-    )
+    private val tithiNamesInNepali =
+        listOf(
+            "प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी (चौथी)", "पञ्चमी", "षष्ठी", "सप्तमी", "अष्टमी",
+            "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी", "पूर्णिमा",
+            "प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी (चौथी)", "पञ्चमी", "षष्ठी", "सप्तमी", "अष्टमी",
+            "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी", "अमावश्या (औंसी)",
+        )
 
     fun tithiName(timeMillis: Long): String {
         // Please note that (fixed-from-gregorian [2025 4 27]) => 739368

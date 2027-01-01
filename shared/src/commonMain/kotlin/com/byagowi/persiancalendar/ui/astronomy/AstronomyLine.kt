@@ -18,10 +18,11 @@ fun AstronomyLine(line: String) {
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 softWrap = false,
-                autoSize = TextAutoSize.StepBased(
-                    minFontSize = 9.sp,
-                    maxFontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                ),
+                autoSize =
+                    TextAutoSize.StepBased(
+                        minFontSize = 9.sp,
+                        maxFontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                    ),
             )
         }
     }

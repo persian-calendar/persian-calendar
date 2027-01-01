@@ -1,44 +1,46 @@
 package com.byagowi.persiancalendar.desktop
 
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.input.pointer.isAltPressed
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
-import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import com.byagowi.persiancalendar.app.CalendarApp
+import com.byagowi.persiancalendar.app.CalendarState
+import com.byagowi.persiancalendar.app.desktopTitle
 import com.byagowi.persiancalendar.desktop.windows.DwmApi
-import com.byagowi.persiancalendar.shared.AppContainer
-import com.byagowi.persiancalendar.shared.HelloWorld
-import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.app_name
-import org.jetbrains.compose.resources.stringResource
+import com.byagowi.persiancalendar.ui.common.LocalTooltipAltPressed
+import java.util.Locale
 
 fun main() {
-    // macOS needs this hint to get title bar dark mode
     System.setProperty("apple.awt.application.appearance", "system")
-
-    // Experimental specially since it needs the window to be undecorated
+    // Experimental transparency requires an undecorated window.
     val enableTransparency = false
-
+    val calendar = CalendarState()
+    Locale.setDefault(Locale.forLanguageTag(calendar.language))
     application {
         Window(
             onCloseRequest = ::exitApplication,
-            title = stringResource(Res.string.app_name),
-            state = WindowState(width = 800.dp, height = 600.dp),
+            title = desktopTitle,
+            icon = desktopIcon(),
+            state = rememberWindowState(width = 1080.dp, height = 760.dp),
             transparent = enableTransparency,
             undecorated = enableTransparency,
+            onKeyEvent = calendar::handleKey,
         ) {
-            val isSystemInDarkTheme = isSystemInDarkTheme()
-            LaunchedEffect(key1 = isSystemInDarkTheme) {
-                DwmApi.applyWindowsDarkMode(window, isDark = isSystemInDarkTheme)
+            LaunchedEffect(calendar.dark) {
+                DwmApi.applyWindowsDarkMode(window, isDark = calendar.dark)
                 if (enableTransparency) {
                     DwmApi.applyBackdrop(window, DwmApi.DWM_SYSTEMBACKDROP_TYPE.DWMSBT_TRANSIENTWINDOW)
                 }
             }
-
-            AppContainer(enableTransparency) {
-                HelloWorld(stringResource(Res.string.app_name))
+            val info = LocalWindowInfo.current
+            val altPressed = info.isWindowFocused && info.keyboardModifiers.isAltPressed
+            CompositionLocalProvider(LocalTooltipAltPressed provides altPressed) {
+                CalendarApp(calendar, enableTransparency)
             }
         }
     }

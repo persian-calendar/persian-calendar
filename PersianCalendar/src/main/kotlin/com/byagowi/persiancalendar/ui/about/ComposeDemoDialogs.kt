@@ -5,7 +5,6 @@ import android.media.MediaPlayer
 import android.os.Build
 import android.widget.Toast
 import androidx.annotation.RequiresApi
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,7 +22,6 @@ import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -41,7 +39,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,44 +47,37 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.isBoldFont
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.service.AlarmWorker
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.close
+import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.common.AppDialogWithLazyColumn
-import com.byagowi.persiancalendar.ui.common.BaseAppDialog
-import com.byagowi.persiancalendar.ui.common.appTransformable
 import com.byagowi.persiancalendar.ui.theme.resolveFontFile
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
 import com.byagowi.persiancalendar.ui.utils.getResourcesColor
@@ -215,9 +205,10 @@ fun ShapesDemoDialog(
             Surface(
                 color = MaterialTheme.colorScheme.onSurface,
                 shape = shape,
-                modifier = Modifier
-                    .size(160.dp)
-                    .padding(4.dp),
+                modifier =
+                    Modifier
+                        .size(160.dp)
+                        .padding(4.dp),
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     Text(
@@ -241,48 +232,50 @@ fun DynamicColorsDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
-    val dynamicColors = remember {
+    val dynamicColors =
+        remember {
+            listOf(
+                android.R.color.system_accent1_0, android.R.color.system_accent1_10,
+                android.R.color.system_accent1_50, android.R.color.system_accent1_100,
+                android.R.color.system_accent1_200, android.R.color.system_accent1_300,
+                android.R.color.system_accent1_400, android.R.color.system_accent1_500,
+                android.R.color.system_accent1_600, android.R.color.system_accent1_700,
+                android.R.color.system_accent1_800, android.R.color.system_accent1_900,
+                android.R.color.system_accent1_1000,
+                android.R.color.system_accent2_0, android.R.color.system_accent2_10,
+                android.R.color.system_accent2_50, android.R.color.system_accent2_100,
+                android.R.color.system_accent2_200, android.R.color.system_accent2_300,
+                android.R.color.system_accent2_400, android.R.color.system_accent2_500,
+                android.R.color.system_accent2_600, android.R.color.system_accent2_700,
+                android.R.color.system_accent2_800, android.R.color.system_accent2_900,
+                android.R.color.system_accent2_1000,
+                android.R.color.system_accent3_0, android.R.color.system_accent3_10,
+                android.R.color.system_accent3_50, android.R.color.system_accent3_100,
+                android.R.color.system_accent3_200, android.R.color.system_accent3_300,
+                android.R.color.system_accent3_400, android.R.color.system_accent3_500,
+                android.R.color.system_accent3_600, android.R.color.system_accent3_700,
+                android.R.color.system_accent3_800, android.R.color.system_accent3_900,
+                android.R.color.system_accent3_1000,
+                android.R.color.system_neutral1_0, android.R.color.system_neutral1_10,
+                android.R.color.system_neutral1_50, android.R.color.system_neutral1_100,
+                android.R.color.system_neutral1_200, android.R.color.system_neutral1_300,
+                android.R.color.system_neutral1_400, android.R.color.system_neutral1_500,
+                android.R.color.system_neutral1_600, android.R.color.system_neutral1_700,
+                android.R.color.system_neutral1_800, android.R.color.system_neutral1_900,
+                android.R.color.system_neutral1_1000,
+                android.R.color.system_neutral2_0, android.R.color.system_neutral2_10,
+                android.R.color.system_neutral2_50, android.R.color.system_neutral2_100,
+                android.R.color.system_neutral2_200, android.R.color.system_neutral2_300,
+                android.R.color.system_neutral2_400, android.R.color.system_neutral2_500,
+                android.R.color.system_neutral2_600, android.R.color.system_neutral2_700,
+                android.R.color.system_neutral2_800, android.R.color.system_neutral2_900,
+                android.R.color.system_neutral2_1000,
+            )
+        }
+    val rows =
         listOf(
-            android.R.color.system_accent1_0, android.R.color.system_accent1_10,
-            android.R.color.system_accent1_50, android.R.color.system_accent1_100,
-            android.R.color.system_accent1_200, android.R.color.system_accent1_300,
-            android.R.color.system_accent1_400, android.R.color.system_accent1_500,
-            android.R.color.system_accent1_600, android.R.color.system_accent1_700,
-            android.R.color.system_accent1_800, android.R.color.system_accent1_900,
-            android.R.color.system_accent1_1000,
-            android.R.color.system_accent2_0, android.R.color.system_accent2_10,
-            android.R.color.system_accent2_50, android.R.color.system_accent2_100,
-            android.R.color.system_accent2_200, android.R.color.system_accent2_300,
-            android.R.color.system_accent2_400, android.R.color.system_accent2_500,
-            android.R.color.system_accent2_600, android.R.color.system_accent2_700,
-            android.R.color.system_accent2_800, android.R.color.system_accent2_900,
-            android.R.color.system_accent2_1000,
-            android.R.color.system_accent3_0, android.R.color.system_accent3_10,
-            android.R.color.system_accent3_50, android.R.color.system_accent3_100,
-            android.R.color.system_accent3_200, android.R.color.system_accent3_300,
-            android.R.color.system_accent3_400, android.R.color.system_accent3_500,
-            android.R.color.system_accent3_600, android.R.color.system_accent3_700,
-            android.R.color.system_accent3_800, android.R.color.system_accent3_900,
-            android.R.color.system_accent3_1000,
-            android.R.color.system_neutral1_0, android.R.color.system_neutral1_10,
-            android.R.color.system_neutral1_50, android.R.color.system_neutral1_100,
-            android.R.color.system_neutral1_200, android.R.color.system_neutral1_300,
-            android.R.color.system_neutral1_400, android.R.color.system_neutral1_500,
-            android.R.color.system_neutral1_600, android.R.color.system_neutral1_700,
-            android.R.color.system_neutral1_800, android.R.color.system_neutral1_900,
-            android.R.color.system_neutral1_1000,
-            android.R.color.system_neutral2_0, android.R.color.system_neutral2_10,
-            android.R.color.system_neutral2_50, android.R.color.system_neutral2_100,
-            android.R.color.system_neutral2_200, android.R.color.system_neutral2_300,
-            android.R.color.system_neutral2_400, android.R.color.system_neutral2_500,
-            android.R.color.system_neutral2_600, android.R.color.system_neutral2_700,
-            android.R.color.system_neutral2_800, android.R.color.system_neutral2_900,
-            android.R.color.system_neutral2_1000,
+            "0", "10", "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "1000",
         )
-    }
-    val rows = listOf(
-        "0", "10", "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "1000",
-    )
     val cols = listOf("", "accent1", "accent2", "accent3", "neutral1", "neutral2")
     AppDialog(
         modifier = modifier,
@@ -316,6 +309,8 @@ fun IconsDemoDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val numeral = LocalCalendarText.current.numeral
+    val isBoldFont = LocalAppearance.current.isBoldFont
     AppDialog(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
@@ -326,13 +321,17 @@ fun IconsDemoDialog(
             repeat(62) {
                 val day = it / 2 + 1
                 Image(
-                    bitmap = if (it % 2 == 0) ImageBitmap.imageResource(getDayIconResource(day))
-                    else createStatusIcon(day, fontFile, isBoldFont).asImageBitmap(),
+                    bitmap =
+                        if (it % 2 == 0)
+                            ImageBitmap.imageResource(getDayIconResource(day, numeral))
+                        else
+                            createStatusIcon(day, numeral, fontFile, isBoldFont).asImageBitmap(),
                     contentDescription = null,
-                    modifier = Modifier
-                        .padding(all = 4.dp)
-                        .background(Color.Gray)
-                        .size(36.dp),
+                    modifier =
+                        Modifier
+                            .padding(all = 4.dp)
+                            .background(Color.Gray)
+                            .size(36.dp),
                 )
             }
         }
@@ -354,12 +353,16 @@ fun ScheduleAlarm(
                 onClick = {
                     onDismissRequest()
                     seconds.toIntOrNull()?.let { value ->
-                        val alarmWorker = OneTimeWorkRequestBuilder<AlarmWorker>().setInitialDelay(
-                            value.seconds.inWholeMilliseconds, TimeUnit.MILLISECONDS,
-                        ).build()
-                        WorkManager.getInstance(context).beginUniqueWork(
-                            "TestAlarm", ExistingWorkPolicy.REPLACE, alarmWorker,
-                        ).enqueue()
+                        val alarmWorker =
+                            OneTimeWorkRequestBuilder<AlarmWorker>()
+                                .setInitialDelay(
+                                    value.seconds.inWholeMilliseconds, TimeUnit.MILLISECONDS,
+                                ).build()
+                        WorkManager
+                            .getInstance(context)
+                            .beginUniqueWork(
+                                "TestAlarm", ExistingWorkPolicy.REPLACE, alarmWorker,
+                            ).enqueue()
                         Toast.makeText(context, "Alarm in ${value}s", Toast.LENGTH_SHORT)?.show()
                     }
                 },
@@ -381,7 +384,10 @@ fun ConverterDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
-    val today = remember { Jdn.today() } // take this from App.kt's today
+    val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
+    val zone = LocalContext.current.calendarTimeZone
+    val today = remember(zone) { Jdn.today(zone) } // take this from App.kt's today
     val lazyListState = rememberLazyListState(pagesCount / 2)
     val textStyle = LocalTextStyle.current
     val calendars = enabledCalendarsWithDefault
@@ -411,10 +417,11 @@ fun ConverterDialog(
                                     Text(
                                         stringResource(it.shortTitle),
                                         maxLines = 1,
-                                        autoSize = TextAutoSize.StepBased(
-                                            minFontSize = 5.sp,
-                                            maxFontSize = LocalTextStyle.current.fontSize,
-                                        ),
+                                        autoSize =
+                                            TextAutoSize.StepBased(
+                                                minFontSize = 5.sp,
+                                                maxFontSize = LocalTextStyle.current.fontSize,
+                                            ),
                                     )
                                 },
                                 modifier = Modifier.clip(MaterialTheme.shapes.large),
@@ -443,10 +450,11 @@ fun ConverterDialog(
                                     Text(
                                         stringResource(it.title),
                                         maxLines = 1,
-                                        autoSize = TextAutoSize.StepBased(
-                                            minFontSize = 5.sp,
-                                            maxFontSize = LocalTextStyle.current.fontSize,
-                                        ),
+                                        autoSize =
+                                            TextAutoSize.StepBased(
+                                                minFontSize = 5.sp,
+                                                maxFontSize = LocalTextStyle.current.fontSize,
+                                            ),
                                     )
                                 },
                                 modifier = Modifier.clip(MaterialTheme.shapes.large),
@@ -471,20 +479,22 @@ fun ConverterDialog(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                val date = sourceCalendar.getMonthStartFromMonthsDistance(
-                    baseJdn = today,
-                    monthsDistance = it - pagesCount / 2,
-                )
+                val date =
+                    sourceCalendar.getMonthStartFromMonthsDistance(
+                        baseJdn = today,
+                        monthsDistance = it - pagesCount / 2,
+                    )
                 Text(
                     language.my.format(
-                        date.monthName,
+                        date.monthName(calendarText),
                         numeral.format(date.year),
                     ),
                     maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = 5.sp,
-                        maxFontSize = LocalTextStyle.current.fontSize,
-                    ),
+                    autoSize =
+                        TextAutoSize.StepBased(
+                            minFontSize = 5.sp,
+                            maxFontSize = LocalTextStyle.current.fontSize,
+                        ),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
@@ -492,34 +502,37 @@ fun ConverterDialog(
                 Text(
                     language.dmy.format(
                         numeral.format(startOfMonth.dayOfMonth),
-                        startOfMonth.monthName,
+                        startOfMonth.monthName(calendarText),
                         numeral.format(startOfMonth.year),
                     ),
                     maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = 5.sp,
-                        maxFontSize = LocalTextStyle.current.fontSize,
-                    ),
+                    autoSize =
+                        TextAutoSize.StepBased(
+                            minFontSize = 5.sp,
+                            maxFontSize = LocalTextStyle.current.fontSize,
+                        ),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
-                val endOfMonth = (Jdn(
-                    sourceCalendar.getMonthStartFromMonthsDistance(
-                        baseJdn = today,
-                        monthsDistance = it - pagesCount / 2 + 1,
-                    ),
-                ) - 1) on destinationCalendar
+                val endOfMonth =
+                    (Jdn(
+                        sourceCalendar.getMonthStartFromMonthsDistance(
+                            baseJdn = today,
+                            monthsDistance = it - pagesCount / 2 + 1,
+                        ),
+                    ) - 1) on destinationCalendar
                 Text(
                     language.dmy.format(
                         numeral.format(endOfMonth.dayOfMonth),
-                        endOfMonth.monthName,
+                        endOfMonth.monthName(calendarText),
                         numeral.format(endOfMonth.year),
                     ),
                     maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = 5.sp,
-                        maxFontSize = LocalTextStyle.current.fontSize,
-                    ),
+                    autoSize =
+                        TextAutoSize.StepBased(
+                            minFontSize = 5.sp,
+                            maxFontSize = LocalTextStyle.current.fontSize,
+                        ),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
@@ -535,6 +548,7 @@ fun FontWeightsDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val numeral = LocalCalendarText.current.numeral
     AppDialog(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
@@ -543,11 +557,12 @@ fun FontWeightsDialog(
         val weight = remember { SliderState(value = 400f, trackRange = 100f..900f) }
         TextField(
             state = text,
-            textStyle = LocalTextStyle.current.copy(
-                fontSize = MaterialTheme.typography.headlineSmall.fontSize,
-                fontWeight = FontWeight(weight.value.roundToInt()),
-                textAlign = TextAlign.Center,
-            ),
+            textStyle =
+                LocalTextStyle.current.copy(
+                    fontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                    fontWeight = FontWeight(weight.value.roundToInt()),
+                    textAlign = TextAlign.Center,
+                ),
             modifier = Modifier.fillMaxWidth(),
         )
         Slider(
@@ -570,7 +585,8 @@ fun createIconRandomEffects(): () -> RenderEffect? {
     return {
         if (clickCount++ % 2 == 0) {
             colorShader.setFloatUniform("colorShift", Random.nextFloat())
-            android.graphics.RenderEffect.createRuntimeShaderEffect(colorShader, "content")
+            android.graphics.RenderEffect
+                .createRuntimeShaderEffect(colorShader, "content")
                 .asComposeRenderEffect()
         } else {
             val r = Random.nextFloat() * 30
@@ -629,88 +645,17 @@ fun PeriodicTableDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
-    var showRawData by rememberSaveable { mutableStateOf(false) }
-    if (showRawData) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            val result = periodicTableData()
-            AppDialog(onDismissRequest = onDismissRequest) {
-                SelectionContainer { Text(text = result) }
-            }
-        }
-        return
-    }
-
-    var title by rememberSaveable {
-        mutableStateOf(electronConfiguration)
-    }
-    BaseAppDialog(
-        title = {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Crossfade(targetState = title) { title ->
-                    Text(
-                        text = title,
-                        fontSize = 14.sp,
-                        lineHeight = 16.sp,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        },
-        onDismissRequest = onDismissRequest,
-        usePlatformDefaultWidth = true,
-        neutralButton = null,
-        confirmButton = null,
-        dismissButton = null,
-        modifier = modifier,
-    ) {
-        val textMeasurer = rememberTextMeasurer()
-        val textStyle = LocalTextStyle.current
-        var playMusic by remember { mutableStateOf(false) }
-        if (playMusic) {
-            val context = LocalContext.current
-            DisposableEffect(Unit) {
-                // https://commons.wikimedia.org/wiki/File:Ave_Maria_(Bach-Gounod).mid
-                val mediaPlayer = MediaPlayer.create(context, R.raw.avemaria)
+    PeriodicTableContent(onDismissRequest, modifier) {
+        val context = LocalContext.current
+        DisposableEffect(Unit) {
+            // https://commons.wikimedia.org/wiki/File:Ave_Maria_(Bach-Gounod).mid
+            val mediaPlayer =
+                MediaPlayer.create(context, R.raw.avemaria)
                     ?: return@DisposableEffect onDispose {}
-                runCatching { if (!mediaPlayer.isPlaying) mediaPlayer.start() }.onFailure(
-                    logException,
-                )
-                onDispose { runCatching { mediaPlayer.stop() }.onFailure(logException) }
-            }
-        }
-
-        val scale = rememberSaveable { mutableFloatStateOf(1f) }
-        val offsetX = rememberSaveable { mutableFloatStateOf(0f) }
-        val offsetY = rememberSaveable { mutableFloatStateOf(0f) }
-        Canvas(
-            modifier = Modifier
-                .fillMaxSize()
-                .appTransformable(
-                    scale = scale,
-                    offsetX = offsetX,
-                    offsetY = offsetY,
-                    scaleRange = 1f..64f,
-                    contentSize = { size ->
-                        val cellSize = min(size.width / 18, size.height / 9)
-                        Size(width = cellSize * 18, height = cellSize * 9)
-                    },
-                    onClick = { x: Float, y: Float, canvasSize: Size ->
-                        val index = periodicCell(x, y, canvasSize)
-                        when (index) {
-                            144 -> playMusic = true
-                            161 -> showRawData = true
-                            else -> elementInfo(index)?.let { title = it }
-                        }
-                    },
-                )
-                .graphicsLayer {
-                    this.scaleX = scale.floatValue
-                    this.scaleY = scale.floatValue
-                    this.translationX = offsetX.floatValue
-                    this.translationY = offsetY.floatValue
-                },
-        ) {
-            drawPeriodicTable(textMeasurer, textStyle)
+            runCatching { if (!mediaPlayer.isPlaying) mediaPlayer.start() }.onFailure(
+                logException,
+            )
+            onDispose { runCatching { mediaPlayer.stop() }.onFailure(logException) }
         }
     }
 }

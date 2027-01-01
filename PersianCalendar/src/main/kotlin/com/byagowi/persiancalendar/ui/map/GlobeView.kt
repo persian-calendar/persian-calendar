@@ -26,10 +26,11 @@ import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withScale
 import androidx.core.view.WindowInsetsControllerCompat
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.generated.globeFragmentShader
 import com.byagowi.persiancalendar.ui.utils.isLight
+import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.logException
-import kotlin.math.PI
 
 /** Takes ownership of [bitmap]; the caller must not recycle or mutate it after handing it over. */
 @Composable
@@ -76,11 +77,12 @@ fun GlobeView(
 @Composable
 private fun CanvasGlobe(bitmap: Bitmap, zoom: MutableFloatState, modifier: Modifier = Modifier) {
     val shader = remember { RuntimeShader(globeCanvasShader) }
-    val texture = remember(bitmap) {
-        BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.CLAMP).apply {
-            filterMode = BitmapShader.FILTER_MODE_LINEAR
+    val texture =
+        remember(bitmap) {
+            BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.CLAMP).apply {
+                filterMode = BitmapShader.FILTER_MODE_LINEAR
+            }
         }
-    }
     val brush = remember(shader) { ShaderBrush(shader) }
     val matrix = remember { Matrix() }
     GlobeCanvas(zoom, modifier) { size, time, yaw, pitch, scale ->
@@ -101,19 +103,19 @@ private fun LegacyGlobe(bitmap: Bitmap, zoom: MutableFloatState, modifier: Modif
     // The GL thread may still be uploading when Compose replaces or removes the view.
     // Keep recycling and uploads under one owner, including EGL context recreation.
     val textureOwner = remember { GlobeTextureOwner(bitmap, Bitmap::recycle) }
-    val renderer = remember {
-        GLRenderer(onSurfaceCreated = { textureOwner.withTexture(it::loadTexture) }).also {
-            it.fragmentShader = globeFragmentShader
+    val renderer =
+        remember {
+            GLRenderer(onSurfaceCreated = { textureOwner.withTexture(it::loadTexture) }).also {
+                it.fragmentShader = globeFragmentShader
+            }
         }
-    }
 
     fun onDelta(dx: Float, dy: Float) {
         if (dx != 0f && renderer.overriddenTime == 0f)
             renderer.overriddenTime = (System.nanoTime() - renderer.startTime) / 1e9f
         renderer.overriddenTime += dx / renderer.overriddenZoom / 200
-        renderer.overriddenY =
-            (renderer.overriddenY + dy / renderer.overriddenZoom / 200)
-                .coerceIn(-PI.toFloat() / 3, PI.toFloat() / 3)
+        // OpenGL fragment coordinates start at the bottom, unlike Compose.
+        renderer.overriddenY = globePitch(renderer.overriddenY, -dy / renderer.overriddenZoom / 200)
     }
 
     renderer.overriddenZoom = zoom.floatValue
@@ -132,9 +134,10 @@ private fun LegacyGlobe(bitmap: Bitmap, zoom: MutableFloatState, modifier: Modif
             }
         },
         onRelease = { textureOwner.close() },
-        modifier = modifier
-            .globeGestures(zoom, ::onDelta)
-            .fillMaxSize(),
+        modifier =
+            modifier
+                .globeGestures(zoom, ::onDelta)
+                .fillMaxSize(),
     )
 }
 
@@ -144,7 +147,7 @@ internal fun GlobeViewPreview() {
     val globeTextureSize = 2048
     val bitmap = createBitmap(globeTextureSize, globeTextureSize)
     val resources = LocalResources.current
-    val mapDraw = remember(resources) { MapDraw(resources) }
+    val mapDraw = remember(resources) { MapDraw(CalendarText(), Calendar.SHAMSI, resources) }
     bitmap.applyCanvas {
         val scale = globeTextureSize / 2f / mapDraw.mapHeight
         withScale(x = scale, y = scale * 2) {

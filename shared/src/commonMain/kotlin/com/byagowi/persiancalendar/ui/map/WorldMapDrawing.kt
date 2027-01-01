@@ -35,6 +35,13 @@ private val pin by lazy {
     addPathNodes("M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7z").toPath()
 }
 
+// The globe joins the two edges of a single map texture at the antimeridian.
+internal inline fun drawWrappedBody(center: Offset, radius: Float, draw: (Offset) -> Unit) {
+    draw(center)
+    if (center.x < radius) draw(center.copy(x = center.x + worldMapWidth))
+    if (center.x + radius > worldMapWidth) draw(center.copy(x = center.x - worldMapWidth))
+}
+
 fun DrawScope.drawWorldMap(
     layer: MapLayer,
     scale: Float,
@@ -66,10 +73,12 @@ fun DrawScope.drawWorldMap(
             }
         }
         MapType.DAY_NIGHT, MapType.MOON_VISIBILITY -> {
-            drawBody(false, layer.moon, 24 * unit)
-            drawBody(true, layer.sun, 36 * unit)
+            val moonRadius = 24 * unit
+            val sunRadius = 36 * unit
+            drawWrappedBody(layer.moon, moonRadius) { drawBody(false, it, moonRadius) }
+            drawWrappedBody(layer.sun, sunRadius) { drawBody(true, it, sunRadius) }
         }
-        else -> Unit
+        else -> {}
     }
     decorations()
     if (displayLocation && origin != null) {
@@ -86,11 +95,12 @@ fun DrawScope.drawWorldMap(
         for (i in 1..<route.size) {
             val a = route[i - 1]
             val b = route[i]
-            val shift = when {
-                a.x - b.x > worldMapWidth / 2 -> Offset(worldMapWidth.toFloat(), 0f)
-                b.x - a.x > worldMapWidth / 2 -> Offset(-worldMapWidth.toFloat(), 0f)
-                else -> Offset.Zero
-            }
+            val shift =
+                when {
+                    a.x - b.x > worldMapWidth / 2 -> Offset(worldMapWidth.toFloat(), 0f)
+                    b.x - a.x > worldMapWidth / 2 -> Offset(-worldMapWidth.toFloat(), 0f)
+                    else -> Offset.Zero
+                }
             val color = lerp(Color.Black, Color.Red, (i - 1f) / route.size)
             drawLine(color, a, b + shift, worldMapWidth * .002f)
             if (shift != Offset.Zero) drawLine(color, a - shift, b, worldMapWidth * .002f)

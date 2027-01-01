@@ -84,55 +84,68 @@ fun AthanSelectDialog(
         Toast.makeText(context, customNotificationIsSetTitle, Toast.LENGTH_SHORT)?.show()
     }
 
-    val deviceRingtone = rememberLauncherForActivityResult(PickRingtoneContract()) { uri ->
-        if (uri == null) onDismissRequest()
-        else scope.launch {
-            val title = withContext(Dispatchers.IO) {
-                runCatching {
-                    val ringtone = RingtoneManager.getRingtone(context, uri) ?: return@runCatching null
-                    ringtone.getTitle(context).orEmpty()
-                }.onFailure(logException).getOrNull()
-            }
-            if (title == null) showUnsupportedActionToast(context)
-            else saveSound(title, uri)
+    val deviceRingtone =
+        rememberLauncherForActivityResult(PickRingtoneContract()) { uri ->
+            if (uri == null)
+                onDismissRequest()
+            else
+                scope.launch {
+                    val title =
+                        withContext(Dispatchers.IO) {
+                            runCatching {
+                                val ringtone = RingtoneManager.getRingtone(context, uri) ?: return@runCatching null
+                                ringtone.getTitle(context).orEmpty()
+                            }.onFailure(logException).getOrNull()
+                        }
+                    if (title == null)
+                        showUnsupportedActionToast(context)
+                    else
+                        saveSound(title, uri)
+                }
         }
-    }
-    val soundFilePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val directory = context.getExternalFilesDir(Environment.DIRECTORY_ALARMS)
-                        ?: return@runCatching null
-                    val target = File(directory, "custom-athan.audio")
-                    val title = getFileName(context, uri).orEmpty()
-                    val storedUri = FileProvider.getUriForFile(
-                        context,
-                        "${context.packageName}.provider",
-                        target,
-                    )
-                    val input =
-                        context.contentResolver.openInputStream(uri) ?: return@runCatching null
-                    input.use {
-                        importFileAtomically(
-                            it, target, 32L * 1024 * 1024,
-                            replace = { staged, destination ->
-                                Os.rename(
-                                    staged.path,
-                                    destination.path,
-                                )
-                            },
-                            validate = { staged -> staged.length() > 0 },
-                        ).getOrThrow()
-                    }
-                    title to storedUri
-                }.onFailure(logException).getOrNull()
-            }
-            if (result == null) showUnsupportedActionToast(context)
-            else saveSound(result.first, result.second)
+    val soundFilePicker =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocument(),
+        ) { uri ->
+            if (uri != null)
+                scope.launch {
+                    val result =
+                        withContext(Dispatchers.IO) {
+                            runCatching {
+                                val directory =
+                                    context.getExternalFilesDir(Environment.DIRECTORY_ALARMS)
+                                        ?: return@runCatching null
+                                val target = File(directory, "custom-athan.audio")
+                                val title = getFileName(context, uri).orEmpty()
+                                val storedUri =
+                                    FileProvider.getUriForFile(
+                                        context,
+                                        "${context.packageName}.provider",
+                                        target,
+                                    )
+                                val input =
+                                    context.contentResolver.openInputStream(uri) ?: return@runCatching null
+                                input.use {
+                                    importFileAtomically(
+                                        it, target, 32L * 1024 * 1024,
+                                        replace = { staged, destination ->
+                                            Os.rename(
+                                                staged.path,
+                                                destination.path,
+                                            )
+                                        },
+                                        validate = { staged -> staged.length() > 0 },
+                                    ).getOrThrow()
+                                }
+                                title to storedUri
+                            }.onFailure(logException).getOrNull()
+                        }
+                    if (result == null)
+                        showUnsupportedActionToast(context)
+                    else
+                        saveSound(result.first, result.second)
+                }
         }
-    }
 
     AppDialog(
         onDismissRequest = onDismissRequest,
@@ -159,41 +172,48 @@ fun AthanSelectDialog(
                 }
                 onDismissRequest()
             }
-        } + listOf(
-            Res.string.theme_default to {
-                runCatching {
-                    deviceRingtone.launch(Unit)
-                }.onFailure(logException).onFailure {
-                    showUnsupportedActionToast(context)
-                }.onFailure { onDismissRequest() }.let {}
-            },
-            Res.string.more to {
-                runCatching {
-                    soundFilePicker.launch(
-                        arrayOf(
-                            "audio/mpeg", // mpga mpega mp1 mp2 mp3
-                            "audio/aac", // adts aac ass
-                            "audio/midi", // midi
-                            "audio/ac3", // ac3
-                            "audio/flac", // flac
-                            "audio/ogg", // oga ogg opus spx
-                            "audio/mp4", // m4a
-                            "audio/x-wav", // wav
-                        ),
-                    )
-                    Toast.makeText(context, selectAudioString, Toast.LENGTH_LONG)?.show()
-                }.onFailure(logException).onFailure {
-                    showUnsupportedActionToast(context)
-                }.onFailure { onDismissRequest() }.let {}
-            },
-        )).forEach { [stringId, callback] ->
+        } +
+            listOf(
+                Res.string.theme_default to {
+                    runCatching {
+                        deviceRingtone.launch(Unit)
+                    }.onFailure(logException)
+                        .onFailure {
+                            showUnsupportedActionToast(context)
+                        }.onFailure { onDismissRequest() }
+                        .let {}
+                },
+                Res.string.more to {
+                    runCatching {
+                        soundFilePicker.launch(
+                            arrayOf(
+                                "audio/mpeg", // mpga mpega mp1 mp2 mp3
+                                "audio/aac", // adts aac ass
+                                "audio/midi", // midi
+                                "audio/ac3", // ac3
+                                "audio/flac", // flac
+                                "audio/ogg", // oga ogg opus spx
+                                "audio/mp4", // m4a
+                                "audio/x-wav", // wav
+                            ),
+                        )
+                        Toast.makeText(context, selectAudioString, Toast.LENGTH_LONG)?.show()
+                    }.onFailure(logException)
+                        .onFailure {
+                            showUnsupportedActionToast(context)
+                        }.onFailure { onDismissRequest() }
+                        .let {}
+                },
+            )
+        ).forEach { [stringId, callback] ->
             Box(
                 contentAlignment = Alignment.CenterStart,
-                modifier = Modifier
-                    .clickable(onClick = callback)
-                    .padding(horizontal = SettingsHorizontalPaddingItem.dp)
-                    .defaultMinSize(minHeight = SettingsItemHeight.dp)
-                    .fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .clickable(onClick = callback)
+                        .padding(horizontal = SettingsHorizontalPaddingItem.dp)
+                        .defaultMinSize(minHeight = SettingsItemHeight.dp)
+                        .fillMaxWidth(),
             ) { Text(stringResource(stringId)) }
         }
     }
@@ -213,10 +233,13 @@ private class PickRingtoneContract : ActivityResultContract<Unit, Uri?>() {
     }
 
     override fun parseResult(resultCode: Int, intent: Intent?): Uri? {
-        return if (resultCode == Activity.RESULT_OK) IntentCompat.getParcelableExtra(
-            intent ?: return null,
-            RingtoneManager.EXTRA_RINGTONE_PICKED_URI,
-            Uri::class.java,
-        ) else null
+        return if (resultCode == Activity.RESULT_OK)
+            IntentCompat.getParcelableExtra(
+                intent ?: return null,
+                RingtoneManager.EXTRA_RINGTONE_PICKED_URI,
+                Uri::class.java,
+            )
+        else
+            null
     }
 }

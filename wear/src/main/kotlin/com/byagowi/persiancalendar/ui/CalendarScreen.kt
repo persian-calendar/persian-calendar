@@ -46,11 +46,14 @@ fun CalendarScreen(
     navigateToDay: (Jdn) -> Unit,
 ) {
     ScreenScaffold(modifier) {
-        val weekStartJdn = today - ((today.value + 2) % 7).toInt()
+        val weekStartJdn = today - today.weekDay.ordinal
         val initialItem = 100
         val state = rememberScalingLazyListState(initialItem)
-        val focusedPersianDate = (if (state.centerItemIndex == initialItem) today
-        else (weekStartJdn + 3 + (state.centerItemIndex - initialItem) * 7)).toPersianDate()
+        val focusedPersianDate =
+            (if (state.centerItemIndex == initialItem)
+                today
+            else
+                (weekStartJdn + 3 + (state.centerItemIndex - initialItem) * 7)).toPersianDate()
         val enabledEvents = preferences?.get(enabledEventsKey) ?: emptySet()
         ScalingLazyColumn(
             state = state,
@@ -76,11 +79,13 @@ fun CalendarScreen(
                                 .aspectRatio(1f)
                                 .border(
                                     width = 2.dp,
-                                    color = if (today == jdn) MaterialTheme.colorScheme.primary
-                                    else Color.Transparent,
+                                    color =
+                                        if (today == jdn)
+                                            MaterialTheme.colorScheme.primary
+                                        else
+                                            Color.Transparent,
                                     shape = RoundedCornerShape(50),
-                                )
-                                .alpha(if (isFocusedMonth) 1f else .5f),
+                                ).alpha(if (isFocusedMonth) 1f else .5f),
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(
@@ -88,15 +93,19 @@ fun CalendarScreen(
                                     .fillParentMaxSize()
                                     .clip(RoundedCornerShape(50))
                                     .background(
-                                        color = if (isHoliday) {
-                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = .7f)
-                                        } else Color.Transparent,
-                                    )
-                                    .clickable { navigateToDay(jdn) },
+                                        color =
+                                            if (isHoliday) {
+                                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = .7f)
+                                            } else {
+                                                Color.Transparent
+                                            },
+                                    ).clickable { navigateToDay(jdn) },
                             )
                             val foregroundColor =
-                                if (isHoliday) MaterialTheme.colorScheme.onPrimaryContainer
-                                else LocalContentColor.current
+                                if (isHoliday)
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                else
+                                    LocalContentColor.current
                             Text(
                                 localeUtils.format(persianDate.dayOfMonth),
                                 color = foregroundColor,
@@ -136,7 +145,7 @@ fun CalendarScreen(
             ) {
                 repeat(7) {
                     Text(
-                        localeUtils.narrowWeekdays[(it + 6) % 7 + 1],
+                        localeUtils.narrowWeekdays[it],
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.secondaryDim,

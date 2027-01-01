@@ -25,7 +25,8 @@ class CalendarPreferenceDialogTest {
             if (showDialog) CalendarPreferenceDialog { showDialog = false }
         }
         assert(showDialog)
-        composeTestRule.onNodeWithText(cancelString)
+        composeTestRule
+            .onNodeWithText(cancelString)
             .assertHasClickAction()
             .performClick()
         assert(!showDialog)

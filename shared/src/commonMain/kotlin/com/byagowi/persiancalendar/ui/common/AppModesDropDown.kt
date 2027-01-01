@@ -59,23 +59,26 @@ fun <T> AppModesDropDown(
         var dropDownWidth by remember { mutableIntStateOf(0) }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .padding(vertical = if (small) 0.dp else 4.dp)
-                .padding(start = if (small) 8.dp else 16.dp, end = if (small) 2.dp else 8.dp)
-                .defaultMinSize(minHeight = if (small) 0.dp else 38.dp)
-                .onSizeChanged { dropDownWidth = it.width },
+            modifier =
+                Modifier
+                    .padding(vertical = if (small) 0.dp else 4.dp)
+                    .padding(start = if (small) 8.dp else 16.dp, end = if (small) 2.dp else 8.dp)
+                    .defaultMinSize(minHeight = if (small) 0.dp else 38.dp)
+                    .onSizeChanged { dropDownWidth = it.width },
         ) {
             Text(
                 items[value].orEmpty(),
-                style = lerp(
-                    start = MaterialTheme.typography.titleMedium,
-                    stop = MaterialTheme.typography.titleLarge,
-                    fraction = animateFloatAsState(targetValue = if (small) 0f else 1f).value,
-                ),
+                style =
+                    lerp(
+                        start = MaterialTheme.typography.titleMedium,
+                        stop = MaterialTheme.typography.titleLarge,
+                        fraction = animateFloatAsState(targetValue = if (small) 0f else 1f).value,
+                    ),
                 maxLines = 1,
-                modifier = Modifier
-                    .semantics { this.role = Role.DropdownList }
-                    .animateContentSize(appContentSizeAnimationSpec),
+                modifier =
+                    Modifier
+                        .semantics { this.role = Role.DropdownList }
+                        .animateContentSize(appContentSizeAnimationSpec),
             )
             ExpandArrow(
                 isExpanded = showMenu,
@@ -91,7 +94,6 @@ fun <T> AppModesDropDown(
                 AppDropdownMenuRadioItem(
                     text = { Text(label) },
                     isSelected = value == entry,
-                    withRadio = false,
                 ) {
                     showMenu = false
                     onHapticFeedback()

@@ -31,13 +31,15 @@ class AboutScreenTest {
             deviceInformationString = stringResource(Res.string.device_information)
             NavigationMock {
                 AboutScreen(
+                    hasIranEvents = false,
                     openNavigationRail = {},
                     navigateToDeviceInformation = { navigateToDeviceInformationIsCalled = true },
                     navigateToLicenses = { assert(false) },
                 )
             }
         }
-        composeTestRule.onNodeWithContentDescription(deviceInformationString)
+        composeTestRule
+            .onNodeWithContentDescription(deviceInformationString)
             .assertHasClickAction()
             .performClick()
         assert(navigateToDeviceInformationIsCalled)
@@ -51,13 +53,15 @@ class AboutScreenTest {
             licensesString = stringResource(Res.string.about_license_title)
             NavigationMock {
                 AboutScreen(
+                    hasIranEvents = false,
                     openNavigationRail = {},
                     navigateToDeviceInformation = { assert(false) },
                     navigateToLicenses = { navigateToLicensesIsCalled = true },
                 )
             }
         }
-        composeTestRule.onNodeWithText(licensesString)
+        composeTestRule
+            .onNodeWithText(licensesString)
             .assertHasClickAction()
             .performClick()
         assert(navigateToLicensesIsCalled)

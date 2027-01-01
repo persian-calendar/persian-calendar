@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.ui
 
+import android.content.Context
 import android.icu.util.ChineseCalendar
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.Role
@@ -13,16 +14,18 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.return_to_today
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.converter.ConverterScreen
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
+import com.byagowi.persiancalendar.utils.calendarText
 import io.github.persiancalendar.calendar.CivilDate
 import junit.framework.TestCase.assertEquals
 import org.jetbrains.compose.resources.stringResource
@@ -35,13 +38,14 @@ import java.util.GregorianCalendar
 class ConverterScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
+    private val numeral get() = ApplicationProvider.getApplicationContext<Context>().calendarText.numeral
     private val today = Jdn.today()
 
     @Test
     fun converterScreenSmokeTest() {
         composeTestRule.setContent {
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today)
+                ConverterScreen(false, {}, {}, {}, null, today)
             }
         }
     }
@@ -51,7 +55,7 @@ class ConverterScreenTest {
         composeTestRule.setContent {
             val screenMode = ConverterScreenMode.CONVERTER
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
     }
@@ -61,7 +65,7 @@ class ConverterScreenTest {
         composeTestRule.setContent {
             val screenMode = ConverterScreenMode.DISTANCE
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
     }
@@ -78,7 +82,7 @@ class ConverterScreenTest {
         composeTestRule.setContent {
             reset = stringResource(Res.string.return_to_today)
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, currentDay.value, initialScreenMode = mode)
+                ConverterScreen(false, {}, {}, {}, null, currentDay.value, initialScreenMode = mode)
             }
         }
         composeTestRule.runOnIdle { currentDay.value = today + 1 }
@@ -92,7 +96,7 @@ class ConverterScreenTest {
         composeTestRule.setContent {
             val screenMode = ConverterScreenMode.CALCULATOR
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
     }
@@ -102,7 +106,7 @@ class ConverterScreenTest {
         composeTestRule.setContent {
             val screenMode = ConverterScreenMode.QR_CODE
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
     }
@@ -112,9 +116,30 @@ class ConverterScreenTest {
         composeTestRule.setContent {
             val screenMode = ConverterScreenMode.TIME_ZONES
             NavigationMock {
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
+    }
+
+    @Test
+    fun toolbarCommitsTypedHourBeforeResettingTimeZones() {
+        var accept = ""
+        var reset = ""
+        composeTestRule.setContent {
+            accept = stringResource(Res.string.accept)
+            reset = stringResource(Res.string.return_to_today)
+            NavigationMock {
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = ConverterScreenMode.TIME_ZONES)
+            }
+        }
+        val picker = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.ValuePicker)
+        val hour = (GregorianCalendar()[GregorianCalendar.HOUR_OF_DAY] + 6) % 24
+        composeTestRule.onAllNodes(picker)[1].performClick()
+        composeTestRule.onNode(hasSetTextAction()).performTextReplacement(hour.toString())
+        composeTestRule.onNodeWithContentDescription(accept).performClick()
+        composeTestRule.onAllNodes(picker)[1].assertTextEquals(numeral.format(hour))
+        composeTestRule.onNodeWithContentDescription(reset).performClick()
+        composeTestRule.onNodeWithContentDescription(reset).assertDoesNotExist()
     }
 
     @Test
@@ -124,7 +149,7 @@ class ConverterScreenTest {
         restorationTester.setContent {
             NavigationMock {
                 val screenMode = ConverterScreenMode.TIME_ZONES
-                ConverterScreen({}, {}, {}, null, today, initialScreenMode = screenMode)
+                ConverterScreen(false, {}, {}, {}, null, today, initialScreenMode = screenMode)
             }
         }
 
@@ -143,30 +168,31 @@ class ConverterScreenTest {
     @Test
     fun testChineseAnimalYearName() {
         // https://en.wikipedia.org/wiki/Chinese_zodiac#Chinese_calendar
-        (1..5).flatMap {
-            listOf(
-                ChineseZodiac.RAT, ChineseZodiac.OX, ChineseZodiac.TIGER,
-                ChineseZodiac.RABBIT, ChineseZodiac.DRAGON, ChineseZodiac.SNAKE,
-                ChineseZodiac.HORSE, ChineseZodiac.GOAT, ChineseZodiac.MONKEY,
-                ChineseZodiac.ROOSTER, ChineseZodiac.DOG, ChineseZodiac.PIG,
-            )
-        }.zip(0..<60) { expected, year ->
-            run {
-                val time = Jdn(CivilDate(year + 1924, 6, 1)).toGregorianCalendar().time
-                assertEquals(
-                    expected,
-                    ChineseZodiac.fromChineseCalendar(
-                        ChineseCalendar(time)[ChineseCalendar.YEAR],
-                    ),
+        (1..5)
+            .flatMap {
+                listOf(
+                    ChineseZodiac.RAT, ChineseZodiac.OX, ChineseZodiac.TIGER,
+                    ChineseZodiac.RABBIT, ChineseZodiac.DRAGON, ChineseZodiac.SNAKE,
+                    ChineseZodiac.HORSE, ChineseZodiac.GOAT, ChineseZodiac.MONKEY,
+                    ChineseZodiac.ROOSTER, ChineseZodiac.DOG, ChineseZodiac.PIG,
                 )
-            }
-            run {
-                val date = ChineseCalendar(year + 1, 0, 0, 1)
-                assertEquals(
-                    expected,
-                    ChineseZodiac.fromChineseCalendar(date[ChineseCalendar.YEAR]),
-                )
-            }
-        }.let {}
+            }.zip(0..<60) { expected, year ->
+                run {
+                    val time = Jdn(CivilDate(year + 1924, 6, 1)).toGregorianCalendar().time
+                    assertEquals(
+                        expected,
+                        ChineseZodiac.fromChineseCalendar(
+                            ChineseCalendar(time)[ChineseCalendar.YEAR],
+                        ),
+                    )
+                }
+                run {
+                    val date = ChineseCalendar(year + 1, 0, 0, 1)
+                    assertEquals(
+                        expected,
+                        ChineseZodiac.fromChineseCalendar(date[ChineseCalendar.YEAR]),
+                    )
+                }
+            }.let {}
     }
 }

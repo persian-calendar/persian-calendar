@@ -39,16 +39,19 @@ class PatternDrawable(
 
     fun setSize(width: Int, height: Int) {
         if (width == oldWidth && height == oldHeight) return
-        oldWidth = width; oldHeight = height
+        oldWidth = width
+        oldHeight = height
 
-        backgroundPaint.shader = LinearGradient(
-            0f, 0f, 0f, height.toFloat(),
-            tintColor.toArgb(), (if (darkBaseColor) Color.Black else Color.White).toArgb(),
-            Shader.TileMode.CLAMP,
-        )
+        backgroundPaint.shader =
+            LinearGradient(
+                0f, 0f, 0f, height.toFloat(),
+                tintColor.toArgb(), (if (darkBaseColor) Color.Black else Color.White).toArgb(),
+                Shader.TileMode.CLAMP,
+            )
         val pattern = Pattern(tintColor, 80 * dp)
-        val bitmap = createBitmap(pattern.width.toInt(), pattern.height.toInt())
-            .applyCanvas { pattern.draw(Canvas(this)) }
+        val bitmap =
+            createBitmap(pattern.width.toInt(), pattern.height.toInt())
+                .applyCanvas { pattern.draw(Canvas(this)) }
         foregroundPaint.shader = BitmapShader(bitmap, pattern.tileModeX, pattern.tileModeY)
         centerX = listOf(-.5f, .5f, 1.5f).random() * width
         centerY = listOf(-.5f, .5f, 1.5f).random() * height
@@ -81,16 +84,19 @@ private class Pattern(private val tintColor: Color, size: Float) {
     }
 
     private fun path(order: Boolean): Path {
-        val triangle = Path().also {
-            val list = listOf(0f to .5f, 1f to .5f + t, 1f to .5f - t)
-            it.moveTo(list[0].first, list[0].second)
-            list.drop(1).forEach { [x, y] -> it.lineTo(x, y) }
-            it.close()
-        }
+        val triangle =
+            Path().also {
+                val list = listOf(0f to .5f, 1f to .5f + t, 1f to .5f - t)
+                it.moveTo(list[0].first, list[0].second)
+                list.drop(1).forEach { [x, y] -> it.lineTo(x, y) }
+                it.close()
+            }
         val sumOfTwo = triangle or triangle.rotateBy(180f, .5f, .5f)
         val sum = sumOfTwo and sumOfTwo.rotateBy(90f, .5f, .5f)
-        return if (order) sum + sum.rotateBy(45f, .5f, .5f)
-        else sum xor sum.rotateBy(45f, .5f, .5f)
+        return if (order)
+            sum + sum.rotateBy(45f, .5f, .5f)
+        else
+            sum xor sum.rotateBy(45f, .5f, .5f)
     }
 
     private val path1 = path(true)
@@ -98,12 +104,13 @@ private class Pattern(private val tintColor: Color, size: Float) {
 
     private val paint1 = Paint().also { it.color = tintColor.copy(alpha = .05f) }
     private val paint2 = Paint().also { it.color = tintColor.copy(alpha = .10f) }
-    private val cornerPath = Path().also {
-        val list = listOf(0f to 0f, 0f to .5f - t, .5f - s to .5f - s, .5f - t to 0f)
-        it.moveTo(list[0].first, list[0].second)
-        list.drop(1).forEach { [x, y] -> it.lineTo(x, y) }
-        it.close()
-    }
+    private val cornerPath =
+        Path().also {
+            val list = listOf(0f to 0f, 0f to .5f - t, .5f - s to .5f - s, .5f - t to 0f)
+            it.moveTo(list[0].first, list[0].second)
+            list.drop(1).forEach { [x, y] -> it.lineTo(x, y) }
+            it.close()
+        }
 
     fun draw(canvas: Canvas) {
         canvas.nativeCanvas.withScale(width * 2, height * 2) {

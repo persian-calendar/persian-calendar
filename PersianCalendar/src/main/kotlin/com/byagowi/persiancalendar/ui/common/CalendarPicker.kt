@@ -5,10 +5,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import com.byagowi.persiancalendar.entities.Calendar
-import com.byagowi.persiancalendar.global.isGradient
-import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.utils.performHapticFeedbackVirtualKey
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CalendarPicker(
@@ -19,23 +18,18 @@ fun CalendarPicker(
     betterToUseShortCalendarName: Boolean = false,
     onValueChange: (Calendar) -> Unit,
 ) {
+    val language = LocalCalendarText.current.language
+    val isGradient = LocalAppearance.current.isGradient
     val view = LocalView.current
-    if (items.size >= 2) SegmentedButtonItemsPicker(
+    CalendarPickerContent(
         value = value,
-        items = items.associateWith {
-            stringResource(
-                if (language.betterToUseShortCalendarName || betterToUseShortCalendarName) {
-                    it.shortTitle
-                } else it.title,
-            )
-        },
+        items = items,
         backgroundColor = backgroundColor,
-        height = calendarPickerHeight(),
-        modifier = modifier,
         isGradient = isGradient,
-        onValueChange = {
-            onValueChange(it)
-            view.performHapticFeedbackVirtualKey()
-        },
-    )
+        modifier = modifier,
+        betterToUseShortCalendarName = language.betterToUseShortCalendarName || betterToUseShortCalendarName,
+    ) {
+        onValueChange(it)
+        view.performHapticFeedbackVirtualKey()
+    }
 }

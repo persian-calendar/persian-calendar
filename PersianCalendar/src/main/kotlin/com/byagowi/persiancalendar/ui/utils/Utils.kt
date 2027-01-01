@@ -19,14 +19,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.annotation.RememberInComposition
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.core.net.toUri
 import com.byagowi.persiancalendar.entities.Calendar
-import com.byagowi.persiancalendar.global.enabledCalendars
-import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.ui.LocalCalendarText
+import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.debugLog
 import com.byagowi.persiancalendar.utils.logException
@@ -35,7 +34,9 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.sample
 import kotlin.time.Duration.Companion.milliseconds
 
-inline val Resources.isRtl get() = configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL || language.isLessKnownRtl
+fun Resources.isRtl(language: Language) =
+    configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL || language.isLessKnownRtl
+
 inline val Resources.isLandscape get() = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 inline val Resources.dp: Float get() = displayMetrics.density
 
@@ -51,14 +52,16 @@ fun Context.bringMarketPage(packageName: String = this.packageName) {
 }
 
 fun getFileName(context: Context, uri: Uri): String? {
-    if (uri.scheme == ContentResolver.SCHEME_CONTENT) context.contentResolver.query(
-        uri, null, null, null, null,
-    )?.use { cursor ->
-        if (cursor.moveToFirst()) {
-            val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (index != -1) return cursor.getString(index)
-        }
-    }
+    if (uri.scheme == ContentResolver.SCHEME_CONTENT)
+        context.contentResolver
+            .query(
+                uri, null, null, null, null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (index != -1) return cursor.getString(index)
+                }
+            }
 
     return uri.path?.let {
         val cut = it.lastIndexOf('/')
@@ -86,7 +89,10 @@ val Resources.isDynamicGrayscale: Boolean
             android.R.color.system_accent1_500,
             android.R.color.system_accent2_500,
             android.R.color.system_accent3_500,
-        ).all { Color.colorToHSV(getColor(it, null), hsv); hsv[1] < .25 }
+        ).all {
+            Color.colorToHSV(getColor(it, null), hsv)
+            hsv[1] < .25
+        }
     }
 
 @Suppress("DirectHapticFeedbackUsage")
@@ -102,20 +108,13 @@ fun View.performHapticFeedbackVirtualKey() {
     safePerformHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
 }
 
-@Suppress("DirectHapticFeedbackUsage")
-fun HapticFeedback.performLongPress() {
-    debugLog("Preformed a haptic feedback long press")
-    runCatching {
-        performHapticFeedback(HapticFeedbackType.LongPress)
-    }.onFailure(logException).getOrNull().debugAssertNotNull
-}
-
 @OptIn(FlowPreview::class)
 @Composable
 fun <T> ChangesHapticFeedback(sampleMillis: Long? = null, block: () -> T) {
     val hapticFeedback = LocalHapticFeedback.current
     LaunchedEffect(key1 = Unit) {
-        snapshotFlow(block).drop(1)
+        snapshotFlow(block)
+            .drop(1)
             .let { if (sampleMillis == null) it else it.sample(sampleMillis.milliseconds) }
             .collect { hapticFeedback.performLongPress() }
     }
@@ -124,7 +123,10 @@ fun <T> ChangesHapticFeedback(sampleMillis: Long? = null, block: () -> T) {
 // If the user has disabled all the other available calendars, this tries to return the default
 // where it makes more sense
 val enabledCalendarsWithDefault: List<Calendar>
-    get() = enabledCalendars.takeIf { it.size > 1 } ?: language.defaultCalendars
+    @Composable @ReadOnlyComposable get() {
+        return LocalCalendars.current.enabledCalendars.takeIf { it.size > 1 }
+            ?: LocalCalendarText.current.language.defaultCalendars
+    }
 
 @Composable
 @ReadOnlyComposable

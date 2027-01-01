@@ -16,6 +16,8 @@ import io.github.persiancalendar.calendar.NepaliDate
 import io.github.persiancalendar.calendar.PersianDate
 import org.jetbrains.compose.resources.StringResource
 
+fun List<Calendar>.orderedOtherCalendars(secondary: Calendar) = listOf(secondary) + (drop(1) - secondary)
+
 enum class Calendar(
     val title: StringResource,
     val shortTitle: StringResource,
@@ -35,12 +37,13 @@ enum class Calendar(
         Res.string.nepali_calendar, Res.string.nepali_calendar_short, Numeral.DEVANAGARI,
     );
 
-    fun createDate(year: Int, month: Int, day: Int): AbstractDate = when (this) {
-        ISLAMIC -> IslamicDate(year, month, day)
-        GREGORIAN -> CivilDate(year, month, day)
-        SHAMSI -> PersianDate(year, month, day)
-        NEPALI -> NepaliDate(year, month, day)
-    }
+    fun createDate(year: Int, month: Int, day: Int): AbstractDate =
+        when (this) {
+            ISLAMIC -> IslamicDate(year, month, day)
+            GREGORIAN -> CivilDate(year, month, day)
+            SHAMSI -> PersianDate(year, month, day)
+            NEPALI -> NepaliDate(year, month, day)
+        }
 
     fun getNthWeekDayOfMonth(year: Int, month: Int, weekDay: Int, nth: Int): Int {
         val appWeekDay = WeekDay.fromISO8601(weekDay).ordinal
@@ -62,18 +65,27 @@ enum class Calendar(
 
     private fun getMonthStartFromMonthsDistance(
         baseYear: Int, baseMonth: Int, monthsDistance: Int,
-    ): AbstractDate = when (this) {
-        ISLAMIC -> IslamicDate(baseYear, baseMonth, 1).monthStartOfMonthsDistance(monthsDistance)
-        GREGORIAN -> CivilDate(baseYear, baseMonth, 1).monthStartOfMonthsDistance(monthsDistance)
-        SHAMSI -> PersianDate(baseYear, baseMonth, 1).monthStartOfMonthsDistance(monthsDistance)
-        NEPALI -> NepaliDate(baseYear, baseMonth, 1).monthStartOfMonthsDistance(monthsDistance)
-    }
+    ): AbstractDate =
+        when (this) {
+            ISLAMIC -> IslamicDate(baseYear, baseMonth, 1).monthStartOfMonthsDistance(monthsDistance)
+            GREGORIAN -> CivilDate(baseYear, baseMonth, 1).monthStartOfMonthsDistance(monthsDistance)
+            SHAMSI -> PersianDate(baseYear, baseMonth, 1).monthStartOfMonthsDistance(monthsDistance)
+            NEPALI -> NepaliDate(baseYear, baseMonth, 1).monthStartOfMonthsDistance(monthsDistance)
+        }
 
-    fun getMonthsDistance(baseJdn: Jdn, toJdn: Jdn): Int = when (this) {
-        ISLAMIC -> baseJdn.toIslamicDate().monthsDistanceTo(toJdn.toIslamicDate())
-        GREGORIAN -> baseJdn.toCivilDate().monthsDistanceTo(toJdn.toCivilDate())
-        SHAMSI -> baseJdn.toPersianDate().monthsDistanceTo(toJdn.toPersianDate())
-        NEPALI -> baseJdn.toNepaliDate().monthsDistanceTo(toJdn.toNepaliDate())
+    fun getMonthsDistance(baseJdn: Jdn, toJdn: Jdn): Int =
+        when (this) {
+            ISLAMIC -> baseJdn.toIslamicDate().monthsDistanceTo(toJdn.toIslamicDate())
+            GREGORIAN -> baseJdn.toCivilDate().monthsDistanceTo(toJdn.toCivilDate())
+            SHAMSI -> baseJdn.toPersianDate().monthsDistanceTo(toJdn.toPersianDate())
+            NEPALI -> baseJdn.toNepaliDate().monthsDistanceTo(toJdn.toNepaliDate())
+        }
+
+    fun shiftMonth(day: Jdn, months: Int): Jdn {
+        val date = day on this
+        val start = getMonthStartFromMonthsDistance(date.year, date.month, months)
+        val length = getMonthLength(start.year, start.month)
+        return Jdn(start) + (minOf(date.dayOfMonth, length) - 1)
     }
 
     fun getMonthStartFromMonthsDistance(baseJdn: Jdn, monthsDistance: Int): AbstractDate {

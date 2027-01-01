@@ -23,8 +23,10 @@ class DreamCallbackTest {
     @Test
     fun preservesLocalCallbackAndTitle() {
         val callback = Binder()
-        val intent = Intent().putExtras(Bundle().apply { putBinder("binder", callback) })
-            .putExtra("title", "Calendar")
+        val intent =
+            Intent()
+                .putExtras(Bundle().apply { putBinder("binder", callback) })
+                .putExtra("title", "Calendar")
         assertFalse(intent.clearRemoteDreamCallback())
         assertSame(callback, intent.extras?.getBinder("binder"))
         assertEquals("Calendar", intent.getStringExtra("title"))

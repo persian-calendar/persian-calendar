@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">Очистить</string>
+    <string name="date_details">Сведения о дате</string>
+    <string name="hour_note">Заметка на этот час</string>
+    <string name="browser_only">Сохраняется только в этом браузере</string>
+    <string name="choose_city">Выбрать город</string>
+    <string name="search_city">Поиск города</string>
+    <string name="utc_offset">Смещение от UTC</string>
+    <string name="save_location">Сохранить местоположение</string>
+    <string name="map_only">Только показать на карте</string>
+    <string name="destination">Выберите пункт назначения на карте</string>
+    <string name="layers">Слои карты</string>
+    <string name="gps_failed">Местоположение недоступно. Введите координаты.</string>
+    <string name="ruler">Приблизительная линейка</string>
+    <string name="enable_sensor">Включить датчик</string>
+    <string name="no_sensor">Нет данных датчика</string>
+    <string name="denied">Доступ к датчику запрещён</string>
+    <string name="leave">Отпуск</string>
+    <string name="shift_type">Тип смены</string>
+    <string name="no_sun">В этот день нет восхода или заката</string>
+    <string name="abjad">Абджад</string>
+    <string name="entry">Вход</string>
+    <string name="exit_time">Выход</string>
+    <string name="iran_holidays">Государственные праздники Ирана</string>
+    <string name="iran_other">Другие события в Иране</string>
+    <string name="ancient">Праздники древнего Ирана</string>
+    <string name="international">Международные события</string>
+    <string name="afghan_holidays">Государственные праздники Афганистана</string>
+    <string name="afghan_other">Другие события в Афганистане</string>
+    <string name="web_platform">Веб</string>
+    <string name="update_checking">Проверка обновлений…</string>
+    <string name="update_current">Установлена последняя версия</string>
+    <string name="update_downloading">Загрузка новой версии…</string>
+    <string name="update_ready">Обновление готово</string>
+    <string name="update_failed">Не удалось обновить приложение</string>
+    <string name="update_restart">Перезапустить</string>
+</resources>

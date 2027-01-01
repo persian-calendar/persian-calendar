@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">Borrar</string>
+    <string name="date_details">Detalles de la fecha</string>
+    <string name="hour_note">Nota para esta hora</string>
+    <string name="browser_only">Solo se guarda en este navegador</string>
+    <string name="choose_city">Elegir ciudad</string>
+    <string name="search_city">Buscar ciudades</string>
+    <string name="utc_offset">Diferencia con UTC</string>
+    <string name="save_location">Guardar ubicación</string>
+    <string name="map_only">Mostrar solo en el mapa</string>
+    <string name="destination">Elige un destino en el mapa</string>
+    <string name="layers">Capas del mapa</string>
+    <string name="gps_failed">Ubicación no disponible. Introduce las coordenadas.</string>
+    <string name="ruler">Regla aproximada</string>
+    <string name="enable_sensor">Activar sensor</string>
+    <string name="no_sensor">Sin datos del sensor</string>
+    <string name="denied">Acceso al sensor denegado</string>
+    <string name="leave">Permiso</string>
+    <string name="shift_type">Tipo de turno</string>
+    <string name="no_sun">No hay amanecer o atardecer en esta fecha</string>
+    <string name="abjad">Abyad</string>
+    <string name="entry">Entrada</string>
+    <string name="exit_time">Salida</string>
+    <string name="iran_holidays">Festivos oficiales de Irán</string>
+    <string name="iran_other">Otros eventos de Irán</string>
+    <string name="ancient">Eventos del antiguo Irán</string>
+    <string name="international">Eventos internacionales</string>
+    <string name="afghan_holidays">Festivos oficiales de Afganistán</string>
+    <string name="afghan_other">Otros eventos de Afganistán</string>
+    <string name="web_platform">Web</string>
+    <string name="update_checking">Buscando actualizaciones…</string>
+    <string name="update_current">Aplicación actualizada</string>
+    <string name="update_downloading">Descargando una nueva versión…</string>
+    <string name="update_ready">Actualización lista</string>
+    <string name="update_failed">No se pudo actualizar</string>
+    <string name="update_restart">Reiniciar</string>
+</resources>

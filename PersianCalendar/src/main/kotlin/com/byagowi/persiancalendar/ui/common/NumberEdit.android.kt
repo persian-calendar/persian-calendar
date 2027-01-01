@@ -9,9 +9,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.incorrect_date
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -23,6 +23,7 @@ fun NumberEdit(
     modifier: Modifier = Modifier,
     onValueChange: (Int) -> Unit,
 ) {
+    val numeral = LocalCalendarText.current.numeral
     NumberEdit(
         numeral, initialValue, isValid, dismissNumberEdit, pendingConfirms, modifier, onValueChange,
     )

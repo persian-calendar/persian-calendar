@@ -1,0 +1,435 @@
+package com.byagowi.persiancalendar.app
+
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberTooltipState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import com.byagowi.persiancalendar.entities.DeviceEventDaySegment
+import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.generated.EventSource
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.close
+import com.byagowi.persiancalendar.shared.generated.resources.day
+import com.byagowi.persiancalendar.shared.generated.resources.print
+import com.byagowi.persiancalendar.ui.RailDestination
+import com.byagowi.persiancalendar.ui.calendar.CalendarEventCard
+import com.byagowi.persiancalendar.ui.calendar.CalendarEventSource
+import com.byagowi.persiancalendar.ui.calendar.CalendarEventsRow
+import com.byagowi.persiancalendar.ui.calendar.CalendarHeading
+import com.byagowi.persiancalendar.ui.calendar.CalendarToolbarTitle
+import com.byagowi.persiancalendar.ui.calendar.DayEventList
+import com.byagowi.persiancalendar.ui.calendar.EventSourcePopup
+import com.byagowi.persiancalendar.ui.calendar.ScheduleScreenContent
+import com.byagowi.persiancalendar.ui.calendar.WeekScreenContent
+import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
+import com.byagowi.persiancalendar.ui.calendar.description
+import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreenContent
+import com.byagowi.persiancalendar.ui.calendar.reports.MonthlyPrayerReport
+import com.byagowi.persiancalendar.ui.calendar.reports.PrayerReportDialog
+import com.byagowi.persiancalendar.ui.calendar.yearview.YearActions
+import com.byagowi.persiancalendar.ui.calendar.yearview.YearDay
+import com.byagowi.persiancalendar.ui.calendar.yearview.YearMonth
+import com.byagowi.persiancalendar.ui.calendar.yearview.YearScreenContent
+import com.byagowi.persiancalendar.ui.calendar.yearview.YearViewCommand
+import com.byagowi.persiancalendar.ui.calendar.yearview.yearSubtitle
+import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewIsInYearSelection
+import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewLazyListState
+import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewOffset
+import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
+import com.byagowi.persiancalendar.ui.common.NavigationArrow
+import com.byagowi.persiancalendar.ui.common.OverflowMenu
+import com.byagowi.persiancalendar.ui.theme.AppTopBar
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun CalendarViews(state: CalendarState, view: CalendarView) {
+    val close = state::closePage
+    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = close)
+    if (view == CalendarView.Schedule) return Schedule(state)
+    if (view == CalendarView.MonthView) return Month(state)
+    if (view == CalendarView.WeekView) return Week(state)
+    Year(state)
+}
+
+@Composable
+private fun Week(state: CalendarState) {
+    val initial = remember { state.selected }
+    val snackbar = remember { SnackbarHostState() }
+    SharedTransitionLayout(Modifier.fillMaxSize()) {
+        WeekScreenContent(
+            initial, state.current, state.weekStart, { state.selected = it },
+            state::closePage, snackbar, isGradient = true, swipeDownCloses = true,
+            showCompactArrows = true,
+            windowHeightPx = LocalWindowInfo.current.containerSize.height,
+            heading = { day, _ ->
+                val date = day on state.mainCalendar
+                CalendarHeading(date.monthName(), date.year.num())
+            },
+            navigation = { _, back -> NavigationArrow(1f, action = back) },
+            surface = { _, content -> Panel(Modifier.fillMaxSize()) { content() } },
+            weekHeader = { size, first, _, _, select, arrows, modifier ->
+                CalendarGrid(
+                    state, modifier.fillMaxWidth(), wide = false, verticalSwipe = false,
+                    weekStartDay = first, weekSize = size, select = select, weekArrows = arrows,
+                )
+            },
+        ) { page, modifier ->
+            HoursGrid(state, page.start, page.days, modifier.fillMaxSize(), page, snackbar)
+        }
+    }
+}
+
+@Composable
+private fun Year(state: CalendarState) {
+    val close = state::closePage
+    var calendar by remember { mutableStateOf(state.mainCalendar) }
+    val offset = calendar.getMonthsDistance(state.current, state.selected)
+    val list = yearViewLazyListState(state.current, offset, calendar)
+    val scale = remember { mutableFloatStateOf(1f) }
+    val scope = rememberCoroutineScope()
+    AppTopBar(
+        navigationIcon = { NavigationArrow(1f, action = close) },
+        title = {
+            val yearOffset = yearViewOffset(list)
+            val selecting = yearViewIsInYearSelection(scale)
+            val secondary =
+                if (calendar != state.mainCalendar)
+                    state.mainCalendar
+                else
+                    state.secondaryCalendar
+            CalendarToolbarTitle(
+                title = "",
+                subtitle = yearSubtitle(state.current, calendar, secondary, numeral, yearOffset, selecting),
+                mainCalendar = state.mainCalendar, yearViewCalendar = calendar,
+                enabledCalendarsWithDefault = state.calendarOrder,
+                onYearViewCalendarChange = { calendar = it ?: state.mainCalendar },
+                isYearView = true, yearViewIsInYearSelection = selecting, useFullNames = state.rtl,
+            ) { scope.launch { YearViewCommand.ToggleYearSelection.execute(list, scale) } }
+        },
+        actions = {
+            YearActions(true, list, scale) { calendar = state.mainCalendar }
+        },
+    )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        YearScreenContent(
+            calendar, state.calendarOrder, state.calendarOrder, { calendar = it },
+            state.current, offset, list, scale, maxWidth, maxHeight, 24.dp, maxWidth > maxHeight, numeral,
+            monthTitle = { it.monthName() + " " + it.year.num() },
+            selectMonth = {
+                if (it != offset) state.selected = Jdn(calendar.getMonthStartFromMonthsDistance(state.current, it))
+                close()
+            },
+            yearEvents = {},
+        ) { date, _ ->
+            val secondary = state.secondaryCalendar
+            YearMonth(
+                calendar, date, state.current, state.selected, state.weekStart, state.weekends,
+                state.weekNumbers, numeral, calendarMonthColors(state), weekday = { shortWeekdays[it.ordinal] },
+            ) { day ->
+                val events = day.events(state.eventGroups)
+                YearDay(
+                    holiday = events.any { it.isHoliday },
+                    event = events.isNotEmpty(),
+                    appointment = day in state.deviceEvents || day in state.notes,
+                    header =
+                        listOfNotNull(
+                            secondary?.let { (day on it).dayOfMonth.num() },
+                            state.calendarOptions.shifts?.title(day, abbreviated = true),
+                        ).joinToString(" "),
+                )
+            }
+        }
+    }
+}
+
+internal class DeviceEvent(
+    val title: String,
+    val minutes: Int?,
+    val segment: DeviceEventDaySegment? = null,
+    val open: () -> Unit,
+)
+
+internal fun MutableMap<Jdn, MutableList<DeviceEvent>>.addOccurrence(
+    first: Jdn, last: Jdn, start: Long, end: Long, allDay: Boolean,
+    title: String, localMillis: (Long) -> Long, open: () -> Unit,
+) {
+    val localStart = localMillis(start)
+    val day = Jdn.fromUtcMillis(localStart)
+    // Convert the final occupied instant separately so both midnight and DST transitions work.
+    val finalDay = if (end <= start) day else Jdn.fromUtcMillis(localMillis(end - 1))
+    for (value in maxOf(day.value, first.value)..minOf(finalDay.value, last.value)) {
+        val minutes = if (allDay || value != day.value) null else (localStart.mod(Jdn.dayMillis) / 60_000).toInt()
+        val segment =
+            if (allDay) {
+                null
+            } else {
+                val from = if (value == day.value) localStart.mod(Jdn.dayMillis) else 0L
+                val until =
+                    if (value == finalDay.value)
+                        localMillis(maxOf(start, end - 1)).mod(Jdn.dayMillis) + 1
+                    else
+                        Jdn.dayMillis
+                DeviceEventDaySegment(from, until, from / 3_600_000f, until / 3_600_000f)
+            }
+        getOrPut(Jdn(value)) { mutableListOf() }.add(DeviceEvent(title, minutes, segment, open))
+    }
+}
+
+internal data class Entry(
+    val title: String,
+    val holiday: Boolean = false,
+    val source: EventSource? = null,
+    val hour: Int? = null,
+    val device: DeviceEvent? = null,
+) {
+    val color @Composable get() =
+        if (holiday || hour != null || device != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+}
+
+@Composable
+internal fun CalendarState.entries(day: Jdn, includeNotes: Boolean, includeShift: Boolean = true): List<Entry> {
+    val notes = if (includeNotes) notes[day].orEmpty() else emptyList()
+    val personal = deviceEvents[day].orEmpty()
+    val shifts = if (includeShift) calendarOptions.shifts else null
+    return remember(day, eventGroups, hijriOffset, numeral, shifts, notes, personal) {
+        buildList {
+            shifts?.title(day)?.let { add(Entry(it)) }
+            day.events(eventGroups).forEach { add(Entry(it.title, it.isHoliday, it.source)) }
+            personal.forEach { event ->
+                val prefix = event.minutes?.let { hourLabel(it / 60.0) + " " }.orEmpty()
+                add(Entry(prefix + event.title, device = event))
+            }
+            notes.forEachIndexed { hour, text ->
+                if (text.isNotBlank()) add(Entry(hourLabel(hour.toDouble()) + " " + text, hour = hour))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun CalendarState.EventCards(day: Jdn, events: List<Entry>, modifier: Modifier, compact: Boolean) {
+    val scope = rememberCoroutineScope()
+    DayEventList(events, compact, { it.title }, { it.color }, modifier) { event, label, background ->
+        val tooltip = key(day, event.title) { rememberTooltipState(isPersistent = true) }
+        CalendarEventCard(label, background, compact, onClick = {
+            when {
+                event.device != null -> {
+                    event.device.open()
+                }
+                event.hour != null -> {
+                    selected = day
+                    noteHour = event.hour
+                }
+                event.source != null -> {
+                    scope.launch {
+                        if (tooltip.isVisible) tooltip.dismiss() else tooltip.show()
+                    }
+                }
+                compact -> {
+                    selected = day
+                    closePage()
+                }
+                else -> {
+                    calendarOptions.dialog = CalendarView.Shifts
+                }
+            }
+        }) { _, shape ->
+            val source = event.source
+            if (source != null) {
+                val uri = LocalUriHandler.current
+                val title =
+                    event.title.removeSurrounding(
+                        holidayTitle.substringBefore("%1\$s"), holidayTitle.substringAfter("%1\$s"),
+                    )
+                EventSourcePopup(
+                    source, event.holiday, false, shape, tooltip, LocalLayoutDirection.current,
+                    title = day.label(mainCalendar),
+                    text = source.description(title) ?: title,
+                    openSource = if (source.link.startsWith("https://")) ({ uri.openUri(source.link) }) else null,
+                ) {
+                    locationSettings = false
+                    navigate(RailDestination.Settings)
+                }
+            } else if (event.hour != null || event.device != null)
+                CalendarEventSource(null, false, true, shape)
+        }
+    }
+}
+
+@Composable
+private fun VisibleEvents(state: CalendarState, view: CalendarView, day: Jdn) {
+    // The outgoing screen stays composed while its exit animation runs.
+    if (!state.showDeviceEvents || state.calendarPage != view) return
+    DisposableEffect(state, day) {
+        state.visibleEventsDay = day
+        onDispose { state.visibleEventsDay = null }
+    }
+}
+
+@Composable
+private fun Schedule(state: CalendarState) {
+    val print = calendarPrinter()
+    val scope = rememberCoroutineScope()
+    ScheduleScreenContent(
+        initiallySelectedDay = state.selected,
+        today = state.current,
+        calendar = state.mainCalendar,
+        numeral = numeral,
+        monthName = { it.monthName() },
+        newYearTitle = { it.monthName() + " " + it.year.num() },
+        dayDescription = { it.label(state.mainCalendar) },
+        select = {
+            state.selected = it
+            state.closePage()
+        },
+        preload = { start, count -> VisibleEvents(state, CalendarView.Schedule, start + count / 2) },
+        eventsFor = { state.entries(it, includeNotes = true) },
+        eventCards = { day, events, padding -> state.EventCards(day, events, padding, compact = true) },
+        navigationIcon = { NavigationArrow(1f, action = state::closePage) },
+        menu = { OverflowMenu(content = it) },
+        datePicker = { day, close, select -> DateDialog(state, day, close, select) },
+        surface = { padding, content -> Panel(padding.fillMaxSize()) { Box(Modifier.fillMaxSize(), content = content) } },
+        printItem = { _, dismiss ->
+            if (print != null)
+                AppDropdownMenuItem({ Text(stringResource(Res.string.print)) }) {
+                    dismiss()
+                    scope.launch {
+                        // Let the menu close before capturing the calendar.
+                        delay(250)
+                        print()
+                    }
+                }
+        },
+    )
+}
+
+@Composable
+internal fun WeekEvents(
+    state: CalendarState,
+    start: Jdn,
+    events: List<List<Entry>>,
+    snackbar: SnackbarHostState,
+    showDayNames: Boolean = false,
+) {
+    val click = eventClick(state)
+    val height = with(LocalDensity.current) { 24.sp.toDp() }
+    CalendarEventsRow(
+        events = events,
+        numeral = numeral,
+        eventTitle = { it.title },
+        eventColor = { it.color },
+        onEventClick = { column, entry -> click(start + column, entry, snackbar) },
+        defaultWidthReduction = 2.dp,
+        horizontalPadding = pagerArrowSizeAndPadding.dp,
+        itemsTextStyle = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
+        itemHeight = height,
+        defaultItems = 3,
+        shape = MaterialTheme.shapes.small,
+    ) { column, content ->
+        val day = start + column
+        if (showDayNames)
+            Text(weekdays[day.weekDay.ordinal], Modifier.fillMaxWidth(),
+                maxLines = 1, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
+        content()
+    }
+}
+
+@Composable
+private fun eventClick(state: CalendarState): (Jdn, Entry, SnackbarHostState) -> Unit {
+    val scope = rememberCoroutineScope()
+    return { day, entry, snackbar ->
+        if (entry.device != null) {
+            entry.device.open()
+        } else if (entry.hour != null) {
+            state.selected = day
+            state.noteHour = entry.hour
+        } else {
+            scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                snackbar.showSnackbar(entry.title)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Month(state: CalendarState) {
+    val size = LocalWindowInfo.current.containerDpSize
+    MonthScreenContent(
+        initiallySelectedDay = state.selected,
+        today = state.current,
+        mainCalendar = state.mainCalendar,
+        numeral = numeral,
+        mainCalendarNumeral = numeral,
+        monthName = { it.monthName() },
+        weekStart = state.weekStart,
+        weekEnds = state.weekends,
+        weekTitle = { weekdays[it.ordinal] },
+        shortTitle = { shortWeekdays[it.ordinal] },
+        isShowWeekOfYearEnabled = state.weekNumbers,
+        monthColors = calendarMonthColors(state),
+        todayCircleWidth = 2.dp,
+        isLandscape = size.width > size.height,
+        navigationIcon = { NavigationArrow(1f, action = state::closePage) },
+        select = {
+            state.selected = it
+            state.closePage()
+        },
+        dayDescription = { it.label(state.mainCalendar) },
+        preload = { VisibleEvents(state, CalendarView.MonthView, it) },
+        weekEvents = { start -> List(7) { state.entries(start + it, includeNotes = true) } },
+        eventTitle = { it.title },
+        eventColor = { it.color },
+        holiday = { it.holiday },
+        onEventClick = eventClick(state),
+        datePicker = { day, close, select -> DateDialog(state, day, close, select) },
+    )
+}
+
+@Composable
+internal fun PrayerDialog(state: CalendarState, close: () -> Unit) {
+    val date = state.selected on state.mainCalendar
+    val report =
+        MonthlyPrayerReport(
+            state.mainCalendar, date, state.method.isJafari, numeral, state::timesAt, ::hourLabel,
+        )
+    PrayerReportDialog(report, date.monthName() + " " + date.year.num(), close) {
+        state.selected = it
+        close()
+    }
+}

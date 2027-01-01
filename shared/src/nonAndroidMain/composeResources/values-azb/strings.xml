@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">سیل</string>
+    <string name="date_details">تاریخ آیرینتی‌لاری</string>
+    <string name="hour_note">بو ساعت اوچون قئید</string>
+    <string name="browser_only">یالنیز بو براوزردە ساخلانیر</string>
+    <string name="choose_city">شهر سئچ</string>
+    <string name="search_city">شهر آختار</string>
+    <string name="utc_offset">UTC ایله ساعت فرقی</string>
+    <string name="save_location">یئری ساخلا</string>
+    <string name="map_only">یالنیز خریطه‌ده گؤستر</string>
+    <string name="destination">خریطه‌ده مقصدی سئچ</string>
+    <string name="layers">خریطه قاتلاری</string>
+    <string name="gps_failed">یئر تاپیلمادی. مختصات‌لاری یازین.</string>
+    <string name="ruler">تخمینی خط‌کش</string>
+    <string name="enable_sensor">سنسورو ایشە سال</string>
+    <string name="no_sensor">سنسور بیلگیسی یوخدور</string>
+    <string name="denied">سنسورا گیریشه ایجازه وئریلمه‌دی</string>
+    <string name="leave">مرخصی</string>
+    <string name="shift_type">نؤوبه نوعو</string>
+    <string name="no_sun">بو تاریخده گونش دوغمور یا باتمیر</string>
+    <string name="abjad">ابجد</string>
+    <string name="entry">گیریش</string>
+    <string name="exit_time">چیخیش</string>
+    <string name="iran_holidays">ایرانین رسمی تعطیل‌لری</string>
+    <string name="iran_other">ایرانین باشقا مناسبت‌لری</string>
+    <string name="ancient">قدیم ایران بایرام‌لاری</string>
+    <string name="international">اولوسلارآراسی مناسبت‌لر</string>
+    <string name="afghan_holidays">افغانستانین رسمی تعطیل‌لری</string>
+    <string name="afghan_other">افغانستانین باشقا مناسبت‌لری</string>
+    <string name="web_platform">وب</string>
+    <string name="update_checking">یئنی نسخه یوخلانیر…</string>
+    <string name="update_current">پروقرام گونجل‌دیر</string>
+    <string name="update_downloading">یئنی نسخه ائندیریلیر…</string>
+    <string name="update_ready">یئنی نسخه حاضیردیر</string>
+    <string name="update_failed">پروقرام گونجل‌لنمدی</string>
+    <string name="update_restart">یئنی‌دن باشلات</string>
+</resources>

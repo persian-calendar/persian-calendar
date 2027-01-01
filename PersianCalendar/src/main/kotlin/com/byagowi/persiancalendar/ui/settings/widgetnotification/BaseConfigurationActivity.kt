@@ -47,7 +47,6 @@ import org.jetbrains.compose.resources.stringResource
 abstract class BaseConfigurationActivity(
     private val contentNeedsMaxHeight: Boolean = false,
 ) : BaseActivity() {
-
     final override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -59,8 +58,11 @@ abstract class BaseConfigurationActivity(
                     if (isLandscape()) Row(modifier) { content() } else Column(modifier) { content() }
                 }
 
-                val topBarHeight = WindowInsets.safeDrawing.only(sides = WindowInsetsSides.Vertical)
-                    .getTop(LocalDensity.current).toFloat()
+                val topBarHeight =
+                    WindowInsets.safeDrawing
+                        .only(sides = WindowInsetsSides.Vertical)
+                        .getTop(LocalDensity.current)
+                        .toFloat()
                 val topColor = MaterialTheme.colorScheme.background.copy(alpha = .25f)
                 Box {
                     Background()
@@ -76,8 +78,7 @@ abstract class BaseConfigurationActivity(
                                     ),
                                     size = this.size.copy(height = topBarHeight),
                                 )
-                            }
-                            .safeDrawingPadding()
+                            }.safeDrawingPadding()
                             .padding(16.dp),
                     ) {
                         Header()
@@ -112,6 +113,7 @@ abstract class BaseConfigurationActivity(
     }
 
     protected open fun onAcceptClick() = finish()
+
     protected open fun onAfterCreate() = Unit
 
     @Composable

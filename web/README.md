@@ -3,8 +3,10 @@
 The Kotlin/Wasm app uses Compose Multiplatform. Android and web share the navigation rail,
 seasonal header, adaptive layout rules, calendar grid, display options, search field,
 event cards, converter controls, compass dial, astronomy charts, moon, map, globe,
-settings rows and About content in `shared/src/commonMain`. The HTML file hosts the
-Compose viewport.
+settings rows and About content in `shared/src/commonMain`. The browser, desktop and iOS apps share screens and state in
+`shared/src/nonAndroidMain`. Browser services live in `shared/src/wasmJsMain`, and the
+`web` module hosts the Compose viewport. Run browser unit tests with
+`./gradlew :shared:wasmJsBrowserTest`.
 
 From the repository root with submodules initialized, run
 `.\gradlew.bat :web:wasmJsBrowserDevelopmentRun` for development.
@@ -17,6 +19,16 @@ python -m http.server 8173 --bind 127.0.0.1 --directory web/build/dist/wasmJs/pr
 
 Open [the calendar](http://127.0.0.1:8173) in a browser with WebAssembly GC support.
 Serve the whole directory including `composeResources` and map `.wasm` to `application/wasm`.
+
+The production distribution is an installable web app on HTTPS or localhost.
+Visit it online once and let the service worker finish caching the calendar, fonts
+and translations. Use the browser's Install option or Add to Home Screen to open
+it in a standalone window. The calendar also works offline in a browser tab.
+Open About to check for updates and see download status. Choose Restart when
+the update is ready to reload the current tab. Updates also take effect after
+closing all calendar tabs and reopening the app. Updates reuse cached assets that match the
+new build's SHA-256 hashes and download only changed or missing files.
+Development builds skip worker registration.
 
 With Playwright and Chromium available to Node, run `node web/smoke.cjs` while the server
 is running. Set `$env:BROWSER_CHANNEL = "msedge"` to use installed Edge.

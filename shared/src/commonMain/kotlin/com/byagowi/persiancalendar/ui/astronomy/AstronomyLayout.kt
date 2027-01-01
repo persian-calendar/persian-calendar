@@ -38,79 +38,83 @@ fun AstronomyLayout(
     chart: @Composable (Modifier) -> Unit,
     slider: @Composable () -> Unit,
 ) {
-    if (landscape) BoxWithConstraints(
-        Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-    ) {
-        val maxHeight = this.maxHeight
-        val maxWidth = this.maxWidth
-        Row(Modifier.fillMaxWidth()) {
-            Column(
-                Modifier
-                    .width((maxWidth / 2).coerceAtMost(480.dp))
-                    .fillMaxHeight()
-                    .padding(
-                        top = 24.dp,
-                        start = 24.dp,
-                        bottom = bottomPadding + 16.dp,
-                    ),
-            ) {
-                Box(Modifier.weight(1f).verticalScroll(rememberScrollState())) { details(Modifier) }
-                slider()
-            }
-            chart(
-                Modifier
-                    .weight(1f)
-                    .padding(top = 16.dp, bottom = bottomPadding + 16.dp)
-                    .height(maxHeight - bottomPadding),
-            )
-        }
-    } else Column(Modifier.fillMaxSize()) {
-        BoxWithConstraints(Modifier.weight(1f, fill = false)) {
+    if (landscape)
+        BoxWithConstraints(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+        ) {
             val maxHeight = this.maxHeight
             val maxWidth = this.maxWidth
-            var needsScroll by remember { mutableStateOf(false) }
-            // Puts content in middle of available space after the measured header
-            Layout(
-                modifier = if (needsScroll) Modifier.verticalScroll(rememberScrollState()) else Modifier,
-                content = {
-                    details(
-                        Modifier.padding(
-                            start = 24.dp,
-                            end = 24.dp,
+            Row(Modifier.fillMaxWidth()) {
+                Column(
+                    Modifier
+                        .width((maxWidth / 2).coerceAtMost(480.dp))
+                        .fillMaxHeight()
+                        .padding(
                             top = 24.dp,
+                            start = 24.dp,
+                            bottom = bottomPadding + 16.dp,
                         ),
-                    )
-                    chart(
-                        Modifier
-                            .fillMaxWidth()
-                            .height((maxWidth - 120.dp).coerceAtLeast(168.dp)),
-                    )
-                },
-            ) { [header, content], constraints ->
-                val placeableHeader = header.measure(constraints)
-                val placeableContent = content.measure(constraints)
-                layout(
-                    width = constraints.maxWidth,
-                    height = max(
-                        placeableHeader.height + placeableContent.height,
-                        maxHeight.roundToPx(),
-                    ),
                 ) {
-                    // Put the header at top
-                    placeableHeader.placeRelative(0, 0)
-
-                    val availableHeight = maxHeight.roundToPx() - placeableHeader.height
-                    val space = availableHeight / 2 - placeableContent.height / 2
-                    needsScroll = space <= 0
-                    placeableContent.placeRelative(
-                        0, placeableHeader.height + space.coerceAtLeast(0),
-                    )
+                    Box(Modifier.weight(1f).verticalScroll(rememberScrollState())) { details(Modifier) }
+                    slider()
                 }
+                chart(
+                    Modifier
+                        .weight(1f)
+                        .padding(top = 16.dp, bottom = bottomPadding + 16.dp)
+                        .height(maxHeight - bottomPadding),
+                )
             }
         }
-        slider()
-        Spacer(Modifier.height(16.dp + bottomPadding))
-    }
+    else
+        Column(Modifier.fillMaxSize()) {
+            BoxWithConstraints(Modifier.weight(1f, fill = false)) {
+                val maxHeight = this.maxHeight
+                val maxWidth = this.maxWidth
+                var needsScroll by remember { mutableStateOf(false) }
+                // Puts content in middle of available space after the measured header
+                Layout(
+                    modifier = if (needsScroll) Modifier.verticalScroll(rememberScrollState()) else Modifier,
+                    content = {
+                        details(
+                            Modifier.padding(
+                                start = 24.dp,
+                                end = 24.dp,
+                                top = 24.dp,
+                            ),
+                        )
+                        chart(
+                            Modifier
+                                .fillMaxWidth()
+                                .height((maxWidth - 120.dp).coerceAtLeast(168.dp)),
+                        )
+                    },
+                ) { [header, content], constraints ->
+                    val placeableHeader = header.measure(constraints)
+                    val placeableContent = content.measure(constraints)
+                    layout(
+                        width = constraints.maxWidth,
+                        height =
+                            max(
+                                placeableHeader.height + placeableContent.height,
+                                maxHeight.roundToPx(),
+                            ),
+                    ) {
+                        // Put the header at top
+                        placeableHeader.placeRelative(0, 0)
+
+                        val availableHeight = maxHeight.roundToPx() - placeableHeader.height
+                        val space = availableHeight / 2 - placeableContent.height / 2
+                        needsScroll = space <= 0
+                        placeableContent.placeRelative(
+                            0, placeableHeader.height + space.coerceAtLeast(0),
+                        )
+                    }
+                }
+            }
+            slider()
+            Spacer(Modifier.height(16.dp + bottomPadding))
+        }
 }

@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">Löschen</string>
+    <string name="date_details">Datumsdetails</string>
+    <string name="hour_note">Notiz für diese Stunde</string>
+    <string name="browser_only">Nur in diesem Browser gespeichert</string>
+    <string name="choose_city">Stadt auswählen</string>
+    <string name="search_city">Stadt suchen</string>
+    <string name="utc_offset">UTC-Abweichung</string>
+    <string name="save_location">Standort speichern</string>
+    <string name="map_only">Nur auf Karte anzeigen</string>
+    <string name="destination">Ziel auf der Karte auswählen</string>
+    <string name="layers">Kartenebenen</string>
+    <string name="gps_failed">Standort nicht verfügbar. Koordinaten eingeben.</string>
+    <string name="ruler">Ungefähres Lineal</string>
+    <string name="enable_sensor">Sensor aktivieren</string>
+    <string name="no_sensor">Keine Sensordaten</string>
+    <string name="denied">Sensorzugriff verweigert</string>
+    <string name="leave">Urlaub</string>
+    <string name="shift_type">Schichtart</string>
+    <string name="no_sun">An diesem Datum gibt es keinen Sonnenaufgang oder Sonnenuntergang</string>
+    <string name="abjad">Abjad</string>
+    <string name="entry">Eintritt</string>
+    <string name="exit_time">Austritt</string>
+    <string name="iran_holidays">Gesetzliche Feiertage im Iran</string>
+    <string name="iran_other">Weitere Ereignisse im Iran</string>
+    <string name="ancient">Altiranische Feste</string>
+    <string name="international">Internationale Ereignisse</string>
+    <string name="afghan_holidays">Gesetzliche Feiertage in Afghanistan</string>
+    <string name="afghan_other">Weitere Ereignisse in Afghanistan</string>
+    <string name="web_platform">Web</string>
+    <string name="update_checking">Suche nach Updates…</string>
+    <string name="update_current">Auf dem neuesten Stand</string>
+    <string name="update_downloading">Neue Version wird heruntergeladen…</string>
+    <string name="update_ready">Update bereit</string>
+    <string name="update_failed">Update fehlgeschlagen</string>
+    <string name="update_restart">Neu starten</string>
+</resources>

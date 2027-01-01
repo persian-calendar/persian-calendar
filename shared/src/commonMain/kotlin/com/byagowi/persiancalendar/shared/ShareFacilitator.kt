@@ -11,7 +11,10 @@ expect abstract class ShareFacilitator private constructor() {
     }
 
     fun shareImageBitmap(imageBitmap: ImageBitmap)
+
     fun shareText(text: String)
+
     fun shareTextFile(text: String, fileName: String, mime: String)
+
     fun openHtmlInBrowser(html: String)
 }

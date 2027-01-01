@@ -12,7 +12,6 @@ import com.intellij.psi.PsiMethod
 import org.jetbrains.uast.UCallExpression
 
 class BackHandlerDetector : Detector(), SourceCodeScanner {
-
     override fun getApplicableMethodNames() = listOf("BackHandler")
 
     override fun visitMethodCall(context: JavaContext, node: UCallExpression, method: PsiMethod) {
@@ -26,19 +25,21 @@ class BackHandlerDetector : Detector(), SourceCodeScanner {
     }
 
     companion object {
-        val ISSUE = Issue.create(
-            id = "UseBackHandlerInsteadOfPredictiveBackHandler",
-            briefDescription = "BackHandler usage discouraged",
-            explanation = """Use `PredictiveBackHandler` instead of `BackHandler` to support
+        val ISSUE =
+            Issue.create(
+                id = "UseBackHandlerInsteadOfPredictiveBackHandler",
+                briefDescription = "BackHandler usage discouraged",
+                explanation = """Use `PredictiveBackHandler` instead of `BackHandler` to support
 predictive back gestures and provide a better user experience. The predictive back gesture allows
 users to preview the back navigation before committing to it.""",
-            category = Category.USABILITY,
-            priority = 6,
-            severity = Severity.WARNING,
-            implementation = Implementation(
-                BackHandlerDetector::class.java,
-                Scope.JAVA_FILE_SCOPE,
-            ),
-        )
+                category = Category.USABILITY,
+                priority = 6,
+                severity = Severity.WARNING,
+                implementation =
+                    Implementation(
+                        BackHandlerDetector::class.java,
+                        Scope.JAVA_FILE_SCOPE,
+                    ),
+            )
     }
 }

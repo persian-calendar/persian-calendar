@@ -33,7 +33,9 @@ internal val Context.tvNumeral
     get() = if (resources.configuration.locales[0].language == "fa") Numeral.PERSIAN else Numeral.ARABIC
 
 internal fun localizedContext(context: Context): Context {
-    val language = context.tvPrefs.getString("language", null) ?: context.resources.configuration.locales[0].language
+    val language =
+        context.tvPrefs.getString("language", null) ?: context.resources.configuration.locales[0]
+            .language
     val locale = if (language == "fa") Locale.forLanguageTag("fa-IR") else Locale.ENGLISH
     return context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(locale) })
 }
@@ -47,7 +49,7 @@ internal fun validCoordinates(lat: Double?, lon: Double?): Coordinates? =
     if (lat != null && lat in -90.0..90.0 && lon != null && lon in -180.0..180.0) Coordinates(lat, lon, 0.0) else null
 
 internal fun dayInZone(now: Long, zone: TimeZone): Jdn =
-    Jdn(Math.floorDiv(now + zone.getOffset(now), 86_400_000L) + 2_440_588L)
+    Jdn.fromUtcMillis(now + zone.getOffset(now))
 
 internal val supportedDates = CivilDate(1, 1, 1).toJdn()..CivilDate(3999, 12, 31).toJdn()
 
@@ -71,7 +73,9 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
     val persian = numeral == Numeral.PERSIAN
     val calendars = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC)
     var path by mutableStateOf(
-        savedPath.orEmpty().mapNotNull { name -> Destination.entries.find { it.name == name } }
+        savedPath
+            .orEmpty()
+            .mapNotNull { name -> Destination.entries.find { it.name == name } }
             .ifEmpty { listOf(Destination.Calendar) },
     )
         private set
@@ -108,8 +112,9 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
     private var cityKey by mutableStateOf(prefs.getString("city", null))
     var coordinates by mutableStateOf(prefs.location(cityKey))
         private set
-    val city: String get() = citiesStore[cityKey]?.let { if (persian) it.fa else it.en }
-        ?: coordinates?.let { format("${it.latitude}, ${it.longitude}") }.orEmpty()
+    val city: String get() =
+        citiesStore[cityKey]?.let { if (persian) it.fa else it.en }
+            ?: coordinates?.let { format("${it.latitude}, ${it.longitude}") }.orEmpty()
     var prayers by mutableStateOf(PrayerSettings(prefs))
         private set
     val zone get() = prayers.zone
@@ -130,8 +135,9 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
         deviceEvents = canReadCalendar()
     }
 
-    private fun canReadCalendar() = prefs.getBoolean("deviceEvents", false) && hasProvider &&
-        app.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
+    private fun canReadCalendar() =
+        prefs.getBoolean("deviceEvents", false) && hasProvider &&
+            app.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
 
     fun enableDeviceEvents(enabled: Boolean) {
         prefs.edit { putBoolean("deviceEvents", enabled) }
@@ -204,7 +210,9 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
     }
 
     fun format(value: Any) = numeral.format(value.toString())
+
     fun monthName(calendar: Calendar, month: Int) = months[calendars.indexOf(calendar)][month - 1]
+
     fun date(day: Jdn, calendar: Calendar = this.calendar): String {
         val date = day on calendar
         return "${format(date.dayOfMonth)} ${monthName(calendar, date.month)} ${format(date.year)}"
@@ -216,18 +224,20 @@ internal class TvState(context: Context, savedPath: Array<String>? = null) {
     }
 
     fun time(millis: Long) = prayers.time(millis, numeral)
+
     fun millis(day: Jdn) = prayers.millis(day)
 }
 
 internal fun PrayerSettings.time(millis: Long, numeral: Numeral): String {
-    val minutes = Math.floorMod(millis + zone.getOffset(millis), 86_400_000L) / 60_000
+    val minutes = Math.floorMod(millis + zone.getOffset(millis), Jdn.dayMillis) / 60_000
     return numeral.format("${minutes / 60}:" + (minutes % 60).toString().padStart(2, '0'))
 }
 
 internal fun PrayerSettings.millis(day: Jdn): Long {
     val civil = day.toCivilDate()
-    return GregorianCalendar(zone, Locale.US).apply {
-        clear()
-        set(civil.year, civil.month - 1, civil.dayOfMonth, 12, 0)
-    }.timeInMillis
+    return GregorianCalendar(zone, Locale.US)
+        .apply {
+            clear()
+            set(civil.year, civil.month - 1, civil.dayOfMonth, 12, 0)
+        }.timeInMillis
 }

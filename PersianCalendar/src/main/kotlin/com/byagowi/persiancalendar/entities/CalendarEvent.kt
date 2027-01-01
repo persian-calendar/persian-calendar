@@ -1,7 +1,7 @@
 package com.byagowi.persiancalendar.entities
 
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.utils.calendar
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.IslamicDate
@@ -49,18 +49,20 @@ sealed class CalendarEvent<T : AbstractDate>(
         val isAllDay get() = interval.isAllDay
     }
 
-    val oneLinerTitleWithTime
-        get() = when (this) {
-            is DeviceCalendarEvent -> if (time == null) title else {
-                language.inParentheses.format(title, time)
-            }
+    fun searchDate(today: Jdn, selectedMonthOffset: Int): Jdn {
+        if (date.year != -1) return Jdn(date)
+        val calendar = date.calendar
+        val selectedMonth = calendar.getMonthStartFromMonthsDistance(today, selectedMonthOffset)
+        val year = selectedMonth.yearForAnnualEvent(date.month)
+        return Jdn(calendar, year, date.month, date.dayOfMonth)
+    }
 
-            else -> title
-        }
+    fun oneLinerTitleWithTime(language: Language): String =
+        if (this is DeviceCalendarEvent && time != null) language.inParentheses.format(title, time) else title
 
     override fun equals(other: Any?): Boolean {
         return other is CalendarEvent<*> &&
-                other.title == title && other.isHoliday == isHoliday && other.date == date && (!(this is EquinoxCalendarEvent && other is EquinoxCalendarEvent) || remainingMillis == other.remainingMillis)
+            other.title == title && other.isHoliday == isHoliday && other.date == date && (!(this is EquinoxCalendarEvent && other is EquinoxCalendarEvent) || remainingMillis == other.remainingMillis)
         // Let's not get into details of device calendar
     }
 

@@ -3,31 +3,20 @@ package com.byagowi.persiancalendar.ui.settings
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animate
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,16 +24,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
@@ -53,12 +39,9 @@ import androidx.core.content.edit
 import androidx.core.graphics.toColorInt
 import com.byagowi.persiancalendar.DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR
 import com.byagowi.persiancalendar.DEFAULT_SELECTED_WIDGET_TEXT_COLOR
-import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
-import com.byagowi.persiancalendar.ui.common.AppDialog
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.icons.material.filled.helpIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.settingsBackupRestoreIcon
 import com.byagowi.persiancalendar.ui.preferencesUpdateToken
@@ -68,9 +51,6 @@ import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.appSliderColor
 import com.byagowi.persiancalendar.ui.theme.appSwitchColors
-import com.byagowi.persiancalendar.ui.utils.SettingsHorizontalPaddingItem
-import com.byagowi.persiancalendar.ui.utils.SettingsItemHeight
-import com.byagowi.persiancalendar.ui.utils.highlightItem
 import com.byagowi.persiancalendar.ui.utils.performLongPress
 import com.byagowi.persiancalendar.utils.preferences
 import kotlinx.coroutines.launch
@@ -78,50 +58,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import java.util.Locale
 import kotlin.math.roundToInt
-
-fun LazyListScope.settingsSection(
-    canScrollBackward: Boolean,
-    disableStickyHeader: Boolean,
-    title: StringResource,
-    subtitle: @Composable () -> String? = { null },
-    content: @Composable () -> Unit,
-) {
-    if (disableStickyHeader) item {
-        SettingsSectionLayout(title = title, subtitle = subtitle())
-    } else stickyHeader {
-        Box(
-            if (canScrollBackward) Modifier.background(
-                Brush.verticalGradient(
-                    .75f to animateColor(
-                        MaterialTheme.colorScheme.surface.copy(alpha = .9f),
-                    ).value,
-                    1f to Color.Transparent,
-                ),
-            ) else Modifier,
-        ) { SettingsSectionLayout(title = title, subtitle = subtitle()) }
-    }
-    item { content() }
-}
-
-@Suppress("ComposableLambdaParameterNaming")
-@Composable
-fun SettingsClickable(
-    title: String,
-    modifier: Modifier = Modifier,
-    summary: String? = null,
-    defaultOpen: Boolean = false,
-    dialog: @Composable (onDismissRequest: () -> Unit) -> Unit,
-) {
-    var showDialog by rememberSaveable { mutableStateOf(defaultOpen) }
-    SettingsLayout(
-        modifier = modifier
-            .clickable { showDialog = true }
-            .highlightItem(defaultOpen, showDialog),
-        title = title,
-        summary = summary,
-    )
-    if (showDialog) dialog { showDialog = false }
-}
 
 // 52dp is switch's width, widget is what was called in androidx.preference
 @Composable
@@ -134,20 +70,24 @@ fun SettingsColor(
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
-    val currentColor = remember(preferencesUpdateToken) {
-        Color(
-            context.preferences.getString(key, null)?.toColorInt()
-                ?: if (isBackgroundPick) DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR
-                else DEFAULT_SELECTED_WIDGET_TEXT_COLOR,
-        )
-    }
+    val currentColor =
+        remember(preferencesUpdateToken) {
+            Color(
+                context.preferences.getString(key, null)?.toColorInt()
+                    ?: if (isBackgroundPick)
+                        DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR
+                    else
+                        DEFAULT_SELECTED_WIDGET_TEXT_COLOR,
+            )
+        }
     SettingsLayout(
         title = title,
         summary = summary,
-        modifier = modifier
-            .clickable { showDialog = true }
-            .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
-            .clearAndSetSemantics {},
+        modifier =
+            modifier
+                .clickable { showDialog = true }
+                .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
+                .clearAndSetSemantics {},
     ) {
         ColorBox(
             color = animateColor(currentColor).value,
@@ -157,17 +97,22 @@ fun SettingsColor(
             outlineWidth = 2.dp,
         )
     }
-    if (showDialog) ColorPickerDialog(
-        title = title,
-        isBackgroundPick = isBackgroundPick,
-        initialColor = currentColor,
-        persistColor = { color ->
-            val colorResult = if (isBackgroundPick) "#%08X".format(
-                Locale.ENGLISH, 0xFFFFFFFF and color.toArgb().toLong(),
-            ) else "#%06X".format(Locale.ENGLISH, 0xFFFFFF and color.toArgb())
-            context.preferences.edit { putString(key, colorResult) }
-        },
-    ) { showDialog = false }
+    if (showDialog)
+        ColorPickerDialog(
+            title = title,
+            isBackgroundPick = isBackgroundPick,
+            initialColor = currentColor,
+            persistColor = { color ->
+                val colorResult =
+                    if (isBackgroundPick)
+                        "#%08X".format(
+                            Locale.ENGLISH, 0xFFFFFFFF and color.toArgb().toLong(),
+                        )
+                    else
+                        "#%06X".format(Locale.ENGLISH, 0xFFFFFF and color.toArgb())
+                context.preferences.edit { putString(key, colorResult) }
+            },
+        ) { showDialog = false }
 }
 
 @Composable
@@ -182,43 +127,11 @@ fun SettingsSingleSelect(
     summaryResId: StringResource? = null,
 ) {
     val context = LocalContext.current
-    SettingsClickable(
-        modifier = modifier,
-        title = title,
-        summary = summaryResId?.let { stringResource(it) } ?: entries[
-            entryValues.indexOf(
-                persistedValue,
-            ),
-        ],
-    ) { onDismissRequest ->
-        AppDialog(
-            title = { Text(stringResource(dialogTitleResId)) },
-            dismissButton = {
-                TextButton(onClick = onDismissRequest) { Text(stringResource(Res.string.cancel)) }
-            },
-            onDismissRequest = onDismissRequest,
-        ) {
-            Column(Modifier.selectableGroup()) {
-                entries.zip(entryValues) { entry, entryValue ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = SettingsItemHeight.dp)
-                            .selectable(entryValue == persistedValue, role = Role.RadioButton) {
-                                context.preferences.edit { putString(key, entryValue) }
-                                onDismissRequest()
-                            }
-                            .padding(horizontal = SettingsHorizontalPaddingItem.dp),
-                    ) {
-                        RadioButton(selected = entryValue == persistedValue, onClick = null)
-                        Spacer(Modifier.width(SettingsHorizontalPaddingItem.dp))
-                        Text(entry)
-                    }
-                }.let {}
-            }
-        }
-    }
+    val options = entryValues.zip(entries).toMap()
+    SettingsChoice(
+        title, persistedValue, options, modifier, stringResource(dialogTitleResId),
+        summary = summaryResId?.let { stringResource(it) } ?: options[persistedValue],
+    ) { context.preferences.edit { putString(key, it) } }
 }
 
 @Composable
@@ -232,50 +145,17 @@ fun SettingsMultiSelect(
     modifier: Modifier = Modifier,
     summary: String? = null,
 ) {
+    val calendarText = LocalCalendarText.current
     val context = LocalContext.current
-    SettingsClickable(
-        modifier = modifier,
+    val options = entryValues.zip(entries).toMap()
+    SettingsMultiChoice(
         title = title,
-        summary = summary ?: persistedSet.map(entryValues::indexOf).sorted()
-            .joinToString(spacedComma) { entries[it] },
-    ) { onDismissRequest ->
-        val result = rememberSaveable {
-            (context.preferences.getStringSet(key, null) ?: persistedSet).toList()
-                .toMutableStateList()
-        }
-        AppDialog(
-            title = { Text(stringResource(dialogTitleRes)) },
-            onDismissRequest = onDismissRequest,
-            dismissButton = {
-                TextButton(onClick = onDismissRequest) { Text(stringResource(Res.string.cancel)) }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDismissRequest()
-                        context.preferences.edit { putStringSet(key, result.toSet()) }
-                    },
-                ) { Text(stringResource(Res.string.accept)) }
-            },
-        ) {
-            entries.zip(entryValues) { entry, entryValue ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = SettingsItemHeight.dp)
-                        .toggleable(value = entryValue in result, role = Role.Checkbox) {
-                            if (it) result += entryValue else result -= entryValue
-                        }
-                        .padding(horizontal = SettingsHorizontalPaddingItem.dp),
-                ) {
-                    Checkbox(checked = entryValue in result, onCheckedChange = null)
-                    Spacer(Modifier.width(SettingsHorizontalPaddingItem.dp))
-                    Text(entry)
-                }
-            }.let {}
-        }
-    }
+        summary = summary ?: options.filterKeys { it in persistedSet }.values.joinToString(calendarText.spacedComma),
+        value = context.preferences.getStringSet(key, null) ?: persistedSet,
+        options = options,
+        modifier = modifier,
+        dialogTitle = stringResource(dialogTitleRes),
+    ) { context.preferences.edit { putStringSet(key, it) } }
 }
 
 @Suppress("ComposableLambdaParameterNaming", "ComposableLambdaParameterPosition")
@@ -291,16 +171,17 @@ fun SettingsSwitch(
 ) {
     val context = LocalContext.current
     val hapticFeedback = LocalHapticFeedback.current
-    SettingsLayout(
-        title = title,
-        summary = summary,
-        extraWidget = extraWidget,
-        modifier = modifier.toggleable(value, role = Role.Switch) { newValue ->
+    SettingsSwitchRow(
+        title, summary, value,
+        onChange = { newValue ->
             hapticFeedback.performLongPress()
             val finalValue = onBeforeToggle(newValue)
             if (value != finalValue) context.preferences.edit { putBoolean(key, finalValue) }
         },
-    ) { Switch(checked = value, onCheckedChange = null, colors = appSwitchColors()) }
+        modifier = modifier,
+        colors = appSwitchColors(),
+        content = extraWidget,
+    )
 }
 
 @Composable
@@ -333,6 +214,7 @@ fun SettingsSlider(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     onValueChange: (Float) -> Unit,
 ) {
+    val numeral = LocalCalendarText.current.numeral
     Column(
         modifier
             .padding(top = 16.dp, start = 24.dp, end = 24.dp)

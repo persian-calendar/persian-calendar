@@ -52,21 +52,28 @@ enum class Lot(
     // Arabic lots (سهام): formula is (ASC + x − y).mod(360), reversed for nocturnal charts
     private fun lot(ascendant: Double, x: Double, y: Double) = (ascendant + x - y).mod(360.0)
 
-    fun calculate(ascendant: Double, isDiurnal: Boolean, time: Time) = lot(
-        ascendant = ascendant,
-        x = geocentricLongitudeAndDistanceOfBody(
-            if (isDiurnal) bodies.first else bodies.second, time,
-        ).first,
-        y = geocentricLongitudeAndDistanceOfBody(
-            if (isDiurnal) bodies.second else bodies.first, time,
-        ).first,
-    )
+    fun calculate(ascendant: Double, isDiurnal: Boolean, time: Time) =
+        lot(
+            ascendant = ascendant,
+            x =
+                geocentricLongitudeAndDistanceOfBody(
+                    if (isDiurnal) bodies.first else bodies.second, time,
+                ).first,
+            y =
+                geocentricLongitudeAndDistanceOfBody(
+                    if (isDiurnal) bodies.second else bodies.first, time,
+                ).first,
+        )
 }
 
 fun geocentricLongitudeAndDistanceOfBody(body: Body, time: Time): Pair<Double, Double> {
     return when (body) {
-        Body.Sun -> sunPosition(time).let { it.elon to it.vec.length() }
-        Body.Moon -> eclipticGeoMoon(time).let { it.lon to it.dist }
+        Body.Sun -> {
+            sunPosition(time).let { it.elon to it.vec.length() }
+        }
+        Body.Moon -> {
+            eclipticGeoMoon(time).let { it.lon to it.dist }
+        }
         else -> {
             val ecliptic = equatorialToEcliptic(geoVector(body, time, Aberration.Corrected))
             ecliptic.elon to ecliptic.vec.length()

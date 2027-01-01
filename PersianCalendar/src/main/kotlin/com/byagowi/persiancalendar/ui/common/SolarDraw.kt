@@ -52,7 +52,9 @@ class SolarDraw(resources: Resources) {
         angle: Float? = null, moonAltitude: Double? = null,
     ) {
         moonScope.draw(
-            density, LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(canvas),
+            density, LayoutDirection.Ltr,
+            androidx.compose.ui.graphics
+                .Canvas(canvas),
             Size(canvas.width.toFloat(), canvas.height.toFloat()),
         ) {
             drawMoon(ovalPath, moon.lon - sun.elon, Offset(cx, cy), r, angle, moonAltitude) { alpha ->
@@ -87,7 +89,8 @@ class SolarDraw(resources: Resources) {
         )
     }
 
-    private val earthShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).also {
-        it.color = 0x40000000
-    }
+    private val earthShadowPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).also {
+            it.color = 0x40000000
+        }
 }

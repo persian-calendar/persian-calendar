@@ -62,11 +62,15 @@ fun CompassCanvas(
     LaunchedEffect(Unit) {
         entrance.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow))
     }
-    val sky = if (observer != null) {
-        val planets = listOf(Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn)
-            .associateWith { stringResource(it.titleStringRes) }
-        remember(observer, timeInMillis, planets) { AstronomyState(observer, timeInMillis, planets) }
-    } else null
+    val sky =
+        if (observer != null) {
+            val planets =
+                listOf(Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn)
+                    .associateWith { stringResource(it.titleStringRes) }
+            remember(observer, timeInMillis, planets) { AstronomyState(observer, timeInMillis, planets) }
+        } else {
+            null
+        }
     val sun = painterResource(AstronomyMode.SUN.icon)
     val moon = rememberMoonRenderer()
     val surface = MaterialTheme.colorScheme.surface
@@ -92,6 +96,7 @@ fun CompassCanvas(
             val top = center - Offset(0f, radius)
             val bottom = center + Offset(0f, radius)
             val stroke = zoom.dp.toPx()
+
             fun position(altitude: Double) = center + Offset(0f, (altitude.toFloat() / 90 - 1) * radius)
             if (!sky.isMoonGone) {
                 val rotation = sky.moonHorizon.azimuth.toFloat() - correction
@@ -103,23 +108,25 @@ fun CompassCanvas(
                     }
                 }
             }
-            if (!sky.isNight) rotate(sky.sunHorizon.azimuth.toFloat() - correction) {
-                val color = lerp(Color(0xFFFFF9C4), Color(0xFFFF9100), sunProgress)
-                drawLine(color, top, bottom, stroke)
-                val point = position(sky.sunHorizon.altitude)
-                val r = radius / 10
-                translate(point.x - r, point.y - r) {
-                    with(sun) { draw(Size(r * 2, r * 2), colorFilter = ColorFilter.tint(color)) }
+            if (!sky.isNight)
+                rotate(sky.sunHorizon.azimuth.toFloat() - correction) {
+                    val color = lerp(Color(0xFFFFF9C4), Color(0xFFFF9100), sunProgress)
+                    drawLine(color, top, bottom, stroke)
+                    val point = position(sky.sunHorizon.altitude)
+                    val r = radius / 10
+                    translate(point.x - r, point.y - r) {
+                        with(sun) { draw(Size(r * 2, r * 2), colorFilter = ColorFilter.tint(color)) }
+                    }
                 }
-            }
-            if (bearing != null && distance != null) rotate(bearing.first - correction) {
-                val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 2.dp.toPx()))
-                drawLine(Color(0xff009000), top, bottom, stroke, pathEffect = dash)
-                val r = 16.dp.toPx()
-                translate(top.x - r, top.y - r) { with(kaaba) { draw(Size(r * 2, r * 2)) } }
-                val point = center - Offset(0f, radius / 2)
-                rotate(90f, point) { label(distance, point + Offset(0f, 4.dp.toPx()), outlined = true) }
-            }
+            if (bearing != null && distance != null)
+                rotate(bearing.first - correction) {
+                    val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 2.dp.toPx()))
+                    drawLine(Color(0xff009000), top, bottom, stroke, pathEffect = dash)
+                    val r = 16.dp.toPx()
+                    translate(top.x - r, top.y - r) { with(kaaba) { draw(Size(r * 2, r * 2)) } }
+                    val point = center - Offset(0f, radius / 2)
+                    rotate(90f, point) { label(distance, point + Offset(0f, 4.dp.toPx()), outlined = true) }
+                }
             val alpha = (127 - sky.sunHorizon.altitude.toInt() * 3).coerceIn(0, 255) / 255f
             sky.planets.forEach { [title, planet] ->
                 val rotation = planet.azimuth.toFloat() - correction

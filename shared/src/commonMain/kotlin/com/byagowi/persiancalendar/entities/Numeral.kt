@@ -8,10 +8,13 @@ enum class Numeral(private val zero: Char) {
     ARABIC_INDIC('٠'), // ٠١٢٣٤٥٦٧٨٩ used in Central Kurdish for example
     DEVANAGARI('०'), // ०१२३४५६७८९ used in Nepali for example
     TAMIL('௦'), // ௦௧௨௩௪௫௬௭௮௯ but for 10, 100 and 1000 of it has some complexity
-    CJK('０'); // ０１２３４５６７８９ not used in the UI currently
+    CJK('０');
+    // ０１２３４５６７８９ not used in the UI currently
 
     fun format(number: Int) = format("$number")
+
     fun format(number: Double) = format("$number")
+
     fun format(number: String, isInEdit: Boolean = false, skipSeparators: Boolean = false): String {
         if (isArabic) return number
         if (isTamil) {
@@ -32,29 +35,33 @@ enum class Numeral(private val zero: Char) {
         }
     }
 
-    fun formatLongNumber(value: Long) = format(
-        value.toString()
-            .reversed()
-            .chunked(3)
-            .joinToString(",")
-            .reversed(),
-    )
+    fun formatLongNumber(value: Long) =
+        format(
+            value
+                .toString()
+                .reversed()
+                .chunked(3)
+                .joinToString(",")
+                .reversed(),
+        )
 
     fun parseDouble(number: String): Double? {
         if (isArabic) return number.toDoubleOrNull()
-        if (isTamil) when (number) {
-            "௰" -> return 10.0
-            "௱" -> return 100.0
-            "௲" -> return 1000.0
-        }
-        return number.mapToString {
-            when {
-                it in zero..zero + 9 -> '0' + (it - zero)
-                this@Numeral.isArabicIndicVariants && it == ARABIC_DECIMAL_SEPARATOR -> '.'
-                this@Numeral.isArabicIndicVariants && it == ARABIC_THOUSANDS_SEPARATOR -> ','
-                else -> it
+        if (isTamil)
+            when (number) {
+                "௰" -> return 10.0
+                "௱" -> return 100.0
+                "௲" -> return 1000.0
             }
-        }.toDoubleOrNull()
+        return number
+            .mapToString {
+                when {
+                    it in zero..zero + 9 -> '0' + (it - zero)
+                    this@Numeral.isArabicIndicVariants && it == ARABIC_DECIMAL_SEPARATOR -> '.'
+                    this@Numeral.isArabicIndicVariants && it == ARABIC_THOUSANDS_SEPARATOR -> ','
+                    else -> it
+                }
+            }.toDoubleOrNull()
     }
 
     private inline fun String.mapToString(crossinline action: (Char) -> Char) =

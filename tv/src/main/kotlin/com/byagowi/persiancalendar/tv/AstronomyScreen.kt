@@ -4,7 +4,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,19 +21,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.MaterialTheme
+import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyState
 import com.byagowi.persiancalendar.ui.astronomy.LunarAge
 import com.byagowi.persiancalendar.ui.astronomy.PlanetaryHourRow
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
+import com.byagowi.persiancalendar.ui.astronomy.drawZodiac
+import com.byagowi.persiancalendar.ui.astronomy.drawZodiacBodies
 import com.byagowi.persiancalendar.ui.astronomy.geocentricPlanetsList
 import com.byagowi.persiancalendar.ui.astronomy.planetaryHours
 import com.byagowi.persiancalendar.ui.astronomy.rememberMoonRenderer
+import com.byagowi.persiancalendar.ui.astronomy.zodiacRanges
 import com.byagowi.persiancalendar.utils.titleStringRes
+import com.byagowi.persiancalendar.utils.toObserver
 import io.github.cosinekitty.astronomy.Body
 import io.github.cosinekitty.astronomy.KM_PER_AU
-import io.github.cosinekitty.astronomy.Observer
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import java.util.Calendar
 import kotlin.math.roundToInt
@@ -43,85 +57,146 @@ internal fun AstronomyScreen(state: TvState, focusRequester: FocusRequester) {
     val day = state.selected
     val millis = if (day == state.today) state.now else state.millis(day)
     val location = state.coordinates
-    val sky = remember(millis, location) {
-        AstronomyState(millis, location?.let { Observer(it.latitude, it.longitude, it.elevation) })
-    }
+    val sky =
+        remember(millis, location) {
+            AstronomyState(millis, location?.toObserver())
+        }
     val age = LunarAge.fromDegrees(sky.phase)
-    val moon = rememberMoonRenderer()
+    var showMoon by rememberSaveable { mutableStateOf(false) }
     var tropical by rememberSaveable { mutableStateOf(true) }
     var hoursOpen by rememberSaveable { mutableStateOf(false) }
     val gap = Arrangement.spacedBy(10.dp)
     Column(verticalArrangement = gap) {
-        Row(horizontalArrangement = gap) {
+        TvHeader(stringResource(Shared.string.astronomy)) {
             val label = stringResource(Shared.string.day)
             TvAction(
                 stringResource(Shared.string.previous_x, label),
                 enabled = day.value > supportedDates.first,
             ) { state.selected = day - 1 }
-            TvDateAction(state, day, Modifier.weight(1f).focusRequester(focusRequester)) { state.selected = it }
+            TvDateAction(state, day, Modifier.focusRequester(focusRequester)) { state.selected = it }
             TvAction(
                 stringResource(Shared.string.next_x, label),
                 enabled = day.value < supportedDates.last,
             ) { state.selected = day + 1 }
             TvAction(stringResource(Shared.string.today)) { state.selected = state.today }
         }
-        Row(Modifier.weight(1f), horizontalArrangement = gap) {
-            TvPanel(Modifier.weight(.9f).fillMaxHeight()) {
-                TvText(listOf(state.time(millis), state.city).filter { it.isNotBlank() }.joinToString("  ·  "))
-                Canvas(Modifier.weight(1f).fillMaxWidth()) {
-                    moon.draw(this, sky.phase, angle = sky.moonTilt, altitude = sky.moonAltitude)
+        TvPanel(Modifier.fillMaxSize()) {
+            Row(horizontalArrangement = gap) {
+                Column(
+                    Modifier.weight(1.1f).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    TvText(listOf(state.time(millis), state.city).filter { it.isNotBlank() }.joinToString("  ·  "))
+                    Row(horizontalArrangement = gap) {
+                        TvAction(stringResource(Shared.string.zodiac_sign), Modifier.weight(1f), tropical) {
+                            tropical = true
+                        }
+                        TvAction(stringResource(Shared.string.constellation), Modifier.weight(1f), !tropical) {
+                            tropical = false
+                        }
+                    }
+                    TvText(stringResource(R.string.sky_ecliptic_longitude), muted = true)
+                    val bodies = listOf(Body.Sun, Body.Moon) + geocentricPlanetsList
+                    val longitudes = listOf(sky.sun.elon, sky.moon.lon) + sky.geocentricPlanets.map { it.elon }
+                    bodies.forEachIndexed { index, body ->
+                        val lon = longitudes[index]
+                        val sign = if (tropical) Zodiac.fromTropical(lon) else Zodiac.fromIau(lon)
+                        Row(Modifier.fillMaxWidth()) {
+                            TvText(stringResource(body.titleStringRes), Modifier.weight(1f))
+                            TvText(state.format((lon * 10).roundToInt() / 10.0) + "°", Modifier.weight(.85f))
+                            TvText(sign.shortTitle, Modifier.weight(1.15f))
+                        }
+                    }
+                    if (location == null) {
+                        TvAction(stringResource(Shared.string.set_location)) { state.goTo(Destination.Settings) }
+                    } else {
+                        TvAction(stringResource(Shared.string.planetary_hours), Modifier.fillMaxWidth()) { hoursOpen = true }
+                        if (hoursOpen) {
+                            val hour =
+                                remember(millis, state.zone) {
+                                    Calendar.getInstance(state.zone).apply { timeInMillis = millis }.run {
+                                        get(Calendar.HOUR_OF_DAY) + get(Calendar.MINUTE) / 60.0
+                                    }
+                                }
+                            val today = day == state.today
+                            val rows =
+                                remember(day, hour, location, state.zone, today) {
+                                    planetaryHours(day, hour, today) { state.prayers.prayTimes(it, location) }
+                                        .withOvernightSunset(hour, today)
+                                }
+                            PlanetaryHoursDialog(state, rows, hour) { hoursOpen = false }
+                        }
+                    }
                 }
-                val phase = stringResource(age.toPhase().title)
-                TvTitle("$phase  " + state.format((age.absolutePhaseValue * 100).roundToInt()) + "%")
-                val distance = state.numeral.formatLongNumber((sky.moon.dist * KM_PER_AU).roundToLong())
-                TvText("$distance " + stringResource(Shared.string.kilometer), muted = true)
-                if (location != null) {
-                    TvText(stringResource(
-                        R.string.sky_altitudes,
-                        state.format(sky.sunAltitude?.roundToInt() ?: 0),
-                        state.format(sky.moonAltitude?.roundToInt() ?: 0),
-                    ))
+                Column(
+                    Modifier.weight(1f).fillMaxHeight(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Row(horizontalArrangement = gap) {
+                        TvAction(stringResource(AstronomyMode.EARTH.title), selected = !showMoon) { showMoon = false }
+                        TvAction(stringResource(AstronomyMode.MOON.title), selected = showMoon) { showMoon = true }
+                    }
+                    val moon = rememberMoonRenderer()
+                    val chart = Modifier.weight(1f).aspectRatio(1f)
+                    if (showMoon)
+                        Canvas(chart) {
+                            moon.draw(this, sky.phase, angle = sky.moonTilt, altitude = sky.moonAltitude)
+                        }
+                    else
+                        ZodiacChart(sky, tropical, chart)
+                    val phase = stringResource(age.toPhase().title)
+                    TvTitle("$phase  " + state.format((age.absolutePhaseValue * 100).roundToInt()) + "%")
+                    val distance = state.numeral.formatLongNumber((sky.moon.dist * KM_PER_AU).roundToLong())
+                    TvText("$distance " + stringResource(Shared.string.kilometer), muted = true)
+                    if (location != null) {
+                        TvText(
+                            stringResource(
+                                R.string.sky_altitudes,
+                                state.format(sky.sunAltitude?.roundToInt() ?: 0),
+                                state.format(sky.moonAltitude?.roundToInt() ?: 0),
+                            )
+                        )
+                    }
                 }
             }
-            TvPanel(Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                Row(horizontalArrangement = gap) {
-                    TvAction(stringResource(Shared.string.zodiac_sign), Modifier.weight(1f), tropical) {
-                        tropical = true
-                    }
-                    TvAction(stringResource(Shared.string.constellation), Modifier.weight(1f), !tropical) {
-                        tropical = false
-                    }
-                }
-                TvText(stringResource(R.string.sky_ecliptic_longitude), muted = true)
-                val bodies = listOf(Body.Sun, Body.Moon) + geocentricPlanetsList
-                val longitudes = listOf(sky.sun.elon, sky.moon.lon) + sky.geocentricPlanets.map { it.elon }
-                bodies.forEachIndexed { index, body ->
-                    val lon = longitudes[index]
-                    val sign = if (tropical) Zodiac.fromTropical(lon) else Zodiac.fromIau(lon)
-                    Row(Modifier.fillMaxWidth()) {
-                        TvText(stringResource(body.titleStringRes), Modifier.weight(1f))
-                        TvText(state.format((lon * 10).roundToInt() / 10.0) + "°", Modifier.weight(.85f))
-                        TvText(sign.shortTitle, Modifier.weight(1.15f))
-                    }
-                }
-                if (location == null) {
-                    TvAction(stringResource(Shared.string.set_location)) { state.goTo(Destination.Settings) }
-                } else {
-                    TvAction(stringResource(Shared.string.planetary_hours), Modifier.fillMaxWidth()) { hoursOpen = true }
-                    if (hoursOpen) {
-                        val hour = remember(millis, state.zone) {
-                            Calendar.getInstance(state.zone).apply { timeInMillis = millis }.run {
-                                get(Calendar.HOUR_OF_DAY) + get(Calendar.MINUTE) / 60.0
-                            }
-                        }
-                        val today = day == state.today
-                        val rows = remember(day, hour, location, state.zone, today) {
-                            planetaryHours(day, hour, today) { state.prayers.prayTimes(it, location) }
-                                .withOvernightSunset(hour, today)
-                        }
-                        PlanetaryHoursDialog(state, rows, hour) { hoursOpen = false }
-                    }
-                }
+        }
+    }
+}
+
+@Composable
+private fun ZodiacChart(sky: AstronomyState, tropical: Boolean, modifier: Modifier) {
+    val (ranges, fraction) = zodiacRanges(tropical)
+    val path = remember { Path() }
+    val colors = MaterialTheme.colorScheme
+    val earth = painterResource(AstronomyMode.EARTH.icon)
+    val sun = painterResource(AstronomyMode.SUN.icon)
+    val moon = rememberMoonRenderer()
+    val labels = Zodiac.entries.map { it.shortTitle }
+    val measure = rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodySmall.copy(color = colors.onSurfaceVariant)
+    Canvas(modifier) {
+        val radius = center.x
+        val diameter = radius / 4
+        drawZodiac(ranges, fraction, colors.surface, path) { index ->
+            val label = measure.measure(labels[index], style)
+            drawText(label, topLeft = Offset(radius - label.size.width / 2f, radius * .08f))
+            val symbol = measure.measure(Zodiac.entries[index].symbol + "\uFE0E", style)
+            drawText(symbol, topLeft = Offset(radius - symbol.size.width / 2f, radius * .19f))
+        }
+        translate(radius - diameter / 2, radius - diameter / 2) {
+            with(earth) { draw(Size(diameter, diameter)) }
+        }
+        drawZodiacBodies(
+            sky, path, moon,
+            moonY = radius - diameter,
+            moonRadius = diameter / 4,
+            orbitColor = colors.onSurface.copy(alpha = .24f),
+            orbitWidth = 1.dp.toPx(),
+            moonMarker = colors.onSurfaceVariant,
+        ) { y, sunRadius ->
+            translate(radius - sunRadius, y - sunRadius) {
+                with(sun) { draw(Size(diameter, diameter)) }
             }
         }
     }

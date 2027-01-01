@@ -1,0 +1,53 @@
+name: Publish web calendar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-calendar
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.repository == 'persian-calendar/persian-calendar' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6.3.0
+        with:
+          java-version: 21
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v6.5.0
+
+      - run: ./gradlew :web:wasmJsBrowserDistribution
+
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: persian-calendar/persian-calendar.github.io
+          ssh-key: ${{ secrets.WEB_PAGES_DEPLOY_KEY }}
+          path: site
+
+      - name: Publish production files
+        run: |
+          dist=web/build/dist/wasmJs/productionExecutable
+          test -s "$dist/index.html"
+          test -s "$dist/persian-calendar.js"
+          rsync -a --delete --exclude=/.git --exclude=/.nojekyll "$dist/" site/
+          cd site
+          git add -A
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Publish $GITHUB_REPOSITORY@$GITHUB_SHA"
+            git push origin HEAD:main
+          fi

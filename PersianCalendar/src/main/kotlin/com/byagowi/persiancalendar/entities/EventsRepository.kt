@@ -8,12 +8,6 @@ import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.PREF_HOLIDAY_TYPES
 import com.byagowi.persiancalendar.generated.CalendarRecord
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.generated.gregorianEvents
-import com.byagowi.persiancalendar.generated.islamicEvents
-import com.byagowi.persiancalendar.generated.nepaliEvents
-import com.byagowi.persiancalendar.generated.persianEvents
-import com.byagowi.persiancalendar.global.enabledCalendars
-import com.byagowi.persiancalendar.global.weekEnds
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.utils.calendar
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
@@ -29,13 +23,9 @@ class EventsRepository(
     private val language: Language,
     // TODO: Make this not null and pass resources everywhere to the constructor
     resources: Resources? = null,
+    numeral: Numeral = language.preferredNumeral,
+    private val islamicCalendarEnabled: Boolean = Calendar.ISLAMIC in language.defaultCalendars,
 ) {
-    constructor(
-        preferences: SharedPreferences, language: Language,
-        enabledTypes: Set<String> = getEnabledTypes(preferences, language),
-        resources: Resources? = null,
-    ) : this(enabledTypes, language, resources)
-
     val afghanistanHolidays = AFGHANISTAN_HOLIDAYS_KEY in enabledTypes
     val afghanistanOthers = AFGHANISTAN_OTHERS_KEY in enabledTypes
     val iranHolidays = IRAN_HOLIDAYS_KEY in enabledTypes
@@ -66,13 +56,6 @@ class EventsRepository(
         }
     }
 
-    // Don't mark holidays as holiday if holiday isn't enabled explicitly
-    internal fun determineIsHoliday(source: EventSource?, holiday: Boolean) = when (source) {
-        EventSource.Iran if !iranHolidays -> false
-        EventSource.Afghanistan if !afghanistanHolidays -> false
-        else -> holiday
-    }
-
     init {
         // It is vital to configure calendar before loading of the events
         IslamicDate.useUmmAlQura =
@@ -80,19 +63,23 @@ class EventsRepository(
     }
 
     @VisibleForTesting
-    val irregularCalendarEventsStore = IrregularCalendarEventsStore(this)
-    private val persianCalendarEvents = PersianCalendarEventsStore(
-        createEventsList(persianEvents, Calendar.SHAMSI, resources),
-    )
-    private val islamicCalendarEvents = IslamicCalendarEventsStore(
-        createEventsList(islamicEvents, Calendar.ISLAMIC, resources),
-    )
-    private val gregorianCalendarEvents = GregorianCalendarEventsStore(
-        createEventsList(gregorianEvents, Calendar.GREGORIAN, resources),
-    )
-    private val nepaliCalendarEvents = NepaliCalendarEventsStore(
-        createEventsList(nepaliEvents, Calendar.NEPALI, resources),
-    )
+    val irregularCalendarEventsStore = IrregularCalendarEventsStore(this, numeral)
+    private val persianCalendarEvents =
+        PersianCalendarEventsStore(
+            createEventsList(Calendar.SHAMSI, resources),
+        )
+    private val islamicCalendarEvents =
+        IslamicCalendarEventsStore(
+            createEventsList(Calendar.ISLAMIC, resources),
+        )
+    private val gregorianCalendarEvents =
+        GregorianCalendarEventsStore(
+            createEventsList(Calendar.GREGORIAN, resources),
+        )
+    private val nepaliCalendarEvents =
+        NepaliCalendarEventsStore(
+            createEventsList(Calendar.NEPALI, resources),
+        )
 
     fun getEvents(jdn: Jdn, deviceEvents: DeviceCalendarEventsStore): List<CalendarEvent<*>> {
         val persianDate = jdn.toPersianDate()
@@ -105,21 +92,23 @@ class EventsRepository(
                 irregularCalendarEventsStore,
                 deviceEvents,
             ),
-        ).flatten().filterEvents().filter {
-            it.source.occursInPersianYear(persianDate.year, it.metadata)
-        }.let {
-            val isAfghanistan = language.isAfghanistanExclusive
-            val noPriority = !isAfghanistan && !language.isIranExclusive
-            it.sortedBy {
-                val priority =
-                    (isAfghanistan xor (it.source != EventSource.Afghanistan)) || noPriority
-                when {
-                    it.isHoliday -> if (priority) 0L else 1L
-                    it !is CalendarEvent.DeviceCalendarEvent -> if (priority) 2L else 3L
-                    else -> it.start.timeInMillis
+        ).flatten()
+            .filterEvents()
+            .filter {
+                it.source.occursInPersianYear(persianDate.year, it.metadata)
+            }.let {
+                val isAfghanistan = language.isAfghanistanExclusive
+                val noPriority = !isAfghanistan && !language.isIranExclusive
+                it.sortedBy {
+                    val priority =
+                        (isAfghanistan xor (it.source != EventSource.Afghanistan)) || noPriority
+                    when {
+                        it.isHoliday -> if (priority) 0L else 1L
+                        it !is CalendarEvent.DeviceCalendarEvent -> if (priority) 2L else 3L
+                        else -> it.start.timeInMillis
+                    }
                 }
             }
-        }
     }
 
     fun List<CalendarEvent<*>>.filterEvents(): List<CalendarEvent<*>> {
@@ -128,7 +117,7 @@ class EventsRepository(
             when {
                 it.metadata[ALWAYS_DISPLAYED] == true -> true
                 !it.isHoliday && timeZone != IRAN_TIMEZONE_ID && it.source == EventSource.Iran && it.date.calendar == Calendar.ISLAMIC -> false
-                it.isHoliday || it.date.calendar in enabledCalendars || it.date.calendar != Calendar.ISLAMIC -> true
+                it.isHoliday || islamicCalendarEnabled || it.date.calendar != Calendar.ISLAMIC -> true
                 else -> false
             }
         }
@@ -140,77 +129,86 @@ class EventsRepository(
             islamicCalendarEvents,
             nepaliCalendarEvents,
             gregorianCalendarEvents,
-        ).flatMap { it.getAllEvents() } + listOf(
-            jdn.toPersianDate(),
-            jdn.toCivilDate(),
-            jdn.toIslamicDate(),
-            jdn.toNepaliDate(),
-        ).flatMap {
-            val store = irregularCalendarEventsStore
-            val thisYear = store.getEventsList<CalendarEvent<*>>(it.year, it.calendar)
-                .filter { event -> event.date.month >= it.month }
-            val nextYear = store.getEventsList<CalendarEvent<*>>(it.year + 1, it.calendar)
-                .filter { event -> event.date.month < it.month }
-            thisYear + nextYear
-        }).filterEvents()
+        ).flatMap { it.getAllEvents() } +
+            listOf(
+                jdn.toPersianDate(),
+                jdn.toCivilDate(),
+                jdn.toIslamicDate(),
+                jdn.toNepaliDate(),
+            ).flatMap {
+                val store = irregularCalendarEventsStore
+                val thisYear =
+                    store
+                        .getEventsList<CalendarEvent<*>>(it.year, it.calendar)
+                        .filter { event -> event.date.month >= it.month }
+                val nextYear =
+                    store
+                        .getEventsList<CalendarEvent<*>>(it.year + 1, it.calendar)
+                        .filter { event -> event.date.month < it.month }
+                thisYear + nextYear
+            }
+        ).filterEvents()
     }
 
     private inline fun <reified T : CalendarEvent<out AbstractDate>> createEventsList(
-        events: List<CalendarRecord>, calendar: Calendar, resources: Resources?,
-    ): List<T> = events.mapNotNull { record ->
-        if (skipEvent(record, calendar)) return@mapNotNull null
-        val isHoliday = determineIsHoliday(record.source, record.isHoliday)
-        val originalTitle = record.title
-        val title = when {
-            !record.isHoliday -> originalTitle
-            record.source == EventSource.Iran && language.isPersian -> "تعطیلی رسمی به مناسبت $originalTitle"
-            record.source == EventSource.Afghanistan && language.isDari -> "رخصتی به مناسبت $originalTitle"
-            else -> resources?.getString(R.string.holiday_title, originalTitle) ?: originalTitle
+        calendar: Calendar, resources: Resources?,
+    ): List<T> =
+        calendar.eventRecords.mapNotNull { record ->
+            if (skipEvent(record, calendar)) return@mapNotNull null
+            val isHoliday = record.isHolidayFor(iranHolidays, afghanistanHolidays)
+            val originalTitle = record.title
+            val title =
+                when {
+                    !record.isHoliday -> originalTitle
+                    record.source == EventSource.Iran && language.isPersian -> "تعطیلی رسمی به مناسبت $originalTitle"
+                    record.source == EventSource.Afghanistan && language.isDari -> "رخصتی به مناسبت $originalTitle"
+                    else -> resources?.getString(R.string.holiday_title, originalTitle) ?: originalTitle
+                }
+            val metadata = record.metadata + (ORIGINAL_TITLE to originalTitle)
+            val source = record.source
+            (when (calendar) {
+                Calendar.SHAMSI -> {
+                    val date = PersianDate(EVERY_YEAR, record.month, record.day)
+                    CalendarEvent.PersianCalendarEvent(title, isHoliday, date, source, metadata)
+                }
+
+                Calendar.GREGORIAN -> {
+                    val date = CivilDate(EVERY_YEAR, record.month, record.day)
+                    CalendarEvent.GregorianCalendarEvent(title, isHoliday, date, source, metadata)
+                }
+
+                Calendar.ISLAMIC -> {
+                    val date = IslamicDate(EVERY_YEAR, record.month, record.day)
+                    CalendarEvent.IslamicCalendarEvent(title, isHoliday, date, source, metadata)
+                }
+
+                Calendar.NEPALI -> {
+                    val date = NepaliDate(EVERY_YEAR, record.month, record.day)
+                    CalendarEvent.NepaliCalendarEvent(title, isHoliday, date, source, metadata)
+                }
+            } as? T).debugAssertNotNull
         }
-        val metadata = record.metadata + (ORIGINAL_TITLE to originalTitle)
-        val source = record.source
-        (when (calendar) {
-            Calendar.SHAMSI -> {
-                val date = PersianDate(EVERY_YEAR, record.month, record.day)
-                CalendarEvent.PersianCalendarEvent(title, isHoliday, date, source, metadata)
-            }
 
-            Calendar.GREGORIAN -> {
-                val date = CivilDate(EVERY_YEAR, record.month, record.day)
-                CalendarEvent.GregorianCalendarEvent(title, isHoliday, date, source, metadata)
-            }
-
-            Calendar.ISLAMIC -> {
-                val date = IslamicDate(EVERY_YEAR, record.month, record.day)
-                CalendarEvent.IslamicCalendarEvent(title, isHoliday, date, source, metadata)
-            }
-
-            Calendar.NEPALI -> {
-                val date = NepaliDate(EVERY_YEAR, record.month, record.day)
-                CalendarEvent.NepaliCalendarEvent(title, isHoliday, date, source, metadata)
-            }
-        } as? T).debugAssertNotNull
-    }
-
-    fun calculateWorkDays(fromJdn: Jdn, toJdn: Jdn): Int {
+    fun calculateWorkDays(fromJdn: Jdn, toJdn: Jdn, weekEnds: Set<WeekDay>): Int {
         val emptyDeviceCalendar = DeviceCalendarEventsStore.empty()
         return (fromJdn + 1..toJdn).count {
-            it.weekDay !in weekEnds && getEvents(
-                it,
-                emptyDeviceCalendar,
-            ).none(CalendarEvent<*>::isHoliday)
+            it.weekDay !in weekEnds &&
+                getEvents(
+                    it,
+                    emptyDeviceCalendar,
+                ).none(CalendarEvent<*>::isHoliday)
         }
     }
 
     companion object {
-        const val IRAN_HOLIDAYS_KEY = "iran_holidays"
-        const val IRAN_OTHERS_KEY = "iran_others"
-        const val AFGHANISTAN_HOLIDAYS_KEY = "afghanistan_holidays"
-        const val AFGHANISTAN_OTHERS_KEY = "afghanistan_others"
-        const val NEPAL_HOLIDAYS_KEY = "nepal_holidays"
-        const val NEPAL_OTHERS_KEY = "nepal_others"
-        const val IRAN_ANCIENT_KEY = "iran_ancient"
-        const val INTERNATIONAL_KEY = "international"
+        const val IRAN_HOLIDAYS_KEY = EventKeys.IRAN_HOLIDAYS_KEY
+        const val IRAN_OTHERS_KEY = EventKeys.IRAN_OTHERS_KEY
+        const val AFGHANISTAN_HOLIDAYS_KEY = EventKeys.AFGHANISTAN_HOLIDAYS_KEY
+        const val AFGHANISTAN_OTHERS_KEY = EventKeys.AFGHANISTAN_OTHERS_KEY
+        const val NEPAL_HOLIDAYS_KEY = EventKeys.NEPAL_HOLIDAYS_KEY
+        const val NEPAL_OTHERS_KEY = EventKeys.NEPAL_OTHERS_KEY
+        const val IRAN_ANCIENT_KEY = EventKeys.IRAN_ANCIENT_KEY
+        const val INTERNATIONAL_KEY = EventKeys.INTERNATIONAL_KEY
         val iranDefault = setOf(IRAN_HOLIDAYS_KEY)
         val afghanistanDefault = setOf(AFGHANISTAN_HOLIDAYS_KEY)
         val nepalDefault = setOf(NEPAL_HOLIDAYS_KEY)

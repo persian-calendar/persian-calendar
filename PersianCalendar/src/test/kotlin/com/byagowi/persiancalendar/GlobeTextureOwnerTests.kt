@@ -18,10 +18,11 @@ class GlobeTextureOwnerTests {
         val first = Texture()
         val latest = Texture()
         val recycled = mutableListOf<Texture>()
-        val owner = GlobeTextureOwner(first) {
-            it.recycled = true
-            recycled += it
-        }
+        val owner =
+            GlobeTextureOwner(first) {
+                it.recycled = true
+                recycled += it
+            }
         owner.replace(first)
         assertTrue(recycled.isEmpty())
         owner.replace(latest)
@@ -55,25 +56,28 @@ class GlobeTextureOwnerTests {
         val replacementStarted = CountDownLatch(1)
         val replacementFinished = CountDownLatch(1)
         var uploadFailure: Throwable? = null
-        val upload = thread {
-            runCatching {
-                owner.withTexture {
-                    uploading.countDown()
-                    assertTrue(releaseUpload.await(5, TimeUnit.SECONDS))
-                    assertFalse(it.recycled)
-                }
-            }.onFailure { uploadFailure = it }
-        }
+        val upload =
+            thread {
+                runCatching {
+                    owner.withTexture {
+                        uploading.countDown()
+                        assertTrue(releaseUpload.await(5, TimeUnit.SECONDS))
+                        assertFalse(it.recycled)
+                    }
+                }.onFailure { uploadFailure = it }
+            }
         assertTrue(uploading.await(5, TimeUnit.SECONDS))
-        val replacement = thread {
-            replacementStarted.countDown()
-            if (close) owner.close() else owner.replace(Texture())
-            replacementFinished.countDown()
-        }
-        val waitResult = runCatching {
-            assertTrue(replacementStarted.await(5, TimeUnit.SECONDS))
-            assertFalse(replacementFinished.await(100, TimeUnit.MILLISECONDS))
-        }
+        val replacement =
+            thread {
+                replacementStarted.countDown()
+                if (close) owner.close() else owner.replace(Texture())
+                replacementFinished.countDown()
+            }
+        val waitResult =
+            runCatching {
+                assertTrue(replacementStarted.await(5, TimeUnit.SECONDS))
+                assertFalse(replacementFinished.await(100, TimeUnit.MILLISECONDS))
+            }
         releaseUpload.countDown()
         upload.join(5000)
         replacement.join(5000)

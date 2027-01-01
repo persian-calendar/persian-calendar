@@ -62,7 +62,8 @@ private fun solvePlacidusCusp(
         val dec = y / hypot(x, y) * sinOb // Declination (δ) of the current longitude guess (λ)
         val ad = asin((dec / sqrt(1 - dec * dec) * tanPhi).coerceIn(-1.0, 1.0)) // Ascensional diff
         val requiredRa = referenceRaRad + (ad + PI / if (isNocturnalCusp) -2 else 2) * cuspRatio
-        y = sin(requiredRa); x = cos(requiredRa) * cosOb
+        y = sin(requiredRa)
+        x = cos(requiredRa) * cosOb
     }
     return atan2(y, x).radiansToDegrees().mod(360.0)
 }

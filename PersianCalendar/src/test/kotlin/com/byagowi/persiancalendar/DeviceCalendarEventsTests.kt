@@ -20,10 +20,11 @@ import kotlin.test.assertTrue
 class DeviceCalendarEventsTests {
     @Test
     fun searchRankingStopsWhenFull() {
-        val times = sequence {
-            yieldAll(1..8)
-            org.junit.Assert.fail("read beyond the final upcoming match")
-        }
+        val times =
+            sequence {
+                yieldAll(1..8)
+                org.junit.Assert.fail("read beyond the final upcoming match")
+            }
         assertEquals(listOf(7, 8), times.rankedMatches(2, 7L, Int::toLong))
         assertEquals(listOf(8, 7, 6), (1..8).asSequence().rankedMatches(3, 8L, Int::toLong))
     }
@@ -41,17 +42,23 @@ class DeviceCalendarEventsTests {
         assertEquals(
             listOf(eligible),
             (List(120) { padding } + eligible + nextDay)
-                .asSequence().filter { it.overlaps(first, end) }.take(120).toList(),
+                .asSequence()
+                .filter { it.overlaps(first, end) }
+                .take(120)
+                .toList(),
         )
     }
 
     private val zones = listOf("America/Los_Angeles", "Asia/Tehran", "UTC")
-    private fun millis(instant: String): Long = assertNotNull(
-        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply {
-            timeZone = TimeZone.getTimeZone("UTC")
-            isLenient = false
-        }.parse(instant),
-    ).time
+
+    private fun millis(instant: String): Long =
+        assertNotNull(
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT)
+                .apply {
+                    timeZone = TimeZone.getTimeZone("UTC")
+                    isLenient = false
+                }.parse(instant),
+        ).time
 
     private fun interval(begin: String, end: String, allDay: Boolean, zone: String) =
         DeviceEventInterval(millis(begin), millis(end), allDay, TimeZone.getTimeZone(zone))
@@ -69,10 +76,12 @@ class DeviceCalendarEventsTests {
         )
 
     private fun localMillis(date: CivilDate, zone: String, hour: Int = 0, minute: Int = 0): Long =
-        DeviceEventInterval.startOfDay(date, TimeZone.getTimeZone(zone)).apply {
-            set(GregorianCalendar.HOUR_OF_DAY, hour)
-            set(GregorianCalendar.MINUTE, minute)
-        }.timeInMillis
+        DeviceEventInterval
+            .startOfDay(date, TimeZone.getTimeZone(zone))
+            .apply {
+                set(GregorianCalendar.HOUR_OF_DAY, hour)
+                set(GregorianCalendar.MINUTE, minute)
+            }.timeInMillis
 
     @Test
     fun `widget keys survive a fresh provider read but distinguish occurrence changes`() {
@@ -92,9 +101,10 @@ class DeviceCalendarEventsTests {
 
     @Test
     fun `notification distinguishes a meeting moved within the same day`() {
-        fun meeting(hour: Int) = event(
-            interval("2026-12-20T$hour:00:00Z", "2026-12-20T$hour:30:00Z", false, "UTC"),
-        )
+        fun meeting(hour: Int) =
+            event(
+                interval("2026-12-20T$hour:00:00Z", "2026-12-20T$hour:30:00Z", false, "UTC"),
+            )
         val morning = DeviceCalendarEventsStore(listOf(meeting(10)))
         val afternoon = DeviceCalendarEventsStore(listOf(meeting(15)))
         assertEquals(morning.getAllEvents(), afternoon.getAllEvents())
@@ -121,7 +131,8 @@ class DeviceCalendarEventsTests {
 
     @Test
     fun `timed records preserve instants and use display timezone rules`() {
-        zones.zip(listOf(CivilDate(2026, 10, 11), CivilDate(2026, 10, 12), CivilDate(2026, 10, 12)))
+        zones
+            .zip(listOf(CivilDate(2026, 10, 11), CivilDate(2026, 10, 12), CivilDate(2026, 10, 12)))
             .forEach { [zone, date] ->
                 val occurrence =
                     interval("2026-10-12T00:00:00Z", "2026-10-12T01:00:00Z", false, zone)
@@ -156,14 +167,15 @@ class DeviceCalendarEventsTests {
         zones.forEach { zone ->
             val first = CivilDate(2026, 10, 12)
             val second = CivilDate(2026, 10, 13)
-            val occurrence = event(
-                DeviceEventInterval(
-                    localMillis(first, zone, 23),
-                    localMillis(second, zone, 1),
-                    false,
-                    TimeZone.getTimeZone(zone),
-                ),
-            )
+            val occurrence =
+                event(
+                    DeviceEventInterval(
+                        localMillis(first, zone, 23),
+                        localMillis(second, zone, 1),
+                        false,
+                        TimeZone.getTimeZone(zone),
+                    ),
+                )
             val store = DeviceCalendarEventsStore(listOf(occurrence))
             assertSame(occurrence, store.getEvents(first).single())
             assertSame(occurrence, store.getEvents(second).single())
@@ -183,14 +195,15 @@ class DeviceCalendarEventsTests {
         zones.forEach { zone ->
             val first = CivilDate(2026, 10, 12)
             val second = CivilDate(2026, 10, 13)
-            val occurrence = event(
-                DeviceEventInterval(
-                    localMillis(first, zone, 23),
-                    localMillis(second, zone),
-                    false,
-                    TimeZone.getTimeZone(zone),
-                ),
-            )
+            val occurrence =
+                event(
+                    DeviceEventInterval(
+                        localMillis(first, zone, 23),
+                        localMillis(second, zone),
+                        false,
+                        TimeZone.getTimeZone(zone),
+                    ),
+                )
             val store = DeviceCalendarEventsStore(listOf(occurrence))
             assertEquals(1, store.getEvents(first).size)
             assertTrue(store.getEvents(second).isEmpty())
@@ -201,38 +214,41 @@ class DeviceCalendarEventsTests {
 
     @Test
     fun `membership crosses month and year boundaries without annual repetition`() {
-        val boundaries = listOf(
-            listOf(CivilDate(2026, 10, 31), CivilDate(2026, 11, 1), CivilDate(2026, 11, 2)),
-            listOf(CivilDate(2026, 12, 31), CivilDate(2027, 1, 1), CivilDate(2027, 1, 2)),
-        )
+        val boundaries =
+            listOf(
+                listOf(CivilDate(2026, 10, 31), CivilDate(2026, 11, 1), CivilDate(2026, 11, 2)),
+                listOf(CivilDate(2026, 12, 31), CivilDate(2027, 1, 1), CivilDate(2027, 1, 2)),
+            )
         zones.forEach { zone ->
             boundaries.forEach { [first, second, exclusiveEnd] ->
                 listOf(true, false).forEach { allDay ->
                     val endpointZone = if (allDay) "UTC" else zone
-                    val occurrence = event(
-                        DeviceEventInterval(
-                            localMillis(
-                                first,
-                                endpointZone,
-                                if (allDay) 0 else 23,
+                    val occurrence =
+                        event(
+                            DeviceEventInterval(
+                                localMillis(
+                                    first,
+                                    endpointZone,
+                                    if (allDay) 0 else 23,
+                                ),
+                                localMillis(exclusiveEnd, endpointZone),
+                                allDay,
+                                TimeZone.getTimeZone(zone),
                             ),
-                            localMillis(exclusiveEnd, endpointZone),
-                            allDay,
-                            TimeZone.getTimeZone(zone),
-                        ),
-                    )
+                        )
                     val store = DeviceCalendarEventsStore(listOf(occurrence))
                     assertEquals(1, store.getEvents(first).size)
                     assertEquals(1, store.getEvents(second).size)
                     assertTrue(store.getEvents(exclusiveEnd).isEmpty())
                     assertTrue(
-                        store.getEvents(
-                            CivilDate(
-                                first.year + 1,
-                                first.month,
-                                first.dayOfMonth,
-                            ),
-                        ).isEmpty(),
+                        store
+                            .getEvents(
+                                CivilDate(
+                                    first.year + 1,
+                                    first.month,
+                                    first.dayOfMonth,
+                                ),
+                            ).isEmpty(),
                     )
                 }
             }
@@ -273,14 +289,15 @@ class DeviceCalendarEventsTests {
             assertEquals(24f, segment.endHour)
             assertEquals(begin, segment.startMillis)
             assertEquals(end, segment.endMillis)
-            val lateEvent = event(
-                DeviceEventInterval(
-                    localMillis(day, zone, 23),
-                    localMillis(nextDay, zone, 1),
-                    false,
-                    TimeZone.getTimeZone(zone),
-                ),
-            )
+            val lateEvent =
+                event(
+                    DeviceEventInterval(
+                        localMillis(day, zone, 23),
+                        localMillis(nextDay, zone, 1),
+                        false,
+                        TimeZone.getTimeZone(zone),
+                    ),
+                )
             assertEquals(1f, assertNotNull(lateEvent.interval.clipToDay(nextDay)).endHour)
         }
     }
@@ -444,14 +461,15 @@ class DeviceCalendarEventsTests {
         val boundary = millis("2011-12-30T10:00:00Z")
         assertEquals(boundary, DeviceEventInterval.startOfDay(skippedDay, zone).timeInMillis)
         assertEquals(boundary, DeviceEventInterval.startOfDay(nextDay, zone).timeInMillis)
-        val occurrence = event(
-            interval(
-                "2011-12-29T22:00:00Z",
-                "2011-12-30T12:00:00Z",
-                false,
-                zone?.id.orEmpty(),
-            ),
-        )
+        val occurrence =
+            event(
+                interval(
+                    "2011-12-29T22:00:00Z",
+                    "2011-12-30T12:00:00Z",
+                    false,
+                    zone?.id.orEmpty(),
+                ),
+            )
         val store = DeviceCalendarEventsStore(listOf(occurrence))
         assertSame(occurrence, store.getEvents(previousDay).single())
         assertTrue(store.getEvents(skippedDay).isEmpty())
@@ -483,16 +501,18 @@ class DeviceCalendarEventsTests {
         ).forEach { dates ->
             listOf(true, false).forEach { allDay ->
                 val endpointZone = if (allDay) "UTC" else zone
-                val occurrence = event(
-                    DeviceEventInterval(
-                        localMillis(dates.first(), endpointZone),
-                        localMillis(dates.last(), endpointZone),
-                        allDay,
-                        TimeZone.getTimeZone(zone),
-                    ),
-                )
+                val occurrence =
+                    event(
+                        DeviceEventInterval(
+                            localMillis(dates.first(), endpointZone),
+                            localMillis(dates.last(), endpointZone),
+                            allDay,
+                            TimeZone.getTimeZone(zone),
+                        ),
+                    )
                 val store = DeviceCalendarEventsStore(listOf(occurrence))
-                dates.dropLast(1)
+                dates
+                    .dropLast(1)
                     .forEach { date -> assertSame(occurrence, store.getEvents(date).single()) }
                 assertTrue(store.getEvents(dates.last()).isEmpty())
                 if (!allDay) {

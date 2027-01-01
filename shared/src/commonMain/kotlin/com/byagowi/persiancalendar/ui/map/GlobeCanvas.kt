@@ -37,32 +37,55 @@ import kotlinx.coroutines.launch
 import kotlin.math.PI
 
 // Android RuntimeShader and Skia RuntimeEffect both accept the float vector spelling.
-val globeCanvasShader = globeRuntimeShader
-    .replace("vec2", "float2").replace("vec3", "float3").replace("vec4", "float4")
-    .replace("mat3", "float3x3")
-    .replace("xy.x / 3.0", "xy.x / 4.0").replace("xy.y / 3.0", "xy.y / 4.0")
+val globeCanvasShader =
+    globeRuntimeShader
+        .replace("vec2", "float2")
+        .replace("vec3", "float3")
+        .replace("vec4", "float4")
+        .replace("mat3", "float3x3")
+        .replace("xy.x / 3.0", "xy.x / 4.0")
+        .replace("xy.y / 3.0", "xy.y / 4.0")
 
 @Composable
 fun rememberGlobeZoom(): MutableFloatState {
     val zoom = rememberSaveable { mutableFloatStateOf(1f) }
     LaunchedEffect(Unit) {
-        if (zoom.floatValue == 1f) animate(
-            initialValue = .25f,
-            targetValue = 1f,
-            animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow),
-        ) { value, _ -> zoom.floatValue = value }
+        if (zoom.floatValue == 1f)
+            animate(
+                initialValue = .25f,
+                targetValue = 1f,
+                animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow),
+            ) { value, _ -> zoom.floatValue = value }
     }
     return zoom
 }
 
 @Composable
 fun Modifier.globeGestures(zoom: MutableFloatState, onDelta: (Float, Float) -> Unit): Modifier {
+    fun zoomBy(factor: Float) {
+        zoom.floatValue = (zoom.floatValue * factor).coerceIn(.25f, 6f)
+    }
+    return wheelZoom { factor, _, _ -> zoomBy(factor) }.globeTouchGestures(
+        onZoom = ::zoomBy,
+        onPan = onDelta,
+        onFling = { onDelta(it / 20, 0f) },
+    )
+}
+
+@Composable
+fun Modifier.globeTouchGestures(
+    onZoom: (Float) -> Unit,
+    onPan: (Float, Float) -> Unit,
+    onFling: (Float) -> Unit,
+    onRelease: () -> Unit = {},
+): Modifier {
     val density = LocalDensity.current
     val coroutineScope = rememberCoroutineScope()
-    val move by rememberUpdatedState(onDelta)
-    return wheelZoom { factor, _, _ ->
-        zoom.floatValue = (zoom.floatValue * factor).coerceIn(.25f, 6f)
-    }.pointerInput(Unit) {
+    val zoom by rememberUpdatedState(onZoom)
+    val move by rememberUpdatedState(onPan)
+    val fling by rememberUpdatedState(onFling)
+    val release by rememberUpdatedState(onRelease)
+    return pointerInput(Unit) {
         var lastPointerId: PointerId? = null
         val tracker = VelocityTracker()
         awaitEachGesture {
@@ -72,7 +95,7 @@ fun Modifier.globeGestures(zoom: MutableFloatState, onDelta: (Float, Float) -> U
                 val event = awaitPointerEvent()
                 val zoomChange = event.calculateZoom()
                 if (zoomChange != 1f) {
-                    zoom.floatValue = (zoom.floatValue * zoomChange).coerceIn(.25f, 6f)
+                    zoom(zoomChange)
                 } else {
                     event.changes.forEach {
                         tracker.addPointerInputChange(it)
@@ -82,6 +105,7 @@ fun Modifier.globeGestures(zoom: MutableFloatState, onDelta: (Float, Float) -> U
                     move(panChange.x, panChange.y)
                 }
             } while (event.changes.fastAny { it.pressed })
+            release()
             val velocity = tracker.calculateVelocity().x
             tracker.resetTracking()
             coroutineScope.launch {
@@ -90,11 +114,16 @@ fun Modifier.globeGestures(zoom: MutableFloatState, onDelta: (Float, Float) -> U
                     initialVelocity = velocity,
                     animationSpec = SplineBasedFloatDecayAnimationSpec(density),
                 ) { _, dx ->
-                    if (down.id == lastPointerId && dx.isFinite()) move(dx / 20, 0f)
+                    if (down.id == lastPointerId && dx.isFinite()) fling(dx)
                 }
             }
         }
     }
+}
+
+fun globePitch(pitch: Float, delta: Float): Float {
+    val limit = PI.toFloat() / 3
+    return (pitch - delta).coerceIn(-limit, limit)
 }
 
 @Composable
@@ -110,12 +139,13 @@ fun GlobeCanvas(
         val start = withFrameNanos { it }
         while (true) withFrameNanos { elapsed = (it - start) / 1e9f }
     }
-    Canvas(modifier.fillMaxSize().globeGestures(zoom) { dx, dy ->
-        val speed = zoom.floatValue.coerceAtLeast(.05f) * 200
-        if (dx != 0f) yaw = (yaw ?: elapsed) + dx / speed
-        val limit = PI.toFloat() / 3
-        pitch = (pitch + dy / speed).coerceIn(-limit, limit)
-    }) {
+    Canvas(
+        modifier.fillMaxSize().globeGestures(zoom) { dx, dy ->
+            val speed = zoom.floatValue.coerceAtLeast(.05f) * 200
+            if (dx != 0f) yaw = (yaw ?: elapsed) + dx / speed
+            pitch = globePitch(pitch, dy / speed)
+        }
+    ) {
         drawRect(projection(size, elapsed, yaw ?: elapsed, pitch, zoom.floatValue))
     }
 }

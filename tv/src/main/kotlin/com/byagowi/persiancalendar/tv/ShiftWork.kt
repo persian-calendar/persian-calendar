@@ -21,29 +21,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.ShiftPlan
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
 import com.byagowi.persiancalendar.shared.R as SharedR
 
 internal const val shiftPreference = "cal.shifts"
 
-internal data class ShiftPlan(
-    val start: Jdn,
-    val recurs: Boolean,
-    val records: List<ShiftWorkRecord>,
-) {
-    private val period = records.sumOf { it.length }
-
-    fun shift(day: Jdn): String? {
-        val elapsed = day - start
-        if (elapsed < 0 || period <= 0 || (!recurs && elapsed >= period)) return null
-        var offset = elapsed % period
-        return records.firstOrNull {
-            offset -= it.length
-            offset < 0
-        }?.type
-    }
-
-    fun encode(types: List<String>): String = buildString {
+internal fun ShiftPlan.encode(types: List<String>): String =
+    buildString {
         appendLine(start.value)
         append(recurs)
         for ((type, length) in records) {
@@ -53,33 +38,35 @@ internal data class ShiftPlan(
         }
     }
 
-    companion object {
-        fun decode(value: String?, types: List<String>): ShiftPlan? {
-            val lines = value?.lines() ?: return null
-            val start = lines.first().toLongOrNull()?.takeIf { it in supportedDates } ?: return null
-            val recurs = lines.getOrNull(1)?.toBooleanStrictOrNull() ?: return null
-            val records = lines.drop(2).map { line ->
-                val separator = line.indexOfAny(charArrayOf(':', '@'))
-                if (separator <= 0) return null
-                val length = line.take(separator).toIntOrNull() ?: return null
-                val name = line.drop(separator + 1)
-                val type = if (line[separator] == ':') name
-                else types.getOrNull(name.toIntOrNull() ?: return null) ?: return null
-                if (length !in 1..99 || type.isBlank()) return null
-                ShiftWorkRecord(type, length)
-            }
-            return if (records.isEmpty()) null else ShiftPlan(Jdn(start), recurs, records)
+internal fun decodeShiftPlan(value: String?, types: List<String>): ShiftPlan? {
+    val lines = value?.lines() ?: return null
+    val start = lines.first().toLongOrNull()?.takeIf { it in supportedDates } ?: return null
+    val recurs = lines.getOrNull(1)?.toBooleanStrictOrNull() ?: return null
+    val records =
+        lines.drop(2).map { line ->
+            val separator = line.indexOfAny(charArrayOf(':', '@'))
+            if (separator <= 0) return null
+            val length = line.take(separator).toIntOrNull() ?: return null
+            val name = line.drop(separator + 1)
+            val type =
+                if (line[separator] == ':')
+                    name
+                else
+                    types.getOrNull(name.toIntOrNull() ?: return null) ?: return null
+            if (length !in 1..99 || type.isBlank()) return null
+            ShiftWorkRecord(type, length)
         }
-    }
+    return if (records.isEmpty()) null else ShiftPlan(Jdn(start), recurs, records)
 }
 
 @Composable
-internal fun shiftTitles() = listOf(
-    stringResource(SharedR.string.shift_work_morning),
-    stringResource(SharedR.string.shift_work_evening),
-    stringResource(SharedR.string.shift_work_night),
-    stringResource(SharedR.string.shift_work_off),
-)
+internal fun shiftTitles() =
+    listOf(
+        stringResource(SharedR.string.shift_work_morning),
+        stringResource(SharedR.string.shift_work_evening),
+        stringResource(SharedR.string.shift_work_night),
+        stringResource(SharedR.string.shift_work_off),
+    )
 
 @Composable
 internal fun ShiftDialog(
@@ -89,9 +76,10 @@ internal fun ShiftDialog(
     close: () -> Unit,
     save: (ShiftPlan?) -> Unit,
 ) {
-    val records = rememberSaveable {
-        (original?.records ?: listOf(ShiftWorkRecord(types.first(), 1))).toMutableStateList()
-    }
+    val records =
+        rememberSaveable {
+            (original?.records ?: listOf(ShiftWorkRecord(types.first(), 1))).toMutableStateList()
+        }
     var start by rememberSaveable { mutableStateOf(original?.start ?: state.selected) }
     var recurs by rememberSaveable { mutableStateOf(original?.recurs ?: true) }
     val startFocus = remember { FocusRequester() }
@@ -151,8 +139,11 @@ internal fun ShiftDialog(
             }
             val valid = records.none { it.type.isBlank() }
             TvAction(stringResource(SharedR.string.save), enabled = valid) {
-                val plan = if (records.isEmpty()) null
-                else ShiftPlan(start, recurs, records.toList())
+                val plan =
+                    if (records.isEmpty())
+                        null
+                    else
+                        ShiftPlan(start, recurs, records.toList())
                 state.prefs.edit { putString(shiftPreference, plan?.encode(types)) }
                 save(plan)
                 close()

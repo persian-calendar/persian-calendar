@@ -43,6 +43,7 @@ class GLRenderer(
 
     private var width = 1f
     private var height = 1f
+
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
         GLES20.glViewport(0, 0, width, height)
         this.width = width.toFloat()
@@ -51,8 +52,10 @@ class GLRenderer(
         val bufferHandles = IntArray(1)
         GLES20.glGenBuffers(1, bufferHandles, 0)
         arrayBufferHandle = bufferHandles[0]
-        val buffer = ByteBuffer
-            .allocateDirect(rectangleVertices.size * floatSize).order(ByteOrder.nativeOrder())
+        val buffer =
+            ByteBuffer
+                .allocateDirect(rectangleVertices.size * floatSize)
+                .order(ByteOrder.nativeOrder())
         val floatBuffer = buffer.asFloatBuffer()
         floatBuffer.put(rectangleVertices)
         floatBuffer.position(0)
@@ -62,11 +65,12 @@ class GLRenderer(
         )
     }
 
-    private val rectangleVertices = floatArrayOf(
-        -1f, -1f, .999f,
-        3f, -1f, .999f,
-        -1f, 3f, .999f,
-    )
+    private val rectangleVertices =
+        floatArrayOf(
+            -1f, -1f, .999f,
+            3f, -1f, .999f,
+            -1f, 3f, .999f,
+        )
     private val floatSize = 4
     private val perVertex = 3
     private val vertexStride = perVertex * floatSize
@@ -173,6 +177,8 @@ class GLRenderer(
             GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0)
             checkGLError("texImage2D")
             this.textureHandle = textureHandle[0]
-        } else onError("Failed to load texture - glGenTextures returned 0")
+        } else {
+            onError("Failed to load texture - glGenTextures returned 0")
+        }
     }
 }

@@ -2,25 +2,40 @@ package com.byagowi.persiancalendar.ui.settings
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
+import com.byagowi.persiancalendar.ui.utils.SettingsHorizontalPaddingItem
+import com.byagowi.persiancalendar.ui.utils.SettingsItemHeight
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -67,6 +82,11 @@ fun SettingsSectionLayout(
 }
 
 @Composable
+fun SettingsGroup(content: @Composable () -> Unit) {
+    Column(Modifier.padding(horizontal = 12.dp).clip(MaterialTheme.shapes.large)) { content() }
+}
+
+@Composable
 fun SettingsLayout(
     title: String,
     summary: String?,
@@ -74,44 +94,78 @@ fun SettingsLayout(
     extraWidget: (@Composable () -> Unit)? = null,
     widget: (@Composable () -> Unit)? = null,
 ) {
-    Box(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp),
-    ) {
-        val endPadding =
-            16 + (if (widget != null) widgetSize + 16f else 0f) + (if (extraWidget != null) widgetSize + 8f else 0f)
-        Column(
-            Modifier
-                .align(alignment = Alignment.CenterStart)
-                .padding(top = 16.dp, bottom = 16.dp, start = 16.dp, end = endPadding.dp),
-        ) {
-            AnimatedContent(title, transitionSpec = appCrossfadeSpec) { state ->
-                Text(state, style = MaterialTheme.typography.bodyLarge)
-            }
-            if (summary != null) {
-                AnimatedContent(summary, transitionSpec = appCrossfadeSpec) { state ->
-                    Text(
-                        state,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.alpha(AppBlendAlpha),
-                    )
+    SegmentedListItem(
+        modifier = Modifier.padding(vertical = 1.dp).then(modifier),
+        shapes = ListItemDefaults.shapes(shape = MaterialTheme.shapes.extraSmall),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        supportingContent =
+            summary?.let {
+                {
+                    AnimatedContent(it, transitionSpec = appCrossfadeSpec) { state ->
+                        Text(state, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.alpha(AppBlendAlpha))
+                    }
                 }
-            }
+            },
+        trailingContent =
+            if (extraWidget == null) {
+                widget
+            } else {
+                {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        extraWidget()
+                        widget?.invoke()
+                    }
+                }
+            },
+    ) {
+        AnimatedContent(title, transitionSpec = appCrossfadeSpec) { state ->
+            Text(state, style = MaterialTheme.typography.bodyLarge)
         }
-        Box(
-            modifier = Modifier
-                .align(alignment = Alignment.CenterEnd)
-                .padding(end = 16.dp)
-                .size(widgetSize.dp),
-            contentAlignment = Alignment.Center,
-        ) { if (widget != null) widget() }
-        if (extraWidget != null) Box(
-            Modifier
-                .align(alignment = Alignment.CenterEnd)
-                .padding(end = (widgetSize + 16 + 8f).dp)
-                .size(widgetSize.dp),
-            contentAlignment = Alignment.Center,
-        ) { extraWidget() }
     }
+}
+
+@Composable
+fun SettingsChoiceRow(
+    title: String,
+    checked: Boolean,
+    multiple: Boolean,
+    onSelect: () -> Unit,
+) {
+    val action =
+        if (multiple)
+            Modifier.toggleable(checked, role = Role.Checkbox) { onSelect() }
+        else
+            Modifier.selectable(checked, role = Role.RadioButton, onClick = onSelect)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = SettingsItemHeight.dp)
+                .then(action)
+                .padding(horizontal = SettingsHorizontalPaddingItem.dp),
+    ) {
+        if (multiple)
+            Checkbox(checked, onCheckedChange = null)
+        else
+            RadioButton(checked, onClick = null)
+        Spacer(Modifier.width(SettingsHorizontalPaddingItem.dp))
+        Text(title)
+    }
+}
+
+@Composable
+fun SettingsSwitchRow(
+    title: String,
+    summary: String?,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    colors: SwitchColors = SwitchDefaults.colors(),
+    content: (@Composable () -> Unit)? = null,
+) {
+    SettingsLayout(
+        title, summary, modifier.toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        extraWidget = content,
+    ) { Switch(checked, onCheckedChange = null, colors = colors) }
 }

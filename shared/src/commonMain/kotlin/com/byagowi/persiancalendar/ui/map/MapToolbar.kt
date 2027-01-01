@@ -84,9 +84,12 @@ fun MapToolbar(
             ) {
                 Box(modifier.weight(weight = 1f)) {
                     val tint by animateColorAsState(
-                        targetValue = if (isEnabled) {
-                            MaterialTheme.colorScheme.inversePrimary
-                        } else LocalContentColor.current,
+                        targetValue =
+                            if (isEnabled) {
+                                MaterialTheme.colorScheme.inversePrimary
+                            } else {
+                                LocalContentColor.current
+                            },
                     )
                     CompositionLocalProvider(LocalContentColor provides tint) {
                         AppIconButton(icon, title = stringResource(titleRes), onClick = onClick)
@@ -104,12 +107,14 @@ fun MapToolbar(
                 icon = socialDistanceIcon,
                 titleRes = Res.string.show_direct_path_label,
                 isEnabled = isDirectPathMode,
-                modifier = Modifier.alpha(
-                    alpha = animateFloatAsState(
-                        targetValue = if (showGlobeView) .25f else 1f,
-                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    ).value,
-                ),
+                modifier =
+                    Modifier.alpha(
+                        alpha =
+                            animateFloatAsState(
+                                targetValue = if (showGlobeView) .25f else 1f,
+                                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                            ).value,
+                    ),
             ) {
                 if (!showGlobeView) onDirect()
             }

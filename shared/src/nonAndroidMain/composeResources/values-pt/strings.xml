@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">Limpar</string>
+    <string name="date_details">Detalhes da data</string>
+    <string name="hour_note">Nota para esta hora</string>
+    <string name="browser_only">Salvo apenas neste navegador</string>
+    <string name="choose_city">Escolher cidade</string>
+    <string name="search_city">Pesquisar cidades</string>
+    <string name="utc_offset">Diferença em relação ao UTC</string>
+    <string name="save_location">Salvar localização</string>
+    <string name="map_only">Mostrar apenas no mapa</string>
+    <string name="destination">Selecione um destino no mapa</string>
+    <string name="layers">Camadas do mapa</string>
+    <string name="gps_failed">Localização indisponível. Insira as coordenadas.</string>
+    <string name="ruler">Régua aproximada</string>
+    <string name="enable_sensor">Ativar sensor</string>
+    <string name="no_sensor">Sem dados do sensor</string>
+    <string name="denied">Acesso ao sensor negado</string>
+    <string name="leave">Folga autorizada</string>
+    <string name="shift_type">Tipo de turno</string>
+    <string name="no_sun">Não há nascer ou pôr do sol nesta data</string>
+    <string name="abjad">Abjad</string>
+    <string name="entry">Entrada</string>
+    <string name="exit_time">Saída</string>
+    <string name="iran_holidays">Feriados oficiais do Irã</string>
+    <string name="iran_other">Outros eventos do Irã</string>
+    <string name="ancient">Festas do Irã antigo</string>
+    <string name="international">Eventos internacionais</string>
+    <string name="afghan_holidays">Feriados oficiais do Afeganistão</string>
+    <string name="afghan_other">Outros eventos do Afeganistão</string>
+    <string name="web_platform">Web</string>
+    <string name="update_checking">Procurando atualizações…</string>
+    <string name="update_current">Aplicativo atualizado</string>
+    <string name="update_downloading">Baixando uma nova versão…</string>
+    <string name="update_ready">Atualização pronta</string>
+    <string name="update_failed">Falha ao atualizar</string>
+    <string name="update_restart">Reiniciar</string>
+</resources>

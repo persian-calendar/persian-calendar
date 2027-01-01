@@ -9,10 +9,12 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.byagowi.persiancalendar.ui.preferencesUpdateToken
 import com.byagowi.persiancalendar.ui.theme.SystemTheme
+import com.byagowi.persiancalendar.utils.dreamNoise
+import com.byagowi.persiancalendar.utils.preferences
 
 class PersianCalendarDreamService : DreamService(), SavedStateRegistryOwner {
-
     private val lifecycleRegistry = LifecycleRegistry(this)
     override val lifecycle get() = lifecycleRegistry
 
@@ -35,7 +37,11 @@ class PersianCalendarDreamService : DreamService(), SavedStateRegistryOwner {
         window.decorView.setViewTreeSavedStateRegistryOwner(this)
         val composeView = ComposeView(this)
         composeView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        composeView.setContent { SystemTheme { DreamContent(finish = ::finish) } }
+        composeView.setContent {
+            SystemTheme {
+                DreamContent(noise = preferencesUpdateToken.let { preferences.dreamNoise }, finish = ::finish)
+            }
+        }
         setContentView(composeView)
     }
 

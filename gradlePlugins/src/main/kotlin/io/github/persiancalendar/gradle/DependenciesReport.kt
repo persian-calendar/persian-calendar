@@ -22,7 +22,6 @@ import org.gradle.api.tasks.TaskAction
  * constraints and `(*)` for subtrees already rendered elsewhere.
  */
 abstract class DependenciesReport : DefaultTask() {
-
     @get:Input
     abstract val configurationName: Property<String>
 
@@ -38,7 +37,9 @@ abstract class DependenciesReport : DefaultTask() {
     @TaskAction
     fun generate() {
         val configuration = project.configurations.getByName(configurationName.get())
-        val root = configuration.incoming.resolutionResult.rootComponent.get()
+        val root =
+            configuration.incoming.resolutionResult.rootComponent
+                .get()
         val builder = StringBuilder()
         render(resolvedDependencies(root), "", builder, HashSet())
         val file = reportFile.get().asFile
@@ -84,25 +85,34 @@ private fun resolvedDependencies(component: ResolvedComponentResult): List<Resol
                 is UnresolvedDependencyResult -> throw GradleException("Unresolved dependency: ${dependency.requested}", dependency.failure)
                 else -> throw GradleException("Unknown dependency: $dependency")
             }
-        }
-        .sortedWith(compareBy { dependencySortKey(it) })
+        }.sortedWith(compareBy { dependencySortKey(it) })
 
 private fun labelOf(dependency: ResolvedDependencyResult): String =
     when (val requested = dependency.requested) {
-        is ProjectComponentSelector -> "project ${requested.projectPath}"
+        is ProjectComponentSelector -> {
+            "project ${requested.projectPath}"
+        }
         is ModuleComponentSelector -> {
             val selectedVersion = dependency.selected.moduleVersion?.version
             val base = "${requested.group}:${requested.module}"
             when {
-                requested.version.isEmpty() && selectedVersion != null ->
+                requested.version.isEmpty() && selectedVersion != null -> {
                     "$base -> $selectedVersion"
-                requested.version.isEmpty() -> base
-                selectedVersion != null && selectedVersion != requested.version ->
+                }
+                requested.version.isEmpty() -> {
+                    base
+                }
+                selectedVersion != null && selectedVersion != requested.version -> {
                     "$base:${requested.version} -> $selectedVersion"
-                else -> "$base:${requested.version}"
+                }
+                else -> {
+                    "$base:${requested.version}"
+                }
             }
         }
-        else -> requested.displayName
+        else -> {
+            requested.displayName
+        }
     }
 
 private fun componentId(component: ResolvedComponentResult): String =

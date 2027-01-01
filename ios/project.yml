@@ -1,4 +1,4 @@
-# XcodeGen configuration for the iOS bootstrap app.
+# XcodeGen configuration for the iOS app.
 # Usage: brew install xcodegen && cd ios && xcodegen generate
 name: ios
 options:
@@ -17,6 +17,8 @@ targets:
       - ios
     settings:
       base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: ios/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.byagowi.persiancalendar.ios
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
         OTHER_LDFLAGS: $(inherited) -framework shared
@@ -26,3 +28,22 @@ targets:
         script: |
           cd "$SRCROOT/.."
           ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+  CalendarUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - CalendarUITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: ios
+    dependencies:
+      - target: ios
+schemes:
+  ios:
+    build:
+      targets:
+        ios: all
+    test:
+      targets:
+        - CalendarUITests

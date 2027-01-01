@@ -13,10 +13,11 @@ import java.util.GregorianCalendar
 import java.util.TimeZone
 
 class PrayerTimesTest {
-    private fun times(day: Int, latitude: Double = 35.6892) = PrayTimes(
-        CalculationMethod.Tehran, 2026, 6, day, 3.5, Coordinates(latitude, 51.389, 0.0),
-        AsrMethod.Standard, HighLatitudesMethod.None,
-    )
+    private fun times(day: Int, latitude: Double = 35.6892) =
+        PrayTimes(
+            CalculationMethod.Tehran, 2026, 6, day, 3.5, Coordinates(latitude, 51.389, 0.0),
+            AsrMethod.Standard, HighLatitudesMethod.None,
+        )
 
     @Test
     fun nextAlertSkipsPastAndDisabledPrayers() {
@@ -35,10 +36,11 @@ class PrayerTimesTest {
 
     @Test
     fun coincidentHighLatitudePrayersShareTheAlert() {
-        val times = PrayTimes(
-            CalculationMethod.Tehran, 2026, 6, 21, 2.0, Coordinates(60.0, 18.0, 0.0),
-            AsrMethod.Standard, HighLatitudesMethod.NightMiddle,
-        )
+        val times =
+            PrayTimes(
+                CalculationMethod.Tehran, 2026, 6, 21, 2.0, Coordinates(60.0, 18.0, 0.0),
+                AsrMethod.Standard, HighLatitudesMethod.NightMiddle,
+            )
         val enabled = setOf(Prayer.Fajr.name, Prayer.Isha.name)
         val due = nextPrayer(-86_400_000L, enabled, sequenceOf(0L to times))
         assertEquals(listOf(Prayer.Fajr, Prayer.Isha), due?.prayers)
@@ -53,10 +55,11 @@ class PrayerTimesTest {
 
     @Test
     fun scheduleUsesCalculationOffsetOnClockChangeDay() {
-        val clock = GregorianCalendar(TimeZone.getTimeZone("America/New_York")).apply {
-            clear()
-            set(2024, Calendar.MARCH, 10, 12, 0)
-        }
+        val clock =
+            GregorianCalendar(TimeZone.getTimeZone("America/New_York")).apply {
+                clear()
+                set(2024, Calendar.MARCH, 10, 12, 0)
+            }
         clock.timeInMillis = requireNotNull(prayerMillis(clock.timeInMillis, 6.25))
         assertEquals(6, clock[Calendar.HOUR_OF_DAY])
         assertEquals(15, clock[Calendar.MINUTE])

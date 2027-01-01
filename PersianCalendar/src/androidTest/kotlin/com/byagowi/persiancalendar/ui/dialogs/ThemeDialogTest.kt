@@ -24,7 +24,8 @@ class ThemeDialogTest {
             if (showDialog) ThemeDialog { showDialog = false }
         }
         assert(showDialog)
-        composeTestRule.onNodeWithText(acceptString)
+        composeTestRule
+            .onNodeWithText(acceptString)
             .assertHasClickAction()
             .performClick()
         assert(!showDialog)

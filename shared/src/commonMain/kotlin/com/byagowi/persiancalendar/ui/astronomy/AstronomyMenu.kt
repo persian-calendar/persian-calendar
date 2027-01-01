@@ -31,9 +31,12 @@ fun AstronomyMenuItems(
     SkyAction.entries.forEach { action ->
         if (action == SkyAction.PlanetaryHours && !hasLocation) return@forEach
         val title = stringResource(action.title)
-        val label = if (action == SkyAction.YearHoroscope) {
-            title + separator + stringResource(Res.string.year)
-        } else title
+        val label =
+            if (action == SkyAction.YearHoroscope) {
+                title + separator + stringResource(Res.string.year)
+            } else {
+                title
+            }
         AppDropdownMenuItem({ Text(label) }) { onSelect(action) }
     }
 }

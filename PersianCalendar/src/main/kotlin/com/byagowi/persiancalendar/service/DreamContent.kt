@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.byagowi.persiancalendar.global.dreamNoise
 import com.byagowi.persiancalendar.ui.common.PatternDrawable
 import com.byagowi.persiancalendar.ui.theme.SystemTheme
 import com.byagowi.persiancalendar.utils.logException
@@ -34,36 +33,40 @@ import kotlin.random.Random
 
 @Composable
 fun DreamContent(
+    noise: Boolean,
     modifier: Modifier = Modifier,
     finish: () -> Unit,
 ) {
     val isNightMode = isSystemInDarkTheme()
     val density = LocalDensity.current
     val colorScheme = MaterialTheme.colorScheme
-    val patternDrawable = remember(key1 = isNightMode, key2 = colorScheme) {
-        PatternDrawable(
-            preferredTintColor = colorScheme.primary,
-            darkBaseColor = isNightMode,
-            dp = with(density) { 1.dp.toPx() },
-        )
-    }
+    val patternDrawable =
+        remember(key1 = isNightMode, key2 = colorScheme) {
+            PatternDrawable(
+                preferredTintColor = colorScheme.primary,
+                darkBaseColor = isNightMode,
+                dp = with(density) { 1.dp.toPx() },
+            )
+        }
     val direction = remember { listOf(1, -1).random() }
     val infiniteTransition = rememberInfiniteTransition()
-    val animationSpec = infiniteRepeatable<Float>(
-        animation = tween(durationMillis = 360_000, easing = LinearEasing),
-    )
+    val animationSpec =
+        infiniteRepeatable<Float>(
+            animation = tween(durationMillis = 360_000, easing = LinearEasing),
+        )
     val rotation by infiniteTransition.animateFloat(
         initialValue = 0f, targetValue = 360f, animationSpec = animationSpec,
     )
     Canvas(
-        modifier = modifier
-            .clickable(indication = null, interactionSource = null, onClick = finish)
-            .onSizeChanged { patternDrawable.setSize(it.width, it.height) }
-            .fillMaxSize(),
+        modifier =
+            modifier
+                .clickable(indication = null, interactionSource = null, onClick = finish)
+                .onSizeChanged { patternDrawable.setSize(it.width, it.height) }
+                .fillMaxSize(),
     ) {
         drawIntoCanvas { patternDrawable.draw(it, rotation * direction) }
     }
-    if (dreamNoise) {
+    if (noise) {
         val samples by produceState<ShortArray?>(null) {
             value = withContext(Dispatchers.Default) { brownNoiseSamples() }
         }
@@ -78,7 +81,7 @@ fun DreamContent(
 
 @Preview
 @Composable
-internal fun DreamContentPreview() = SystemTheme { DreamContent {} }
+internal fun DreamContentPreview() = SystemTheme { DreamContent(noise = false) {} }
 
 private fun AudioTrack.releaseSafely() {
     runCatching { release() }.onFailure(logException)
@@ -96,18 +99,27 @@ internal fun brownNoiseSamples(random: Random = Random.Default): ShortArray {
 }
 
 private fun startBrownNoise(buffer: ShortArray): AudioTrack? {
-    val audioTrack = AudioTrack.Builder().setAudioAttributes(
-        AudioAttributes.Builder().also {
-            it.setUsage(AudioAttributes.USAGE_MEDIA)
-            it.setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-        }.build(),
-    ).setAudioFormat(
-        AudioFormat.Builder().also {
-            it.setSampleRate(noiseSampleRate)
-            it.setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            it.setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-        }.build(),
-    ).setBufferSizeInBytes(buffer.size * 2).setTransferMode(AudioTrack.MODE_STATIC).build()
+    val audioTrack =
+        AudioTrack
+            .Builder()
+            .setAudioAttributes(
+                AudioAttributes
+                    .Builder()
+                    .also {
+                        it.setUsage(AudioAttributes.USAGE_MEDIA)
+                        it.setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    }.build(),
+            ).setAudioFormat(
+                AudioFormat
+                    .Builder()
+                    .also {
+                        it.setSampleRate(noiseSampleRate)
+                        it.setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        it.setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    }.build(),
+            ).setBufferSizeInBytes(buffer.size * 2)
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .build()
     return runCatching {
         val written = audioTrack.write(buffer, 0, buffer.size)
         check(written == buffer.size) { "Brown noise write returned $written of ${buffer.size} samples" }

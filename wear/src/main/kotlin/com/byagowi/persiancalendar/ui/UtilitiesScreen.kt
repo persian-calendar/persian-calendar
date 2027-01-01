@@ -42,10 +42,15 @@ fun UtilitiesScreen(
             ) { [action, icon, title] ->
                 FilledTonalButton(
                     action,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp),
-                ) { Icon(icon, null); Spacer(Modifier.width(4.dp)); Text(title) }
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp),
+                ) {
+                    Icon(icon, null)
+                    Spacer(Modifier.width(4.dp))
+                    Text(title)
+                }
             }
         }
     }

@@ -12,21 +12,23 @@ import com.intellij.psi.PsiMethod
 import org.jetbrains.uast.UCallExpression
 
 class HapticFeedbackDetector : Detector(), SourceCodeScanner {
-
     override fun getApplicableMethodNames() = listOf("performHapticFeedback")
 
     override fun visitMethodCall(context: JavaContext, node: UCallExpression, method: PsiMethod) {
-        val message = when (method.containingClass?.qualifiedName) {
-            "android.view.View" -> {
-                "Direct call to View.performHapticFeedback() is not allowed.\nUse com.byagowi.persiancalendar.ui.utils provided alternatives."
-            }
+        val message =
+            when (method.containingClass?.qualifiedName) {
+                "android.view.View" -> {
+                    "Direct call to View.performHapticFeedback() is not allowed.\nUse com.byagowi.persiancalendar.ui.utils provided alternatives."
+                }
 
-            "androidx.compose.ui.hapticfeedback.HapticFeedback" -> {
-                "Direct call to HapticFeedback.performHapticFeedback() is not allowed.\nUse com.byagowi.persiancalendar.ui.utils provided alternatives."
-            }
+                "androidx.compose.ui.hapticfeedback.HapticFeedback" -> {
+                    "Direct call to HapticFeedback.performHapticFeedback() is not allowed.\nUse com.byagowi.persiancalendar.ui.utils provided alternatives."
+                }
 
-            else -> return
-        }
+                else -> {
+                    return
+                }
+            }
 
         context.report(
             issue = ISSUE,
@@ -36,17 +38,19 @@ class HapticFeedbackDetector : Detector(), SourceCodeScanner {
     }
 
     companion object {
-        val ISSUE = Issue.create(
-            id = "DirectHapticFeedbackUsage",
-            briefDescription = "Direct haptic feedback call",
-            explanation = "Direct calls to `performHapticFeedback()` should be avoided.",
-            category = Category.CORRECTNESS,
-            priority = 6,
-            severity = Severity.ERROR,
-            implementation = Implementation(
-                HapticFeedbackDetector::class.java,
-                Scope.JAVA_FILE_SCOPE,
-            ),
-        )
+        val ISSUE =
+            Issue.create(
+                id = "DirectHapticFeedbackUsage",
+                briefDescription = "Direct haptic feedback call",
+                explanation = "Direct calls to `performHapticFeedback()` should be avoided.",
+                category = Category.CORRECTNESS,
+                priority = 6,
+                severity = Severity.ERROR,
+                implementation =
+                    Implementation(
+                        HapticFeedbackDetector::class.java,
+                        Scope.JAVA_FILE_SCOPE,
+                    ),
+            )
     }
 }

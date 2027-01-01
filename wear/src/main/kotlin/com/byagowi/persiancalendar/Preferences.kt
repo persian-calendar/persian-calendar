@@ -18,4 +18,5 @@ internal fun MutablePreferences.setEventEnabled(key: String, enabled: Boolean) {
 }
 
 val Context.dataStore by preferencesDataStore(name = "user_prefs")
+
 suspend fun Context.editPreferences(action: (MutablePreferences) -> Unit) = dataStore.edit(action)

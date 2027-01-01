@@ -36,11 +36,9 @@ import kotlin.math.min
 
 class OrientationProvider(
     context: Context,
-    private val invalidate: () -> Unit,
-    private val setOrientation: (newOrientation: Orientation, newPitch: Float, newRoll: Float, newBalance: Float) -> Unit,
+    private val setOrientation: (LevelTilt) -> Unit,
 ) :
     SensorEventListener {
-
     /**
      * Rotation Matrix
      */
@@ -53,13 +51,7 @@ class OrientationProvider(
     private val displayOrientation = ActivityCompat.getDisplayOrDefault(context).rotation
     private val sensor = sensorManager?.getSensorList(Sensor.TYPE_ACCELEROMETER)?.getOrNull(0)
 
-    /**
-     * Returns true if the manager is listening to orientation changes
-     */
-
-    /**
-     * indicates whether or not Accelerometer Sensor is running
-     */
+    /** Whether the accelerometer listener is registered. */
     var isListening = false
         private set
 
@@ -86,40 +78,53 @@ class OrientationProvider(
     fun startListening() {
         // register listener and start listening
         if (sensorManager == null || sensor == null) return
-        isListening = sensorManager.registerListener(
-            this, sensor,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) SensorManager.SENSOR_DELAY_GAME
-            else SensorManager.SENSOR_DELAY_FASTEST,
-        )
-        invalidate()
+        isListening =
+            sensorManager.registerListener(
+                this, sensor,
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                    SensorManager.SENSOR_DELAY_GAME
+                else
+                    SensorManager.SENSOR_DELAY_FASTEST,
+            )
     }
 
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}
+
     override fun onSensorChanged(event: SensorEvent) {
         val oldPitch = pitch
         val oldRoll = roll
         val oldBalance = balance
         SensorManager.getRotationMatrix(R, I, event.values, MAG)
         when (displayOrientation) {
-            Surface.ROTATION_270 -> SensorManager.remapCoordinateSystem(
-                R, SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_X, outR,
-            )
+            Surface.ROTATION_270 -> {
+                SensorManager.remapCoordinateSystem(
+                    R, SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_X, outR,
+                )
+            }
 
-            Surface.ROTATION_180 -> SensorManager.remapCoordinateSystem(
-                R, SensorManager.AXIS_MINUS_X, SensorManager.AXIS_MINUS_Y, outR,
-            )
+            Surface.ROTATION_180 -> {
+                SensorManager.remapCoordinateSystem(
+                    R, SensorManager.AXIS_MINUS_X, SensorManager.AXIS_MINUS_Y, outR,
+                )
+            }
 
-            Surface.ROTATION_90 -> SensorManager.remapCoordinateSystem(
-                R, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, outR,
-            )
+            Surface.ROTATION_90 -> {
+                SensorManager.remapCoordinateSystem(
+                    R, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, outR,
+                )
+            }
 
-            Surface.ROTATION_0 -> SensorManager.remapCoordinateSystem(
-                R, SensorManager.AXIS_X, SensorManager.AXIS_Y, outR,
-            )
+            Surface.ROTATION_0 -> {
+                SensorManager.remapCoordinateSystem(
+                    R, SensorManager.AXIS_X, SensorManager.AXIS_Y, outR,
+                )
+            }
 
-            else -> SensorManager.remapCoordinateSystem(
-                R, SensorManager.AXIS_X, SensorManager.AXIS_Y, outR,
-            )
+            else -> {
+                SensorManager.remapCoordinateSystem(
+                    R, SensorManager.AXIS_X, SensorManager.AXIS_Y, outR,
+                )
+            }
         }
         SensorManager.getOrientation(outR, LOC)
 
@@ -148,20 +153,7 @@ class OrientationProvider(
             }
         }
 
-        val orientation = when {
-            // top side up
-            pitch in -135.0..-45.0 -> Orientation.TOP
-            // bottom side up
-            pitch in 45.0..135.0 -> Orientation.BOTTOM
-            // right side up
-            roll > 45 -> Orientation.RIGHT
-            // left side up
-            roll < -45 -> Orientation.LEFT
-            // landing
-            else -> Orientation.LANDING
-        }
-        // propagation of the orientation
-        setOrientation(orientation, pitch, roll, balance)
+        setOrientation(LevelTilt(pitch.toDouble(), roll.toDouble(), balance.toDouble()))
     }
 
     companion object {

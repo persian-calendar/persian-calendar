@@ -8,18 +8,18 @@ import android.os.LocaleList
 import androidx.core.content.getSystemService
 import com.byagowi.persiancalendar.entities.CityItem
 import com.byagowi.persiancalendar.entities.Language
-import com.byagowi.persiancalendar.global.language
 import java.util.Locale
 
 fun applyAppLanguage(context: Context) {
     runCatching {
+        val language = context.calendarText.language
         val locale = language.asSystemLocale()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.getSystemService<LocaleManager>()?.applicationLocales = LocaleList(locale)
         } else {
             Locale.setDefault(locale)
             val resources = context.resources
-            val config = applyLanguageToConfiguration(resources.configuration, locale)
+            val config = applyLanguageToConfiguration(resources.configuration, language)
             @Suppress("DEPRECATION")
             resources.updateConfiguration(config, resources.displayMetrics)
         }
@@ -28,22 +28,24 @@ fun applyAppLanguage(context: Context) {
 
 fun applyLanguageToConfiguration(
     config: Configuration,
-    locale: Locale = language.asSystemLocale(),
+    language: Language,
 ): Configuration {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return config
+    val locale = language.asSystemLocale()
     config.setLocale(locale)
     config.setLayoutDirection(if (language.isLessKnownRtl) Language.FA.asSystemLocale() else locale)
     return config
 }
 
-val Collection<CityItem>.sortCityNames: List<CityItem>
-    get() = this.map { city ->
-        city to language.getCityName(city).let { language.prepareForSort(it) }
-    }.sortedWith { [leftCity, leftSortName], [rightCity, rightSortName] ->
-        (language.countriesOrder.indexOf(leftCity.countryCode) compareTo
+fun Collection<CityItem>.sortCityNames(language: Language): List<CityItem> =
+    this
+        .map { city ->
+            city to language.getCityName(city).let { language.prepareForSort(it) }
+        }.sortedWith { [leftCity, leftSortName], [rightCity, rightSortName] ->
+            (language.countriesOrder.indexOf(leftCity.countryCode) compareTo
                 language.countriesOrder.indexOf(rightCity.countryCode)
-                ).takeIf { it != 0 } ?: (leftSortName compareTo rightSortName)
-    }.map { [city, _] -> city }
+            ).takeIf { it != 0 } ?: (leftSortName compareTo rightSortName)
+        }.map { [city, _] -> city }
 
 fun <T> listOf31Items(
     x1: T, x2: T, x3: T, x4: T, x5: T, x6: T, x7: T, x8: T, x9: T, x10: T, x11: T, x12: T,

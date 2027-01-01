@@ -22,13 +22,14 @@ class SkyToolsTest {
     fun planetaryHoursRunForwardAcrossMidnightInReykjavik() {
         val day = Jdn(CivilDate(2026, 6, 21))
         for (hour in listOf(1.0, 12.0, 23.0)) {
-            val rows = planetaryHours(day, hour, true) {
-                val (year, month, date) = it.toCivilDate()
-                PrayTimes(
-                    CalculationMethod.Tehran, year, month, date, .0, Coordinates(64.1466, -21.9426, .0),
-                    AsrMethod.Standard, HighLatitudesMethod.None,
-                )
-            }.withOvernightSunset(hour, true)
+            val rows =
+                planetaryHours(day, hour, true) {
+                    val (year, month, date) = it.toCivilDate()
+                    PrayTimes(
+                        CalculationMethod.Tehran, year, month, date, .0, Coordinates(64.1466, -21.9426, .0),
+                        AsrMethod.Standard, HighLatitudesMethod.None,
+                    )
+                }.withOvernightSunset(hour, true)
             assertEquals(24, rows.size)
             assertTrue(rows.all { (it.to - it.from).mod(24.0) in .01..2.0 })
             assertEquals(hour != 1.0, rows.single { it.upcoming }.isDay)
@@ -48,17 +49,11 @@ class SkyToolsTest {
     }
 
     @Test
-    fun qiblaNeedsOnlyTheMapPosition() {
-        val fromTehran = EarthPosition(35.6892, 51.389).toEarthHeading(kaaba)
-        assertEquals(218.4f, fromTehran.heading, .1f)
-        assertEquals(1944L, fromTehran.km)
-    }
-
-    @Test
     fun compassRequiresAnAbsoluteHeadingButLevelDoesNot() {
         val accelerometer = Sensor.TYPE_ACCELEROMETER
         val magnetometer = Sensor.TYPE_MAGNETIC_FIELD
         val rotation = Sensor.TYPE_ROTATION_VECTOR
+
         fun types(level: Boolean, vararg hardware: Int) = sensorTypes(level) { it in hardware }
         assertEquals(emptyList<Int>(), types(true))
         assertEquals(emptyList<Int>(), types(false))

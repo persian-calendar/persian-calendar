@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">清除</string>
+    <string name="date_details">日期詳細資料</string>
+    <string name="hour_note">此時段的備註</string>
+    <string name="browser_only">僅儲存在此瀏覽器中</string>
+    <string name="choose_city">選擇城市</string>
+    <string name="search_city">搜尋城市</string>
+    <string name="utc_offset">UTC 時差</string>
+    <string name="save_location">儲存位置</string>
+    <string name="map_only">僅在地圖上顯示</string>
+    <string name="destination">在地圖上選擇目的地</string>
+    <string name="layers">地圖圖層</string>
+    <string name="gps_failed">無法定位。請輸入座標。</string>
+    <string name="ruler">估算用直尺</string>
+    <string name="enable_sensor">啟用感測器</string>
+    <string name="no_sensor">無感測器資料</string>
+    <string name="denied">感測器存取遭拒</string>
+    <string name="leave">休假</string>
+    <string name="shift_type">班別</string>
+    <string name="no_sun">此日期沒有日出或日落</string>
+    <string name="abjad">阿布賈德</string>
+    <string name="entry">進入</string>
+    <string name="exit_time">離開</string>
+    <string name="iran_holidays">伊朗法定假日</string>
+    <string name="iran_other">伊朗其他活動</string>
+    <string name="ancient">古代伊朗節日</string>
+    <string name="international">國際活動</string>
+    <string name="afghan_holidays">阿富汗法定假日</string>
+    <string name="afghan_other">阿富汗其他活動</string>
+    <string name="web_platform">網頁版</string>
+    <string name="update_checking">正在檢查更新…</string>
+    <string name="update_current">已是最新版本</string>
+    <string name="update_downloading">正在下載新版本…</string>
+    <string name="update_ready">更新已就緒</string>
+    <string name="update_failed">更新失敗</string>
+    <string name="update_restart">重新啟動</string>
+</resources>

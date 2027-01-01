@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">Очистити</string>
+    <string name="date_details">Відомості про дату</string>
+    <string name="hour_note">Нотатка на цю годину</string>
+    <string name="browser_only">Зберігається лише в цьому браузері</string>
+    <string name="choose_city">Вибрати місто</string>
+    <string name="search_city">Пошук міста</string>
+    <string name="utc_offset">Зсув від UTC</string>
+    <string name="save_location">Зберегти розташування</string>
+    <string name="map_only">Лише показати на карті</string>
+    <string name="destination">Виберіть місце призначення на карті</string>
+    <string name="layers">Шари карти</string>
+    <string name="gps_failed">Розташування недоступне. Введіть координати.</string>
+    <string name="ruler">Приблизна лінійка</string>
+    <string name="enable_sensor">Увімкнути датчик</string>
+    <string name="no_sensor">Немає даних датчика</string>
+    <string name="denied">Доступ до датчика заборонено</string>
+    <string name="leave">Відпустка</string>
+    <string name="shift_type">Тип зміни</string>
+    <string name="no_sun">Цього дня немає сходу або заходу сонця</string>
+    <string name="abjad">Абджад</string>
+    <string name="entry">Вхід</string>
+    <string name="exit_time">Вихід</string>
+    <string name="iran_holidays">Державні свята Ірану</string>
+    <string name="iran_other">Інші події в Ірані</string>
+    <string name="ancient">Свята стародавнього Ірану</string>
+    <string name="international">Міжнародні події</string>
+    <string name="afghan_holidays">Державні свята Афганістану</string>
+    <string name="afghan_other">Інші події в Афганістані</string>
+    <string name="web_platform">Веб</string>
+    <string name="update_checking">Перевірка оновлень…</string>
+    <string name="update_current">Встановлено останню версію</string>
+    <string name="update_downloading">Завантаження нової версії…</string>
+    <string name="update_ready">Оновлення готове</string>
+    <string name="update_failed">Не вдалося оновити застосунок</string>
+    <string name="update_restart">Перезапустити</string>
+</resources>

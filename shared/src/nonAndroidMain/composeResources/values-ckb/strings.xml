@@ -1,0 +1,37 @@
+<resources>
+    <string name="clear">سڕینەوە</string>
+    <string name="date_details">وردەکاریی بەروار</string>
+    <string name="hour_note">تێبینی بۆ ئەم کاتژمێرە</string>
+    <string name="browser_only">تەنها لەم وێبگەڕەدا پاشەکەوت دەکرێت</string>
+    <string name="choose_city">شار هەڵبژێرە</string>
+    <string name="search_city">گەڕان بۆ شار</string>
+    <string name="utc_offset">جیاوازیی کات لە UTC</string>
+    <string name="save_location">شوێن پاشەکەوت بکە</string>
+    <string name="map_only">تەنها لەسەر نەخشە پیشان بدە</string>
+    <string name="destination">لەسەر نەخشە مەبەست هەڵبژێرە</string>
+    <string name="layers">چینەکانی نەخشە</string>
+    <string name="gps_failed">شوێن نەدۆزرایەوە. هاوکێشەکان بنووسە.</string>
+    <string name="ruler">ڕاستەهێڵی نزیکەیی</string>
+    <string name="enable_sensor">هەستەوەر چالاک بکە</string>
+    <string name="no_sensor">داتای هەستەوەر نییە</string>
+    <string name="denied">ڕێگەی دەستگەیشتن بە هەستەوەر نەدرا</string>
+    <string name="leave">مۆڵەت</string>
+    <string name="shift_type">جۆری شەفت</string>
+    <string name="no_sun">لەم بەروارەدا خۆر هەڵنایەت یان ئاوا نابێت</string>
+    <string name="abjad">ئەبجەد</string>
+    <string name="entry">چوونەژوورەوە</string>
+    <string name="exit_time">دەرچوون</string>
+    <string name="iran_holidays">پشووە فەرمییەکانی ئێران</string>
+    <string name="iran_other">بۆنەکانی دیکەی ئێران</string>
+    <string name="ancient">بۆنەکانی ئێرانی کۆن</string>
+    <string name="international">بۆنە نێودەوڵەتییەکان</string>
+    <string name="afghan_holidays">پشووە فەرمییەکانی ئەفغانستان</string>
+    <string name="afghan_other">بۆنەکانی دیکەی ئەفغانستان</string>
+    <string name="web_platform">وێب</string>
+    <string name="update_checking">گەڕان بۆ نوێکردنەوە…</string>
+    <string name="update_current">بەرنامەکە نوێیە</string>
+    <string name="update_downloading">وەشانی نوێ دادەبەزێت…</string>
+    <string name="update_ready">نوێکردنەوە ئامادەیە</string>
+    <string name="update_failed">نوێکردنەوە سەرکەوتوو نەبوو</string>
+    <string name="update_restart">دەستپێکردنەوە</string>
+</resources>

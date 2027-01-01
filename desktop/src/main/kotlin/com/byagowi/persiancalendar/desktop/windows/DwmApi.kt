@@ -43,32 +43,34 @@ interface DwmApi : StdCallLibrary {
         private fun Window.hwnd() = HWND(Pointer(Native.getWindowID(this)))
 
         fun applyWindowsDarkMode(window: Window, isDark: Boolean) {
-            if ("win" in System.getProperty("os.name").lowercase()) runCatching {
-                DwmApi.INSTANCE?.DwmSetWindowAttribute(
-                    window.hwnd(),
-                    // DWMWA_USE_IMMERSIVE_DARK_MODE = 20 is Windows 10 (Build 18985+) older
-                    // versions needed 19 but skipped for simplicity
-                    20,
-                    IntByReference(if (isDark) 1 else 0),
-                    Integer.BYTES,
-                )
-                window.repaint()
-            }.onFailure(logException)
+            if ("win" in System.getProperty("os.name").lowercase())
+                runCatching {
+                    DwmApi.INSTANCE?.DwmSetWindowAttribute(
+                        window.hwnd(),
+                        // DWMWA_USE_IMMERSIVE_DARK_MODE = 20 is Windows 10 (Build 18985+) older
+                        // versions needed 19 but skipped for simplicity
+                        20,
+                        IntByReference(if (isDark) 1 else 0),
+                        Integer.BYTES,
+                    )
+                    window.repaint()
+                }.onFailure(logException)
         }
 
         fun applyBackdrop(window: Window, backdrop: DWM_SYSTEMBACKDROP_TYPE) {
-            if ("win" in System.getProperty("os.name").lowercase()) runCatching {
-                val dwm = INSTANCE ?: return@runCatching
-                val hwnd = window.hwnd()
-                dwm.DwmExtendFrameIntoClientArea(hwnd, MARGINS(-1, -1, -1, -1))
-                dwm.DwmSetWindowAttribute(
-                    hwnd,
-                    38, // DWMWA_SYSTEMBACKDROP_TYPE
-                    IntByReference(backdrop.ordinal),
-                    Integer.BYTES,
-                )
-                window.repaint()
-            }.onFailure(logException)
+            if ("win" in System.getProperty("os.name").lowercase())
+                runCatching {
+                    val dwm = INSTANCE ?: return@runCatching
+                    val hwnd = window.hwnd()
+                    dwm.DwmExtendFrameIntoClientArea(hwnd, MARGINS(-1, -1, -1, -1))
+                    dwm.DwmSetWindowAttribute(
+                        hwnd,
+                        38, // DWMWA_SYSTEMBACKDROP_TYPE
+                        IntByReference(backdrop.ordinal),
+                        Integer.BYTES,
+                    )
+                    window.repaint()
+                }.onFailure(logException)
         }
     }
 }

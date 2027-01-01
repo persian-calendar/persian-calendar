@@ -42,10 +42,15 @@ fun PrayerSelectDialog(
     onDismissRequest: () -> Unit,
 ) {
     val context = LocalContext.current
-    val alarms = rememberSaveable {
-        context.preferences.getString(PREF_ATHAN_ALARM, null).orEmpty()
-            .splitFilterNotEmpty(",").mapNotNull(PrayTime::fromName).toMutableStateList()
-    }
+    val alarms =
+        rememberSaveable {
+            context.preferences
+                .getString(PREF_ATHAN_ALARM, null)
+                .orEmpty()
+                .splitFilterNotEmpty(",")
+                .mapNotNull(PrayTime::fromName)
+                .toMutableStateList()
+        }
     AppDialog(
         modifier = modifier,
         onDismissRequest = onDismissRequest,
@@ -73,8 +78,7 @@ fun PrayerSelectDialog(
                     .fillMaxWidth()
                     .toggleable(value = alarm in alarms, role = Role.Checkbox) {
                         if (it) alarms += alarm else alarms -= alarm
-                    }
-                    .padding(horizontal = SettingsHorizontalPaddingItem.dp)
+                    }.padding(horizontal = SettingsHorizontalPaddingItem.dp)
                     .defaultMinSize(minHeight = SettingsItemHeight.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -103,14 +107,14 @@ fun PrayerSelectPreviewDialog(
         PrayTime.athans.forEach {
             Box(
                 contentAlignment = Alignment.CenterStart,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        onDismissRequest()
-                        startAthan(context, it, null)
-                    }
-                    .defaultMinSize(minHeight = SettingsItemHeight.dp)
-                    .padding(horizontal = SettingsHorizontalPaddingItem.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onDismissRequest()
+                            startAthan(context, it, null)
+                        }.defaultMinSize(minHeight = SettingsItemHeight.dp)
+                        .padding(horizontal = SettingsHorizontalPaddingItem.dp),
             ) { Text(stringResource(it.stringRes)) }
         }
     }

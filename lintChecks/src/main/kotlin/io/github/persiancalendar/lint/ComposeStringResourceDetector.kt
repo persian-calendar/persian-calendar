@@ -12,7 +12,6 @@ import com.intellij.psi.PsiMethod
 import org.jetbrains.uast.UCallExpression
 
 class ComposeStringResourceDetector : Detector(), SourceCodeScanner {
-
     override fun getApplicableMethodNames() = listOf("stringResource")
 
     override fun visitMethodCall(context: JavaContext, node: UCallExpression, method: PsiMethod) {
@@ -26,20 +25,23 @@ class ComposeStringResourceDetector : Detector(), SourceCodeScanner {
     }
 
     companion object {
-        val ISSUE = Issue.create(
-            id = "ComposeStringResourceUsage",
-            briefDescription = "Use Compose Multiplatform stringResource",
-            explanation = "The project is migrating to Compose Multiplatform resources. " +
-                "Use `org.jetbrains.compose.resources.stringResource` with the generated " +
-                "`Res.string.*` accessors instead of the Android-only " +
-                "`androidx.compose.ui.res.stringResource`.",
-            category = Category.CORRECTNESS,
-            priority = 6,
-            severity = Severity.WARNING,
-            implementation = Implementation(
-                ComposeStringResourceDetector::class.java,
-                Scope.JAVA_FILE_SCOPE,
-            ),
-        )
+        val ISSUE =
+            Issue.create(
+                id = "ComposeStringResourceUsage",
+                briefDescription = "Use Compose Multiplatform stringResource",
+                explanation =
+                    "The project is migrating to Compose Multiplatform resources. " +
+                        "Use `org.jetbrains.compose.resources.stringResource` with the generated " +
+                        "`Res.string.*` accessors instead of the Android-only " +
+                        "`androidx.compose.ui.res.stringResource`.",
+                category = Category.CORRECTNESS,
+                priority = 6,
+                severity = Severity.WARNING,
+                implementation =
+                    Implementation(
+                        ComposeStringResourceDetector::class.java,
+                        Scope.JAVA_FILE_SCOPE,
+                    ),
+            )
     }
 }

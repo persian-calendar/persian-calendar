@@ -40,61 +40,71 @@ import kotlin.math.atan2
 // eclipses are reported by the library as annular or total. The two remaining
 // combinations are therefore impossible; assert them in debug and fall back to
 // an empty label in release instead of a null/crash if that contract is broken.
-fun eclipseTypeTitleRes(isSolar: Boolean, kind: EclipseKind): StringResource = when {
-    isSolar -> when (kind) {
-        EclipseKind.Annular -> Res.string.eclipse_annular_solar
-        EclipseKind.Partial -> Res.string.eclipse_partial_solar
-        EclipseKind.Total -> Res.string.eclipse_total_solar
-        EclipseKind.Penumbral -> null.debugAssertNotNull ?: Res.string.empty
-    }
+fun eclipseTypeTitleRes(isSolar: Boolean, kind: EclipseKind): StringResource =
+    when {
+        isSolar -> {
+            when (kind) {
+                EclipseKind.Annular -> Res.string.eclipse_annular_solar
+                EclipseKind.Partial -> Res.string.eclipse_partial_solar
+                EclipseKind.Total -> Res.string.eclipse_total_solar
+                EclipseKind.Penumbral -> null.debugAssertNotNull ?: Res.string.empty
+            }
+        }
 
-    else -> when (kind) {
-        EclipseKind.Partial -> Res.string.eclipse_partial_lunar
-        EclipseKind.Penumbral -> Res.string.eclipse_penumbral_lunar
-        EclipseKind.Total -> Res.string.eclipse_total_lunar
-        EclipseKind.Annular -> null.debugAssertNotNull ?: Res.string.empty
+        else -> {
+            when (kind) {
+                EclipseKind.Partial -> Res.string.eclipse_partial_lunar
+                EclipseKind.Penumbral -> Res.string.eclipse_penumbral_lunar
+                EclipseKind.Total -> Res.string.eclipse_total_lunar
+                EclipseKind.Annular -> null.debugAssertNotNull ?: Res.string.empty
+            }
+        }
     }
-}
 
 val Body.titleStringRes
-    get(): StringResource = when (this) {
-        Body.Mercury -> Res.string.mercury
-        Body.Venus -> Res.string.venus
-        Body.Earth -> Res.string.earth
-        Body.Mars -> Res.string.mars
-        Body.Jupiter -> Res.string.jupiter
-        Body.Saturn -> Res.string.saturn
-        Body.Uranus -> Res.string.uranus
-        Body.Neptune -> Res.string.neptune
-        Body.Pluto -> Res.string.pluto
-        Body.Sun -> Res.string.sun
-        Body.Moon -> Res.string.moon
-        else -> Res.string.empty
-    }
+    get(): StringResource =
+        when (this) {
+            Body.Mercury -> Res.string.mercury
+            Body.Venus -> Res.string.venus
+            Body.Earth -> Res.string.earth
+            Body.Mars -> Res.string.mars
+            Body.Jupiter -> Res.string.jupiter
+            Body.Saturn -> Res.string.saturn
+            Body.Uranus -> Res.string.uranus
+            Body.Neptune -> Res.string.neptune
+            Body.Pluto -> Res.string.pluto
+            Body.Sun -> Res.string.sun
+            Body.Moon -> Res.string.moon
+            else -> Res.string.empty
+        }
 
 val Body.symbol
-    get() = when (this) {
-        Body.Sun -> "☉"
-        Body.Earth -> "🜨"
-        Body.Moon -> "☽"
-        Body.Mars -> "♂"
-        Body.Mercury -> "☿"
-        Body.Jupiter -> "♃"
-        Body.Venus -> "♀"
-        Body.Saturn -> "♄"
-        Body.Uranus -> "⛢"
-        Body.Neptune -> "♆"
-        Body.Pluto -> "♇"
-        else -> ""
-    }
+    get() =
+        when (this) {
+            Body.Sun -> "☉"
+            Body.Earth -> "🜨"
+            Body.Moon -> "☽"
+            Body.Mars -> "♂"
+            Body.Mercury -> "☿"
+            Body.Jupiter -> "♃"
+            Body.Venus -> "♀"
+            Body.Saturn -> "♄"
+            Body.Uranus -> "⛢"
+            Body.Neptune -> "♆"
+            Body.Pluto -> "♇"
+            else -> ""
+        }
 
 fun upcomingEclipses(time: Time, observer: Observer?) =
     listOf(
-        if (observer != null) searchLocalSolarEclipse(time, observer).run {
-            Triple(true, kind, peak.time)
-        } else searchGlobalSolarEclipse(time).run {
-            Triple(true, kind, peak)
-        },
+        if (observer != null)
+            searchLocalSolarEclipse(time, observer).run {
+                Triple(true, kind, peak.time)
+            }
+        else
+            searchGlobalSolarEclipse(time).run {
+                Triple(true, kind, peak)
+            },
         searchLunarEclipse(time).run {
             Triple(false, kind, peak)
         },
@@ -105,7 +115,10 @@ fun sunlitSideMoonTiltAngle(time: Time, observer: Observer): Double {
     val moonEquator = equator(Body.Moon, time, observer, EquatorEpoch.OfDate, Aberration.None)
     val sunEquator = equator(Body.Sun, time, observer, EquatorEpoch.OfDate, Aberration.None)
     val moonHorizontal = horizon(time, observer, moonEquator.ra, moonEquator.dec, Refraction.None)
-    val vec = rotationEqdHor(time, observer).pivot(2, moonHorizontal.azimuth)
-        .pivot(1, moonHorizontal.altitude).rotate(sunEquator.vec)
+    val vec =
+        rotationEqdHor(time, observer)
+            .pivot(2, moonHorizontal.azimuth)
+            .pivot(1, moonHorizontal.altitude)
+            .rotate(sunEquator.vec)
     return atan2(vec.z, vec.y) * (180.0 / PI)
 }
