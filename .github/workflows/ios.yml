@@ -1,4 +1,4 @@
-name: iOS simulator
+name: iOS unsigned IPA and simulator tests
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  simulator:
+  build:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -28,6 +28,33 @@ jobs:
           brew install xcodegen
           plutil -lint ios/Info.plist
           xcodegen generate
+
+      - name: Build unsigned release for iPhone
+        working-directory: ios
+        run: |
+          xcodebuild build -project ios.xcodeproj -scheme ios -configuration Release \
+            -destination 'generic/platform=iOS' -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/ios-device" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+
+      - name: Package unsigned IPA for AltStore
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir Payload
+          cp -R ios-device/Build/Products/Release-iphoneos/ios.app Payload/
+          app=Payload/ios.app
+          test "$(plutil -extract CFBundleSupportedPlatforms.0 raw "$app/Info.plist")" = iPhoneOS
+          xcrun lipo "$app/ios" -verify_arch arm64
+          test ! -e "$app/embedded.mobileprovision"
+          zip -qry PersianCalendar.ipa Payload
+          unzip -tq PersianCalendar.ipa
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          path: ${{ runner.temp }}/PersianCalendar.ipa
+          archive: false
+          if-no-files-found: error
 
       - name: Build and launch on an available iPhone simulator
         working-directory: ios
