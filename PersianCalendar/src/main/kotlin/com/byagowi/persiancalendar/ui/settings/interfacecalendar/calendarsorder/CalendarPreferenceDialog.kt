@@ -12,7 +12,7 @@ import com.byagowi.persiancalendar.PREF_CALENDARS_PRIORITY_OPENED_ONCE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.entities.Calendar
-import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.utils.performHapticFeedbackVirtualKey
 import com.byagowi.persiancalendar.ui.utils.safePerformHapticFeedback
@@ -23,6 +23,7 @@ fun CalendarPreferenceDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val language = LocalCalendarText.current.language
     val enabledCalendars = LocalCalendars.current.enabledCalendars
     val view = LocalView.current
     val context = LocalContext.current

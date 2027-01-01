@@ -7,8 +7,6 @@ import androidx.compose.ui.platform.LocalView
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.utils.performHapticFeedbackVirtualKey
 import com.byagowi.persiancalendar.utils.monthNames
@@ -23,6 +21,7 @@ fun DatePicker(
     onValueChange: (Jdn) -> Unit,
 ) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val view = LocalView.current
     DatePickerContent(
         numeral = numeral,

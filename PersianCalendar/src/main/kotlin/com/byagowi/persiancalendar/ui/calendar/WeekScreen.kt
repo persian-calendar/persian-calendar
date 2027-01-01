@@ -44,8 +44,6 @@ import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
@@ -80,6 +78,7 @@ fun SharedTransitionScope.WeekScreen(
     modifier: Modifier = Modifier,
 ) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val calendarSettings = LocalCalendars.current
     val mainCalendar = calendarSettings.mainCalendar
     val secondaryCalendar = calendarSettings.secondaryCalendar
@@ -377,6 +376,7 @@ fun EventsRow(
     header: @Composable () -> Unit = {},
     content: @Composable ColumnScope.(i: Int, content: @Composable () -> Unit) -> Unit = { _, content -> content() },
 ) {
+    val numeral = LocalCalendarText.current.numeral
     val scope = rememberCoroutineScope()
     CalendarEventsRow(
         events = events,

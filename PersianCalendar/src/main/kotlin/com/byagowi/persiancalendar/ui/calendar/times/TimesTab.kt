@@ -23,7 +23,7 @@ import com.byagowi.persiancalendar.EXPANDED_TIME_STATE_KEY
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MOON
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
-import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimesPanel
 import com.byagowi.persiancalendar.ui.common.MoonView
 import com.byagowi.persiancalendar.ui.common.screenBounds
@@ -49,6 +49,7 @@ internal fun SharedTransitionScope.TimesTab(
     today: Jdn,
     modifier: Modifier = Modifier,
 ) {
+    val language = LocalCalendarText.current.language
     val context = LocalContext.current
     var isExpanded by remember {
         mutableStateOf(context.preferences.getBoolean(EXPANDED_TIME_STATE_KEY, false))

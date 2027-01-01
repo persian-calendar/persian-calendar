@@ -38,8 +38,6 @@ import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.toAstronomyTime
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
@@ -88,6 +86,7 @@ fun SharedTransitionScope.CalendarsOverview(
     modifier: Modifier = Modifier,
 ) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val astronomy = LocalContext.current.appSettings.astronomy
     val weekPreferences = LocalWeekPreferences.current
     val isTalkBackEnabled = touchExplorationEnabled()

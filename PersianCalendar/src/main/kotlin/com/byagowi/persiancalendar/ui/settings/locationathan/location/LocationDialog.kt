@@ -10,8 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.byagowi.persiancalendar.generated.citiesStore
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.shared.generated.resources.more
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.settings.CityPicker
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.saveCity
@@ -22,6 +22,7 @@ fun LocationDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val language = LocalCalendarText.current.language
     var showProvincesDialog by rememberSaveable { mutableStateOf(false) }
     if (showProvincesDialog)
         return ProvincesDialog(

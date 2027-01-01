@@ -62,7 +62,6 @@ import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
 import com.byagowi.persiancalendar.PREF_THEME_CYBERPUNK
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.appSettings
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.service.PersianCalendarTileService
 import com.byagowi.persiancalendar.service.PersianCalendarWallpaperService
 import com.byagowi.persiancalendar.shared.ShareFacilitator
@@ -75,6 +74,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.live_wallpaper_set
 import com.byagowi.persiancalendar.shared.generated.resources.screensaver_settings
 import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.about.ColorSchemeDemoDialog
 import com.byagowi.persiancalendar.ui.about.ConverterDialog
@@ -209,6 +209,7 @@ private fun MenuItems(
     closeMenu: () -> Unit,
     cutoutPath: Path?,
 ) {
+    val language = LocalCalendarText.current.language
     val mainCalendar = LocalCalendars.current.mainCalendar
     val context = LocalContext.current
     val resources = LocalResources.current

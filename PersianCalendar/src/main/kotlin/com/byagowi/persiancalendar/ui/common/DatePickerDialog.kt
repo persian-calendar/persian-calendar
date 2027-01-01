@@ -5,7 +5,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.LocalCalendarText
@@ -23,6 +22,7 @@ fun DatePickerDialog(
     onSuccess: (jdn: Jdn) -> Unit,
 ) {
     val calendarText = LocalCalendarText.current
+    val numeral = calendarText.numeral
     val mainCalendar = LocalCalendars.current.mainCalendar
     val isGradient = LocalAppearance.current.isGradient
     val view = LocalView.current

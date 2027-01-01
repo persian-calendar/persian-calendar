@@ -65,8 +65,6 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.close
@@ -114,6 +112,7 @@ fun CalendarSettings(
     modifier: Modifier = Modifier,
 ) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val astronomy = LocalContext.current.appSettings.astronomy
     val deviceCalendarSettings = LocalContext.current.appSettings.deviceCalendars
     val enabledCalendars = LocalCalendars.current.enabledCalendars
@@ -269,6 +268,7 @@ private fun EventsSettingsDialog(
     deviceEventsCache: DeviceCalendarEventsCache,
     onDismissRequest: () -> Unit,
 ) {
+    val language = LocalCalendarText.current.language
     val holidayString = LocalCalendarText.current.holidayString
     val context = LocalContext.current
     val idsToExclude = remember { settings.excludedIds.toMutableStateList() }

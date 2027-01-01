@@ -60,8 +60,8 @@ import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.STORED_FONT_NAME
 import com.byagowi.persiancalendar.STORED_IMAGE_NAME
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.MonthColors
 import com.byagowi.persiancalendar.ui.calendar.times.SunViewColors
 import com.byagowi.persiancalendar.ui.common.LocalDialogProperties
@@ -80,6 +80,7 @@ import java.io.File
 @Suppress("ComposeModifierMissing")
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
+    val language = LocalCalendarText.current.language
     MaterialExpressiveTheme(
         colorScheme = appColorScheme(),
         typography = resolveTypography(),

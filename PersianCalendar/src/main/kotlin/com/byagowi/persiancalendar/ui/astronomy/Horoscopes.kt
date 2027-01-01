@@ -9,8 +9,6 @@ import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.kabulCoordinates
 import com.byagowi.persiancalendar.tehranCoordinates
 import com.byagowi.persiancalendar.ui.LocalCalendarText
@@ -31,6 +29,7 @@ fun HoroscopeDialog(
     onDismissRequest: () -> Unit,
 ) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val mainCalendar = LocalCalendars.current.mainCalendar
     val [coordinates, cityName] = LocalContext.current.appSettings.location
     HoroscopeContent(
@@ -55,6 +54,7 @@ fun YearHoroscopeDialog(
     onDismissRequest: () -> Unit,
 ) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val zone = LocalContext.current.calendarTimeZone
     val context = LocalContext.current
     val mainCalendar = LocalCalendars.current.mainCalendar

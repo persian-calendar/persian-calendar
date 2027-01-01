@@ -117,8 +117,6 @@ import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.ask_calendar_permission
 import com.byagowi.persiancalendar.shared.generated.resources.ask_user_to_set_location
@@ -208,6 +206,7 @@ fun SharedTransitionScope.CalendarScreen(
     modifier: Modifier = Modifier,
 ) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val settings = LocalContext.current.appSettings
     val shiftWorkSettings = settings.shiftWork
     val deviceCalendarSettings = settings.deviceCalendars
@@ -1073,6 +1072,7 @@ private fun SharedTransitionScope.Toolbar(
     isCalendarPagerVisible: Boolean,
 ) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val calendarSettings = LocalCalendars.current
     val mainCalendar = calendarSettings.mainCalendar
     val secondaryCalendar = calendarSettings.secondaryCalendar

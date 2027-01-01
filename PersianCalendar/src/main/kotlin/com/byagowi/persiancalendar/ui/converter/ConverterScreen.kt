@@ -27,8 +27,6 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.equivalent_to
@@ -149,6 +147,7 @@ private fun TimeZones(
     onResetButtonVisibilityChange: (Boolean) -> Unit,
 ) {
     val calendarText = LocalCalendarText.current
+    val numeral = calendarText.numeral
     val view = LocalView.current
     val zones =
         remember {
@@ -198,6 +197,7 @@ private fun SharedTransitionScope.ConverterAndDistance(
     modifier: Modifier = Modifier,
 ) {
     val calendarText = LocalCalendarText.current
+    val language = calendarText.language
     val astronomy = LocalContext.current.appSettings.astronomy
     val calendarsList = enabledCalendarsWithDefault
     val mainCalendar = LocalCalendars.current.mainCalendar

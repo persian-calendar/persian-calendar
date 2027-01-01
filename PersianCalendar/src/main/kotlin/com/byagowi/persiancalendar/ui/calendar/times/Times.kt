@@ -5,7 +5,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.byagowi.persiancalendar.entities.Clock
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimeGrid
 import com.byagowi.persiancalendar.ui.theme.nextTimeColor
@@ -25,6 +24,7 @@ fun Times(
     modifier: Modifier = Modifier,
 ) {
     val calendarText = LocalCalendarText.current
+    val language = calendarText.language
     val context = LocalContext.current
     val anyAthanEnabled = remember { getEnabledAlarms(context).isNotEmpty() }
     PrayerTimeGrid(

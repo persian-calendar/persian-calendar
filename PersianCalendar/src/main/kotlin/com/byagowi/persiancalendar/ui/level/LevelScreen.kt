@@ -15,8 +15,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.angleFont
@@ -28,6 +28,7 @@ fun SharedTransitionScope.LevelScreen(
     navigateToCompass: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val numeral = LocalCalendarText.current.numeral
     val isGradient = LocalAppearance.current.isGradient
     var isStopped by rememberSaveable { mutableStateOf(false) }
     var isFullscreen by remember { mutableStateOf(false) }

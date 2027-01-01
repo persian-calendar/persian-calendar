@@ -26,8 +26,6 @@ import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.DeviceEventInterval
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.print
@@ -70,6 +68,7 @@ fun SharedTransitionScope.ScheduleScreen(
     modifier: Modifier = Modifier,
 ) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val calendarSettings = LocalCalendars.current
     val mainCalendar = calendarSettings.mainCalendar
     val currentMainCalendar = rememberUpdatedState(mainCalendar)
@@ -90,7 +89,6 @@ fun SharedTransitionScope.ScheduleScreen(
             printJob?.cancel()
         }
     }
-    val language = language
     val swipes by rememberSwipePreferences()
     val isLandscape = isLandscape()
     val swipeDownModifier =

@@ -39,7 +39,6 @@ import androidx.core.content.edit
 import androidx.core.graphics.toColorInt
 import com.byagowi.persiancalendar.DEFAULT_SELECTED_WIDGET_BACKGROUND_COLOR
 import com.byagowi.persiancalendar.DEFAULT_SELECTED_WIDGET_TEXT_COLOR
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.ui.LocalCalendarText
@@ -215,6 +214,7 @@ fun SettingsSlider(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     onValueChange: (Float) -> Unit,
 ) {
+    val numeral = LocalCalendarText.current.numeral
     Column(
         modifier
             .padding(top = 16.dp, start = 24.dp, end = 24.dp)

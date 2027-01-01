@@ -30,7 +30,6 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.byagowi.persiancalendar.LRM
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
@@ -108,6 +107,7 @@ fun GPSLocationDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val numeral = LocalCalendarText.current.numeral
     val spacedColon = LocalCalendarText.current.spacedColon
     val context = LocalContext.current
     var isGranted by remember { mutableStateOf<Boolean?>(null) }

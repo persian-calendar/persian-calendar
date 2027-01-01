@@ -7,7 +7,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.byagowi.persiancalendar.AFGHANISTAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.entities.Language
-import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.saveLanguage
 import java.util.TimeZone
@@ -17,7 +17,7 @@ fun LanguageDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
-    val currentLanguage = language
+    val currentLanguage = LocalCalendarText.current.language
     val context = LocalContext.current
     val languages =
         Language.entries.let {

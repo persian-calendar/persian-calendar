@@ -70,8 +70,6 @@ import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.service.AlarmWorker
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
@@ -386,6 +384,7 @@ fun ConverterDialog(
     onDismissRequest: () -> Unit,
 ) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val zone = LocalContext.current.calendarTimeZone
     val today = remember(zone) { Jdn.today(zone) } // take this from App.kt's today
     val lazyListState = rememberLazyListState(pagesCount / 2)
@@ -548,6 +547,7 @@ fun FontWeightsDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val numeral = LocalCalendarText.current.numeral
     AppDialog(
         onDismissRequest = onDismissRequest,
         modifier = modifier,

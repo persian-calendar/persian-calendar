@@ -9,8 +9,6 @@ import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.shortTitle
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.calendar.DeviceEventDays
 import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.ShiftWorkSettings
@@ -39,6 +37,7 @@ internal fun renderMonthWidget(
     // When provided, device event presence comes from these days instead of from the store.
     deviceEventDays: DeviceEventDays? = null,
 ): String {
+    val [language, numeral] = calendarText
     val monthStartJdn = Jdn(baseDate)
     val startingWeekDay = monthStartJdn.weekDay
     val monthLength = calendar.getMonthLength(baseDate.year, baseDate.month)

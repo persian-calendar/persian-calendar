@@ -14,8 +14,6 @@ import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.shortTitle
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
@@ -48,6 +46,7 @@ fun YearView(
     selectMonth: (calendar: Calendar, monthsDistance: Int) -> Unit,
 ) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val showMoonInScorpio = LocalContext.current.appSettings.astronomy.showMoonInScorpio
     val shiftWorkSettings = LocalContext.current.appSettings.shiftWork
     val calendarSettings = LocalCalendars.current

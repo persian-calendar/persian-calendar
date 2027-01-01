@@ -60,8 +60,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.generated.EventSource
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.days
 import com.byagowi.persiancalendar.shared.generated.resources.device_event_source
@@ -152,6 +150,7 @@ fun DayEvents(
     modifier: Modifier = Modifier,
     compact: Boolean = true,
 ) {
+    val [language, numeral] = LocalCalendarText.current
     val coroutineScope = rememberCoroutineScope()
     DayEventList(
         events, compact,
@@ -382,6 +381,7 @@ private fun EquinoxCountDownContent(
     event: CalendarEvent.EquinoxCalendarEvent,
     backgroundColor: Color,
 ) {
+    val numeral = LocalCalendarText.current.numeral
     val isGradient = LocalAppearance.current.isGradient
     val isTalkBackEnabled = touchExplorationEnabled()
     var remainedTime = event.remainingMillis.milliseconds
@@ -454,6 +454,7 @@ fun readEventsWithEquinox(
     deviceEvents: DeviceCalendarEventsStore,
 ): List<CalendarEvent<*>> {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val zone = LocalContext.current.calendarTimeZone
     val astronomy = LocalContext.current.appSettings.astronomy
     val mainCalendar = LocalCalendars.current.mainCalendar

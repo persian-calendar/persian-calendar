@@ -16,7 +16,6 @@ import androidx.core.content.res.ResourcesCompat
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.utils.dp
@@ -262,7 +261,7 @@ private class Paints(
 ) {
     private val dp = resources.dp
     val circlePadding = .5f * dp
-    val isArabicScript = language.isArabicScript
+    val isArabicScript = calendarText.language.isArabicScript
     val eventYOffset = diameter * 12 / 40
     val eventIndicatorRadius = diameter * 2 / 40
     private val eventIndicatorsGap = diameter * 2 / 40

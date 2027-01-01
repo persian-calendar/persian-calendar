@@ -8,9 +8,8 @@ import androidx.compose.ui.platform.LocalResources
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
+import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
@@ -47,6 +46,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun MonthPrayerTimes(date: AbstractDate, close: () -> Unit, select: (Jdn) -> Unit) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val mainCalendar = LocalCalendars.current.mainCalendar
     val settings = LocalContext.current.appSettings.prayerSettings
     val [coordinates, cityName] = LocalContext.current.appSettings.location
@@ -65,12 +65,12 @@ fun MonthPrayerTimes(date: AbstractDate, close: () -> Unit, select: (Jdn) -> Uni
             cityName, language.my.format(date.monthName(calendarText), numeral.format(date.year)),
         ).joinToString(calendarText.spacedComma)
     PrayerReportDialog(report, title, close, printReport = {
-        scope.launch { share.openHtmlInBrowser(prayTimeHtmlReport(resources, title, report, settings.method)) }
+        scope.launch { share.openHtmlInBrowser(prayTimeHtmlReport(resources, title, report, settings.method, language)) }
     }, select = select)
 }
 
 private suspend fun prayTimeHtmlReport(
-    resources: Resources, title: String, report: MonthlyPrayerReport, calculationMethod: CalculationMethod,
+    resources: Resources, title: String, report: MonthlyPrayerReport, calculationMethod: CalculationMethod, language: Language,
 ): String {
     val calculationMethodString =
         if (calculationMethod != language.preferredCalculationMethod) {

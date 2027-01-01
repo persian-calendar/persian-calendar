@@ -19,10 +19,10 @@ import androidx.compose.ui.platform.LocalView
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.global.initGlobal
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.ui.theme.AppTheme
 import com.byagowi.persiancalendar.ui.utils.initialDayFromIntent
 import com.byagowi.persiancalendar.ui.utils.isLight
+import com.byagowi.persiancalendar.utils.calendarText
 import com.byagowi.persiancalendar.utils.eventKey
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.startWorker
@@ -89,7 +89,7 @@ class MainActivity : BaseActivity() {
                 }
 
                 val view = LocalView.current
-                LaunchedEffect(language) {
+                LaunchedEffect(calendarText.language) {
                     onConfigurationChanged(resources.configuration)
                     view.dispatchConfigurationChanged(resources.configuration)
                 }

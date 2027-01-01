@@ -8,8 +8,6 @@ import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.utils.isRtl
 import com.byagowi.persiancalendar.utils.CalendarText
 import com.byagowi.persiancalendar.utils.calendar
@@ -46,7 +44,7 @@ fun monthHtmlReport(
     context: Context, date: AbstractDate, wholeYear: Boolean,
     deviceEvents: Map<Jdn, DeviceCalendarEventsStore>,
 ) = createHTML().html {
-    attributes["lang"] = language.language
+    attributes["lang"] = context.calendarText.language.language
     attributes["dir"] = if (context.resources.isRtl) "rtl" else "ltr"
     head {
         meta(charset = "utf8")
@@ -92,6 +90,7 @@ sup { font-size: x-small; position: absolute }
 }
 
 private fun DIV.generateMonthPage(context: Context, date: AbstractDate, deviceEvents: DeviceCalendarEventsStore) {
+    val [language, numeral] = context.calendarText
     val calendarSettings = context.appSettings.calendars
     val mainCalendar = calendarSettings.mainCalendar
     val secondaryCalendar = calendarSettings.secondaryCalendar

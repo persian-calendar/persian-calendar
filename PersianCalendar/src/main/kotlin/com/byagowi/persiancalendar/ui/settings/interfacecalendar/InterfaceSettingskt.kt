@@ -18,7 +18,6 @@ import com.byagowi.persiancalendar.PREF_LOCAL_NUMERAL
 import com.byagowi.persiancalendar.PREF_THEME
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Language
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.preferencesUpdateToken
 import com.byagowi.persiancalendar.ui.settings.InterfacePreferences
@@ -35,6 +34,7 @@ fun InterfaceSettings(
     modifier: Modifier = Modifier,
     destination: String? = null,
 ) {
+    val language = LocalCalendarText.current.language
     val names = LocalContext.current.appSettings.calendarNames
     val preferences = LocalContext.current.preferences
     val feedback = LocalHapticFeedback.current

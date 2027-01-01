@@ -19,8 +19,6 @@ import com.byagowi.persiancalendar.PREF_SHIFT_WORK_STARTING_JDN
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.ShiftWorkRecord
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.recurs
 import com.byagowi.persiancalendar.shared.generated.resources.remove
 import com.byagowi.persiancalendar.ui.LocalCalendarText
@@ -64,6 +62,7 @@ fun ShiftWorkDialogContent(
     onDismissRequest: () -> Unit,
 ) {
     val calendarText = LocalCalendarText.current
+    val [language, numeral] = calendarText
     val shiftWorkSettings = LocalContext.current.appSettings.shiftWork
     val mainCalendar = LocalCalendars.current.mainCalendar
     val context = LocalContext.current

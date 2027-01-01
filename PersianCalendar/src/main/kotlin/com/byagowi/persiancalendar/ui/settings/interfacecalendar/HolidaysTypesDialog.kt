@@ -8,7 +8,7 @@ import androidx.core.content.edit
 import com.byagowi.persiancalendar.AFGHANISTAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.PREF_HOLIDAY_TYPES
 import com.byagowi.persiancalendar.entities.EventsRepository
-import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.utils.preferences
 import java.util.TimeZone
 
@@ -18,6 +18,7 @@ fun HolidaysTypesDialog(
     destinationItem: String? = null,
     onDismissRequest: () -> Unit,
 ) {
+    val language = LocalCalendarText.current.language
     val context = LocalContext.current
     EventTypesDialog(
         initial = EventsRepository.getEnabledTypes(context.preferences, language),

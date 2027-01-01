@@ -14,7 +14,6 @@ import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.ui.LocalWeekPreferences
@@ -45,6 +44,7 @@ fun SharedTransitionScope.MonthScreen(
     modifier: Modifier = Modifier,
 ) {
     val calendarText = LocalCalendarText.current
+    val numeral = calendarText.numeral
     val calendarSettings = LocalCalendars.current
     val mainCalendar = calendarSettings.mainCalendar
     val mainCalendarNumeral = calendarSettings.mainCalendarNumeral

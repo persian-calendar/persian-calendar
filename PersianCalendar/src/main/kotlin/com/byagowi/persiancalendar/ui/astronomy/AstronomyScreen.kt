@@ -20,8 +20,6 @@ import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.ui.LocalCalendarText
@@ -60,6 +58,7 @@ fun SharedTransitionScope.AstronomyScreen(
     modifier: Modifier = Modifier,
 ) {
     val calendarText = LocalCalendarText.current
+    val numeral = calendarText.numeral
     val zone = LocalContext.current.calendarTimeZone
     val mainCalendar = LocalCalendars.current.mainCalendar
     val coordinates = LocalContext.current.appSettings.location.coordinates
@@ -160,6 +159,7 @@ private fun Header(
     modifier: Modifier = Modifier,
 ) {
     val calendarText = LocalCalendarText.current
+    val language = calendarText.language
     val zone = LocalContext.current.calendarTimeZone
     val mainCalendar = LocalCalendars.current.mainCalendar
     val coordinates = LocalContext.current.appSettings.location.coordinates

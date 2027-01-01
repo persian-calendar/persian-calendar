@@ -11,7 +11,6 @@ import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
@@ -30,6 +29,7 @@ fun MoonInScorpioDialog(
     onDismissRequest: () -> Unit,
 ) {
     val calendarText = LocalCalendarText.current
+    val numeral = calendarText.numeral
     val zone = LocalContext.current.calendarTimeZone
     val mainCalendar = LocalCalendars.current.mainCalendar
     val view = LocalView.current

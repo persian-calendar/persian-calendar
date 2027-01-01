@@ -16,7 +16,6 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.kaabaLocation
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.kilometer
 import com.byagowi.persiancalendar.ui.common.SolarDraw
@@ -178,7 +177,7 @@ class MapDraw(
                     solarDraw.plainMoon(canvas, point.x, point.y, radius)
             },
             drawDistance = { km ->
-                val distance = numeral.formatLongNumber(km) + " " + kilometerUnit
+                val distance = calendarText.numeral.formatLongNumber(km) + " " + kilometerUnit
                 canvas.drawText(distance, 0f, -2 * density, textPaint)
             },
         )

@@ -14,11 +14,11 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.about_no_client
 import com.byagowi.persiancalendar.shared.generated.resources.about_send_mail
 import com.byagowi.persiancalendar.shared.generated.resources.app_name
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -26,6 +26,7 @@ fun EmailDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val numeral = LocalCalendarText.current.numeral
     val context = LocalContext.current
     val subject = stringResource(Res.string.app_name)
     val chooserTitle = stringResource(Res.string.about_send_mail)
