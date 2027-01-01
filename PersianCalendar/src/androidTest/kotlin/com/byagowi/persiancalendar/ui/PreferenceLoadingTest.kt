@@ -11,13 +11,18 @@ import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
 import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
 import com.byagowi.persiancalendar.PREF_LATITUDE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
+import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
+import com.byagowi.persiancalendar.PREF_WEEK_ENDS
+import com.byagowi.persiancalendar.PREF_WEEK_START
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.global.highLatitudesMethod
 import com.byagowi.persiancalendar.global.isDynamicIconEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.utils.preferences
+import com.byagowi.persiancalendar.utils.readWeekPreferences
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import org.junit.After
@@ -42,6 +47,23 @@ class PreferenceLoadingTest {
 
     @After
     fun restore() = updateStoredPreference(app)
+
+    @Test
+    fun weekPreferencesDistinguishMissingAndEmptyWeekendsAndIgnoreInvalidDays() {
+        val preferences = context.preferences
+        assertEquals(Language.EN_US.defaultWeekEnds, preferences.readWeekPreferences(Language.EN_US).weekends)
+        preferences.edit {
+            putString(PREF_WEEK_START, "7")
+            putStringSet(PREF_WEEK_ENDS, setOf("-1", "bad", WeekDay.FRIDAY.ordinal.toString()))
+            putBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, true)
+        }
+        val week = preferences.readWeekPreferences(Language.FA)
+        assertEquals(WeekDay.SATURDAY, week.start)
+        assertEquals(setOf(WeekDay.FRIDAY), week.weekends)
+        assertEquals(true, week.showWeekNumbers)
+        preferences.edit { putStringSet(PREF_WEEK_ENDS, emptySet()) }
+        assertEquals(emptySet<WeekDay>(), preferences.readWeekPreferences(Language.FA).weekends)
+    }
 
     @Test
     fun highLatitudeMethodUsesTheNewLocationImmediately() {

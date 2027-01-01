@@ -83,7 +83,6 @@ import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_SETTING
 import com.byagowi.persiancalendar.PREF_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.PREF_SHOW_QIBLA_IN_COMPASS
-import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_SWIPE_DOWN_ACTION
 import com.byagowi.persiancalendar.PREF_SWIPE_UP_ACTION
 import com.byagowi.persiancalendar.PREF_SYSTEM_DARK_THEME
@@ -95,8 +94,6 @@ import com.byagowi.persiancalendar.PREF_TRUE_NORTH_IN_COMPASS
 import com.byagowi.persiancalendar.PREF_WALLPAPER_ALTERNATIVE
 import com.byagowi.persiancalendar.PREF_WALLPAPER_AUTOMATIC
 import com.byagowi.persiancalendar.PREF_WALLPAPER_DARK
-import com.byagowi.persiancalendar.PREF_WEEK_ENDS
-import com.byagowi.persiancalendar.PREF_WEEK_START
 import com.byagowi.persiancalendar.PREF_WHAT_TO_SHOW_WIDGETS
 import com.byagowi.persiancalendar.PREF_WIDGETS_PREFER_SYSTEM_COLORS
 import com.byagowi.persiancalendar.PREF_WIDGET_CLOCK
@@ -108,7 +105,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.PrayTime
-import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.R
@@ -117,6 +113,7 @@ import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
 import com.byagowi.persiancalendar.ui.theme.Theme
 import com.byagowi.persiancalendar.utils.DeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.ShiftWorkSettings
+import com.byagowi.persiancalendar.utils.WeekPreferences
 import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.debugLog
@@ -128,6 +125,7 @@ import com.byagowi.persiancalendar.utils.normalizeShiftTitles
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readDeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.readHijriOffset
+import com.byagowi.persiancalendar.utils.readWeekPreferences
 import com.byagowi.persiancalendar.utils.resolveAsr
 import com.byagowi.persiancalendar.utils.splitFilterNotEmpty
 import com.byagowi.persiancalendar.utils.stringResId
@@ -300,15 +298,10 @@ val secondaryCalendar
 private val isCenterAlignWidgets_ = mutableStateOf(DEFAULT_CENTER_ALIGN_WIDGETS)
 val isCenterAlignWidgets by isCenterAlignWidgets_
 
-private val weekStart_ = mutableStateOf(Language.FA.defaultWeekStart)
-val weekStart by weekStart_
-
-// mutableStateSetOf do exist but atomic updates and prohibition of out of class write is more important
-private val weekEnds_ = mutableStateOf<Set<WeekDay>>(emptySet())
-val weekEnds by weekEnds_
-
-private val isShowWeekOfYearEnabled_ = mutableStateOf(false)
-val isShowWeekOfYearEnabled by isShowWeekOfYearEnabled_
+private val weekPreferences = mutableStateOf(WeekPreferences(Language.FA.defaultWeekStart, emptySet(), false))
+val weekStart get() = weekPreferences.value.start
+val weekEnds get() = weekPreferences.value.weekends
+val isShowWeekOfYearEnabled get() = weekPreferences.value.showWeekNumbers
 
 private val dreamNoise_ = mutableStateOf(DEFAULT_DREAM_NOISE)
 val dreamNoise by dreamNoise_
@@ -693,15 +686,7 @@ fun updateStoredPreference(context: Context) {
         PREF_DYNAMIC_ICON_ENABLED, DEFAULT_DYNAMIC_ICON_ENABLED,
     ) && supportsDynamicIcon(mainCalendar, language)
 
-    isShowWeekOfYearEnabled_.value = preferences.getBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, false)
-    weekStart_.value = preferences.getString(PREF_WEEK_START, null)?.toIntOrNull()?.let {
-        WeekDay.entries[it]
-    } ?: language.defaultWeekStart
-
-    weekEnds_.value = preferences.getStringSet(PREF_WEEK_ENDS, null)?.let {
-        buildSet { it.forEach { x -> x.toIntOrNull()?.let { i -> add(WeekDay.entries[i]) } } }
-    } ?: language.defaultWeekEnds
-
+    weekPreferences.value = preferences.readWeekPreferences(language)
     deviceCalendarSettings_.value = preferences.readDeviceCalendarSettings()
 
     whatToShowOnWidgets_.value =

@@ -27,6 +27,7 @@ import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_SHOW_DEVICE_CALENDAR_EVENTS
+import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
 import com.byagowi.persiancalendar.entities.Calendar
@@ -34,6 +35,7 @@ import com.byagowi.persiancalendar.entities.CityItem
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.entities.orderedOtherCalendars
 import io.github.persiancalendar.praytimes.Coordinates
 import java.util.Locale
@@ -73,6 +75,22 @@ fun SharedPreferences.dismissAlarmPrompt(needsExactAlarmAccess: Boolean) =
         val key = dismissalCountKey(needsExactAlarmAccess)
         putInt(key, getInt(key, 0) + 1)
     }
+
+internal data class WeekPreferences(
+    val start: WeekDay,
+    val weekends: Set<WeekDay>,
+    val showWeekNumbers: Boolean,
+)
+
+internal fun SharedPreferences.readWeekPreferences(language: Language): WeekPreferences {
+    fun day(value: String) = value.toIntOrNull()?.let(WeekDay.entries::getOrNull)
+    val weekends = getStringSet(PREF_WEEK_ENDS, null)
+    return WeekPreferences(
+        start = getString(PREF_WEEK_START, null)?.let(::day) ?: language.defaultWeekStart,
+        weekends = weekends?.let { buildSet { it.mapNotNullTo(this, ::day) } } ?: language.defaultWeekEnds,
+        showWeekNumbers = getBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, false),
+    )
+}
 
 internal data class DeviceCalendarSettings(
     val enabled: Boolean = false,
