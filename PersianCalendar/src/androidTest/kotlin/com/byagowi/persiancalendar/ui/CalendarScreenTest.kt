@@ -122,7 +122,8 @@ class CalendarScreenTest {
             }
         }
         // Tall windows can also show the same day of the following month.
-        composeTestRule.onAllNodesWithText(mainCalendarNumeral.format(2), useUnmergedTree = true)[0]
+        composeTestRule
+            .onAllNodesWithText(mainCalendarNumeral.format(2), useUnmergedTree = true)[0]
             .performTouchInput { click() }
         composeTestRule.runOnIdle {
             assertEquals(start + 1, selected)

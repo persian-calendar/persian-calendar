@@ -31,7 +31,8 @@ class NavigationRailHeaderTest {
             NavigationRailHeader(0L, dark.value) { dark.value = !it }
         }
         rule.waitForIdle()
-        rule.onNodeWithContentDescription(toDark)
+        rule
+            .onNodeWithContentDescription(toDark)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.HideFromAccessibility))
             .performClick()

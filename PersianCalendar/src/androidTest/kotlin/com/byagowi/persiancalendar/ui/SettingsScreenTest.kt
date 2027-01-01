@@ -29,6 +29,7 @@ class SettingsScreenTest {
             accept = stringResource(Res.string.accept)
             SettingsMultiChoice("Items", "", saved, mapOf("a" to "First", "b" to "Second")) { saved = it }
         }
+
         fun click(label: String) = composeTestRule.onNodeWithText(label).performClick()
         click("Items")
         click("First")

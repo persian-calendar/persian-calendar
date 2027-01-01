@@ -39,7 +39,8 @@ class AstronomyScreenTest {
                 AstronomyScreen({}, { navigateToMapIsCalled = true }, initialTime, today, null)
             }
         }
-        composeTestRule.onNodeWithContentDescription(mapString)
+        composeTestRule
+            .onNodeWithContentDescription(mapString)
             .assertHasClickAction()
             .performClick()
         assert(navigateToMapIsCalled)

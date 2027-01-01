@@ -19,16 +19,18 @@ class PrayerDeliveryTest {
         val state = context.getSharedPreferences(name, Context.MODE_PRIVATE)
         val pool = checkNotNull(Executors.newFixedThreadPool(2))
         val start = CountDownLatch(1)
-        val outcome = runCatching {
-            val results = List(2) {
-                pool.submit<Boolean> {
-                    start.await()
-                    claimPrayer(state, state, PrayTime.FAJR, Jdn(2460000L))
-                }
+        val outcome =
+            runCatching {
+                val results =
+                    List(2) {
+                        pool.submit<Boolean> {
+                            start.await()
+                            claimPrayer(state, state, PrayTime.FAJR, Jdn(2460000L))
+                        }
+                    }
+                start.countDown()
+                assertEquals(1, results.count { it.get() == true })
             }
-            start.countDown()
-            assertEquals(1, results.count { it.get() == true })
-        }
         pool.shutdownNow()
         context.deleteSharedPreferences(name)
         outcome.getOrThrow()

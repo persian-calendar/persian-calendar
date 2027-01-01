@@ -72,7 +72,8 @@ class CompassScreenTest {
             }
         }
         assert(!navigateToLevelIsCalled)
-        composeTestRule.onNodeWithContentDescription(levelString)
+        composeTestRule
+            .onNodeWithContentDescription(levelString)
             .assertHasClickAction()
             .performClick()
         assert(navigateToLevelIsCalled)
@@ -96,7 +97,8 @@ class CompassScreenTest {
             }
         }
         assert(!navigateToMapIsCalled)
-        composeTestRule.onNodeWithContentDescription(mapString)
+        composeTestRule
+            .onNodeWithContentDescription(mapString)
             .assertHasClickAction()
             .performClick()
         assert(navigateToMapIsCalled)

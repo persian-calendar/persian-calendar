@@ -19,10 +19,13 @@ class WidgetConfigurationTest {
     @UiThreadTest
     fun previewReusesRootAndUpdatesText() {
         val preview = WidgetPreview(context)
+
         fun render(title: String) {
-            preview.render(RemoteViews(context.packageName, R.layout.widget_age).apply {
-                setTextViewText(R.id.textview_age_widget_title, title)
-            })
+            preview.render(
+                RemoteViews(context.packageName, R.layout.widget_age).apply {
+                    setTextViewText(R.id.textview_age_widget_title, title)
+                }
+            )
         }
         render("First")
         val root = preview.getChildAt(0)

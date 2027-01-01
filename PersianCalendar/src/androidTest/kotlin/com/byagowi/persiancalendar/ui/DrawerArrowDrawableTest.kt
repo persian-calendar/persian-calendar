@@ -26,9 +26,10 @@ class DrawerArrowDrawableTest {
         )
         assertEquals(
             "M-9.0 0.0L9.0 0.0M-9.0 5.0L9.0 5.0M-9.0 -5.0L9.0 -5.0Z",
-            Path().also {
-                fillDrawerArrowPath(it, true, 0f, 1f, 2 * 1f)
-            }.toSvg(),
+            Path()
+                .also {
+                    fillDrawerArrowPath(it, true, 0f, 1f, 2 * 1f)
+                }.toSvg(),
         )
     }
 
@@ -41,9 +42,10 @@ class DrawerArrowDrawableTest {
         )
         assertEquals(
             "M-7.2928934 0.0L7.2928934 0.0M-8.0 -0.70710677L-4.7683716E-7 7.292893M-8.0 0.70710677L-4.7683716E-7 -7.292893Z",
-            Path().also {
-                fillDrawerArrowPath(it, true, 1f, 1f, 2 * 1f)
-            }.toSvg(),
+            Path()
+                .also {
+                    fillDrawerArrowPath(it, true, 1f, 1f, 2 * 1f)
+                }.toSvg(),
         )
     }
 }

@@ -78,21 +78,26 @@ class WidgetPreviewTest {
     fun bothScheduleWidthsFitInOneUpdate() {
         updateStoredPreference(context)
         val rows = ScheduleRows(context, Jdn.today(), DeviceCalendarEventsStore.empty())
-        val views = RemoteViews(scheduleSizes.associate { size ->
-            val builder = RemoteViews.RemoteCollectionItems.Builder()
-            repeat(maxInlineScheduleRows) {
-                val row = rows.viewAt(1, size.scheduleWidthCells)
-                row.setTextViewText(R.id.event, "x".repeat(512))
-                builder.addItem(it.toLong(), row)
-            }
-            SizeF(size.width, size.height) to RemoteViews(context.packageName, R.layout.widget_schedule)
-                .apply { setRemoteAdapter(R.id.widget_schedule_content, builder.build()) }
-        })
+        val views =
+            RemoteViews(
+                scheduleSizes.associate { size ->
+                    val builder = RemoteViews.RemoteCollectionItems.Builder()
+                    repeat(maxInlineScheduleRows) {
+                        val row = rows.viewAt(1, size.scheduleWidthCells)
+                        row.setTextViewText(R.id.event, "x".repeat(512))
+                        builder.addItem(it.toLong(), row)
+                    }
+                    SizeF(size.width, size.height) to
+                        RemoteViews(context.packageName, R.layout.widget_schedule)
+                            .apply { setRemoteAdapter(R.id.widget_schedule_content, builder.build()) }
+                }
+            )
         val parcel = Parcel.obtain()
-        val size = runCatching {
-            views.writeToParcel(parcel, 0)
-            parcel.dataSize()
-        }
+        val size =
+            runCatching {
+                views.writeToParcel(parcel, 0)
+                parcel.dataSize()
+            }
         parcel.recycle()
         val bytes = size.getOrThrow()
         assertTrue("Schedule size $bytes bytes", bytes < 512 * 1024)
@@ -108,36 +113,39 @@ class WidgetPreviewTest {
 
     @Test
     fun scheduleAdapterTracksLabelsAndAdditionalCalendars() {
-        val labels = mapOf(
-            Language.FA to PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS,
-            Language.AR to PREF_EASTERN_GREGORIAN_ARABIC_MONTHS,
-            Language.AZB to PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS,
-            Language.EN_IR to PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH,
-        )
+        val labels =
+            mapOf(
+                Language.FA to PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS,
+                Language.AR to PREF_EASTERN_GREGORIAN_ARABIC_MONTHS,
+                Language.AZB to PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS,
+                Language.EN_IR to PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH,
+            )
         val saved = context.preferences.all
+
         fun adapter(): Intent {
             updateStoredPreference(context)
             return scheduleAdapterIntent(context, 3, widgetId)
         }
-        val outcome = runCatching {
-            for ([language, key] in labels) {
+        val outcome =
+            runCatching {
+                for ([language, key] in labels) {
+                    context.preferences.edit {
+                        putString(PREF_APP_LANGUAGE, language.code)
+                        putBoolean(key, false)
+                    }
+                    val original = adapter()
+                    assertTrue(original.filterEquals(adapter()))
+                    context.preferences.edit { putBoolean(key, true) }
+                    assertFalse(key, original.filterEquals(adapter()))
+                }
                 context.preferences.edit {
-                    putString(PREF_APP_LANGUAGE, language.code)
-                    putBoolean(key, false)
+                    putString(PREF_MAIN_CALENDAR_KEY, "SHAMSI")
+                    putString(PREF_OTHER_CALENDARS_KEY, "GREGORIAN")
                 }
                 val original = adapter()
-                assertTrue(original.filterEquals(adapter()))
-                context.preferences.edit { putBoolean(key, true) }
-                assertFalse(key, original.filterEquals(adapter()))
+                context.preferences.edit { putString(PREF_OTHER_CALENDARS_KEY, "GREGORIAN,ISLAMIC") }
+                assertFalse(original.filterEquals(adapter()))
             }
-            context.preferences.edit {
-                putString(PREF_MAIN_CALENDAR_KEY, "SHAMSI")
-                putString(PREF_OTHER_CALENDARS_KEY, "GREGORIAN")
-            }
-            val original = adapter()
-            context.preferences.edit { putString(PREF_OTHER_CALENDARS_KEY, "GREGORIAN,ISLAMIC") }
-            assertFalse(original.filterEquals(adapter()))
-        }
         context.preferences.edit {
             for (key in labels.values) {
                 val value = saved[key] as? Boolean
@@ -152,9 +160,11 @@ class WidgetPreviewTest {
     }
 
     private fun launch(type: Class<out BaseWidgetConfigurationActivity>) =
-        checkNotNull(ActivityScenario.launch<BaseWidgetConfigurationActivity>(
-            Intent(context, type).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId),
-        ))
+        checkNotNull(
+            ActivityScenario.launch<BaseWidgetConfigurationActivity>(
+                Intent(context, type).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId),
+            )
+        )
 
     private fun ActivityScenario<BaseWidgetConfigurationActivity>.awaitPreview(
         ready: (BaseWidgetConfigurationActivity) -> Boolean,
@@ -170,10 +180,11 @@ class WidgetPreviewTest {
 
     @Test
     fun monthAndMapPreviewsRender() {
-        val previews = listOf(
-            WidgetMonthViewConfigurationActivity::class.java,
-            WidgetMapConfigurationActivity::class.java,
-        )
+        val previews =
+            listOf(
+                WidgetMonthViewConfigurationActivity::class.java,
+                WidgetMapConfigurationActivity::class.java,
+            )
         for (type in previews) {
             launch(type).use { scenario ->
                 scenario.awaitPreview { it.findViewById<ImageView>(R.id.image)?.drawable != null }
@@ -186,25 +197,26 @@ class WidgetPreviewTest {
         val key = PREF_WIDGET_TEXT_SCALE + widgetId
         val saved = context.preferences.all[key] as? Float
         context.preferences.edit { putFloat(key, 1f) }
-        val outcome = runCatching {
-            launch(WidgetWeekViewConfigurationActivity::class.java).use { scenario ->
-                val repository = eventsRepository
-                var originalSize = 0f
-                scenario.awaitPreview {
-                    originalSize = it.findViewById<TextView>(R.id.textWeekDayNumber1)?.textSize ?: 0f
-                    originalSize > 0f
-                }
-                scenario.onActivity {
-                    for (scale in listOf(1.5f, .75f, 2f)) {
-                        context.preferences.edit { putFloat(key, scale) }
+        val outcome =
+            runCatching {
+                launch(WidgetWeekViewConfigurationActivity::class.java).use { scenario ->
+                    val repository = eventsRepository
+                    var originalSize = 0f
+                    scenario.awaitPreview {
+                        originalSize = it.findViewById<TextView>(R.id.textWeekDayNumber1)?.textSize ?: 0f
+                        originalSize > 0f
                     }
+                    scenario.onActivity {
+                        for (scale in listOf(1.5f, .75f, 2f)) {
+                            context.preferences.edit { putFloat(key, scale) }
+                        }
+                    }
+                    scenario.awaitPreview {
+                        (it.findViewById<TextView>(R.id.textWeekDayNumber1)?.textSize ?: 0f) > originalSize * 1.6f
+                    }
+                    assertSame(repository, eventsRepository)
                 }
-                scenario.awaitPreview {
-                    (it.findViewById<TextView>(R.id.textWeekDayNumber1)?.textSize ?: 0f) > originalSize * 1.6f
-                }
-                assertSame(repository, eventsRepository)
             }
-        }
         context.preferences.edit { if (saved == null) remove(key) else putFloat(key, saved) }
         outcome.getOrThrow()
     }

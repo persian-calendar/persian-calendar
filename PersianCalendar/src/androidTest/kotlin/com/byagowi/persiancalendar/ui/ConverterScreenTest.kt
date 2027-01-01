@@ -165,30 +165,31 @@ class ConverterScreenTest {
     @Test
     fun testChineseAnimalYearName() {
         // https://en.wikipedia.org/wiki/Chinese_zodiac#Chinese_calendar
-        (1..5).flatMap {
-            listOf(
-                ChineseZodiac.RAT, ChineseZodiac.OX, ChineseZodiac.TIGER,
-                ChineseZodiac.RABBIT, ChineseZodiac.DRAGON, ChineseZodiac.SNAKE,
-                ChineseZodiac.HORSE, ChineseZodiac.GOAT, ChineseZodiac.MONKEY,
-                ChineseZodiac.ROOSTER, ChineseZodiac.DOG, ChineseZodiac.PIG,
-            )
-        }.zip(0..<60) { expected, year ->
-            run {
-                val time = Jdn(CivilDate(year + 1924, 6, 1)).toGregorianCalendar().time
-                assertEquals(
-                    expected,
-                    ChineseZodiac.fromChineseCalendar(
-                        ChineseCalendar(time)[ChineseCalendar.YEAR],
-                    ),
+        (1..5)
+            .flatMap {
+                listOf(
+                    ChineseZodiac.RAT, ChineseZodiac.OX, ChineseZodiac.TIGER,
+                    ChineseZodiac.RABBIT, ChineseZodiac.DRAGON, ChineseZodiac.SNAKE,
+                    ChineseZodiac.HORSE, ChineseZodiac.GOAT, ChineseZodiac.MONKEY,
+                    ChineseZodiac.ROOSTER, ChineseZodiac.DOG, ChineseZodiac.PIG,
                 )
-            }
-            run {
-                val date = ChineseCalendar(year + 1, 0, 0, 1)
-                assertEquals(
-                    expected,
-                    ChineseZodiac.fromChineseCalendar(date[ChineseCalendar.YEAR]),
-                )
-            }
-        }.let {}
+            }.zip(0..<60) { expected, year ->
+                run {
+                    val time = Jdn(CivilDate(year + 1924, 6, 1)).toGregorianCalendar().time
+                    assertEquals(
+                        expected,
+                        ChineseZodiac.fromChineseCalendar(
+                            ChineseCalendar(time)[ChineseCalendar.YEAR],
+                        ),
+                    )
+                }
+                run {
+                    val date = ChineseCalendar(year + 1, 0, 0, 1)
+                    assertEquals(
+                        expected,
+                        ChineseZodiac.fromChineseCalendar(date[ChineseCalendar.YEAR]),
+                    )
+                }
+            }.let {}
     }
 }

@@ -54,7 +54,8 @@ class MapScreenTest {
                 MapScreen({ navigateUpIsCalled = true }, false, time, today)
             }
         }
-        composeTestRule.onNodeWithContentDescription(navigateUpString)
+        composeTestRule
+            .onNodeWithContentDescription(navigateUpString)
             .assertHasClickAction()
             .performClick()
         assert(navigateUpIsCalled)

@@ -24,7 +24,8 @@ class AthanGapDialogTest {
             if (showDialog) AthanGapDialog { showDialog = false }
         }
         assert(showDialog)
-        composeTestRule.onNodeWithText(cancelString)
+        composeTestRule
+            .onNodeWithText(cancelString)
             .assertHasClickAction()
             .performClick()
         assert(!showDialog)

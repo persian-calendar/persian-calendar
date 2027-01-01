@@ -37,7 +37,8 @@ class AboutScreenTest {
                 )
             }
         }
-        composeTestRule.onNodeWithContentDescription(deviceInformationString)
+        composeTestRule
+            .onNodeWithContentDescription(deviceInformationString)
             .assertHasClickAction()
             .performClick()
         assert(navigateToDeviceInformationIsCalled)
@@ -57,7 +58,8 @@ class AboutScreenTest {
                 )
             }
         }
-        composeTestRule.onNodeWithText(licensesString)
+        composeTestRule
+            .onNodeWithText(licensesString)
             .assertHasClickAction()
             .performClick()
         assert(navigateToLicensesIsCalled)

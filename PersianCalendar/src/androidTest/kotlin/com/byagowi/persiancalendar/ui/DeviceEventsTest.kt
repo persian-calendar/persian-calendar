@@ -74,15 +74,17 @@ class DeviceEventsTest {
     fun deviceOccurrencesAndAnnualEventsRemainSeparate() {
         val repository = EventsRepository(emptySet(), Language.FA)
         val utc = TimeZone.getTimeZone("UTC")
-        val occurrence = CalendarEvent.DeviceCalendarEvent(
-            title = "Occurrence", isHoliday = false, source = null, id = 42, description = "",
-            interval = DeviceEventInterval(
-                DeviceEventInterval.startOfDay(CivilDate(2026, 10, 12), utc).timeInMillis,
-                DeviceEventInterval.startOfDay(CivilDate(2026, 10, 15), utc).timeInMillis,
-                true, TimeZone.getTimeZone("America/Los_Angeles"),
-            ),
-            color = "", time = null,
-        )
+        val occurrence =
+            CalendarEvent.DeviceCalendarEvent(
+                title = "Occurrence", isHoliday = false, source = null, id = 42, description = "",
+                interval =
+                    DeviceEventInterval(
+                        DeviceEventInterval.startOfDay(CivilDate(2026, 10, 12), utc).timeInMillis,
+                        DeviceEventInterval.startOfDay(CivilDate(2026, 10, 15), utc).timeInMillis,
+                        true, TimeZone.getTimeZone("America/Los_Angeles"),
+                    ),
+                color = "", time = null,
+            )
         val intent = Intent().withOccurrence(occurrence)
         assertEquals(
             occurrence.interval.beginMillis,
@@ -101,14 +103,16 @@ class DeviceEventsTest {
             )
         }
         assertTrue(repository.getEvents(Jdn(CivilDate(2026, 10, 15)), deviceEvents).isEmpty())
-        val annual = CalendarEvent.GregorianCalendarEvent(
-            "Annual", false, CivilDate(-1, 10, 12), null, emptyMap(),
-        )
+        val annual =
+            CalendarEvent.GregorianCalendarEvent(
+                "Annual", false, CivilDate(-1, 10, 12), null, emptyMap(),
+            )
         val builtIns = GregorianCalendarEventsStore(listOf(annual))
         listOf(2026, 2027).forEach { year ->
-            val events = builtIns.getEvents(
-                CivilDate(year, 10, 12), repository.irregularCalendarEventsStore, deviceEvents,
-            )
+            val events =
+                builtIns.getEvents(
+                    CivilDate(year, 10, 12), repository.irregularCalendarEventsStore, deviceEvents,
+                )
             assertTrue(events.any { it === annual })
             assertEquals(
                 if (year == 2026) 1 else 0,

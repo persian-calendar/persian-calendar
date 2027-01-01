@@ -32,10 +32,11 @@ class CoordinatesDialogTest {
         val lookups = mutableListOf<Double>()
         composeTestRule.mainClock.autoAdvance = false
         composeTestRule.setContent {
-            address = rememberCoordinateAddress(latitude.value, 51.0) { lat, _ ->
-                lookups.add(lat)
-                Address(Locale.ROOT).apply { countryCode = "IR" }
-            }
+            address =
+                rememberCoordinateAddress(latitude.value, 51.0) { lat, _ ->
+                    lookups.add(lat)
+                    Address(Locale.ROOT).apply { countryCode = "IR" }
+                }
         }
         composeTestRule.mainClock.advanceTimeBy(500)
         assertEquals("IR", address?.countryCode)
@@ -57,7 +58,8 @@ class CoordinatesDialogTest {
             if (showDialog) CoordinatesDialog { showDialog = false }
         }
         assert(showDialog)
-        composeTestRule.onNodeWithText(cancelString)
+        composeTestRule
+            .onNodeWithText(cancelString)
             .assertHasClickAction()
             .performClick()
         assert(!showDialog)

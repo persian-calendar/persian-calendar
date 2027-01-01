@@ -48,9 +48,11 @@ class EventsTest {
     @Test
     fun searchUsesTheSelectedMonthOnlyForAnnualEvents() {
         val today = Jdn(PersianDate(1402, 12, 20))
-        fun event(year: Int) = CalendarEvent.PersianCalendarEvent(
-            "", false, PersianDate(year, 1, 1), null, emptyMap(),
-        )
+
+        fun event(year: Int) =
+            CalendarEvent.PersianCalendarEvent(
+                "", false, PersianDate(year, 1, 1), null, emptyMap(),
+            )
         assertEquals(Jdn(PersianDate(1403, 1, 1)), event(-1).searchDate(today, 0))
         assertEquals(Jdn(PersianDate(1403, 1, 1)), event(-1).searchDate(today, 1))
         assertEquals(Jdn(PersianDate(1404, 1, 1)), event(-1).searchDate(today, 2))
@@ -64,28 +66,33 @@ class EventsTest {
         val language = preferences.getString(PREF_APP_LANGUAGE, null)
         val holidays = preferences.getStringSet(PREF_HOLIDAY_TYPES, null)
         val localNumeral = preferences.all[PREF_LOCAL_NUMERAL] as? Boolean
+
         fun reload() {
             updateStoredPreference(context)
             configureCalendarsAndLoadEvents(context)
         }
-        val result = runCatching {
-            preferences.edit {
-                putString(PREF_APP_LANGUAGE, Language.FA.code)
-                putStringSet(PREF_HOLIDAY_TYPES, EventsRepository.iranDefault)
+        val result =
+            runCatching {
+                preferences.edit {
+                    putString(PREF_APP_LANGUAGE, Language.FA.code)
+                    putStringSet(PREF_HOLIDAY_TYPES, EventsRepository.iranDefault)
+                }
+                for (local in listOf(true, false)) {
+                    preferences.edit { putBoolean(PREF_LOCAL_NUMERAL, local) }
+                    reload()
+                    val events =
+                        eventsRepository.irregularCalendarEventsStore
+                            .getEventsList<CalendarEvent.IslamicCalendarEvent>(1400, Calendar.ISLAMIC)
+                    assertTrue(events.any { it.title.endsWith(if (local) "(۱۴۰۰)" else "(1400)") })
+                }
             }
-            for (local in listOf(true, false)) {
-                preferences.edit { putBoolean(PREF_LOCAL_NUMERAL, local) }
-                reload()
-                val events = eventsRepository.irregularCalendarEventsStore
-                    .getEventsList<CalendarEvent.IslamicCalendarEvent>(1400, Calendar.ISLAMIC)
-                assertTrue(events.any { it.title.endsWith(if (local) "(۱۴۰۰)" else "(1400)") })
-            }
-        }
         preferences.edit {
             putString(PREF_APP_LANGUAGE, language)
             putStringSet(PREF_HOLIDAY_TYPES, holidays)
-            if (localNumeral == null) remove(PREF_LOCAL_NUMERAL)
-            else putBoolean(PREF_LOCAL_NUMERAL, localNumeral)
+            if (localNumeral == null)
+                remove(PREF_LOCAL_NUMERAL)
+            else
+                putBoolean(PREF_LOCAL_NUMERAL, localNumeral)
         }
         reload()
         result.getOrThrow()
@@ -96,24 +103,28 @@ class EventsTest {
         val repository = EventsRepository(EventsRepository.iranDefault, Language.FA)
         assertEquals(false, IslamicDate.useUmmAlQura)
 
-        (1..30).map { IslamicDate(1400, 2, it) }.flatMap {
-            repository.irregularCalendarEventsStore
-                .getEvents<CalendarEvent.IslamicCalendarEvent>(it)
-        }.let {
-            assertEquals(1, it.size)
-            assertEquals(true, it[0].isHoliday)
-        }
+        (1..30)
+            .map { IslamicDate(1400, 2, it) }
+            .flatMap {
+                repository.irregularCalendarEventsStore
+                    .getEvents<CalendarEvent.IslamicCalendarEvent>(it)
+            }.let {
+                assertEquals(1, it.size)
+                assertEquals(true, it[0].isHoliday)
+            }
 
-        repository.irregularCalendarEventsStore.getEventsList<CalendarEvent.PersianCalendarEvent>(
-            1400, Calendar.SHAMSI,
-        ).let { assertEquals(0, it.size) }
+        repository.irregularCalendarEventsStore
+            .getEventsList<CalendarEvent.PersianCalendarEvent>(
+                1400, Calendar.SHAMSI,
+            ).let { assertEquals(0, it.size) }
     }
 
     @Test
     fun irregularObservanceRemainsVisibleWhenIranianHolidaysAreOff() {
         val repository = EventsRepository(setOf(EventsRepository.IRAN_OTHERS_KEY), Language.FA)
-        val events = repository.irregularCalendarEventsStore
-            .getEventsList<CalendarEvent.IslamicCalendarEvent>(1400, Calendar.ISLAMIC)
+        val events =
+            repository.irregularCalendarEventsStore
+                .getEventsList<CalendarEvent.IslamicCalendarEvent>(1400, Calendar.ISLAMIC)
         val observance = events.single { it.date.month == 2 && "امام رضا" in it.title }
         assertEquals(false, observance.isHoliday)
     }
@@ -125,32 +136,37 @@ class EventsTest {
 
         assertEquals(
             0,
-            (1..30).map { IslamicDate(1400, 2, it) }.flatMap {
-                repository.irregularCalendarEventsStore
-                    .getEvents<CalendarEvent.IslamicCalendarEvent>(it)
-            }.size,
+            (1..30)
+                .map { IslamicDate(1400, 2, it) }
+                .flatMap {
+                    repository.irregularCalendarEventsStore
+                        .getEvents<CalendarEvent.IslamicCalendarEvent>(it)
+                }.size,
         )
 
         assertEquals(
             1,
-            repository.irregularCalendarEventsStore.getEventsList<CalendarEvent.PersianCalendarEvent>(
-                1400, Calendar.SHAMSI,
-            ).size,
+            repository.irregularCalendarEventsStore
+                .getEventsList<CalendarEvent.PersianCalendarEvent>(
+                    1400, Calendar.SHAMSI,
+                ).size,
         )
 
         assertEquals(
             1,
-            repository.getEvents(
-                Jdn(PersianDate(1400, 12, 24)),
-                DeviceCalendarEventsStore.empty(),
-            ).size,
+            repository
+                .getEvents(
+                    Jdn(PersianDate(1400, 12, 24)),
+                    DeviceCalendarEventsStore.empty(),
+                ).size,
         )
         assertEquals(
             1,
-            repository.getEvents(
-                Jdn(PersianDate(1400, 12, 14)),
-                DeviceCalendarEventsStore.empty(),
-            ).size,
+            repository
+                .getEvents(
+                    Jdn(PersianDate(1400, 12, 14)),
+                    DeviceCalendarEventsStore.empty(),
+                ).size,
         )
     }
 
@@ -185,8 +201,10 @@ class EventsTest {
         val repository = EventsRepository(EventsRepository.afghanistanDefault, Language.FA)
         assertEquals(true, IslamicDate.useUmmAlQura)
 
-        (1..31).map { IslamicDate(1400, 2, it) }.flatMap {
-            repository.irregularCalendarEventsStore.getEvents<CalendarEvent.IslamicCalendarEvent>(it)
-        }.let { assertEquals(0, it.size) }
+        (1..31)
+            .map { IslamicDate(1400, 2, it) }
+            .flatMap {
+                repository.irregularCalendarEventsStore.getEvents<CalendarEvent.IslamicCalendarEvent>(it)
+            }.let { assertEquals(0, it.size) }
     }
 }

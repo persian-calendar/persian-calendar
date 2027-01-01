@@ -68,20 +68,23 @@ class SettingsLanguageSwitchCrashTest {
         val saved = preferences.all
         val holidays = preferences.getStringSet(PREF_HOLIDAY_TYPES, null)
         val weekEnds = preferences.getStringSet(PREF_WEEK_ENDS, null)
-        val outcome = runCatching {
-            repeat(2) {
-                setLanguage(Language.EN_US)
-                val englishEvents = eventsRepository
-                setLanguage(Language.FA)
-                assertNotSame(englishEvents, eventsRepository)
+        val outcome =
+            runCatching {
+                repeat(2) {
+                    setLanguage(Language.EN_US)
+                    val englishEvents = eventsRepository
+                    setLanguage(Language.FA)
+                    assertNotSame(englishEvents, eventsRepository)
+                }
             }
-        }
         composeTestRule.runOnUiThread {
             preferences.edit {
                 for (key in listOf(
                     PREF_APP_LANGUAGE, PREF_MAIN_CALENDAR_KEY, PREF_OTHER_CALENDARS_KEY,
                     PREF_WEEK_START, PREF_PRAY_TIME_METHOD,
-                )) putString(key, saved[key] as? String)
+                )) {
+                    putString(key, saved[key] as? String)
+                }
                 for (key in listOf(PREF_LOCAL_NUMERAL, PREF_ASR_HANAFI_JURISTIC)) {
                     val value = saved[key] as? Boolean
                     if (value == null) remove(key) else putBoolean(key, value)
