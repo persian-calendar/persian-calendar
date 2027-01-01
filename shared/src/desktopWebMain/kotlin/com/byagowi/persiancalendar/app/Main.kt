@@ -331,9 +331,7 @@ class CalendarState {
     }
 
     fun shiftMonth(offset: Int) {
-        val start = mainCalendar.getMonthStartFromMonthsDistance(selected, offset)
-        val length = mainCalendar.getMonthLength(start.year, start.month)
-        selected = Jdn(start) + minOf(length, (selected on mainCalendar).dayOfMonth) - 1
+        selected = mainCalendar.shiftMonth(selected, offset)
     }
 }
 

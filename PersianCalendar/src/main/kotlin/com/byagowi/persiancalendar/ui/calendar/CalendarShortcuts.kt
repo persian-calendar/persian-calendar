@@ -31,12 +31,8 @@ internal fun keyboardDay(key: Key, rtl: Boolean, day: Jdn, calendar: Calendar): 
     Key.DirectionRight -> day + if (rtl) -1 else 1
     Key.DirectionUp -> day - 7
     Key.DirectionDown -> day + 7
-    Key.PageUp, Key.PageDown -> {
-        val month = calendar.getMonthStartFromMonthsDistance(day, if (key == Key.PageUp) -1 else 1)
-        val last = calendar.getMonthLength(month.year, month.month)
-        Jdn(month) + ((day on calendar).dayOfMonth.coerceAtMost(last) - 1)
-    }
-
+    Key.PageUp -> calendar.shiftMonth(day, -1)
+    Key.PageDown -> calendar.shiftMonth(day, 1)
     else -> null
 }
 

@@ -76,6 +76,13 @@ enum class Calendar(
         NEPALI -> baseJdn.toNepaliDate().monthsDistanceTo(toJdn.toNepaliDate())
     }
 
+    fun shiftMonth(day: Jdn, months: Int): Jdn {
+        val date = day on this
+        val start = getMonthStartFromMonthsDistance(date.year, date.month, months)
+        val length = getMonthLength(start.year, start.month)
+        return Jdn(start) + (minOf(date.dayOfMonth, length) - 1)
+    }
+
     fun getMonthStartFromMonthsDistance(baseJdn: Jdn, monthsDistance: Int): AbstractDate {
         val date = baseJdn on this
         return getMonthStartFromMonthsDistance(date.year, date.month, monthsDistance)

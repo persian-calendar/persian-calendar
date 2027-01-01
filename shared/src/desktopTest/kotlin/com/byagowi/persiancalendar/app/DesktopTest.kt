@@ -29,6 +29,13 @@ class DesktopTest {
     }
 
     @Test
+    fun monthNavigationClampsLeapDaysAndPreservesElapsedDaysAtTheCutover() {
+        val calendar = Calendar.GREGORIAN
+        assertEquals(Jdn(calendar, 2025, 2, 28), calendar.shiftMonth(Jdn(calendar, 2024, 2, 29), 12))
+        assertEquals(Jdn(calendar, 1582, 10, 15), calendar.shiftMonth(Jdn(calendar, 1582, 9, 5), 1))
+    }
+
+    @Test
     fun globeIconsWrapOnlyWhenTheyCrossTheMapSeam() {
         fun centers(x: Float) = buildList {
             drawWrappedBody(Offset(x, 100f), 36f) { add(it) }
