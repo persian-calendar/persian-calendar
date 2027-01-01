@@ -407,7 +407,7 @@ fun supportsDynamicIcon(calendar: Calendar, language: Language): Boolean {
     // Right now only supported in locales having ۴۵۶ and not the other variants
     if (language.preferredNumeral == Numeral.PERSIAN) return true
     // For other locales, only if the mainCalendar is Persian
-    return mainCalendar == Calendar.SHAMSI
+    return calendar == Calendar.SHAMSI
 }
 
 private const val dynamicIconActivityNamePrefix = "com.byagowi.persiancalendar.Day"

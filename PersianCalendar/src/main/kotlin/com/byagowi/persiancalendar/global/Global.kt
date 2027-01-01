@@ -584,10 +584,6 @@ fun updateStoredPreference(context: Context) {
         preferences.getBoolean(
             PREF_IRAN_TIME, DEFAULT_IRAN_TIME,
         ) && TimeZone.getDefault()?.id != IRAN_TIMEZONE_ID
-    isDynamicIconEverEnabled_.value = PREF_DYNAMIC_ICON_ENABLED in preferences
-    isDynamicIconEnabled_.value = preferences.getBoolean(
-        PREF_DYNAMIC_ICON_ENABLED, DEFAULT_DYNAMIC_ICON_ENABLED,
-    ) && supportsDynamicIcon(mainCalendar, language)
     isNotifyDateOnLockScreen_.value =
         preferences.getBoolean(
             PREF_NOTIFY_DATE_LOCK_SCREEN, DEFAULT_NOTIFY_DATE_LOCK_SCREEN,
@@ -691,6 +687,11 @@ fun updateStoredPreference(context: Context) {
             secondaryCalendarEnabled_.value = false
         }.getOrNull()
         .debugAssertNotNull
+
+    isDynamicIconEverEnabled_.value = PREF_DYNAMIC_ICON_ENABLED in preferences
+    isDynamicIconEnabled_.value = preferences.getBoolean(
+        PREF_DYNAMIC_ICON_ENABLED, DEFAULT_DYNAMIC_ICON_ENABLED,
+    ) && supportsDynamicIcon(mainCalendar, language)
 
     isShowWeekOfYearEnabled_.value = preferences.getBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, false)
     weekStart_.value = preferences.getString(PREF_WEEK_START, null)?.toIntOrNull()?.let {
