@@ -64,7 +64,13 @@ spotless {
             "shared/src/commonMain/kotlin/com/byagowi/persiancalendar/ui/icons/material/**",
             "shared/src/commonMain/kotlin/io/github/cosinekitty/astronomy/Astronomy.kt",
         )
-        ktlint().editorConfigOverride(editorConfigOverride)
+        // Use a parser with bracket destructuring support until Spotless supports ktlint 2.
+        ktlint()
+            .customRuleSets(listOf("org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.0"))
+            // ktlint 1.8 treats destructuring as indexing and rewrites it to val[a, b].
+            .editorConfigOverride(
+                editorConfigOverride + ("ktlint_standard_square-brackets-spacing" to "disabled"),
+            )
     }
 
     kotlinGradle {
