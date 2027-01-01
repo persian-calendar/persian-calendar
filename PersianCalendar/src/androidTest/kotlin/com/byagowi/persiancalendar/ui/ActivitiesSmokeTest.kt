@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 class ActivitiesSmokeTest {
     @Test
     fun test() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
+        val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java))
 //        ActivityScenario.launch<WidgetConfigurationActivity>(
 //            Intent(context, WidgetConfigurationActivity::class.java)

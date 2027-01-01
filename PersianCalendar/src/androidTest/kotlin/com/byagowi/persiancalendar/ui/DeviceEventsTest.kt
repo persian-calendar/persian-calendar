@@ -33,7 +33,7 @@ import java.util.TimeZone
 class DeviceEventsTest {
     @Test
     fun disablingDeviceEventsHidesFiltersWithoutErasingThem() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
+        val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
         val preferences = context.getSharedPreferences("deviceCalendarTest", Context.MODE_PRIVATE)
         preferences.edit {
             putBoolean(PREF_SHOW_DEVICE_CALENDAR_EVENTS, false)

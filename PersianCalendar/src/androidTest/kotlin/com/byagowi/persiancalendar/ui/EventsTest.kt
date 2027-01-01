@@ -32,7 +32,7 @@ import org.junit.runner.RunWith
 class EventsTest {
     @Test
     fun hijriOffsetExpiresAfterThirtyDays() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
+        val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
         val preferences = context.getSharedPreferences("hijriOffsetTest", Context.MODE_PRIVATE)
         val start = Jdn(PersianDate(1403, 1, 1))
         preferences.edit {

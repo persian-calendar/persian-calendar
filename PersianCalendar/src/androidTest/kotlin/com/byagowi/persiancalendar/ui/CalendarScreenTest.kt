@@ -61,7 +61,7 @@ class CalendarScreenTest {
 
     @Test
     fun timesSetupRequiresAnUndismissedPromptAndNoExplicitLanguage() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
+        val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
         val preferences = context.getSharedPreferences("timesSetupTest", Context.MODE_PRIVATE)
         preferences.edit { clear() }
         assertEquals(true, preferences.shouldOfferTimesSetup(Language.FA))
@@ -78,7 +78,7 @@ class CalendarScreenTest {
 
     @Test
     fun alarmAndBatteryPromptsHaveSeparateDismissals() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
+        val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
         val preferences = context.getSharedPreferences("alarmPromptTest", Context.MODE_PRIVATE)
         preferences.edit {
             clear()
@@ -94,7 +94,7 @@ class CalendarScreenTest {
 
     @Test
     fun hidingSecondaryCalendarPreservesItsPriority() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
+        val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
         val preferences = context.getSharedPreferences("secondaryCalendarTest", Context.MODE_PRIVATE)
         val calendars = listOf(Calendar.SHAMSI, Calendar.GREGORIAN, Calendar.ISLAMIC)
         preferences.saveSecondaryCalendar(Calendar.ISLAMIC, calendars)
