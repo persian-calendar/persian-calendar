@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,7 +18,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,7 +33,6 @@ import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.asr
-import com.byagowi.persiancalendar.shared.generated.resources.asr_hanafi_juristic
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
@@ -52,7 +48,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.gps_failed
 import com.byagowi.persiancalendar.shared.generated.resources.gps_location
 import com.byagowi.persiancalendar.shared.generated.resources.gps_location_help
 import com.byagowi.persiancalendar.shared.generated.resources.hide_prayer_times
-import com.byagowi.persiancalendar.shared.generated.resources.high_latitudes_method
 import com.byagowi.persiancalendar.shared.generated.resources.hour_note
 import com.byagowi.persiancalendar.shared.generated.resources.isha
 import com.byagowi.persiancalendar.shared.generated.resources.language
@@ -64,7 +59,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.maghrib
 import com.byagowi.persiancalendar.shared.generated.resources.map_only
 import com.byagowi.persiancalendar.shared.generated.resources.midnight
 import com.byagowi.persiancalendar.shared.generated.resources.native_digits
-import com.byagowi.persiancalendar.shared.generated.resources.pray_methods
 import com.byagowi.persiancalendar.shared.generated.resources.prayer_athan
 import com.byagowi.persiancalendar.shared.generated.resources.save_location
 import com.byagowi.persiancalendar.shared.generated.resources.search_city
@@ -80,7 +74,9 @@ import com.byagowi.persiancalendar.shared.generated.resources.utc_offset
 import com.byagowi.persiancalendar.shared.generated.resources.week_number
 import com.byagowi.persiancalendar.shared.generated.resources.week_number_summary
 import com.byagowi.persiancalendar.ui.settings.AstronomySettings
+import com.byagowi.persiancalendar.ui.settings.CityPicker
 import com.byagowi.persiancalendar.ui.settings.HijriOffsetChoice
+import com.byagowi.persiancalendar.ui.settings.PrayerPreferences
 import com.byagowi.persiancalendar.ui.settings.SettingsCategories
 import com.byagowi.persiancalendar.ui.settings.SettingsCategory
 import com.byagowi.persiancalendar.ui.settings.SettingsChoice
@@ -93,12 +89,8 @@ import com.byagowi.persiancalendar.ui.settings.WeekSettings
 import com.byagowi.persiancalendar.ui.settings.useSettingsPanes
 import com.byagowi.persiancalendar.utils.prayerHourLabel
 import com.byagowi.persiancalendar.utils.prayerTimesAt
-import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.persiancalendar.calendar.IslamicDate
-import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.Coordinates
-import io.github.persiancalendar.praytimes.HighLatitudesMethod
-import io.github.persiancalendar.praytimes.MidnightMethod
 import io.github.persiancalendar.praytimes.PrayTimes
 import org.jetbrains.compose.resources.stringResource
 
@@ -289,36 +281,22 @@ private fun LocationSettings(state: CalendarState) {
             state.savedLocation = null
         })
     }
-    if (picking) {
-        var query by remember { mutableStateOf("") }
-        val cities = remember(query) {
-            citiesStore.values.filter {
-                it.key != "CUSTOM" && (query in it.fa || it.en.contains(query, true) ||
-                    query in it.localizedName(state.language))
-            }
-        }
-        AlertDialog(
-            onDismissRequest = { picking = false },
-            title = { TextField(query, { query = it }, singleLine = true, label = { Text(stringResource(Res.string.search_city)) }) },
-            text = {
-                LazyColumn {
-                    items(cities) { city ->
-                        val country = when (state.language) {
-                            "fa" -> city.countryFa
-                            "ar" -> city.countryAr
-                            "ckb" -> city.countryCkb
-                            else -> city.countryEn
-                        }.ifBlank { city.countryEn }
-                        Text(city.localizedName(state.language) + spacedComma + country, Modifier.fillMaxWidth().clickable {
-                            val zone = if (city.countryCode.equals("ir", ignoreCase = true)) 3.5 else state.location[2]
-                            state.saveLocation(listOf(city.coordinates.latitude, city.coordinates.longitude, zone))
-                            picking = false
-                        }.padding(vertical = 10.dp))
-                    }
-                }
-            },
-            confirmButton = { TextButton({ picking = false }) { Text(stringResource(Res.string.cancel)) } },
-        )
+    if (picking) CityPicker(
+        cities = remember { citiesStore.values.filter { it.key != "CUSTOM" } },
+        cityName = { it.localizedName(state.language) },
+        countryName = {
+            when (state.language) {
+                "fa" -> it.countryFa
+                "ar" -> it.countryAr
+                "ckb" -> it.countryCkb
+                else -> it.countryEn
+            }.ifBlank { it.countryEn }
+        },
+        close = { picking = false },
+        searchLabel = stringResource(Res.string.search_city),
+    ) { city ->
+        val zone = if (city.countryCode.equals("ir", ignoreCase = true)) 3.5 else state.location[2]
+        state.saveLocation(listOf(city.coordinates.latitude, city.coordinates.longitude, zone))
     }
     editing?.let { location ->
         LocationDialog(state, location, failed, close = { editing = null; failed = false })
@@ -327,39 +305,28 @@ private fun LocationSettings(state: CalendarState) {
 
 @Composable
 private fun AthanSettings(state: CalendarState) {
-    SettingsChoice(stringResource(Res.string.pray_methods), state.method, CalculationMethod.entries.associateWith {
-        stringResource(it.titleStringRes)
-    }) {
-        state.method = it
-        state.midnight = it.defaultMidnight
-        setItem("method", it.name)
-        removeItem("midnight")
-    }
-    SettingsChoice(stringResource(Res.string.high_latitudes_method), state.highLatitudes, HighLatitudesMethod.entries.associateWith {
-        stringResource(it.titleStringRes)
-    }) {
-        state.highLatitudes = it
-        setItem("high", it.name)
-    }
-    AnimatedVisibility(!state.method.isJafari) {
-        Option(stringResource(Res.string.asr_hanafi_juristic), null, state.hanafi) {
+    PrayerPreferences(
+        state.savedLocation != null, kotlin.math.abs(state.location[0]) > 48, state.method,
+        state.highLatitudes, state.hanafi, state.midnightOverride,
+        onMethod = {
+            state.method = it
+            state.midnightOverride = null
+            setItem("method", it.name)
+            removeItem("midnight")
+        },
+        onHighLatitudes = {
+            state.highLatitudes = it
+            setItem("high", it.name)
+        },
+        onHanafi = {
             state.hanafi = it
             setItem("hanafi", it.toString())
-        }
-    }
-    val sunset = stringResource(Res.string.sunset)
-    val sunrise = stringResource(Res.string.sunrise)
-    val maghrib = stringResource(Res.string.maghrib)
-    val fajr = stringResource(Res.string.prayer_athan, stringResource(Res.string.fajr))
-    SettingsChoice(stringResource(Res.string.midnight), state.midnight, mapOf(
-        MidnightMethod.MidSunsetToSunrise to "$sunset – $sunrise",
-        MidnightMethod.MidSunsetToFajr to "$sunset – $fajr",
-        MidnightMethod.MidMaghribToSunrise to "$maghrib – $sunrise",
-        MidnightMethod.MidMaghribToFajr to "$maghrib – $fajr",
-    ).filterKeys { state.method.isJafari || !it.isJafariOnly }) {
-        state.midnight = it
-        setItem("midnight", it.name)
-    }
+        },
+        onMidnight = {
+            state.midnightOverride = it
+            if (it == null) removeItem("midnight") else setItem("midnight", it.name)
+        },
+    )
 }
 
 private fun CalendarState.saveLocation(values: List<Double>) {

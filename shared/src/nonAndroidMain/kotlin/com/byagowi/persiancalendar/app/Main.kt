@@ -259,7 +259,8 @@ class CalendarState {
     var method by mutableStateOf(CalculationMethod.entries.saved("method", CalculationMethod.Tehran))
     var highLatitudes by mutableStateOf(HighLatitudesMethod.entries.saved("high", HighLatitudesMethod.NightMiddle))
     var hanafi by mutableStateOf(getItem("hanafi") == "true")
-    var midnight by mutableStateOf(MidnightMethod.entries.saved("midnight", method.defaultMidnight))
+    var midnightOverride by mutableStateOf(getItem("midnight")?.let { key -> MidnightMethod.entries.find { it.name == key } })
+    val midnight get() = midnightOverride ?: method.defaultMidnight
 
     init {
         IslamicDate.islamicOffset = hijriOffset

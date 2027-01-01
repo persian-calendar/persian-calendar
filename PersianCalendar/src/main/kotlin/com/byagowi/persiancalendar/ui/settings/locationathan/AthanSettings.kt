@@ -7,85 +7,60 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.core.app.ActivityCompat
 import androidx.core.content.edit
-import com.byagowi.persiancalendar.EN_DASH
 import com.byagowi.persiancalendar.PREF_ASR_HANAFI_JURISTIC
 import com.byagowi.persiancalendar.PREF_ATHAN_ALARM
 import com.byagowi.persiancalendar.PREF_ATHAN_VIBRATION
 import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
-import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.global.asrMethod
 import com.byagowi.persiancalendar.global.athanSoundName
 import com.byagowi.persiancalendar.global.athanVibration
 import com.byagowi.persiancalendar.global.calculationMethod
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.highLatitudesMethod
-import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.service.invalidateAthanChannel
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.asr_hanafi_juristic
 import com.byagowi.persiancalendar.shared.generated.resources.athan_alarm
 import com.byagowi.persiancalendar.shared.generated.resources.athan_alarm_summary
 import com.byagowi.persiancalendar.shared.generated.resources.athan_gap
 import com.byagowi.persiancalendar.shared.generated.resources.athan_gap_summary
 import com.byagowi.persiancalendar.shared.generated.resources.athan_notification_permission
 import com.byagowi.persiancalendar.shared.generated.resources.athan_vibration_summary
-import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.custom_athan
 import com.byagowi.persiancalendar.shared.generated.resources.default_athan
-import com.byagowi.persiancalendar.shared.generated.resources.high_latitudes_method
-import com.byagowi.persiancalendar.shared.generated.resources.midnight
 import com.byagowi.persiancalendar.shared.generated.resources.notification_athan_help
-import com.byagowi.persiancalendar.shared.generated.resources.pray_methods
-import com.byagowi.persiancalendar.shared.generated.resources.pray_methods_calculation
 import com.byagowi.persiancalendar.shared.generated.resources.preview
 import com.byagowi.persiancalendar.shared.generated.resources.reinstallation_may_is_needed
 import com.byagowi.persiancalendar.shared.generated.resources.vibration
-import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.preferencesUpdateToken
+import com.byagowi.persiancalendar.ui.settings.PrayerPreferences
 import com.byagowi.persiancalendar.ui.settings.SettingsClickable
 import com.byagowi.persiancalendar.ui.settings.SettingsHelp
-import com.byagowi.persiancalendar.ui.settings.SettingsSingleSelect
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitch
 import com.byagowi.persiancalendar.ui.settings.locationathan.athan.AthanGapDialog
 import com.byagowi.persiancalendar.ui.settings.locationathan.athan.AthanSelectDialog
 import com.byagowi.persiancalendar.ui.settings.locationathan.athan.PrayerSelectDialog
 import com.byagowi.persiancalendar.ui.settings.locationathan.athan.PrayerSelectPreviewDialog
-import com.byagowi.persiancalendar.ui.utils.SettingsHorizontalPaddingItem
-import com.byagowi.persiancalendar.ui.utils.SettingsItemHeight
+import com.byagowi.persiancalendar.ui.theme.appSwitchColors
+import com.byagowi.persiancalendar.ui.utils.performLongPress
 import com.byagowi.persiancalendar.utils.getEnabledAlarms
 import com.byagowi.persiancalendar.utils.isHighLatitude
 import com.byagowi.persiancalendar.utils.preferences
-import com.byagowi.persiancalendar.utils.titleStringRes
 import io.github.persiancalendar.praytimes.AsrMethod
-import io.github.persiancalendar.praytimes.CalculationMethod
-import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import io.github.persiancalendar.praytimes.MidnightMethod
 import org.jetbrains.compose.resources.stringResource
 
@@ -96,179 +71,108 @@ fun AthanSettings(
 ) {
     Column(modifier = modifier) {
         val context = LocalContext.current
-        val resources = LocalResources.current
         val isLocationSet = coordinates != null
-        AnimatedVisibility(isLocationSet) {
-            SettingsSingleSelect(
-                key = PREF_PRAY_TIME_METHOD,
-                entries = CalculationMethod.entries.map { stringResource(it.titleStringRes) },
-                entryValues = remember {
-                    CalculationMethod.entries.map { it.name }
-                },
-                persistedValue = calculationMethod.name,
-                dialogTitleResId = Res.string.pray_methods_calculation,
-                title = stringResource(Res.string.pray_methods),
-            )
-        }
-        AnimatedVisibility(coordinates?.isHighLatitude == true) {
-            SettingsSingleSelect(
-                key = PREF_HIGH_LATITUDES_METHOD,
-                entries = HighLatitudesMethod.entries.map { stringResource(it.titleStringRes) },
-                entryValues = remember { HighLatitudesMethod.entries.map { it.name } },
-                persistedValue = highLatitudesMethod.name,
-                dialogTitleResId = Res.string.high_latitudes_method,
-                title = stringResource(Res.string.high_latitudes_method),
-            )
-        }
-        AnimatedVisibility(isLocationSet && !calculationMethod.isJafari) {
-            SettingsSwitch(
-                key = PREF_ASR_HANAFI_JURISTIC,
-                value = asrMethod == AsrMethod.Hanafi,
-                title = stringResource(Res.string.asr_hanafi_juristic),
-            )
-        }
-        AnimatedVisibility(isLocationSet) {
-            SettingsClickable(
-                title = stringResource(Res.string.athan_gap),
-                summary = stringResource(Res.string.athan_gap_summary),
-            ) { onDismissRequest -> AthanGapDialog(onDismissRequest = onDismissRequest) }
-        }
+        val feedback = LocalHapticFeedback.current
+        val saved = context.preferences.getString(PREF_MIDNIGHT_METHOD, null)
+        var midnight by remember(saved) { mutableStateOf(MidnightMethod.entries.find { it.name == saved }) }
+        PrayerPreferences(
+            isLocationSet, coordinates?.isHighLatitude == true, calculationMethod, highLatitudesMethod,
+            asrMethod == AsrMethod.Hanafi, midnight,
+            onMethod = { context.preferences.edit { putString(PREF_PRAY_TIME_METHOD, it.name) } },
+            onHighLatitudes = { context.preferences.edit { putString(PREF_HIGH_LATITUDES_METHOD, it.name) } },
+            onHanafi = {
+                feedback.performLongPress()
+                context.preferences.edit { putBoolean(PREF_ASR_HANAFI_JURISTIC, it) }
+            },
+            onMidnight = { option ->
+                context.preferences.edit {
+                    if (option == null) remove(PREF_MIDNIGHT_METHOD)
+                    else putString(PREF_MIDNIGHT_METHOD, option.name)
+                }
+                midnight = option
+            },
+            colors = appSwitchColors(),
+        ) {
+            AnimatedVisibility(isLocationSet) {
+                SettingsClickable(
+                    title = stringResource(Res.string.athan_gap),
+                    summary = stringResource(Res.string.athan_gap_summary),
+                ) { onDismissRequest -> AthanGapDialog(onDismissRequest = onDismissRequest) }
+            }
 
-        @Composable
-        fun ensureNotificationPermissionIsGrantedBeforeDialog(onDismissRequest: () -> Unit): Boolean {
-            var result by remember {
-                mutableStateOf(
-                    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                            ActivityCompat.checkSelfPermission(
-                                context, Manifest.permission.POST_NOTIFICATIONS,
-                            ) == PackageManager.PERMISSION_GRANTED,
-                )
-            }
-            if (result) return true
-            val reinstallationMayIsNeededText =
-                stringResource(Res.string.reinstallation_may_is_needed)
-            val launcher = rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.RequestPermission(),
-            ) { isGranted ->
-                if (!isGranted) {
-                    Toast.makeText(context, reinstallationMayIsNeededText, Toast.LENGTH_LONG)
-                        ?.show()
-                    onDismissRequest()
+            @Composable
+            fun ensureNotificationPermissionIsGrantedBeforeDialog(onDismissRequest: () -> Unit): Boolean {
+                var result by remember {
+                    mutableStateOf(
+                        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                                ActivityCompat.checkSelfPermission(
+                                    context, Manifest.permission.POST_NOTIFICATIONS,
+                                ) == PackageManager.PERMISSION_GRANTED,
+                    )
                 }
-                result = true
-                updateStoredPreference(context)
+                if (result) return true
+                val reinstallationMayIsNeededText =
+                    stringResource(Res.string.reinstallation_may_is_needed)
+                val launcher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.RequestPermission(),
+                ) { isGranted ->
+                    if (!isGranted) {
+                        Toast.makeText(context, reinstallationMayIsNeededText, Toast.LENGTH_LONG)
+                            ?.show()
+                        onDismissRequest()
+                    }
+                    result = true
+                    updateStoredPreference(context)
+                }
+                val athanNotificationPermissionText =
+                    stringResource(Res.string.athan_notification_permission)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LaunchedEffect(Unit) {
+                    Toast.makeText(context, athanNotificationPermissionText, Toast.LENGTH_LONG)?.show()
+                    launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+                return false
             }
-            val athanNotificationPermissionText =
-                stringResource(Res.string.athan_notification_permission)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LaunchedEffect(Unit) {
-                Toast.makeText(context, athanNotificationPermissionText, Toast.LENGTH_LONG)?.show()
-                launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-            return false
-        }
 
-        AnimatedVisibility(isLocationSet) {
-            SettingsClickable(
-                title = stringResource(Res.string.athan_alarm),
-                summary = stringResource(Res.string.athan_alarm_summary),
-                defaultOpen = destination == PREF_ATHAN_ALARM,
-            ) { onDismissRequest ->
-                if (ensureNotificationPermissionIsGrantedBeforeDialog(onDismissRequest)) {
-                    PrayerSelectDialog(onDismissRequest = onDismissRequest)
-                }
-            }
-        }
-        AnimatedVisibility(isLocationSet) {
-            SettingsClickable(
-                title = stringResource(Res.string.custom_athan),
-                summary = athanSoundName?.takeIf { it.isNotBlank() }
-                    ?: stringResource(Res.string.default_athan),
-            ) { onDismissRequest -> AthanSelectDialog(onDismissRequest = onDismissRequest) }
-        }
-        AnimatedVisibility(isLocationSet) {
-            SettingsClickable(stringResource(Res.string.preview)) { onDismissRequest ->
-                if (ensureNotificationPermissionIsGrantedBeforeDialog(onDismissRequest)) {
-                    PrayerSelectPreviewDialog(onDismissRequest = onDismissRequest)
-                }
-            }
-        }
-        AnimatedVisibility(
-            preferencesUpdateToken.let { getEnabledAlarms(context).isNotEmpty() } && isLocationSet,
-        ) { SettingsHelp(stringResource(Res.string.notification_athan_help)) }
-        AnimatedVisibility(isLocationSet) {
-            SettingsSwitch(
-                key = PREF_ATHAN_VIBRATION,
-                value = athanVibration,
-                title = stringResource(Res.string.vibration),
-                summary = stringResource(Res.string.athan_vibration_summary),
-                onBeforeToggle = {
-                    invalidateAthanChannel(context)
-                    it
-                },
-            )
-        }
-        AnimatedVisibility(isLocationSet) {
-            val defaultMidnightSummary = getMidnightMethodPreferenceSummary()
-            var midnightSummary by remember { mutableStateOf(defaultMidnightSummary) }
-            SettingsClickable(
-                title = stringResource(Res.string.midnight),
-                summary = midnightSummary,
-            ) { onDismissRequest ->
-                AppDialog(
-                    title = { Text(stringResource(Res.string.midnight)) },
-                    onDismissRequest = onDismissRequest,
-                    dismissButton = {
-                        TextButton(onClick = onDismissRequest) { Text(stringResource(Res.string.cancel)) }
-                    },
-                ) {
-                    val currentSelectionKey =
-                        context.preferences.getString(PREF_MIDNIGHT_METHOD, null) ?: "DEFAULT"
-                    (listOf(midnightDefaultTitle() to "DEFAULT") + MidnightMethod.entries.filter { !it.isJafariOnly || calculationMethod.isJafari }
-                        .map {
-                            midnightMethodToString(it) to it.name
-                        }).forEach { [title, key] ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = SettingsItemHeight.dp)
-                                .clickable {
-                                    onDismissRequest()
-                                    context.preferences.edit {
-                                        if (key == "DEFAULT") remove(PREF_MIDNIGHT_METHOD)
-                                        else putString(PREF_MIDNIGHT_METHOD, key)
-                                    }
-                                    midnightSummary = title
-                                }
-                                .padding(horizontal = SettingsHorizontalPaddingItem.dp),
-                        ) {
-                            RadioButton(selected = key == currentSelectionKey, onClick = null)
-                            Spacer(Modifier.width(SettingsHorizontalPaddingItem.dp))
-                            Text(title)
-                        }
+            AnimatedVisibility(isLocationSet) {
+                SettingsClickable(
+                    title = stringResource(Res.string.athan_alarm),
+                    summary = stringResource(Res.string.athan_alarm_summary),
+                    defaultOpen = destination == PREF_ATHAN_ALARM,
+                ) { onDismissRequest ->
+                    if (ensureNotificationPermissionIsGrantedBeforeDialog(onDismissRequest)) {
+                        PrayerSelectDialog(onDismissRequest = onDismissRequest)
                     }
                 }
             }
+            AnimatedVisibility(isLocationSet) {
+                SettingsClickable(
+                    title = stringResource(Res.string.custom_athan),
+                    summary = athanSoundName?.takeIf { it.isNotBlank() }
+                        ?: stringResource(Res.string.default_athan),
+                ) { onDismissRequest -> AthanSelectDialog(onDismissRequest = onDismissRequest) }
+            }
+            AnimatedVisibility(isLocationSet) {
+                SettingsClickable(stringResource(Res.string.preview)) { onDismissRequest ->
+                    if (ensureNotificationPermissionIsGrantedBeforeDialog(onDismissRequest)) {
+                        PrayerSelectPreviewDialog(onDismissRequest = onDismissRequest)
+                    }
+                }
+            }
+            AnimatedVisibility(
+                preferencesUpdateToken.let { getEnabledAlarms(context).isNotEmpty() } && isLocationSet,
+            ) { SettingsHelp(stringResource(Res.string.notification_athan_help)) }
+            AnimatedVisibility(isLocationSet) {
+                SettingsSwitch(
+                    key = PREF_ATHAN_VIBRATION,
+                    value = athanVibration,
+                    title = stringResource(Res.string.vibration),
+                    summary = stringResource(Res.string.athan_vibration_summary),
+                    onBeforeToggle = {
+                        invalidateAthanChannel(context)
+                        it
+                    },
+                )
+            }
         }
     }
-}
-
-@Composable
-private fun midnightDefaultTitle(): String {
-    return stringResource(calculationMethod.titleStringRes) + spacedComma + midnightMethodToString(
-        calculationMethod.defaultMidnight,
-    )
-}
-
-@Composable
-private fun getMidnightMethodPreferenceSummary(): String {
-    return LocalContext.current.preferences.getString(PREF_MIDNIGHT_METHOD, null)
-        ?.let { midnightMethodToString(MidnightMethod.valueOf(it)) } ?: midnightDefaultTitle()
-}
-
-@Composable
-private fun midnightMethodToString(method: MidnightMethod): String {
-    @Suppress("SimplifiableCallChain") return PrayTime.pairFromMidnightMethod(method).map {
-        stringResource(it.stringRes)
-    }.joinToString(EN_DASH)
 }
