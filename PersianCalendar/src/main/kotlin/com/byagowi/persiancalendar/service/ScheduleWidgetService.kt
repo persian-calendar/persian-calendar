@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilter
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
@@ -22,7 +23,6 @@ import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.language
@@ -134,7 +134,7 @@ internal class ScheduleRows(
 
     private val items: List<Any> =
         run {
-            val nextPrayer = getNextEnabledTime(getEnabledAlarms(context))
+            val nextPrayer = context.getNextEnabledTime(getEnabledAlarms(context))
             val days = (today..<today + 14).toList()
             val dates = days.map { it on mainCalendar }
             val secondaryDates = secondaryCalendar?.let { calendar -> days.map { it on calendar } }
@@ -383,9 +383,9 @@ internal class ScheduleRows(
 
 internal data class NextTime(val title: String, val color: Int)
 
-internal fun getNextEnabledTime(enabledAlarms: Set<PrayTime>): NextTime? {
+internal fun Context.getNextEnabledTime(enabledAlarms: Set<PrayTime>): NextTime? {
     if (enabledAlarms.isEmpty()) return null
-    val location = coordinates ?: return null
+    val location = appSettings.location.coordinates ?: return null
     val date = GregorianCalendar()
     val now = date.timeInMillis
     repeat(2) {

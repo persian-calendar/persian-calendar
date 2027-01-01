@@ -27,9 +27,9 @@ import com.byagowi.persiancalendar.PREF_ATHAN_VIBRATION
 import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.global.asrMethod
 import com.byagowi.persiancalendar.global.calculationMethod
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.highLatitudesMethod
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.service.invalidateAthanChannel
@@ -70,6 +70,7 @@ fun AthanSettings(
     destination: String?,
     modifier: Modifier = Modifier,
 ) {
+    val coordinates = LocalContext.current.appSettings.location.coordinates
     Column(modifier = modifier) {
         val context = LocalContext.current
         val isLocationSet = coordinates != null

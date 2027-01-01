@@ -2,17 +2,23 @@ package com.byagowi.persiancalendar
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Binder
 import android.os.Build
 import android.os.Bundle
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.byagowi.persiancalendar.entities.EventCache
 import com.byagowi.persiancalendar.global.initGlobal
 import com.byagowi.persiancalendar.service.BroadcastReceivers
 import com.byagowi.persiancalendar.utils.update
 
+internal val Context.calendarApp get() = applicationContext as MainApplication
+
 class MainApplication : Application() {
+    internal val settings = AppSettings()
     internal val eventCache = EventCache()
 
     override fun onCreate() {

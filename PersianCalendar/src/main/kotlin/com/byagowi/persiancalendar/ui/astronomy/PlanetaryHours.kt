@@ -2,9 +2,10 @@ package com.byagowi.persiancalendar.ui.astronomy
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
@@ -21,6 +22,7 @@ fun PlanetaryHoursDialog(
     isToday: Boolean = true,
     onDismissRequest: () -> Unit,
 ) {
+    val cityName = LocalContext.current.appSettings.location.cityName
     val date = GregorianCalendar().also { it.timeInMillis = now }
     val day = Jdn(date.toCivilDate())
     val rows =

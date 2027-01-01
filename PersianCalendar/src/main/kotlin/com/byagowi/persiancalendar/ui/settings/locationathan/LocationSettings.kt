@@ -3,9 +3,8 @@ package com.byagowi.persiancalendar.ui.settings.locationathan
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.generated.citiesStore
-import com.byagowi.persiancalendar.global.cityName
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.ui.settings.LocationPreferences
 import com.byagowi.persiancalendar.ui.settings.locationathan.location.CoordinatesDialog
 import com.byagowi.persiancalendar.ui.settings.locationathan.location.GPSLocationDialog
@@ -18,6 +17,7 @@ fun LocationSettings(
     modifier: Modifier = Modifier,
     navigateToMap: (() -> Unit)? = null,
 ) {
+    val [coordinates, cityName] = LocalContext.current.appSettings.location
     val context = LocalContext.current
     LocationPreferences(
         summary = cityName,

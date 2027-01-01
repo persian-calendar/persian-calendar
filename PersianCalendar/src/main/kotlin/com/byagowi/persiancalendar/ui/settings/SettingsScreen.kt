@@ -61,7 +61,7 @@ import com.byagowi.persiancalendar.LOG_TAG
 import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
 import com.byagowi.persiancalendar.PREF_THEME_CYBERPUNK
 import com.byagowi.persiancalendar.R
-import com.byagowi.persiancalendar.global.coordinates
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.global.customImageName
 import com.byagowi.persiancalendar.global.isCyberpunk
 import com.byagowi.persiancalendar.global.language
@@ -130,6 +130,7 @@ fun SharedTransitionScope.SettingsScreen(
     destinationItem: String?,
     modifier: Modifier = Modifier,
 ) {
+    val coordinates = LocalContext.current.appSettings.location.coordinates
     val isTalkBackEnabled = touchExplorationEnabled()
     val cutoutPath = WindowInsets.cutoutPath
     Scaffold(

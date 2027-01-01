@@ -38,12 +38,12 @@ import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_SYSTEM_DARK_THEME
 import com.byagowi.persiancalendar.PREF_SYSTEM_LIGHT_THEME
 import com.byagowi.persiancalendar.PREF_THEME
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Season
 import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.systemDarkTheme
 import com.byagowi.persiancalendar.global.systemLightTheme
 import com.byagowi.persiancalendar.global.userSetTheme
@@ -428,8 +428,10 @@ fun FixStatusBarIconsColor() {
 }
 
 @Composable
-internal fun NavigationRailHeader(now: Long, isDark: Boolean?, onToggle: (Boolean) -> Unit) =
+internal fun NavigationRailHeader(now: Long, isDark: Boolean?, onToggle: (Boolean) -> Unit) {
+    val coordinates = LocalContext.current.appSettings.location.coordinates
     NavigationRailHeader(Season.fromTimeInMillis(now, coordinates), isDynamicGrayscale(), isDark, onToggle)
+}
 
 @Composable
 private fun LockOrientationForCompassAndLevel(backStack: NavBackStack<NavKey>) {

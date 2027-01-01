@@ -9,9 +9,12 @@ import androidx.test.filters.SdkSuppress
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_DREAM_NOISE
 import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
+import com.byagowi.persiancalendar.PREF_GEOCODED_CITYNAME
 import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
 import com.byagowi.persiancalendar.PREF_LATITUDE
+import com.byagowi.persiancalendar.PREF_LONGITUDE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
+import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_SWIPE_DOWN_ACTION
 import com.byagowi.persiancalendar.PREF_SWIPE_UP_ACTION
@@ -33,6 +36,7 @@ import com.byagowi.persiancalendar.ui.calendar.readSwipePreferences
 import com.byagowi.persiancalendar.utils.dreamNoise
 import com.byagowi.persiancalendar.utils.dynamicIconEnabled
 import com.byagowi.persiancalendar.utils.preferences
+import com.byagowi.persiancalendar.utils.readLocation
 import com.byagowi.persiancalendar.utils.readWallpaperPreferences
 import com.byagowi.persiancalendar.utils.readWeekPreferences
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
@@ -112,6 +116,21 @@ class PreferenceLoadingTest {
         assertEquals(true, week.showWeekNumbers)
         preferences.edit { putStringSet(PREF_WEEK_ENDS, emptySet()) }
         assertEquals(emptySet<WeekDay>(), preferences.readWeekPreferences(Language.FA).weekends)
+    }
+
+    @Test
+    fun missingCityFallsBackToCustomLocationAndClearsEmptyCoordinates() {
+        val preferences = context.preferences
+        preferences.edit {
+            putString(PREF_SELECTED_LOCATION, "missing-city")
+            putString(PREF_GEOCODED_CITYNAME, "Home")
+            putString(PREF_LONGITUDE, "51.4")
+        }
+        val location = preferences.readLocation(Language.EN_US)
+        assertEquals("Home", location.cityName)
+        assertEquals(51.4, location.coordinates?.longitude)
+        preferences.edit { putString(PREF_LONGITUDE, "0") }
+        assertEquals(null, preferences.readLocation(Language.EN_US).coordinates)
     }
 
     @Test

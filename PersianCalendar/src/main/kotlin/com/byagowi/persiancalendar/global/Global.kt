@@ -14,7 +14,6 @@ import com.byagowi.persiancalendar.DEFAULT_ASTRONOMICAL_FEATURES
 import com.byagowi.persiancalendar.DEFAULT_AZERI_ALTERNATIVE_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_BOLD_FONT
 import com.byagowi.persiancalendar.DEFAULT_CENTER_ALIGN_WIDGETS
-import com.byagowi.persiancalendar.DEFAULT_CITY
 import com.byagowi.persiancalendar.DEFAULT_EASTERN_GREGORIAN_ARABIC_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH
@@ -35,8 +34,6 @@ import com.byagowi.persiancalendar.DEFAULT_WIDGET_CUSTOMIZATIONS
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_IN_24
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_TRANSPARENCY
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
-import com.byagowi.persiancalendar.MainApplication
-import com.byagowi.persiancalendar.PREF_ALTITUDE
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_ASR_HANAFI_JURISTIC
 import com.byagowi.persiancalendar.PREF_ASTRONOMICAL_FEATURES
@@ -48,12 +45,9 @@ import com.byagowi.persiancalendar.PREF_CUSTOM_IMAGE_NAME
 import com.byagowi.persiancalendar.PREF_EASTERN_GREGORIAN_ARABIC_MONTHS
 import com.byagowi.persiancalendar.PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH
-import com.byagowi.persiancalendar.PREF_GEOCODED_CITYNAME
 import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
 import com.byagowi.persiancalendar.PREF_IRAN_TIME
 import com.byagowi.persiancalendar.PREF_ISO8601_DATE_FORMAT
-import com.byagowi.persiancalendar.PREF_LATITUDE
-import com.byagowi.persiancalendar.PREF_LONGITUDE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
 import com.byagowi.persiancalendar.PREF_NUMERICAL_DATE_PREFERRED
@@ -61,7 +55,6 @@ import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.PREF_RED_HOLIDAYS
 import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
-import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_SETTING
 import com.byagowi.persiancalendar.PREF_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.PREF_SYSTEM_DARK_THEME
@@ -74,6 +67,8 @@ import com.byagowi.persiancalendar.PREF_WIDGETS_PREFER_SYSTEM_COLORS
 import com.byagowi.persiancalendar.PREF_WIDGET_CLOCK
 import com.byagowi.persiancalendar.PREF_WIDGET_IN_24
 import com.byagowi.persiancalendar.PREF_WIDGET_TRANSPARENCY
+import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarApp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
@@ -95,6 +90,7 @@ import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.normalizeShiftTitles
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readDeviceCalendarSettings
+import com.byagowi.persiancalendar.utils.readLocation
 import com.byagowi.persiancalendar.utils.readWeekPreferences
 import com.byagowi.persiancalendar.utils.resolveAsr
 import com.byagowi.persiancalendar.utils.splitFilterNotEmpty
@@ -106,7 +102,6 @@ import io.github.persiancalendar.calendar.NepaliDate
 import io.github.persiancalendar.calendar.PersianDate
 import io.github.persiancalendar.praytimes.AsrMethod
 import io.github.persiancalendar.praytimes.CalculationMethod
-import io.github.persiancalendar.praytimes.Coordinates
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import io.github.persiancalendar.praytimes.MidnightMethod
 import java.util.TimeZone
@@ -216,12 +211,6 @@ val englishWeekDaysInIranEnglish by englishWeekDaysInIranEnglish_
 private val iso8601DateFormat_ = mutableStateOf(DEFAULT_ISO8601_DATE_FORMAT)
 val iso8601DateFormat by iso8601DateFormat_
 
-private val coordinates_ = mutableStateOf<Coordinates?>(null)
-val coordinates by coordinates_
-
-private val cityName_ = mutableStateOf<String?>(null)
-val cityName by cityName_
-
 private val widgetTransparency_ = mutableFloatStateOf(DEFAULT_WIDGET_TRANSPARENCY)
 val widgetTransparency by widgetTransparency_
 
@@ -313,7 +302,7 @@ fun initGlobal(context: Context) {
 }
 
 fun configureCalendarsAndLoadEvents(context: Context) {
-    (context.applicationContext as MainApplication).eventCache.refresh(context, language, numeral, enabledCalendars)
+    context.calendarApp.eventCache.refresh(context, language, numeral, enabledCalendars)
 }
 
 // For better or worse it needs the year to function correctly
@@ -478,23 +467,8 @@ fun updateStoredPreference(context: Context) {
     isCenterAlignWidgets_.value =
         preferences.getBoolean(PREF_CENTER_ALIGN_WIDGETS, DEFAULT_CENTER_ALIGN_WIDGETS)
 
-    val storedCity =
-        preferences
-            .getString(PREF_SELECTED_LOCATION, null)
-            ?.takeIf { it.isNotEmpty() && it != DEFAULT_CITY }
-            ?.let { citiesStore[it] }
-    coordinates_.value = storedCity?.coordinates ?: run {
-        listOf(PREF_LATITUDE, PREF_LONGITUDE, PREF_ALTITUDE)
-            .map {
-                preferences.getString(it, null)?.toDoubleOrNull() ?: .0
-            }.takeIf { coords -> coords.any { it != .0 } } // if all were zero preference isn't set yet
-            ?.let { [lat, lng, alt] -> Coordinates(lat, lng, alt) }
-    }
-    cityName_.value = storedCity?.let(language::getCityName) ?: preferences
-        .getString(
-            PREF_GEOCODED_CITYNAME,
-            null,
-        )?.takeIf { it.isNotEmpty() }
+    val location = preferences.readLocation(language)
+    context.appSettings.location = location
 
     // We were using "Jafari" method but later found out Tehran is nearer to time.ir and others
     // so switched to "Tehran" method as default calculation algorithm
@@ -514,7 +488,7 @@ fun updateStoredPreference(context: Context) {
             ?: calculationMethod.defaultMidnight
     highLatitudesMethod_.value =
         HighLatitudesMethod.valueOf(
-            if (coordinates?.isHighLatitude != true)
+            if (location.coordinates?.isHighLatitude != true)
                 DEFAULT_HIGH_LATITUDES_METHOD
             else
                 preferences.getString(PREF_HIGH_LATITUDES_METHOD, null)

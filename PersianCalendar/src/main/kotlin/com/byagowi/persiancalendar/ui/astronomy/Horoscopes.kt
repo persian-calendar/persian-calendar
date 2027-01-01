@@ -2,12 +2,12 @@ package com.byagowi.persiancalendar.ui.astronomy
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import com.byagowi.persiancalendar.AFGHANISTAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.cityName
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
@@ -29,6 +29,7 @@ fun HoroscopeDialog(
     timeInMillis: Long = System.currentTimeMillis(),
     onDismissRequest: () -> Unit,
 ) {
+    val [coordinates, cityName] = LocalContext.current.appSettings.location
     HoroscopeContent(
         Time.fromMillisecondsSince1970(timeInMillis), numeral, language.isArabicScript, coordinates,
         dateLabel =
@@ -56,8 +57,7 @@ fun YearHoroscopeDialog(
             IRAN_TIMEZONE_ID, AFGHANISTAN_TIMEZONE_ID -> true
             else -> false
         }
-    val settingsCoordinates = coordinates
-    val settingsCityName = cityName
+    val [settingsCoordinates, settingsCityName] = LocalContext.current.appSettings.location
     val [coordinates, cityName] =
         when {
             !isUserLocatedInIranOrAfghanistan && settingsCoordinates != null && settingsCityName != null && !language.isIranExclusive -> {

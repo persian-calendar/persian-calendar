@@ -32,12 +32,12 @@ import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.PREF_CALENDARS_PRIORITY_OPENED_ONCE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MOON
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.toAstronomyTime
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.language
@@ -178,7 +178,7 @@ fun SharedTransitionScope.CalendarsOverview(
                             }
                         }.onFailure(logException).getOrNull().orEmpty()
                     }
-                val coordinates = coordinates
+                val coordinates = LocalContext.current.appSettings.location.coordinates
                 val moonName = stringResource(phase.title)
                 AutoSizedBodyText(
                     if (language.isNepali) {

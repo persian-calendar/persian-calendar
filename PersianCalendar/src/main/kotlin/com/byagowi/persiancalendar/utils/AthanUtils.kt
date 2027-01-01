@@ -29,6 +29,7 @@ import com.byagowi.persiancalendar.PREF_ATHAN_ALARM
 import com.byagowi.persiancalendar.PREF_ATHAN_GAP
 import com.byagowi.persiancalendar.PREF_ATHAN_URI
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.get
@@ -36,7 +37,6 @@ import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.asrMethod
 import com.byagowi.persiancalendar.global.calculationMethod
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.highLatitudesMethod
 import com.byagowi.persiancalendar.global.midnightMethod
 import com.byagowi.persiancalendar.service.AlarmWorker
@@ -87,7 +87,7 @@ fun startAthan(context: Context, prayTime: PrayTime, intendedTime: Long?, prayer
 
     // Cancellation can race with an alarm or worker already dispatched at the old location.
     if (prayerDay != null) {
-        val times = coordinates?.calculatePrayTimes(prayerDay.toGregorianCalendar()) ?: return
+        val times = context.appSettings.location.coordinates?.calculatePrayTimes(prayerDay.toGregorianCalendar()) ?: return
         if (!times[prayTime].value.isFinite()) return
     }
 
@@ -122,7 +122,7 @@ private fun startAthanBody(context: Context, prayTime: PrayTime) {
 }
 
 fun getEnabledAlarms(context: Context): Set<PrayTime> {
-    if (coordinates == null) return emptySet()
+    if (context.appSettings.location.coordinates == null) return emptySet()
     return (context.preferences.getString(PREF_ATHAN_ALARM, null)?.trim() ?: return emptySet())
         .splitFilterNotEmpty(",")
         .mapNotNull { PrayTime.fromName(it) }
@@ -163,7 +163,7 @@ fun scheduleAlarms(context: Context, force: Boolean = false) {
             ?.toDoubleOrNull()
             .validAthanGap()
             ?: .0).minutes.inWholeMilliseconds
-    val location = coordinates
+    val location = context.appSettings.location.coordinates
     val now = GregorianCalendar()
     val schedule =
         PrayerSchedule(

@@ -19,11 +19,10 @@ import com.byagowi.persiancalendar.PREF_ATHAN_CHANNEL_ID
 import com.byagowi.persiancalendar.PREF_ATHAN_GAP
 import com.byagowi.persiancalendar.PREF_ATHAN_VIBRATION
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.global.calculationMethod
-import com.byagowi.persiancalendar.global.cityName
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.ui.icons.material.filled.brightness4Icon
@@ -41,6 +40,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 fun startAthanNotification(context: Context, prayTime: PrayTime) {
+    val [coordinates, cityName] = context.appSettings.location
     debugLog("Alarms: startAthanNotification for $prayTime")
     applyAppLanguage(context)
 

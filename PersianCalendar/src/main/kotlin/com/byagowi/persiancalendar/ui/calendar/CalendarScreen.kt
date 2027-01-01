@@ -111,12 +111,12 @@ import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_SWIPE_DOWN_ACTION
 import com.byagowi.persiancalendar.PREF_SWIPE_UP_ACTION
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
@@ -211,6 +211,8 @@ fun SharedTransitionScope.CalendarScreen(
     now: Long,
     modifier: Modifier = Modifier,
 ) {
+    val settings = LocalContext.current.appSettings
+    val [coordinates, cityName] = settings.location
     val isTalkBackEnabled = touchExplorationEnabled()
     var selectedDay by rememberSaveable { mutableStateOf(today) }
     var isHighlighted by rememberSaveable { mutableStateOf(false) }
@@ -385,9 +387,9 @@ fun SharedTransitionScope.CalendarScreen(
                 !eventsRepository.isEmpty || shiftWorkSettings.records.isNotEmpty() || isTablet
             },
             (DetailsTab.Times to @Composable { _: List<CalendarEvent<*>>, _: Boolean ->
-                val coordinates = coordinates
                 if (coordinates != null)
                     TimesTab(
+                        cityName = cityName,
                         navigateToSettingsLocationTab = navigateToSettingsLocationTab,
                         navigateToAstronomy = navigateToAstronomy,
                         coordinates = coordinates,
@@ -1241,6 +1243,7 @@ private fun SharedTransitionScope.Menu(
     today: Jdn,
     now: Long,
 ) {
+    val coordinates = LocalContext.current.appSettings.location.coordinates
     val context = LocalContext.current
 
     val swipes by rememberSwipePreferences()

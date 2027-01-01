@@ -24,7 +24,6 @@ import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MOON
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.calculationMethod
-import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimesPanel
 import com.byagowi.persiancalendar.ui.common.MoonView
@@ -44,6 +43,7 @@ fun SharedTransitionScope.TimesTab(
     navigateToSettingsLocationTab: () -> Unit,
     navigateToAstronomy: (Jdn) -> Unit,
     coordinates: Coordinates,
+    cityName: String?,
     now: Long,
     today: Jdn,
     modifier: Modifier = Modifier,

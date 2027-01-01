@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.util.lruCache
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
@@ -43,7 +44,6 @@ import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
@@ -251,7 +251,7 @@ fun DaysView(
     val time = GregorianCalendar().also { it.timeInMillis = now }
     val markers =
         buildList<HourMarker> {
-            val location = coordinates ?: return@buildList
+            val location = context.appSettings.location.coordinates ?: return@buildList
             val enabledTimes = getEnabledAlarms(context)
             if (enabledTimes.isEmpty()) return@buildList
             repeat(days) { index ->

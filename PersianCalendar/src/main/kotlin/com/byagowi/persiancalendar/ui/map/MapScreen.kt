@@ -22,8 +22,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.PREF_SHOW_QIBLA_IN_COMPASS
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -55,6 +55,7 @@ fun SharedTransitionScope.MapScreen(
     today: Jdn,
     modifier: Modifier = Modifier,
 ) {
+    val coordinates = LocalContext.current.appSettings.location.coordinates
     val resources = LocalResources.current
     var mapDraw by remember(resources) { mutableStateOf(MapDraw(resources)) }
 

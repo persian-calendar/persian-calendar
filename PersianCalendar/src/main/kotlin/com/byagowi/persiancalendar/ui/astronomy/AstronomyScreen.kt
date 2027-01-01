@@ -13,12 +13,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.core.util.lruCache
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.clockIn24
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
@@ -59,6 +60,7 @@ fun SharedTransitionScope.AstronomyScreen(
     noBackStackAction: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val coordinates = LocalContext.current.appSettings.location.coordinates
     val timeInMillis = rememberSaveable { mutableLongStateOf(initialTime) }
     LaunchedEffect(Unit) {
         val interval = 10.seconds.inWholeMilliseconds
@@ -155,6 +157,7 @@ private fun Header(
     timeInMillis: MutableLongState,
     modifier: Modifier = Modifier,
 ) {
+    val coordinates = LocalContext.current.appSettings.location.coordinates
     val resources = LocalResources.current
     val headerCache =
         remember(resources, language, coordinates) {

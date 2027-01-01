@@ -40,11 +40,10 @@ import com.byagowi.persiancalendar.DEFAULT_TRUE_NORTH_IN_COMPASS
 import com.byagowi.persiancalendar.PREF_SHOW_QIBLA_IN_COMPASS
 import com.byagowi.persiancalendar.PREF_TRUE_NORTH_IN_COMPASS
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.kaabaLocation
-import com.byagowi.persiancalendar.global.cityName
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.language
@@ -103,7 +102,7 @@ fun SharedTransitionScope.CompassScreen(
             }
         }
     var sensorNotFound by remember { mutableStateOf(false) }
-    val coordinates = coordinates
+    val [coordinates, cityName] = context.appSettings.location
     val path = remember { CompassPath() }
     val isSliderShown = path.slider.value != 0f
     val time =
@@ -213,7 +212,7 @@ fun SharedTransitionScope.CompassScreen(
     val westString by rememberUpdatedState(stringResource(Res.string.west))
     val southString by rememberUpdatedState(stringResource(Res.string.south))
     val qiblaString by rememberUpdatedState(stringResource(Res.string.qibla))
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, coordinates) {
         val sensorManager =
             context.getSystemService<SensorManager>() ?: return@DisposableEffect onDispose {}
         val accelerometerSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)

@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.byagowi.persiancalendar.global.coordinates
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.coordinates
 import com.byagowi.persiancalendar.shared.generated.resources.latitude
@@ -49,7 +49,7 @@ fun CoordinatesDialog(
     toggleSaveCoordinates: (Boolean) -> Unit = {},
     onDismissRequest: () -> Unit,
 ) {
-    val coordinates = inputCoordinates ?: coordinates
+    val coordinates = inputCoordinates ?: LocalContext.current.appSettings.location.coordinates
     val context = LocalContext.current
     CoordinateEditor(
         initial = coordinates?.run { listOf(latitude, longitude, elevation) } ?: List(3) { 0.0 },

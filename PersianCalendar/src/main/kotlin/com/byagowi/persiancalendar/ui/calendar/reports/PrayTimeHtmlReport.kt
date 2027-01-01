@@ -3,13 +3,13 @@ package com.byagowi.persiancalendar.ui.calendar.reports
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.calculationMethod
-import com.byagowi.persiancalendar.global.cityName
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
@@ -46,6 +46,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MonthPrayerTimes(date: AbstractDate, close: () -> Unit, select: (Jdn) -> Unit) {
+    val [coordinates, cityName] = LocalContext.current.appSettings.location
     val location = coordinates ?: return
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()

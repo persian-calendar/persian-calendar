@@ -91,6 +91,7 @@ import com.byagowi.persiancalendar.WidgetMoon
 import com.byagowi.persiancalendar.WidgetSchedule
 import com.byagowi.persiancalendar.WidgetSunView
 import com.byagowi.persiancalendar.WidgetWeekView
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.Clock
@@ -106,9 +107,7 @@ import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.alternativePersianMonthsInAzeri
 import com.byagowi.persiancalendar.global.calculationMethod
-import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.clockIn24
-import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.customFontName
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.easternGregorianArabicMonths
@@ -301,7 +300,7 @@ private fun performUpdate(
 
     // region upcoming pray time text
     val clock = Clock(Date().toGregorianCalendar(forceLocalTime = true))
-    val prayTimes = coordinates?.calculatePrayTimes()
+    val prayTimes = context.appSettings.location.coordinates?.calculatePrayTimes()
     // endregion
 
     selectedWidgetTextColor = getWidgetTextColor(preferences)
@@ -384,14 +383,14 @@ fun getOwghat(
         else
             PrayTime.nonJafariImportantTimes
     return prayTimes
-        ?.upcomingPrayer(times, clock, ::tomorrowPrayTimes)
+        ?.upcomingPrayer(times, clock, context::tomorrowPrayTimes)
         ?.let {
             buildString {
                 append(context.getString(it.prayer.stringResId))
                 append(": ")
                 append(it.time.toFormattedString())
                 if (OWGHAT_LOCATION_KEY in whatToShowOnWidgets) {
-                    cityName?.also { append(" ($it)") }
+                    context.appSettings.location.cityName?.also { append(" ($it)") }
                 }
             }
         }.orEmpty()
@@ -455,8 +454,8 @@ private fun updateLauncherIcon(date: AbstractDate, context: Context) {
         }
 }
 
-private fun tomorrowPrayTimes() =
-    coordinates?.calculatePrayTimes(
+private fun Context.tomorrowPrayTimes() =
+    appSettings.location.coordinates?.calculatePrayTimes(
         GregorianCalendar().apply { add(GregorianCalendar.DAY_OF_MONTH, 1) },
     )
 
@@ -597,7 +596,7 @@ fun createSunViewRemoteViews(
     size: DpSize?,
     now: Long,
 ): RemoteViews {
-    val prayTimes = coordinates?.calculatePrayTimes()
+    val prayTimes = context.appSettings.location.coordinates?.calculatePrayTimes()
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_sun_view)
     val color =
         androidx.compose.ui.graphics.Color(
@@ -981,7 +980,7 @@ internal fun scheduleAdapterIntent(context: Context, widthCells: Int, widgetId: 
         it.putExtra("englishGregorianMonths", englishGregorianPersianMonths)
         it.putExtra("easternGregorianMonths", easternGregorianArabicMonths)
         it.putExtra("alternativePersianMonths", alternativePersianMonthsInAzeri)
-        it.putExtra("nextPrayer", getNextEnabledTime(getEnabledAlarms(context)).hashCode())
+        it.putExtra("nextPrayer", context.getNextEnabledTime(getEnabledAlarms(context)).hashCode())
         it.putExtra("events", context.eventsRepository.hashCode())
         it.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
         it.data = it.toUri(Intent.URI_INTENT_SCHEME)?.toUri()
@@ -1254,6 +1253,7 @@ private var mapWidgetCurrentColor: Int? = null
 private var mapWidgetCacheCoordinates: Coordinates? = null
 
 fun createMapRemoteViews(context: Context, size: DpSize?, now: Long): RemoteViews {
+    val coordinates = context.appSettings.location.coordinates
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_map)
     val isNightMode = isSystemInDarkTheme(context.resources.configuration)
     val fixedSize =
@@ -1365,7 +1365,7 @@ private fun createMoonRemoteViews(context: Context, size: DpSize?, now: Long): R
     val solarDraw = SolarDraw(context.resources)
     val bitmap =
         createBitmap(width, height).applyCanvas {
-            val state = AstronomyState(timeInMillis = now, observer = coordinates?.toObserver())
+            val state = AstronomyState(timeInMillis = now, observer = context.appSettings.location.coordinates?.toObserver())
             solarDraw.moon(
                 this,
                 state.sun,
@@ -1668,7 +1668,7 @@ fun create4x2RemoteViews(
     if (prayTimes != null && OWGHAT_KEY in whatToShowOnWidgets) {
         // Set text of owghats
         val times = timesToShow(clock, prayTimes)
-        val next = prayTimes.upcomingPrayer(times, clock, ::tomorrowPrayTimes)
+        val next = prayTimes.upcomingPrayer(times, clock, context::tomorrowPrayTimes)
         widget4x2TimesViewsIds.zip(times).forEach { [viewId, prayTime] ->
             val timeClock = prayTimes[prayTime]
             remoteViews.setTextViewText(
@@ -2152,7 +2152,7 @@ private data class NotificationData(
                                     }.let {}
                                 it.setTextViewTextOrHideIfEmpty(
                                     R.id.city,
-                                    cityName
+                                    context.appSettings.location.cityName
                                         .takeIf { OWGHAT_LOCATION_KEY in whatToShowOnWidgets }
                                         .orEmpty(),
                                 )

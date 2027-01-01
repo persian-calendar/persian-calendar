@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.byagowi.persiancalendar.MainApplication
+import com.byagowi.persiancalendar.calendarApp
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.readHijriOffset
 import io.github.persiancalendar.calendar.IslamicDate
@@ -43,4 +43,4 @@ internal class EventCache {
     }
 }
 
-internal val Context.eventsRepository get() = (applicationContext as MainApplication).eventCache.repository
+internal val Context.eventsRepository get() = calendarApp.eventCache.repository
