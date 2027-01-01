@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.ui
 
+import android.content.Context
 import android.icu.util.ChineseCalendar
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.Role
@@ -13,17 +14,18 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.return_to_today
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.converter.ConverterScreen
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
+import com.byagowi.persiancalendar.utils.calendarText
 import io.github.persiancalendar.calendar.CivilDate
 import junit.framework.TestCase.assertEquals
 import org.jetbrains.compose.resources.stringResource
@@ -36,6 +38,7 @@ import java.util.GregorianCalendar
 class ConverterScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
+    private val numeral get() = ApplicationProvider.getApplicationContext<Context>().calendarText.numeral
     private val today = Jdn.today()
 
     @Test

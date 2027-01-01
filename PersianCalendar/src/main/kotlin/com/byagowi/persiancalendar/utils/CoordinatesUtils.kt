@@ -4,7 +4,6 @@ import android.content.Context
 import android.location.Address
 import android.location.Geocoder
 import android.os.Build
-import com.byagowi.persiancalendar.global.language
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -37,7 +36,7 @@ suspend fun geocode(
 ): Address? {
     return withTimeoutOrNull(3.seconds) {
         runCatching {
-            val geocoder = Geocoder(context, language.asSystemLocale())
+            val geocoder = Geocoder(context, context.calendarText.language.asSystemLocale())
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 suspendCancellableCoroutine { continuation ->
                     geocoder.getFromLocation(latitude, longitude, 1) { addresses ->

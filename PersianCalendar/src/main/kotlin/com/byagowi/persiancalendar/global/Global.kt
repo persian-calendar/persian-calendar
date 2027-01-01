@@ -1,8 +1,6 @@
 package com.byagowi.persiancalendar.global
 
 import android.content.Context
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.DEFAULT_IRAN_TIME
 import com.byagowi.persiancalendar.DEFAULT_ISO8601_DATE_FORMAT
@@ -48,12 +46,6 @@ import java.util.TimeZone
 // They are all are Compose states so the UI can trace their uses
 // and react on their changes if they are used on the UI.
 
-private val numeral_ = mutableStateOf(Numeral.PERSIAN)
-val numeral by numeral_
-
-private val language_ = mutableStateOf(Language.FA)
-val language by language_
-
 // This should be called before any use of Utils on the activity and services
 fun initGlobal(context: Context) {
     debugLog("Utils: initGlobal is called")
@@ -73,10 +65,12 @@ fun initGlobal(context: Context) {
 }
 
 fun configureCalendarsAndLoadEvents(context: Context) {
+    val [language, numeral] = context.appSettings.calendarText
     context.calendarApp.eventCache.refresh(context, language, numeral, context.appSettings.calendars.enabledCalendars)
 }
 
 fun loadLanguageResources(context: Context) {
+    val language = context.appSettings.calendarText.language
     val names = context.appSettings.calendarNames
     val resources = context.resources
     val eventsRepository = context.eventsRepository
@@ -102,13 +96,12 @@ fun updateStoredPreference(context: Context) {
         preferences.getString(PREF_APP_LANGUAGE, null)?.let(Language::valueOfLanguageCode)
             ?: Language.getPreferredDefaultLanguage(context)
 
-    language_.value = language
     val appearance = preferences.readAppearance()
     context.appSettings.appearance = appearance
     context.appSettings.calendarNames = preferences.readCalendarNames(language)
     context.appSettings.widgets = preferences.readWidgetPreferences(appearance.theme)
 
-    numeral_.value =
+    val numeral =
         if (language.canHaveLocalNumeral && preferences.localNumeralPreference) {
             language.preferredNumeral
         } else {

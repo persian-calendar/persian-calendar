@@ -20,8 +20,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.title
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.calendar.createSearchRegex
 import io.github.persiancalendar.calendar.AbstractDate
@@ -107,7 +105,7 @@ fun Context.getA11yDaySummary(
             appendLine()
             append(
                 resources.getString(
-                    R.string.nth_week_of_year, numeral.format(weekOfYearStart),
+                    R.string.nth_week_of_year, calendarText.numeral.format(weekOfYearStart),
                 ),
             )
         }
@@ -319,7 +317,7 @@ internal fun Context.deviceCalendarQuerySettings(): DeviceCalendarQuerySettings 
         timeZone = calendarTimeZone,
         excludedIds = settings.excludedIds,
         holidayIds = settings.holidayIds,
-        numeral = numeral,
+        numeral = calendarText.numeral,
     )
 }
 
@@ -397,6 +395,7 @@ fun Context.calculateDaysDifference(
     calendar: Calendar = appSettings.calendars.mainCalendar,
     isInWidget: Boolean = false,
 ): String {
+    val [language, numeral] = calendarText
     val baseDate = baseJdn on calendar
     val date = jdn on calendar
     val [years, months, daysOfMonth] =

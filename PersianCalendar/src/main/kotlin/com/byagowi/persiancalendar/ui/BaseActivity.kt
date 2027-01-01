@@ -42,6 +42,7 @@ import com.byagowi.persiancalendar.global.loadLanguageResources
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.applyLanguageToConfiguration
+import com.byagowi.persiancalendar.utils.calendarText
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.putJdn
@@ -74,7 +75,7 @@ abstract class BaseActivity : ComponentActivity(),
     }
 
     final override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(applyLanguageToConfiguration(newConfig))
+        super.onConfigurationChanged(applyLanguageToConfiguration(newConfig, calendarText.language))
         applyAppLanguage(this)
     }
 

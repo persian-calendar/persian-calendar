@@ -23,7 +23,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.core.net.toUri
 import com.byagowi.persiancalendar.entities.Calendar
-import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.entities.Language
+import com.byagowi.persiancalendar.ui.LocalCalendarText
 import com.byagowi.persiancalendar.ui.LocalCalendars
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.debugLog
@@ -33,7 +34,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.sample
 import kotlin.time.Duration.Companion.milliseconds
 
-inline val Resources.isRtl get() = configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL || language.isLessKnownRtl
+fun Resources.isRtl(language: Language) = configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL || language.isLessKnownRtl
 inline val Resources.isLandscape get() = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 inline val Resources.dp: Float get() = displayMetrics.density
 
@@ -120,7 +121,7 @@ fun <T> ChangesHapticFeedback(sampleMillis: Long? = null, block: () -> T) {
 // If the user has disabled all the other available calendars, this tries to return the default
 // where it makes more sense
 val enabledCalendarsWithDefault: List<Calendar>
-    @Composable get() = LocalCalendars.current.enabledCalendars.takeIf { it.size > 1 } ?: language.defaultCalendars
+    @Composable get() = LocalCalendars.current.enabledCalendars.takeIf { it.size > 1 } ?: LocalCalendarText.current.language.defaultCalendars
 
 @Composable
 @ReadOnlyComposable

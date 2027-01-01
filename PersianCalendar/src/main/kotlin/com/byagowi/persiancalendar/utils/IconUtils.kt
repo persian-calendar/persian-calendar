@@ -9,12 +9,12 @@ import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.entities.Numeral
-import com.byagowi.persiancalendar.global.numeral
 import java.io.File
 
 // Dynamic icon generation, currently unused
 fun createStatusIcon(
     dayOfMonth: Int,
+    numeral: Numeral,
     customFontFile: File? = null,
     isBoldFont: Boolean = false,
     color: Int = Color.WHITE,
@@ -53,7 +53,7 @@ fun createStatusIcon(
     }
 }
 
-fun getDayIconResource(day: Int): Int =
+fun getDayIconResource(day: Int, numeral: Numeral): Int =
     when (numeral) {
         Numeral.DEVANAGARI, Numeral.ARABIC, Numeral.TAMIL -> DAYS_ICONS_ARABIC
         Numeral.ARABIC_INDIC -> DAYS_ICONS_ARABIC_INDIC

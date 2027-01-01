@@ -10,8 +10,6 @@ import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.MainActivity
 import com.byagowi.persiancalendar.utils.calendarText
 import com.byagowi.persiancalendar.utils.getDayIconResource
@@ -37,11 +35,12 @@ class PersianCalendarTileService : TileService() {
     }
 
     override fun onStartListening() {
+        val [language, numeral] = calendarText
     val mainCalendar = this.appSettings.calendars.mainCalendar
         val tile = qsTile ?: return
         val jdn = Jdn.today(calendarTimeZone)
         val today = jdn on mainCalendar
-        tile.icon = Icon.createWithResource(this, getDayIconResource(today.dayOfMonth))
+        tile.icon = Icon.createWithResource(this, getDayIconResource(today.dayOfMonth, numeral))
         val title = jdn.weekDay.title(calendarText)
         tile.label = title
         tile.contentDescription = title + calendarText.spacedComma +

@@ -24,8 +24,6 @@ import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.calendar.eventTextColor
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
 import com.byagowi.persiancalendar.utils.calendar
@@ -216,15 +214,15 @@ internal class ScheduleRows(
                     val headerFirstPart =
                         if (widthCells < 3) {
                             header.day.weekDay.shortTitle(calendarText) + calendarText.spacedComma +
-                                language.dm.format(
-                                    numeral.format(header.date.dayOfMonth),
+                                calendarText.language.dm.format(
+                                    calendarText.numeral.format(header.date.dayOfMonth),
                                     header.date.monthName(calendarText),
                                 )
                         } else {
                             header.date.monthName(calendarText)
                         }
                     header.secondaryDate?.let {
-                        language.inParentheses.format(
+                        calendarText.language.inParentheses.format(
                             headerFirstPart,
                             if (widthCells < 3)
                                 it.calendar.preferredNumeral.format(it.dayOfMonth)
@@ -359,7 +357,7 @@ internal class ScheduleRows(
                     } else {
                         R.id.day_second_line
                     },
-                    numeral.format(item.date.dayOfMonth),
+                    calendarText.numeral.format(item.date.dayOfMonth),
                 )
             } else {
                 row.setViewVisibility(R.id.day_wrapper, View.INVISIBLE)

@@ -41,12 +41,12 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.WeekDay
-import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
 import com.byagowi.persiancalendar.ui.calendar.readSwipePreferences
 import com.byagowi.persiancalendar.ui.theme.Theme
+import com.byagowi.persiancalendar.utils.calendarText
 import com.byagowi.persiancalendar.utils.dreamNoise
 import com.byagowi.persiancalendar.utils.dynamicIconEnabled
 import com.byagowi.persiancalendar.utils.preferences
@@ -76,7 +76,7 @@ class PreferenceLoadingTest {
     fun prepare() {
         context.preferences.edit {
             clear()
-            putString(PREF_APP_LANGUAGE, language.code)
+            putString(PREF_APP_LANGUAGE, app.calendarText.language.code)
         }
     }
 
@@ -237,14 +237,14 @@ class PreferenceLoadingTest {
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.O)
     fun iconEligibilityUsesTheNewCalendarImmediately() {
-        assertEquals(null, context.preferences.dynamicIconEnabled(Calendar.SHAMSI, language))
+        assertEquals(null, context.preferences.dynamicIconEnabled(Calendar.SHAMSI, context.calendarText.language))
         context.preferences.edit { putBoolean(PREF_DYNAMIC_ICON_ENABLED, false) }
-        assertEquals(false, context.preferences.dynamicIconEnabled(Calendar.SHAMSI, language))
+        assertEquals(false, context.preferences.dynamicIconEnabled(Calendar.SHAMSI, context.calendarText.language))
         context.preferences.edit { putBoolean(PREF_DYNAMIC_ICON_ENABLED, true) }
         for (calendar in listOf(Calendar.NEPALI, Calendar.SHAMSI)) {
             context.preferences.edit { putString(PREF_MAIN_CALENDAR_KEY, calendar.name) }
             updateStoredPreference(context)
-            assertEquals(calendar == Calendar.SHAMSI, context.preferences.dynamicIconEnabled(context.appSettings.calendars.mainCalendar, language))
+            assertEquals(calendar == Calendar.SHAMSI, context.preferences.dynamicIconEnabled(context.appSettings.calendars.mainCalendar, context.calendarText.language))
         }
         assertEquals(false, supportsDynamicIcon(Calendar.GREGORIAN, Language.EN_US))
     }

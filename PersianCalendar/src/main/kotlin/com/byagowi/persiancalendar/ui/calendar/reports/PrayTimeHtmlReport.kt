@@ -81,7 +81,7 @@ private suspend fun prayTimeHtmlReport(
     val dayString = getString(Res.string.day)
     return createHTML().html {
         attributes["lang"] = language.language
-        attributes["dir"] = if (resources.isRtl) "rtl" else "ltr"
+        attributes["dir"] = if (resources.isRtl(language)) "rtl" else "ltr"
         head {
             meta(charset = "utf8")
             style {

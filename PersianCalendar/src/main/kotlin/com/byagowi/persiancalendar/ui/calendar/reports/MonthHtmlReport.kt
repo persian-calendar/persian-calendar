@@ -45,7 +45,7 @@ fun monthHtmlReport(
     deviceEvents: Map<Jdn, DeviceCalendarEventsStore>,
 ) = createHTML().html {
     attributes["lang"] = context.calendarText.language.language
-    attributes["dir"] = if (context.resources.isRtl) "rtl" else "ltr"
+    attributes["dir"] = if (context.resources.isRtl(context.calendarText.language)) "rtl" else "ltr"
     head {
         meta(charset = "utf8")
         style {

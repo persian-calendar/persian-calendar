@@ -309,6 +309,7 @@ fun IconsDemoDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val numeral = LocalCalendarText.current.numeral
     val isBoldFont = LocalAppearance.current.isBoldFont
     AppDialog(
         onDismissRequest = onDismissRequest,
@@ -322,9 +323,9 @@ fun IconsDemoDialog(
                 Image(
                     bitmap =
                         if (it % 2 == 0)
-                            ImageBitmap.imageResource(getDayIconResource(day))
+                            ImageBitmap.imageResource(getDayIconResource(day, numeral))
                         else
-                            createStatusIcon(day, fontFile, isBoldFont).asImageBitmap(),
+                            createStatusIcon(day, numeral, fontFile, isBoldFont).asImageBitmap(),
                     contentDescription = null,
                     modifier =
                         Modifier

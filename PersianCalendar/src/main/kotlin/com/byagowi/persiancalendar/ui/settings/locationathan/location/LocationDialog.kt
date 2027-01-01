@@ -29,7 +29,7 @@ fun LocationDialog(
             onDismissRequest = onDismissRequest,
             navigateUp = { showProvincesDialog = false },
         )
-    val cities = remember { citiesStore.values.sortCityNames }
+    val cities = remember(language) { citiesStore.values.sortCityNames(language) }
     val context = LocalContext.current
     CityPicker(
         cities, language::getCityName, language::getCountryName, onDismissRequest, modifier,

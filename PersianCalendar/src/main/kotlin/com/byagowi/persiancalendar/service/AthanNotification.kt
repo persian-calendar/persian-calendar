@@ -22,7 +22,6 @@ import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.get
-import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.ui.icons.material.filled.brightness4Icon
 import com.byagowi.persiancalendar.ui.icons.material.filled.brightness7Icon
 import com.byagowi.persiancalendar.utils.applyAppLanguage
@@ -106,7 +105,7 @@ fun startAthanNotification(context: Context, prayTime: PrayTime) {
                 context.resources.getQuantityString(
                     com.byagowi.persiancalendar.shared.R.plurals.minutes,
                     abs(athanGap),
-                    numeral.format(abs(athanGap)),
+                    context.calendarText.numeral.format(abs(athanGap)),
                 )
             context.getString(
                 com.byagowi.persiancalendar.shared.R.string.before_prayer_athan, minutes, it,
@@ -160,7 +159,7 @@ fun startAthanNotification(context: Context, prayTime: PrayTime) {
     notificationBuilder.setCategory(NotificationCompat.CATEGORY_ALARM)
 
     val cv = RemoteViews(context.packageName, R.layout.custom_notification)
-    cv.setDirection(R.id.custom_notification_root, context.resources)
+    cv.setDirection(R.id.custom_notification_root, context)
     cv.setTextViewText(R.id.title, title)
     if (subtitle.isEmpty()) {
         cv.setViewVisibility(R.id.body, View.GONE)
