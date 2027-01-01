@@ -87,7 +87,7 @@ fun RowScope.AstronomyTimeSlider(timeInMillis: MutableLongState) {
     }
     Box(
         modifier = Modifier
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 4.dp)
             .height(46.dp)
             .weight(weight = 1f)
             .draggable(

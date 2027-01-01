@@ -25,7 +25,6 @@ import androidx.compose.material3.SheetValue.Hidden
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -55,17 +54,14 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.showQibla
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.days
-import com.byagowi.persiancalendar.shared.generated.resources.hours
 import com.byagowi.persiancalendar.shared.generated.resources.map
-import com.byagowi.persiancalendar.shared.generated.resources.next_x
-import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.ui.FixStatusBarIconsColor
 import com.byagowi.persiancalendar.ui.common.DatePickerDialog
+import com.byagowi.persiancalendar.ui.common.MapTimeArrow
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
-import com.byagowi.persiancalendar.ui.common.TimeArrow
+import com.byagowi.persiancalendar.ui.common.sharedTimeArrow
 import com.byagowi.persiancalendar.ui.map.MapLayerOptions
 import com.byagowi.persiancalendar.ui.map.MapTimeBar
 import com.byagowi.persiancalendar.ui.settings.locationathan.location.CoordinatesDialog
@@ -80,7 +76,6 @@ import com.byagowi.persiancalendar.utils.toGregorianCalendar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import java.util.Date
 import kotlin.math.abs
@@ -287,39 +282,12 @@ fun SharedTransitionScope.MapScreen(
                     animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                     boundsTransform = appBoundsTransform,
                 ),
-            ) { TimeArrow(mapType, timeInMillis, isPrevious = it) }
+            ) { previous ->
+                MapTimeArrow(
+                    previous, mapType.isCrescentVisibility, numeral, Modifier.sharedTimeArrow(this@MapScreen, previous),
+                    shiftDays = { timeInMillis.longValue = timeInMillis.longValue.shiftCalendarDays(it) },
+                    shiftHours = { timeInMillis.longValue += it.hours.inWholeMilliseconds },
+                )
+            }
     }
-}
-
-@Composable
-private fun SharedTransitionScope.TimeArrow(
-    mapType: MapType,
-    timeInMillis: MutableLongState,
-    isPrevious: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    TimeArrow(
-        modifier = modifier,
-        onClick = {
-            val amount = if (isPrevious) -1 else 1
-            if (mapType.isCrescentVisibility) {
-                timeInMillis.longValue = timeInMillis.longValue.shiftCalendarDays(amount)
-            } else timeInMillis.longValue += amount.hours.inWholeMilliseconds
-        },
-        onClickLabel = stringResource(
-            if (isPrevious) Res.string.previous_x else Res.string.next_x,
-            pluralStringResource(
-                if (mapType.isCrescentVisibility) Res.plurals.days else Res.plurals.hours,
-                1, numeral.format(1),
-            ),
-        ),
-        onLongClick = {
-            timeInMillis.longValue = timeInMillis.longValue.shiftCalendarDays(if (isPrevious) -10 else 10)
-        },
-        onLongClickLabel = stringResource(
-            if (isPrevious) Res.string.previous_x else Res.string.next_x,
-            pluralStringResource(Res.plurals.days, 10, numeral.format(10)),
-        ),
-        isPrevious = isPrevious,
-    )
 }

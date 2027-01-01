@@ -4,7 +4,20 @@ import androidx.compose.animation.BoundsTransform
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.IntSize
+import com.byagowi.persiancalendar.utils.debugAssertNotNull
+import com.byagowi.persiancalendar.utils.debugLog
+import com.byagowi.persiancalendar.utils.logException
+
+@Suppress("DirectHapticFeedbackUsage")
+fun HapticFeedback.performLongPress() {
+    debugLog("Preformed a haptic feedback long press")
+    runCatching {
+        performHapticFeedback(HapticFeedbackType.LongPress)
+    }.onFailure(logException).getOrNull().debugAssertNotNull
+}
 
 val appBoundsTransform: BoundsTransform
     @Composable get() {

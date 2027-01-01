@@ -2,8 +2,6 @@ package com.byagowi.persiancalendar.app
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,18 +11,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -42,7 +32,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -51,17 +40,13 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.day
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.moon
-import com.byagowi.persiancalendar.shared.generated.resources.next_x
 import com.byagowi.persiancalendar.shared.generated.resources.notosanssymbolsregularzodiacsubset
-import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.spaced_colon
 import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.sun
 import com.byagowi.persiancalendar.shared.generated.resources.today
-import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyDetails
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyLayout
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
@@ -80,8 +65,7 @@ import com.byagowi.persiancalendar.ui.astronomy.seasonInstants
 import com.byagowi.persiancalendar.ui.astronomy.zodiacDrag
 import com.byagowi.persiancalendar.ui.astronomy.zodiacRanges
 import com.byagowi.persiancalendar.ui.astronomy.zodiacYearName
-import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
+import com.byagowi.persiancalendar.ui.common.AstronomyTimeArrow
 import com.byagowi.persiancalendar.ui.icons.material.filled.mapIcon
 import com.byagowi.persiancalendar.utils.symbol
 import com.byagowi.persiancalendar.utils.titleStringRes
@@ -233,40 +217,6 @@ fun Astronomy(state: CalendarState) {
                 Orbit(sky, time, mode, state.tropical, modifier, openMap = { state.openPage("map") }) { state.astronomyMode = it }
             },
             slider = slider,
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AstronomyTimeArrow(previous: Boolean, shiftDays: (Int) -> Unit) {
-    val direction = if (previous) Res.string.previous_x else Res.string.next_x
-    val title = stringResource(direction, stringResource(Res.string.day))
-    val step = if (previous) -1 else 1
-    val interactions = remember { MutableInteractionSource() }
-    val tooltip = rememberTooltipState()
-    // Let the button own long presses, including on touchscreens.
-    val hovered by interactions.collectIsHoveredAsState()
-    LaunchedEffect(hovered) {
-        if (hovered) tooltip.show() else tooltip.dismiss()
-    }
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(title) } },
-        state = tooltip,
-        enableUserInput = false,
-    ) {
-        Icon(
-            if (previous) keyboardArrowLeftIcon else keyboardArrowRightIcon,
-            contentDescription = title,
-            modifier = Modifier.combinedClickable(
-                interactionSource = interactions,
-                indication = ripple(bounded = false, radius = 20.dp),
-                role = Role.Button,
-                onClick = { shiftDays(step) },
-                onLongClick = { shiftDays(step * 365) },
-                onLongClickLabel = stringResource(direction, stringResource(Res.string.year)),
-            ).padding(12.dp),
         )
     }
 }

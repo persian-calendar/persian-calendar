@@ -1,6 +1,5 @@
 package com.byagowi.persiancalendar.app
 
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,18 +26,12 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.close
-import com.byagowi.persiancalendar.shared.generated.resources.day
-import com.byagowi.persiancalendar.shared.generated.resources.days
 import com.byagowi.persiancalendar.shared.generated.resources.destination
-import com.byagowi.persiancalendar.shared.generated.resources.hours
 import com.byagowi.persiancalendar.shared.generated.resources.layers
 import com.byagowi.persiancalendar.shared.generated.resources.navigate_up
-import com.byagowi.persiancalendar.shared.generated.resources.next_x
-import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.ui.common.AppIconButton
+import com.byagowi.persiancalendar.ui.common.MapTimeArrow
 import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
 import com.byagowi.persiancalendar.ui.map.MapLayerOptions
 import com.byagowi.persiancalendar.ui.map.MapTimeBar
 import com.byagowi.persiancalendar.ui.map.MapToolbar
@@ -48,7 +39,6 @@ import com.byagowi.persiancalendar.ui.map.MapType
 import com.byagowi.persiancalendar.ui.map.mapMenuHeight
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -128,18 +118,10 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
                 onPickDate = { picking = true },
                 onReset = { millis = Clock.System.now().toEpochMilliseconds() },
             ) { previous ->
-                val amount = if (previous) -1 else 1
-                val label = if (previous) Res.string.previous_x else Res.string.next_x
-                Icon(
-                    if (previous) keyboardArrowLeftIcon else keyboardArrowRightIcon,
-                    stringResource(label, if (layer.isCrescentVisibility) stringResource(Res.string.day)
-                        else pluralStringResource(Res.plurals.hours, 1, 1.num())),
-                    Modifier.combinedClickable(
-                        onClick = { millis += amount * if (layer.isCrescentVisibility) dayMillis else 3600000L },
-                        onLongClick = { millis += amount * 10 * dayMillis },
-                        onLongClickLabel = stringResource(label, pluralStringResource(Res.plurals.days, 10, 10.num())),
-                    ).padding(12.dp),
-                    tint = MaterialTheme.colorScheme.primary,
+                MapTimeArrow(
+                    previous, layer.isCrescentVisibility, numeral,
+                    shiftDays = { millis += it * dayMillis },
+                    shiftHours = { millis += it * 3_600_000L },
                 )
             }
         }

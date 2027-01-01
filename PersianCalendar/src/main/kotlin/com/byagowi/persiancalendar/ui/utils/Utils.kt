@@ -19,8 +19,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.annotation.RememberInComposition
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.core.net.toUri
@@ -100,14 +98,6 @@ fun View.safePerformHapticFeedback(feedbackConstant: Int) {
 fun View.performHapticFeedbackVirtualKey() {
     debugLog("Preformed a haptic feedback virtual key")
     safePerformHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-}
-
-@Suppress("DirectHapticFeedbackUsage")
-fun HapticFeedback.performLongPress() {
-    debugLog("Preformed a haptic feedback long press")
-    runCatching {
-        performHapticFeedback(HapticFeedbackType.LongPress)
-    }.onFailure(logException).getOrNull().debugAssertNotNull
 }
 
 @OptIn(FlowPreview::class)

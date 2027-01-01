@@ -65,10 +65,9 @@ fun MapTimeBar(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .padding(vertical = 16.dp, horizontal = 8.dp)
+                .padding(vertical = 16.dp, horizontal = 4.dp)
                 .height(46.dp)
                 .background(MaterialTheme.colorScheme.surface.copy(.75f), CircleShape)
-                .padding(horizontal = 8.dp)
                 .fillMaxWidth(),
         ) {
             arrow(true)

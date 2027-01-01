@@ -63,21 +63,18 @@ import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.astronomy
-import com.byagowi.persiancalendar.shared.generated.resources.day
 import com.byagowi.persiancalendar.shared.generated.resources.map
-import com.byagowi.persiancalendar.shared.generated.resources.next_x
-import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.select_date
 import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.shared.generated.resources.tropical
-import com.byagowi.persiancalendar.shared.generated.resources.year
+import com.byagowi.persiancalendar.ui.common.AstronomyTimeArrow
 import com.byagowi.persiancalendar.ui.common.DatePickerDialog
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.NavigationOpenNavigationRailIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.SwitchWithLabel
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
-import com.byagowi.persiancalendar.ui.common.TimeArrow
+import com.byagowi.persiancalendar.ui.common.sharedTimeArrow
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
 import com.byagowi.persiancalendar.ui.common.appTransformable
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
@@ -377,29 +374,7 @@ private fun SharedTransitionScope.SliderBar(
                 animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                 boundsTransform = appBoundsTransform,
             ),
-        arrow = { TimeArrow(::buttonScrollSlider, isPrevious = it) },
-    )
-}
-
-@Composable
-private fun SharedTransitionScope.TimeArrow(
-    buttonScrollSlider: (Int) -> Unit,
-    isPrevious: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    TimeArrow(
-        onClick = { buttonScrollSlider(if (isPrevious) -1 else 1) },
-        onClickLabel = stringResource(
-            if (isPrevious) Res.string.previous_x else Res.string.next_x,
-            stringResource(Res.string.day),
-        ),
-        onLongClick = { buttonScrollSlider(if (isPrevious) -365 else 365) },
-        onLongClickLabel = stringResource(
-            if (isPrevious) Res.string.previous_x else Res.string.next_x,
-            stringResource(Res.string.year),
-        ),
-        isPrevious = isPrevious,
-        modifier = modifier,
+        arrow = { AstronomyTimeArrow(it, Modifier.sharedTimeArrow(this@SliderBar, it), ::buttonScrollSlider) },
     )
 }
 
