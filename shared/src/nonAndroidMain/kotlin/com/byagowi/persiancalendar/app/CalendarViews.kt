@@ -2,12 +2,10 @@ package com.byagowi.persiancalendar.app
 
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.columns
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,9 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.rows
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.SnackbarHostState
@@ -39,7 +35,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
@@ -52,19 +47,16 @@ import androidx.compose.ui.unit.sp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.DeviceEventDaySegment
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.day
-import com.byagowi.persiancalendar.shared.generated.resources.month
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.print
 import com.byagowi.persiancalendar.shared.generated.resources.view_source
-import com.byagowi.persiancalendar.shared.generated.resources.week
 import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventCard
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventSource
@@ -78,6 +70,8 @@ import com.byagowi.persiancalendar.ui.calendar.description
 import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreenContent
 import com.byagowi.persiancalendar.ui.calendar.reports.MonthlyPrayerReport
 import com.byagowi.persiancalendar.ui.calendar.reports.PrayerReportDialog
+import com.byagowi.persiancalendar.ui.calendar.yearview.YearDay
+import com.byagowi.persiancalendar.ui.calendar.yearview.YearMonth
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearScreenContent
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearViewCommand
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewLazyListState
@@ -175,7 +169,24 @@ private fun Year(state: CalendarState) {
                 close()
             },
             yearEvents = {},
-        ) { date, _ -> MiniMonth(state, calendar, Jdn(date)) }
+        ) { date, _ ->
+            val secondary = state.calendarOrder[1].takeIf { state.calendarOptions.secondary }
+            YearMonth(
+                calendar, date, state.current, state.selected, state.weekStart, state.weekends,
+                state.weekNumbers, numeral, calendarMonthColors(state), weekday = { shortWeekdays[it.ordinal] },
+            ) { day ->
+                val events = day.events(state.eventGroups)
+                YearDay(
+                    holiday = events.any { it.isHoliday },
+                    event = events.isNotEmpty(),
+                    appointment = day in state.deviceEvents || day in state.notes,
+                    header = listOfNotNull(
+                        secondary?.let { (day on it).dayOfMonth.num() },
+                        state.calendarOptions.shifts?.title(day, abbreviated = true),
+                    ).joinToString(" "),
+                )
+            }
+        }
     }
 }
 
@@ -411,60 +422,6 @@ private fun Month(state: CalendarState) {
         onEventClick = eventClick(state),
         datePicker = { day, close, select -> DateDialog(state, day, close, select) },
     )
-}
-
-@Composable
-private fun MiniMonth(state: CalendarState, calendar: Calendar, start: Jdn) {
-    val date = start on calendar
-    val offset = start.weekDay - state.weekStart
-    val length = calendar.getMonthLength(date.year, date.month)
-    val color = LocalContentColor.current
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val cell = minOf(maxWidth / if (state.weekNumbers) 8 else 7, maxHeight / 7)
-        val font = with(LocalDensity.current) { (cell * .74f).coerceAtMost(15.dp).toSp() }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            repeat(7) { row ->
-                Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    if (state.weekNumbers) {
-                        val week = start.getWeekOfYear(Jdn(calendar, date.year, 1, 1), state.weekStart)
-                        Text(if (row == 0) "" else (week + row - 1).num(), Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 10.sp)
-                    }
-                    repeat(7) { column ->
-                        val index = (row - 1) * 7 + column - offset
-                        val day = start + index
-                        val text = when {
-                            row == 0 -> shortWeekdays[(state.weekStart + column).ordinal]
-                            index in 0 until length -> (index + 1).num()
-                            else -> ""
-                        }
-                        val holiday = index in 0 until length && (day.weekDay in state.weekends ||
-                            remember(day, state.eventGroups, state.hijriOffset) {
-                                day.events(state.eventGroups).any { it.isHoliday }
-                            })
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            val indicator = when {
-                                text.isEmpty() || row == 0 -> Modifier
-                                day == state.current -> Modifier.border(1.dp, darkColors.primary, CircleShape)
-                                holiday -> Modifier.background(darkColors.primary.copy(alpha = .1f), CircleShape)
-                                else -> Modifier
-                            }
-                            val focused = index in 0 until length && day == state.selected
-                            val highlight = if (focused) indicator.background(color.copy(alpha = .75f), CircleShape) else indicator
-                            Box(highlight.size(cell), contentAlignment = Alignment.Center) {
-                                Text(text, fontSize = if (row == 0) font * .8f else font, lineHeight = font, maxLines = 1,
-                                    color = when {
-                                        focused -> MaterialTheme.colorScheme.surface
-                                        holiday -> darkColors.primary
-                                        row == 0 -> color.copy(alpha = .7f)
-                                        else -> color
-                                    })
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable

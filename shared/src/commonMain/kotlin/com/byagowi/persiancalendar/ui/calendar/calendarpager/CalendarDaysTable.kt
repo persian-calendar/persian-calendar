@@ -74,6 +74,12 @@ import kotlin.math.min
 
 class DayDecoration(val holiday: Boolean, val modifier: Modifier = Modifier)
 
+internal fun Numeral.dayNumberScale(useLargeDigits: Boolean): Float = when {
+    isTamil -> 16
+    isArabicIndicVariants && useLargeDigits -> 25
+    else -> 18
+} / 40f
+
 // For performance reasons it has two phases, an initiation phase that should be called outside
 // the pager which creates a callback that should be invoked inside the pager.
 @Composable
@@ -118,11 +124,7 @@ fun <Events> calendarDaysTable(
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val pagerArrowSizeAndPaddingPx = with(density) { pagerArrowSizeAndPadding.dp.toPx() }
     val diameter = min(cellWidth, cellHeight)
-    val daysTextSize = diameter * when {
-        mainCalendarNumeral.isTamil -> 16
-        mainCalendarNumeral.isArabicIndicVariants && useLargeDigits -> 25
-        else -> 18
-    } / 40
+    val daysTextSize = diameter * mainCalendarNumeral.dayNumberScale(useLargeDigits)
     val daysStyle = LocalTextStyle.current.copy(
         fontSize = with(density) { daysTextSize.toSp() },
     )
