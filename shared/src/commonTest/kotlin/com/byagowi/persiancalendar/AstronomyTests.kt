@@ -3,7 +3,6 @@ package com.byagowi.persiancalendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.Season
-import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac.Compatibility.BEST
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac.Compatibility.BETTER
@@ -49,8 +48,7 @@ import io.github.persiancalendar.praytimes.CalculationMethod
 import io.github.persiancalendar.praytimes.Coordinates
 import io.github.persiancalendar.praytimes.HighLatitudesMethod
 import io.github.persiancalendar.praytimes.PrayTimes
-import java.util.GregorianCalendar
-import java.util.TimeZone
+import kotlin.math.PI
 import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -59,7 +57,6 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class AstronomyTests {
-
     @Test
     fun `Test lunar age`() {
         // https://github.com/BGCX262/zweer-gdr-svn-to-git/blob/6d85903/trunk/library/Zwe/Weather/Moon.php
@@ -75,20 +72,6 @@ class AstronomyTests {
         assertEquals(LunarAge.Phase.FIRST_QUARTER, LunarAge.fromDegrees(90.0).toPhase())
         assertEquals(LunarAge.Phase.FULL_MOON, LunarAge.fromDegrees(180.0).toPhase())
         assertEquals(LunarAge.Phase.THIRD_QUARTER, LunarAge.fromDegrees(270.0).toPhase())
-        val time = GregorianCalendar(TimeZone.getTimeZone("UTC"))
-        time.clear()
-        time.set(2022, 1, 13, 0, 0, 0)
-//        assertEquals(11.31, $(time, null, 0.0).lunarAge.days, 1.0e-2)
-//        assertEquals(12, $(time, null, 0.0).lunarAge.tithi)
-//        assertEquals(180.0, $(time, null, 0.0).lunarSunlitTilt, 1.0e0)
-
-//        val kathmandu = Coordinates(27.7172, 85.324, 1_400.0)
-//        assertEquals(11.31, $(time, kathmandu, 0.0).lunarAge.days, 1.0e-2)
-//        assertEquals(12, $(time, kathmandu, 0.0).lunarAge.tithi)
-//        assertEquals(180.0, $(time, kathmandu, 0.0).lunarSunlitTilt, 1.0e0)
-
-//        val nirobi = Coordinates(-1.286389, 36.817222, 1_795.0)
-//        assertEquals(.0, $(time, nirobi, 0.0).lunarSunlitTilt, 1.0e0)
     }
 
     @Test
@@ -134,7 +117,7 @@ class AstronomyTests {
     @Test
     fun `Season from Persian calendar`() {
         val noLocationSeasons = (1..12).map {
-            val timeInMillis = Jdn(PersianDate(1400, it, 28)).toGregorianCalendar().timeInMillis
+            val timeInMillis = Jdn(PersianDate(1400, it, 28)).utcStart()
             Season.fromTimeInMillis(timeInMillis, null)
         }
         listOf(
@@ -145,14 +128,14 @@ class AstronomyTests {
         }
         val northernHemisphereSeason = (1..12).map {
             val kathmandu = Coordinates(27.7172, 85.324, 1_400.0)
-            val timeInMillis = Jdn(PersianDate(1400, it, 28)).toGregorianCalendar().timeInMillis
+            val timeInMillis = Jdn(PersianDate(1400, it, 28)).utcStart()
             Season.fromTimeInMillis(timeInMillis, kathmandu)
         }
         assertEquals(northernHemisphereSeason, noLocationSeasons)
 
         val southernHemisphereSeasons = (1..12).map {
             val nirobi = Coordinates(-1.286389, 36.817222, 1_795.0)
-            val timeInMillis = Jdn(PersianDate(1400, it, 28)).toGregorianCalendar().timeInMillis
+            val timeInMillis = Jdn(PersianDate(1400, it, 28)).utcStart()
             Season.fromTimeInMillis(timeInMillis, nirobi)
         }
         listOf(
@@ -269,7 +252,7 @@ class AstronomyTests {
         )
         (1380..1420).forEachIndexed { i, year ->
             val time = seasons(CivilDate(PersianDate(year, 1, 1)).year).marchEquinox
-            val houses = houses(35.68, 51.42, time)
+            val houses = houses(35.68, 51.42, time) // Tehran
             assertEquals(ascendants[i], houses[0], 1.0e-5, "$year")
             assertEquals(midheavens[i], houses[9], 1.0e-5, "$year")
         }
@@ -292,7 +275,7 @@ class AstronomyTests {
             ),
         ).forEach { [year, expected] ->
             val time = seasons(CivilDate(PersianDate(year, 1, 1)).year).marchEquinox
-            val houses = houses(tehranCoordinates.latitude, tehranCoordinates.longitude, time)
+            val houses = houses(35.68, 51.42, time) // Tehran
             val ascendant = houses[0]
             val isDiurnal = isDiurnal(houses, time)
             expected.entries.forEach { [lot, zodiac] ->
@@ -499,6 +482,7 @@ class AstronomyTests {
      * | Dog     | Tiger, Horse, Rabbit | Monkey, Pig, Rat, Ox, Snake, Goat, Dog             | Dragon    | Rooster |
      * | Pig     | Rabbit, Goat, Tiger  | Rat, Rooster, Dog, Dragon, Horse, Ox, Pig          | Snake     | Monkey  |
      */
+
     @Test
     fun `Matches with compatibility table`() {
         listOf(
@@ -568,6 +552,7 @@ class AstronomyTests {
      * | 11     | Dog     | Yang     | 3rd   | Earth         |
      * | 12     | Pig     | Yin      | 4th   | Water         |
      */
+
     @Test
     fun `Matches with misc Chinese Zodiac details`() {
         assertEquals(RAT.yinYang, ChineseZodiac.YinYang.YANG)
@@ -651,10 +636,11 @@ class AstronomyTests {
     }
 
     // Still doesn't match with https://w.wiki/RUY4 though :/
+
     @Test
     fun `sinus table`() {
         (0..90).forEach { degree ->
-            val parts = toBase60(sin(Math.toRadians(degree.toDouble())), levels = 5)
+            val parts = toBase60(sin(degree * PI / 180), levels = 5)
             val formattedBase60 = parts.joinToString(", ") { toAbjad(it) }
             println("$degree\t|\t${toAbjad(degree)}\t|\t$formattedBase60")
         }

@@ -1,6 +1,7 @@
 package com.byagowi.persiancalendar
 
 import com.byagowi.persiancalendar.entities.EarthPosition
+import com.byagowi.persiancalendar.entities.kaabaLocation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -37,5 +38,12 @@ class EarthPositionTests {
         assertEquals(35.674333728359954, from.longitude, 1.0e-7)
         assertEquals(51.023496669160025, to.latitude, 1.0e-7)
         assertEquals(35.68004627164005, to.longitude, 1.0e-7)
+    }
+
+    @Test
+    fun qiblaNeedsOnlyTheMapPosition() {
+        val fromTehran = EarthPosition(35.6892, 51.389).toEarthHeading(kaabaLocation)
+        assertEquals(218.4f, fromTehran.heading, .1f)
+        assertEquals(1944L, fromTehran.km)
     }
 }

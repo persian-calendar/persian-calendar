@@ -5,7 +5,6 @@ import android.view.Surface
 import androidx.compose.ui.input.key.Key
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.entities.kaabaLocation
 import com.byagowi.persiancalendar.ui.astronomy.planetaryHours
 import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.praytimes.AsrMethod
@@ -46,13 +45,6 @@ class SkyToolsTest {
         assertEquals(EarthPosition(-89.0, 179.0), south.move(Key.DirectionLeft, 4))
         assertNull(north.move(Key.DirectionCenter, 1))
         assertNull(north.move(Key.Back, 1))
-    }
-
-    @Test
-    fun qiblaNeedsOnlyTheMapPosition() {
-        val fromTehran = EarthPosition(35.6892, 51.389).toEarthHeading(kaabaLocation)
-        assertEquals(218.4f, fromTehran.heading, .1f)
-        assertEquals(1944L, fromTehran.km)
     }
 
     @Test

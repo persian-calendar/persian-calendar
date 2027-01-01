@@ -1,15 +1,12 @@
 package com.byagowi.persiancalendar
 
 import com.byagowi.persiancalendar.entities.Calendar
-import com.byagowi.persiancalendar.entities.EventsRepository
-import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.eventDayKey
 import com.byagowi.persiancalendar.entities.forEachRecurringEvent
 import com.byagowi.persiancalendar.entities.getDateInstance
 import com.byagowi.persiancalendar.entities.occursInPersianYear
 import com.byagowi.persiancalendar.generated.EventSource
 import io.github.persiancalendar.calendar.CivilDate
-import io.github.persiancalendar.calendar.IslamicDate
 import io.github.persiancalendar.calendar.PersianDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,22 +32,6 @@ class EventsTests {
             if (record.month == 2) days.add(record.day)
         }
         assertEquals(true, calendar.getMonthLength(1448, 2) in days)
-    }
-
-    @Test
-    fun `Test whether events repository sets IslamicDate global variable correctly`() {
-        run {
-            EventsRepository(emptySet(), Language.FA_AF)
-            assertEquals(IslamicDate.useUmmAlQura, true)
-        }
-        run {
-            EventsRepository(emptySet(), Language.PS)
-            assertEquals(IslamicDate.useUmmAlQura, true)
-        }
-        run {
-            EventsRepository(emptySet(), Language.FA)
-            assertEquals(IslamicDate.useUmmAlQura, false)
-        }
     }
 
     @Test

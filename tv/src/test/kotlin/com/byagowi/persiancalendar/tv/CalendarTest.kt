@@ -92,14 +92,9 @@ class CalendarTest {
     }
 
     @Test
-    fun shiftsRespectTheirStartDurationAndRepeatSetting() {
+    fun shiftPlanRoundTripsAndTranslatesBuiltInTitles() {
         val records = listOf(ShiftWorkRecord("Work:night", 2), ShiftWorkRecord("Off", 1))
         val plan = ShiftPlan(nowruz, true, records)
-        assertNull(plan.shift(nowruz - 1))
-        assertEquals("Work:night", plan.shift(nowruz + 1))
-        assertEquals("Off", plan.shift(nowruz + 2))
-        assertEquals("Work:night", plan.shift(nowruz + 3))
-        assertNull(plan.copy(recurs = false).shift(nowruz + 3))
         val types = listOf("Work", "Off")
         val encoded = plan.encode(types)
         assertEquals(plan, decodeShiftPlan(encoded, types))

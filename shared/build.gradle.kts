@@ -29,6 +29,7 @@ kotlin {
         namespace = "com.byagowi.persiancalendar.shared"
         compileSdk { version = release(37) { minorApiLevel = 2 } }
         minSdk = 23
+        withHostTest {}
 
         androidResources {
             enable = true
@@ -98,10 +99,7 @@ kotlin {
                 implementation(libs.androidx.core.ktx)
             }
         }
-        named("desktopTest") {
-            dependencies { implementation(kotlin("test")) }
-        }
-        wasmJsTest.dependencies { implementation(kotlin("test")) }
+        commonTest.dependencies { implementation(kotlin("test")) }
         wasmJsMain {
             dependencies {
                 implementation(libs.kotlinx.browser)

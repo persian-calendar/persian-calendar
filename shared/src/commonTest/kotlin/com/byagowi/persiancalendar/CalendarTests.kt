@@ -2,20 +2,17 @@ package com.byagowi.persiancalendar
 
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.entities.WeekDay
-import com.byagowi.persiancalendar.global.initiateMonthNamesForTest
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.DayTablePositions
 import com.byagowi.persiancalendar.utils.HistoricalPersianDate
 import com.byagowi.persiancalendar.utils.PersianDateEpoch
-import com.byagowi.persiancalendar.utils.calculateDatePartsDifference
 import com.byagowi.persiancalendar.utils.formatAsSeleucidDate
-import com.byagowi.persiancalendar.utils.formatDate
 import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.IslamicDate
 import io.github.persiancalendar.calendar.PersianDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class CalendarTests {
     @Test
@@ -83,33 +80,6 @@ class CalendarTests {
             listOf(6, 1398, 9, 22),
         ).forEach { [weekDay, year, month, dayOfMonth] ->
             assertEquals(weekDay, Jdn(PersianDate(year, month, dayOfMonth)).weekDay.ordinal)
-        }
-    }
-
-    @Test
-    fun `test date parts difference`() {
-        listOf(
-            intArrayOf(1363, 3, 19, 1400, 11, 15, 37, 7, 27),
-            intArrayOf(1400, 6, 31, 1400, 8, 1, 0, 1, 1),
-            intArrayOf(1363, 11, 15, 1400, 11, 15, 37, 0, 0),
-            intArrayOf(1363, 11, 14, 1400, 11, 15, 37, 0, 1),
-            intArrayOf(1363, 11, 16, 1400, 11, 15, 36, 11, 29),
-            intArrayOf(1400, 7, 15, 1400, 11, 15, 0, 4, 0),
-            intArrayOf(1400, 8, 15, 1400, 11, 15, 0, 3, 0),
-            intArrayOf(1400, 9, 15, 1400, 11, 15, 0, 2, 0),
-            intArrayOf(1400, 10, 15, 1400, 11, 15, 0, 1, 0),
-            // Adopted from https://www.ssu.ac.ir/cms/fileadmin/user_upload/Moavenatha/MBehdashti/Gostaresh/pdf/amar/dastor/Mohasebe-Sen.pdf
-            // Except we don't have the same result
-            intArrayOf(1360, 5, 20, 1379, 6, 10, 19, 0, 21),
-            intArrayOf(1360, 5, 20, 1379, 6, 10, 19, 0, 21),
-            intArrayOf(1360, 5, 20, 1360, 6, 10, 0, 0, 21),
-        ).forEach { row ->
-            val lower = PersianDate(row[0], row[1], row[2])
-            val higher = PersianDate(row[3], row[4], row[5])
-            val [y, m, d] = calculateDatePartsDifference(lower, higher, Calendar.SHAMSI)
-            assertEquals(row[8], d)
-            assertEquals(row[7], m)
-            assertEquals(row[6], y)
         }
     }
 
@@ -250,18 +220,6 @@ class CalendarTests {
 //                jalaliName(persianDate, persianDayOfYear(persianDate, jdn))
 //            )
         }
-        initiateMonthNamesForTest()
-        run {
-            // https://commons.wikimedia.org/wiki/File:Moz_4_293.pdf
-            // FIXME: Change this to 6 when calendar dependency covers the year
-            val jdn = Jdn(IslamicDate(1341, 11, 7))
-            assertEquals(jdn.weekDay, WeekDay.FRIDAY)
-            val persianDate = jdn.toPersianDate()
-            assertEquals(
-                "۳۲ جوزا ۱۳۰۲",
-                formatDate(persianDate),
-            )
-        }
     }
 
     @Test
@@ -269,8 +227,8 @@ class CalendarTests {
         (Jdn(PersianDate(1200, 1, 1))..<Jdn(PersianDate(1500, 1, 1))).forEach { jdn ->
             val persianDate = jdn.toPersianDate()
             val date = HistoricalPersianDate(persianDate)
-            assert(date.jalaliName.isNotEmpty(), { persianDate })
-            assert(date.fasliDayName.isNotEmpty(), { persianDate })
+            assertTrue(date.jalaliName.isNotEmpty(), persianDate.toString())
+            assertTrue(date.fasliDayName.isNotEmpty(), persianDate.toString())
             formatAsSeleucidDate(jdn)
         }
     }

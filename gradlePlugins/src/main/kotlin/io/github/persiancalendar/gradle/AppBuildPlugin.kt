@@ -3,9 +3,16 @@ package io.github.persiancalendar.gradle
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.tasks.testing.Test
 
 class AppBuildPlugin : Plugin<Project> {
     override fun apply(target: Project) {
+        target.plugins.withId("com.android.application") {
+            target.tasks.withType(Test::class.java).configureEach {
+                it.dependsOn(":shared:testAndroidHostTest")
+            }
+        }
+
         // Codegen runs only in the module(s) that bundle the source data
         // (currently the shared KMP module).
         if (target.file("data/events/events.json").exists()) {
