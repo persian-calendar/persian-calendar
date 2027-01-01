@@ -5,7 +5,6 @@ import android.media.MediaPlayer
 import android.os.Build
 import android.widget.Toast
 import androidx.annotation.RequiresApi
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,7 +22,6 @@ import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -41,7 +39,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,25 +47,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.work.ExistingWorkPolicy
@@ -86,8 +78,6 @@ import com.byagowi.persiancalendar.shared.generated.resources.accept
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.common.AppDialogWithLazyColumn
-import com.byagowi.persiancalendar.ui.common.BaseAppDialog
-import com.byagowi.persiancalendar.ui.common.appTransformable
 import com.byagowi.persiancalendar.ui.theme.resolveFontFile
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
 import com.byagowi.persiancalendar.ui.utils.getResourcesColor
@@ -629,88 +619,16 @@ fun PeriodicTableDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
-    var showRawData by rememberSaveable { mutableStateOf(false) }
-    if (showRawData) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            val result = periodicTableData()
-            AppDialog(onDismissRequest = onDismissRequest) {
-                SelectionContainer { Text(text = result) }
-            }
-        }
-        return
-    }
-
-    var title by rememberSaveable {
-        mutableStateOf(electronConfiguration)
-    }
-    BaseAppDialog(
-        title = {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Crossfade(targetState = title) { title ->
-                    Text(
-                        text = title,
-                        fontSize = 14.sp,
-                        lineHeight = 16.sp,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        },
-        onDismissRequest = onDismissRequest,
-        usePlatformDefaultWidth = true,
-        neutralButton = null,
-        confirmButton = null,
-        dismissButton = null,
-        modifier = modifier,
-    ) {
-        val textMeasurer = rememberTextMeasurer()
-        val textStyle = LocalTextStyle.current
-        var playMusic by remember { mutableStateOf(false) }
-        if (playMusic) {
-            val context = LocalContext.current
-            DisposableEffect(Unit) {
-                // https://commons.wikimedia.org/wiki/File:Ave_Maria_(Bach-Gounod).mid
-                val mediaPlayer = MediaPlayer.create(context, R.raw.avemaria)
-                    ?: return@DisposableEffect onDispose {}
-                runCatching { if (!mediaPlayer.isPlaying) mediaPlayer.start() }.onFailure(
-                    logException,
-                )
-                onDispose { runCatching { mediaPlayer.stop() }.onFailure(logException) }
-            }
-        }
-
-        val scale = rememberSaveable { mutableFloatStateOf(1f) }
-        val offsetX = rememberSaveable { mutableFloatStateOf(0f) }
-        val offsetY = rememberSaveable { mutableFloatStateOf(0f) }
-        Canvas(
-            modifier = Modifier
-                .fillMaxSize()
-                .appTransformable(
-                    scale = scale,
-                    offsetX = offsetX,
-                    offsetY = offsetY,
-                    scaleRange = 1f..64f,
-                    contentSize = { size ->
-                        val cellSize = min(size.width / 18, size.height / 9)
-                        Size(width = cellSize * 18, height = cellSize * 9)
-                    },
-                    onClick = { x: Float, y: Float, canvasSize: Size ->
-                        val index = periodicCell(x, y, canvasSize)
-                        when (index) {
-                            144 -> playMusic = true
-                            161 -> showRawData = true
-                            else -> elementInfo(index)?.let { title = it }
-                        }
-                    },
-                )
-                .graphicsLayer {
-                    this.scaleX = scale.floatValue
-                    this.scaleY = scale.floatValue
-                    this.translationX = offsetX.floatValue
-                    this.translationY = offsetY.floatValue
-                },
-        ) {
-            drawPeriodicTable(textMeasurer, textStyle)
+    PeriodicTableContent(onDismissRequest, modifier) {
+        val context = LocalContext.current
+        DisposableEffect(Unit) {
+            // https://commons.wikimedia.org/wiki/File:Ave_Maria_(Bach-Gounod).mid
+            val mediaPlayer = MediaPlayer.create(context, R.raw.avemaria)
+                ?: return@DisposableEffect onDispose {}
+            runCatching { if (!mediaPlayer.isPlaying) mediaPlayer.start() }.onFailure(
+                logException,
+            )
+            onDispose { runCatching { mediaPlayer.stop() }.onFailure(logException) }
         }
     }
 }
