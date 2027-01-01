@@ -52,13 +52,7 @@ class OrientationProvider(
     private val displayOrientation = ActivityCompat.getDisplayOrDefault(context).rotation
     private val sensor = sensorManager?.getSensorList(Sensor.TYPE_ACCELEROMETER)?.getOrNull(0)
 
-    /**
-     * Returns true if the manager is listening to orientation changes
-     */
-
-    /**
-     * indicates whether or not Accelerometer Sensor is running
-     */
+    /** Whether the accelerometer listener is registered. */
     var isListening = false
         private set
 

@@ -45,9 +45,8 @@ private fun NavigationRailSeasonsPager(actualSeason: Int, isDynamicGrayscale: Bo
     LaunchedEffect(actualSeason) { pagerState.animateScrollToPage(pageSize / 2 + actualSeason) }
 
     val imageFilter = remember(isDynamicGrayscale) {
+        // Match Android 14 grayscale themes. See https://stackoverflow.com/a/75698731
         if (!isDynamicGrayscale) null
-        // Consider gray scale themes of Android 14
-        // And apply a gray scale filter https://stackoverflow.com/a/75698731
         else ColorFilter.colorMatrix(ColorMatrix().also { it.setToSaturation(0f) })
     }
 
