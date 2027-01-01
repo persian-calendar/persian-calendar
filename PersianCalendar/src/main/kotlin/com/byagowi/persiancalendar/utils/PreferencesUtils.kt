@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.DEFAULT_CITY
+import com.byagowi.persiancalendar.DEFAULT_HIJRI_OFFSET
 import com.byagowi.persiancalendar.PREF_ALTITUDE
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_ASR_HANAFI_JURISTIC
@@ -13,6 +14,7 @@ import com.byagowi.persiancalendar.PREF_CALENDARS_IDS_TO_EXCLUDE
 import com.byagowi.persiancalendar.PREF_DISMISSED_TIMES
 import com.byagowi.persiancalendar.PREF_EXACT_ALARM_IGNORED_COUNT
 import com.byagowi.persiancalendar.PREF_GEOCODED_CITYNAME
+import com.byagowi.persiancalendar.PREF_HIJRI_OFFSET
 import com.byagowi.persiancalendar.PREF_HIJRI_OFFSET_SET_DATE
 import com.byagowi.persiancalendar.PREF_HOLIDAY_TYPES
 import com.byagowi.persiancalendar.PREF_LATITUDE
@@ -32,7 +34,6 @@ import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.orderedOtherCalendars
-import com.byagowi.persiancalendar.entities.today
 import io.github.persiancalendar.praytimes.Coordinates
 import java.util.Locale
 
@@ -49,9 +50,13 @@ fun SharedPreferences.Editor.putJdn(key: String, jdn: Jdn) {
 fun SharedPreferences.getJdnOrNull(key: String): Jdn? =
     getLong(key, -1).takeIf { it != -1L }?.let(::Jdn)
 
-// Ignore offset if it isn't set in less than month ago
-val SharedPreferences.isIslamicOffsetExpired
-    get() = getJdnOrNull(PREF_HIJRI_OFFSET_SET_DATE)?.let { Jdn.today() - it > 30 } != false
+internal fun SharedPreferences.isIslamicOffsetExpired(today: Jdn) =
+    getJdnOrNull(PREF_HIJRI_OFFSET_SET_DATE)?.let { today - it > 30 } != false
+
+internal fun SharedPreferences.readHijriOffset(today: Jdn): Int {
+    if (isIslamicOffsetExpired(today)) return DEFAULT_HIJRI_OFFSET
+    return getString(PREF_HIJRI_OFFSET, null)?.toIntOrNull() ?: DEFAULT_HIJRI_OFFSET
+}
 
 private fun dismissalCountKey(needsExactAlarmAccess: Boolean) =
     if (needsExactAlarmAccess) PREF_EXACT_ALARM_IGNORED_COUNT else PREF_BATTERY_OPTIMIZATION_IGNORED_COUNT

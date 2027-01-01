@@ -66,7 +66,6 @@ import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.eventsRepository
-import com.byagowi.persiancalendar.global.hijriCalendarOffset
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
@@ -88,6 +87,7 @@ import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.common.AskForCalendarPermissionDialog
 import com.byagowi.persiancalendar.ui.icons.material.filled.settingsIcon
+import com.byagowi.persiancalendar.ui.preferencesUpdateToken
 import com.byagowi.persiancalendar.ui.settings.AstronomySettings
 import com.byagowi.persiancalendar.ui.settings.CalendarOrderPreference
 import com.byagowi.persiancalendar.ui.settings.WeekNumberPreference
@@ -104,6 +104,7 @@ import com.byagowi.persiancalendar.utils.DeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.isIslamicOffsetExpired
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
+import com.byagowi.persiancalendar.utils.readHijriOffset
 import com.byagowi.persiancalendar.utils.showUnsupportedActionToast
 import java.util.TimeZone
 import org.jetbrains.compose.resources.stringResource
@@ -196,14 +197,17 @@ fun CalendarSettings(
             symbolFont = FontFamily(Font(R.font.notosanssymbolsregularzodiacsubset)),
         )
         AnimatedVisibility(Calendar.ISLAMIC in enabledCalendars) {
+            val preferences = context.preferences
             LaunchedEffect(Unit) {
-                val preferences = context.preferences
-                if (PREF_HIJRI_OFFSET in preferences && preferences.isIslamicOffsetExpired) preferences.edit {
-                    putString(PREF_HIJRI_OFFSET, DEFAULT_HIJRI_OFFSET.toString())
+                if (PREF_HIJRI_OFFSET in preferences && preferences.isIslamicOffsetExpired(Jdn.today())) {
+                    preferences.edit { putString(PREF_HIJRI_OFFSET, DEFAULT_HIJRI_OFFSET.toString()) }
                 }
             }
-            HijriOffsetChoice(hijriCalendarOffset, numeral) { offset ->
-                context.preferences.edit { putString(PREF_HIJRI_OFFSET, offset.toString()) }
+            val offset = remember(preferences, preferencesUpdateToken) {
+                preferences.readHijriOffset(Jdn.today())
+            }
+            HijriOffsetChoice(offset, numeral) { value ->
+                preferences.edit { putString(PREF_HIJRI_OFFSET, value.toString()) }
             }
         }
         WeekSettings(

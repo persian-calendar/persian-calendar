@@ -5,6 +5,8 @@ import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
+import com.byagowi.persiancalendar.PREF_HIJRI_OFFSET
+import com.byagowi.persiancalendar.PREF_HIJRI_OFFSET_SET_DATE
 import com.byagowi.persiancalendar.PREF_HOLIDAY_TYPES
 import com.byagowi.persiancalendar.PREF_LOCAL_NUMERAL
 import com.byagowi.persiancalendar.entities.Calendar
@@ -17,6 +19,8 @@ import com.byagowi.persiancalendar.global.configureCalendarsAndLoadEvents
 import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.utils.preferences
+import com.byagowi.persiancalendar.utils.putJdn
+import com.byagowi.persiancalendar.utils.readHijriOffset
 import io.github.persiancalendar.calendar.IslamicDate
 import io.github.persiancalendar.calendar.PersianDate
 import org.junit.Assert.assertEquals
@@ -26,6 +30,21 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class EventsTest {
+    @Test
+    fun hijriOffsetExpiresAfterThirtyDays() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val preferences = context.getSharedPreferences("hijriOffsetTest", Context.MODE_PRIVATE)
+        val start = Jdn(PersianDate(1403, 1, 1))
+        preferences.edit {
+            putString(PREF_HIJRI_OFFSET, "-2")
+            putJdn(PREF_HIJRI_OFFSET_SET_DATE, start)
+        }
+        assertEquals(-2, preferences.readHijriOffset(start + 30))
+        assertEquals(0, preferences.readHijriOffset(start + 31))
+        preferences.edit { putString(PREF_HIJRI_OFFSET, "invalid") }
+        assertEquals(0, preferences.readHijriOffset(start))
+    }
+
     @Test
     fun searchUsesTheSelectedMonthOnlyForAnnualEvents() {
         val today = Jdn(PersianDate(1402, 12, 20))
