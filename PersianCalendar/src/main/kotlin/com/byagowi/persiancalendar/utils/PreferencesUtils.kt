@@ -8,6 +8,8 @@ import com.byagowi.persiancalendar.PREF_ALTITUDE
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_ASR_HANAFI_JURISTIC
 import com.byagowi.persiancalendar.PREF_BATTERY_OPTIMIZATION_IGNORED_COUNT
+import com.byagowi.persiancalendar.PREF_CALENDARS_IDS_AS_HOLIDAY
+import com.byagowi.persiancalendar.PREF_CALENDARS_IDS_TO_EXCLUDE
 import com.byagowi.persiancalendar.PREF_DISMISSED_TIMES
 import com.byagowi.persiancalendar.PREF_EXACT_ALARM_IGNORED_COUNT
 import com.byagowi.persiancalendar.PREF_GEOCODED_CITYNAME
@@ -21,6 +23,7 @@ import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
+import com.byagowi.persiancalendar.PREF_SHOW_DEVICE_CALENDAR_EVENTS
 import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
 import com.byagowi.persiancalendar.entities.Calendar
@@ -59,6 +62,21 @@ fun SharedPreferences.isAlarmPromptDismissed(needsExactAlarmAccess: Boolean) =
 fun SharedPreferences.dismissAlarmPrompt(needsExactAlarmAccess: Boolean) = edit {
     val key = dismissalCountKey(needsExactAlarmAccess)
     putInt(key, getInt(key, 0) + 1)
+}
+
+internal data class DeviceCalendarSettings(
+    val enabled: Boolean = false,
+    val excludedIds: Set<Long> = emptySet(),
+    val holidayIds: Set<Long> = emptySet(),
+)
+
+internal fun SharedPreferences.readDeviceCalendarSettings(): DeviceCalendarSettings {
+    if (!getBoolean(PREF_SHOW_DEVICE_CALENDAR_EVENTS, false)) return DeviceCalendarSettings()
+    return DeviceCalendarSettings(
+        enabled = true,
+        excludedIds = getString(PREF_CALENDARS_IDS_TO_EXCLUDE, null).parseCalendarIds(),
+        holidayIds = getString(PREF_CALENDARS_IDS_AS_HOLIDAY, null).parseCalendarIds(),
+    )
 }
 
 internal fun String?.parseCalendarIds(): Set<Long> = buildSet {

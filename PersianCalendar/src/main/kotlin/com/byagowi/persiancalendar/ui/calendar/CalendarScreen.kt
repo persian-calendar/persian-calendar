@@ -116,12 +116,12 @@ import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.global.coordinates
+import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.isNotifyDate
-import com.byagowi.persiancalendar.global.isShowDeviceCalendarEvents
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
@@ -299,7 +299,7 @@ fun SharedTransitionScope.CalendarScreen(
                 today = today,
                 navigateToAstronomy = navigateToAstronomy,
                 navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
-                topPadding = (if (isShowDeviceCalendarEvents && isTablet) 0 else 8).dp,
+                topPadding = (if (deviceCalendarSettings.enabled && isTablet) 0 else 8).dp,
             )
         }).takeIf { enabledCalendars.size > 1 },
         (DetailsTab.Events to @Composable { appointments: List<CalendarEvent<*>>, isLoading: Boolean ->
@@ -320,7 +320,7 @@ fun SharedTransitionScope.CalendarScreen(
 //                acceptAction = { navigateToHolidaysSettings(null) },
 //            )
 //        } else
-                if (!isShowDeviceCalendarEvents) {
+                if (!deviceCalendarSettings.enabled) {
                     val context = LocalContext.current
                     if (PREF_SHOW_DEVICE_CALENDAR_EVENTS !in context.preferences) {
                         var showDialog by remember { mutableStateOf(false) }
@@ -390,7 +390,7 @@ fun SharedTransitionScope.CalendarScreen(
             !removeThirdTab && (coordinates != null || context.preferences.shouldOfferTimesSetup(language))
         },
     ).toMap()
-    val isButtonsMode = isShowDeviceCalendarEvents || tabs.isEmpty() || isTablet
+    val isButtonsMode = deviceCalendarSettings.enabled || tabs.isEmpty() || isTablet
     var preferredTab by rememberSaveable {
         val lastChosenIndex = context.preferences.getInt(LAST_CHOSEN_TAB_KEY, 0)
         mutableStateOf(DetailsTab.entries.getOrNull(lastChosenIndex))
@@ -519,7 +519,7 @@ fun SharedTransitionScope.CalendarScreen(
                     ),
                 isGradient = isGradient,
                 onClick = {
-                    if (!isButtonsMode || ((isTalkBackEnabled || !isShowDeviceCalendarEvents) && !isAddEventBoxEnabled)) {
+                    if (!isButtonsMode || ((isTalkBackEnabled || !deviceCalendarSettings.enabled) && !isAddEventBoxEnabled)) {
                         addEvent(AddEventData.fromJdn(selectedDay))
                     } else addAction()
                 },

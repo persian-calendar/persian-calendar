@@ -63,14 +63,12 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
+import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.enabledCalendars
-import com.byagowi.persiancalendar.global.eventCalendarsIdsAsHoliday
-import com.byagowi.persiancalendar.global.eventCalendarsIdsToExclude
 import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.hijriCalendarOffset
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
-import com.byagowi.persiancalendar.global.isShowDeviceCalendarEvents
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
@@ -102,6 +100,7 @@ import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appSwitchColors
 import com.byagowi.persiancalendar.ui.utils.highlightItem
 import com.byagowi.persiancalendar.ui.utils.performLongPress
+import com.byagowi.persiancalendar.utils.DeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.isIslamicOffsetExpired
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
@@ -141,7 +140,7 @@ fun CalendarSettings(
             var showPermissionDialog by rememberSaveable { mutableStateOf(false) }
             SettingsSwitch(
                 key = PREF_SHOW_DEVICE_CALENDAR_EVENTS,
-                value = isShowDeviceCalendarEvents,
+                value = deviceCalendarSettings.enabled,
                 title = stringResource(Res.string.show_device_calendar_events),
                 summary = stringResource(Res.string.show_device_calendar_events_summary),
                 onBeforeToggle = {
@@ -157,11 +156,11 @@ fun CalendarSettings(
                     var showEventsSettingsDialog by rememberSaveable { mutableStateOf(false) }
                     Row {
                         AnimatedVisibility(
-                            isShowDeviceCalendarEvents && resolveDeviceCalendars(deviceEventsCache) {}.orEmpty()
+                            deviceCalendarSettings.enabled && resolveDeviceCalendars(deviceEventsCache) {}.orEmpty()
                                 .isNotEmpty(),
                         ) { FilledSettingsButton { showEventsSettingsDialog = true } }
                     }
-                    if (showEventsSettingsDialog) EventsSettingsDialog(deviceEventsCache) {
+                    if (showEventsSettingsDialog) EventsSettingsDialog(deviceCalendarSettings, deviceEventsCache) {
                         showEventsSettingsDialog = false
                     }
                 },
@@ -250,16 +249,13 @@ private data class CalendarsEntry(
 
 @Composable
 private fun EventsSettingsDialog(
+    settings: DeviceCalendarSettings,
     deviceEventsCache: DeviceCalendarEventsCache,
     onDismissRequest: () -> Unit,
 ) {
     val context = LocalContext.current
-    val idsToExclude = remember {
-        eventCalendarsIdsToExclude.toMutableStateList()
-    }
-    val holidaysIds = remember {
-        eventCalendarsIdsAsHoliday.toMutableStateList()
-    }
+    val idsToExclude = remember { settings.excludedIds.toMutableStateList() }
+    val holidaysIds = remember { settings.holidayIds.toMutableStateList() }
     var showHolidaysToggles by rememberSaveable { mutableStateOf(holidaysIds.isNotEmpty()) }
     val calendars = resolveDeviceCalendars(deviceEventsCache) {
         showUnsupportedActionToast(context)

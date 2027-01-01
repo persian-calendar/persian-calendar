@@ -60,8 +60,6 @@ import com.byagowi.persiancalendar.PREF_ATHAN_NAME
 import com.byagowi.persiancalendar.PREF_ATHAN_VIBRATION
 import com.byagowi.persiancalendar.PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.PREF_BOLD_FONT
-import com.byagowi.persiancalendar.PREF_CALENDARS_IDS_AS_HOLIDAY
-import com.byagowi.persiancalendar.PREF_CALENDARS_IDS_TO_EXCLUDE
 import com.byagowi.persiancalendar.PREF_CENTER_ALIGN_WIDGETS
 import com.byagowi.persiancalendar.PREF_CUSTOM_FONT_NAME
 import com.byagowi.persiancalendar.PREF_CUSTOM_IMAGE_NAME
@@ -90,7 +88,6 @@ import com.byagowi.persiancalendar.PREF_RED_HOLIDAYS
 import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_SETTING
-import com.byagowi.persiancalendar.PREF_SHOW_DEVICE_CALENDAR_EVENTS
 import com.byagowi.persiancalendar.PREF_SHOW_MOON_IN_SCORPIO
 import com.byagowi.persiancalendar.PREF_SHOW_QIBLA_IN_COMPASS
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
@@ -123,6 +120,7 @@ import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
 import com.byagowi.persiancalendar.ui.theme.Theme
+import com.byagowi.persiancalendar.utils.DeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.ShiftWorkSettings
 import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
@@ -132,8 +130,8 @@ import com.byagowi.persiancalendar.utils.isIslamicOffsetExpired
 import com.byagowi.persiancalendar.utils.isOldEra
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.normalizeShiftTitles
-import com.byagowi.persiancalendar.utils.parseCalendarIds
 import com.byagowi.persiancalendar.utils.preferences
+import com.byagowi.persiancalendar.utils.readDeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.resolveAsr
 import com.byagowi.persiancalendar.utils.splitFilterNotEmpty
 import com.byagowi.persiancalendar.utils.stringResId
@@ -343,14 +341,8 @@ val preferredSwipeUpAction by preferredSwipeUpAction_
 private val preferredSwipeDownAction_ = mutableStateOf(SwipeDownAction.entries[0])
 val preferredSwipeDownAction by preferredSwipeDownAction_
 
-private val isShowDeviceCalendarEvents_ = mutableStateOf(false)
-val isShowDeviceCalendarEvents by isShowDeviceCalendarEvents_
-
-private val eventCalendarsIdsToExclude_ = mutableStateOf(emptySet<Long>())
-val eventCalendarsIdsToExclude by eventCalendarsIdsToExclude_
-
-private val eventCalendarsIdsAsHoliday_ = mutableStateOf(emptySet<Long>())
-val eventCalendarsIdsAsHoliday by eventCalendarsIdsAsHoliday_
+private val deviceCalendarSettings_ = mutableStateOf(DeviceCalendarSettings())
+internal val deviceCalendarSettings by deviceCalendarSettings_
 
 private val whatToShowOnWidgets_ = mutableStateOf(emptySet<String>())
 val whatToShowOnWidgets by whatToShowOnWidgets_
@@ -688,14 +680,7 @@ fun updateStoredPreference(context: Context) {
         buildSet { it.forEach { x -> x.toIntOrNull()?.let { i -> add(WeekDay.entries[i]) } } }
     } ?: language.defaultWeekEnds
 
-    isShowDeviceCalendarEvents_.value =
-        preferences.getBoolean(PREF_SHOW_DEVICE_CALENDAR_EVENTS, false)
-    eventCalendarsIdsToExclude_.value = if (isShowDeviceCalendarEvents) {
-        preferences.getString(PREF_CALENDARS_IDS_TO_EXCLUDE, null).parseCalendarIds()
-    } else emptySet()
-    eventCalendarsIdsAsHoliday_.value = if (isShowDeviceCalendarEvents) {
-        preferences.getString(PREF_CALENDARS_IDS_AS_HOLIDAY, null).parseCalendarIds()
-    } else emptySet()
+    deviceCalendarSettings_.value = preferences.readDeviceCalendarSettings()
 
     whatToShowOnWidgets_.value =
         preferences.getStringSet(PREF_WHAT_TO_SHOW_WIDGETS, null) ?: DEFAULT_WIDGET_CUSTOMIZATIONS

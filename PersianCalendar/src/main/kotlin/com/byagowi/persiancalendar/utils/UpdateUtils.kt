@@ -102,6 +102,7 @@ import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.clockIn24
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.customFontName
+import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.easternGregorianArabicMonths
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.englishGregorianPersianMonths
@@ -116,7 +117,6 @@ import com.byagowi.persiancalendar.global.isHighTextContrastEnabled
 import com.byagowi.persiancalendar.global.isLargeDayNumberOnNotification
 import com.byagowi.persiancalendar.global.isNotifyDate
 import com.byagowi.persiancalendar.global.isNotifyDateOnLockScreen
-import com.byagowi.persiancalendar.global.isShowDeviceCalendarEvents
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.isWidgetClock
@@ -350,7 +350,7 @@ private fun performUpdate(
             // Match RemoteViewsCompat.setRemoteAdapter and start at API 32 because API 31
             // serializes RemoteCollectionItems inefficiently when sending them to the launcher.
             // https://github.com/androidx/androidx/blob/androidx-main/core/core-remoteviews/src/main/java/androidx/core/widget/RemoteViewsCompat.kt#L68-L91
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2 && !isShowDeviceCalendarEvents) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2 && !deviceCalendarSettings.enabled) {
                 ScheduleRows(context, jdn, DeviceCalendarEventsStore.empty()).takeIf { it.canInline }
             } else null
         }

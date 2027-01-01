@@ -21,13 +21,11 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.global.calendarsTitlesAbbr
+import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.enabledCalendars
-import com.byagowi.persiancalendar.global.eventCalendarsIdsAsHoliday
-import com.byagowi.persiancalendar.global.eventCalendarsIdsToExclude
 import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
-import com.byagowi.persiancalendar.global.isShowDeviceCalendarEvents
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
@@ -317,13 +315,16 @@ internal data class DeviceCalendarQuerySettings(
 }
 
 // Capture Compose-backed preferences before crossing the provider I/O boundary.
-internal fun deviceCalendarQuerySettings() = DeviceCalendarQuerySettings(
-    enabled = isShowDeviceCalendarEvents,
-    timeZone = if (isForcedIranTimeEnabled) TimeZone.getTimeZone(IRAN_TIMEZONE_ID) else TimeZone.getDefault(),
-    excludedIds = eventCalendarsIdsToExclude,
-    holidayIds = eventCalendarsIdsAsHoliday,
-    numeral = numeral,
-)
+internal fun deviceCalendarQuerySettings(): DeviceCalendarQuerySettings {
+    val settings = deviceCalendarSettings
+    return DeviceCalendarQuerySettings(
+        enabled = settings.enabled,
+        timeZone = if (isForcedIranTimeEnabled) TimeZone.getTimeZone(IRAN_TIMEZONE_ID) else TimeZone.getDefault(),
+        excludedIds = settings.excludedIds,
+        holidayIds = settings.holidayIds,
+        numeral = numeral,
+    )
+}
 
 fun Context.readDaysDeviceEvents(
     jdn: Jdn,
