@@ -5,12 +5,14 @@
 // The information here is provided by Roozbeh Pournader
 package com.byagowi.persiancalendar.utils
 
-import androidx.annotation.VisibleForTesting
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.numeral
+import com.byagowi.persiancalendar.entities.Numeral
 import io.github.persiancalendar.calendar.PersianDate
 
-class HistoricalPersianDate(persianDate: PersianDate) {
+// Before 1304 the month and year names differed. Recurring events use -1 for every year.
+val PersianDate.isOldEra get() = year < 1304 && year != -1
+
+class HistoricalPersianDate(persianDate: PersianDate, private val numeral: Numeral = Numeral.PERSIAN) {
     private val year = persianDate.year
     private val dayOfYear = Jdn(persianDate) - Jdn(PersianDate(year, 1, 1))
     private val dayOfMonth = dayOfYear % 30
@@ -39,8 +41,7 @@ class HistoricalPersianDate(persianDate: PersianDate) {
             else -> null
         }
 
-    @VisibleForTesting
-    val zoroastrianismYear get() = PersianDateEpoch.Zoroastrianism.format(year)
+    val zoroastrianismYear get() = PersianDateEpoch.Zoroastrianism.format(year, numeral)
     val fasliDayName: String
         get() {
             return when (month) {
@@ -51,7 +52,7 @@ class HistoricalPersianDate(persianDate: PersianDate) {
                 else -> " و ${fasliMonthNames[month]} ماه"
             }
         }
-    val jalaliName get() = jalaliDayOfYearName + " " + PersianDateEpoch.Jalali.format(year)
+    val jalaliName get() = jalaliDayOfYearName + " " + PersianDateEpoch.Jalali.format(year, numeral)
     val jalaliDayOfYearName
         get() = when (month) {
             12 -> "روز " + numeral.format(dayOfMonth + 1) + " خمسهٔ"

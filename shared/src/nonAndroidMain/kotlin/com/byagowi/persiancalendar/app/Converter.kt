@@ -37,8 +37,8 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun CalendarState.distanceLabel(): String {
-    val days = abs(selected - otherDay)
+internal fun CalendarState.distanceLabel(from: Jdn = otherDay): String {
+    val days = abs(selected - from)
     return pluralStringResource(Res.plurals.days, days, days.num())
 }
 

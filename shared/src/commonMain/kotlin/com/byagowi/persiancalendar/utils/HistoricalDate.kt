@@ -1,9 +1,7 @@
 package com.byagowi.persiancalendar.utils
 
-import androidx.annotation.VisibleForTesting
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.persianDelimiter
+import com.byagowi.persiancalendar.entities.Numeral
 import io.github.persiancalendar.calendar.PersianDate
 import io.github.persiancalendar.calendar.util.julianFromJdn
 
@@ -18,8 +16,7 @@ private val seleucidMonths = listOf(
 )
 
 // It's called رومی or اسکندری رومی by the different sources
-@VisibleForTesting
-fun formatAsSeleucidDate(jdn: Jdn): String {
+fun formatAsSeleucidDate(jdn: Jdn, numeral: Numeral = Numeral.PERSIAN): String {
     val [julianYear, julianMonth, dayOfMonth] = julianFromJdn(jdn.value)
     // This 311 matches https://en.wikipedia.org/wiki/Seleucid_era
     // while one other source uses 321
@@ -36,8 +33,7 @@ fun formatAsSeleucidDate(jdn: Jdn): String {
 // It's called فرس قدیم or فرسی یزدگردی by the different sources
 // Doesn't match what indicated on traditional calendars thus only year part is shown with tilda
 // to indicate inaccuracy.
-@VisibleForTesting
-fun formatAsYazdegerdDate(jdn: Jdn): String {
+fun formatAsYazdegerdDate(jdn: Jdn, numeral: Numeral = Numeral.PERSIAN): String {
     // It needs one day offset to match with traditionally published calendars
     val daysSinceEpoch = (jdn.value - 1952063).toInt()
     return numeral.format(daysSinceEpoch / 365 + 1) + "~ یزدگردی"
@@ -60,9 +56,9 @@ enum class PersianDateEpoch(private val offset: Int, private val title: String) 
         offset = -457, title = "جلالی",
     );
 
-    private fun formatYear(year: Int) = numeral.format(year + offset)
-    fun format(date: PersianDate) = formatYear(date.year) + " " + title
-    fun format(year: Int?) = (if (year == null) "" else formatYear(year) + " ") + title
+    private fun formatYear(year: Int, numeral: Numeral) = numeral.format(year + offset)
+    fun format(date: PersianDate) = format(date.year)
+    fun format(year: Int?, numeral: Numeral = Numeral.PERSIAN) = (if (year == null) "" else formatYear(year, numeral) + " ") + title
 }
 
 fun alternativeEpochs(persianDate: PersianDate): String {
@@ -74,7 +70,9 @@ fun alternativeEpochs(persianDate: PersianDate): String {
     }
 }
 
-fun formatAsSeleucidAndYazdegerdDate(jdn: Jdn): String =
-    formatAsSeleucidDate(jdn) + " رومی" + persianDelimiter + formatAsYazdegerdDate(jdn) // +
+const val persianDelimiter = " ــــ "
+
+fun formatAsSeleucidAndYazdegerdDate(jdn: Jdn, numeral: Numeral = Numeral.PERSIAN): String =
+    formatAsSeleucidDate(jdn, numeral) + " رومی" + persianDelimiter + formatAsYazdegerdDate(jdn, numeral) // +
 //            persianDelimiter + numeral.format(jdn.toPersianDate().year + achaemenidOffset) + " هخامنشی" +
 //            persianDelimiter + numeral.format(jdn.toPersianDate().year + madianOffset) + " مادی"

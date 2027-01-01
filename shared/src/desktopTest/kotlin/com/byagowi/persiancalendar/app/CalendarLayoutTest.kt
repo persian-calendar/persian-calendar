@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.use
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.athan
@@ -28,6 +29,31 @@ import kotlin.test.assertTrue
 import org.jetbrains.compose.resources.stringResource
 
 class CalendarLayoutTest {
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
+    fun historicalDateFollowsExpansionAndAncientEvents() {
+        val state = CalendarState().apply {
+            selected = Jdn(Calendar.SHAMSI, 1405, 10, 11)
+            eventGroups = emptySet()
+            zodiac = true
+        }
+        ImageComposeScene(530, 970) { CalendarApp(state) }.use { scene ->
+            var frame = 0L
+            fun showsHistoricalDate(): Boolean {
+                repeat(40) { scene.render(frame++ * 16_000_000L).close() }
+                return scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(false) }.any { node ->
+                    node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { "سروش و دی ماه" in it.text }
+                }
+            }
+            assertTrue(!showsHistoricalDate())
+            state.expanded = true
+            assertTrue(showsHistoricalDate())
+            state.expanded = false
+            state.eventGroups = setOf(EventGroup.Ancient)
+            assertTrue(showsHistoricalDate())
+        }
+    }
+
     @OptIn(ExperimentalComposeUiApi::class)
     @Test
     fun yearViewOpensTheChosenMonth() {

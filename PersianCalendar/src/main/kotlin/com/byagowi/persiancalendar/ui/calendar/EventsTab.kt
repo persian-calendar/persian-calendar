@@ -383,7 +383,7 @@ private fun DayEventContent(
                                             if (event is CalendarEvent.DeviceCalendarEvent) {
                                                 append(stringResource(Res.string.show_device_calendar_events))
                                             } else if (event.source == EventSource.AncientIran && event.date is PersianDate) {
-                                                append(HistoricalPersianDate(event.date).jalaliDayOfYearName)
+                                                append(HistoricalPersianDate(event.date, numeral).jalaliDayOfYearName)
                                             } else {
                                                 if (event.date.year == EventsRepository.EVERY_YEAR) append(
                                                     language.dm.format(

@@ -1,10 +1,12 @@
 package com.byagowi.persiancalendar.app
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,6 +61,7 @@ import com.byagowi.persiancalendar.ui.astronomy.SkyAction
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.astronomy.planetaryHours
 import com.byagowi.persiancalendar.ui.common.AppIconButton
+import com.byagowi.persiancalendar.ui.common.AutoSizedBodyText
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowLeftIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowRightIcon
 import io.github.cosinekitty.astronomy.Time
@@ -74,7 +77,7 @@ import kotlin.math.sign
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun CalendarZodiac(state: CalendarState) {
+fun ColumnScope.CalendarZodiac(state: CalendarState, expanded: Boolean) {
     val date = state.selected.toPersianDate()
     val sign = Zodiac.fromPersianCalendar(date)
     val inScorpio = remember(state.selected, state.location, state.scorpio) {
@@ -83,8 +86,12 @@ fun CalendarZodiac(state: CalendarState) {
     }
     val isPersian = state.language == "fa"
     val animal = ChineseZodiac.fromPersianCalendar(date).format(false, isPersian, isPersian)
-    Text(sign.symbol + " " + sign.shortTitle + spacedComma + animal)
-    if (inScorpio) Text(stringResource(Res.string.moon_in_scorpio))
+    AnimatedVisibility(inScorpio) {
+        AutoSizedBodyText(stringResource(Res.string.moon_in_scorpio))
+    }
+    AnimatedVisibility(expanded && state.zodiac) {
+        AutoSizedBodyText(sign.symbol + " " + sign.shortTitle + spacedComma + animal)
+    }
 }
 
 @Composable

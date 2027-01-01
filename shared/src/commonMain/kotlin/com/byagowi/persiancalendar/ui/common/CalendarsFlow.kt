@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularWavyProgressIndicator
@@ -46,17 +48,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.days_distance
 import com.byagowi.persiancalendar.shared.generated.resources.end_of_year_diff
 import com.byagowi.persiancalendar.shared.generated.resources.month
 import com.byagowi.persiancalendar.shared.generated.resources.sacred_month
@@ -68,6 +73,10 @@ import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.utils.ItemWidth
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
+import com.byagowi.persiancalendar.utils.HistoricalPersianDate
+import com.byagowi.persiancalendar.utils.formatAsSeleucidAndYazdegerdDate
+import com.byagowi.persiancalendar.utils.isOldEra
+import com.byagowi.persiancalendar.utils.persianDelimiter
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.calendar.IslamicDate
 import kotlinx.coroutines.launch
@@ -319,6 +328,69 @@ fun ColumnScope.CalendarProgress(
                 numeral.format(12 - date.month),
             ),
             topPadding = 0.dp,
+        )
+    }
+}
+
+@Composable
+fun CalendarOverview(
+    jdn: Jdn,
+    today: Jdn,
+    selectedCalendar: Calendar,
+    shownCalendars: List<Calendar>,
+    weekStart: WeekDay,
+    numeral: Numeral,
+    spacedColon: String,
+    weekday: String,
+    isExpanded: Boolean,
+    alwaysShowMoon: Boolean,
+    astronomicalExtras: Boolean,
+    persian: Boolean,
+    ancientEvents: Boolean,
+    monthName: (AbstractDate) -> String,
+    linearDate: (AbstractDate) -> String,
+    formatDate: (AbstractDate) -> String,
+    copyDate: (String) -> Unit,
+    distance: @Composable () -> String,
+    modifier: Modifier = Modifier,
+    moon: @Composable () -> Unit,
+    edit: @Composable BoxScope.() -> Unit = {},
+    lunar: @Composable ColumnScope.() -> Unit = {},
+    extras: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier) {
+        Box(Modifier.fillMaxWidth()) {
+            CalendarWeekday(
+                weekday, isExpanded || alwaysShowMoon,
+                Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp), moon,
+            )
+            edit()
+        }
+        val showExtras = isExpanded && astronomicalExtras
+        CalendarsFlow(shownCalendars, jdn, showExtras, numeral, monthName, linearDate, formatDate, copyDate)
+        Spacer(Modifier.height(4.dp))
+        AnimatedVisibility(jdn != today) {
+            AutoSizedBodyText(stringResource(Res.string.days_distance) + spacedColon + distance())
+        }
+        extras()
+        if (persian) {
+            val date = jdn.toPersianDate()
+            val historical = ancientEvents || showExtras
+            AnimatedVisibility(historical || date.isOldEra) {
+                val old = HistoricalPersianDate(date, numeral)
+                AutoSizedBodyText(old.jalaliName + persianDelimiter + old.fasliDayName)
+            }
+            AnimatedVisibility(historical) {
+                AutoSizedBodyText(formatAsSeleucidAndYazdegerdDate(jdn, numeral))
+            }
+        }
+        lunar()
+        CalendarProgress(jdn, selectedCalendar, weekStart, numeral, spacedColon, isExpanded)
+        Spacer(Modifier.height(8.dp))
+        ExpandArrow(
+            modifier = Modifier.size(with(LocalDensity.current) { 20.sp.toDp() }).align(Alignment.CenterHorizontally),
+            isExpanded = isExpanded,
+            tint = MaterialTheme.colorScheme.primary,
         )
     }
 }

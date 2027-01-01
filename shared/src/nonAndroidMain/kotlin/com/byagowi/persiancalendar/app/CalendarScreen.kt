@@ -22,7 +22,6 @@ import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -91,10 +90,7 @@ import com.byagowi.persiancalendar.ui.calendar.calendarpager.monthArrows
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pageForMonthsDistance
 import com.byagowi.persiancalendar.ui.calendar.defaultCellHeight
 import com.byagowi.persiancalendar.ui.calendar.initialHour
-import com.byagowi.persiancalendar.ui.common.CalendarProgress
-import com.byagowi.persiancalendar.ui.common.CalendarWeekday
-import com.byagowi.persiancalendar.ui.common.CalendarsFlow
-import com.byagowi.persiancalendar.ui.common.ExpandArrow
+import com.byagowi.persiancalendar.ui.common.CalendarOverview
 import com.byagowi.persiancalendar.ui.common.NumberPicker
 import com.byagowi.persiancalendar.ui.common.screenBounds
 import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
@@ -263,35 +259,35 @@ internal fun CalendarGrid(
 fun ColumnScope.DateDetails(state: CalendarState, skip: Calendar? = null, expanded: Boolean = state.expanded) {
     val day = state.selected
     val share = ShareFacilitator.create(stringResource(Res.string.calendar))
-    CalendarWeekday(
-        weekday = weekdays[day.weekDay.ordinal],
-        showMoon = expanded,
-        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, top = if (skip == null) 24.dp else 12.dp),
+    CalendarOverview(
+        day, state.current, skip ?: state.mainCalendar, state.calendarOrder.filter { it != skip },
+        state.weekStart, numeral, ": ", weekdays[day.weekDay.ordinal], expanded,
+        alwaysShowMoon = false,
+        astronomicalExtras = state.zodiac,
+        persian = state.language == "fa",
+        ancientEvents = EventGroup.Ancient in state.eventGroups,
+        monthName = AbstractDate::monthName,
+        linearDate = AbstractDate::numeric,
+        formatDate = AbstractDate::numeric,
+        copyDate = share::shareText,
+        distance = { state.distanceLabel(state.current) },
+        modifier = if (skip != null) Modifier else Modifier
+            .clickable(onClickLabel = stringResource(Res.string.date_details)) { state.expanded = !state.expanded }
+            .padding(vertical = 12.dp),
+        moon = {
+            val time = remember(day, state.current) {
+                Time.fromMillisecondsSince1970(Clock.System.now().toEpochMilliseconds() + (day - state.current) * dayMillis)
+            }
+            val astronomy = stringResource(Res.string.astronomy)
+            CalendarMoon(
+                time, state.location[0] < 0,
+                Modifier.padding(end = 8.dp).size(20.dp).screenBounds(SHARED_CONTENT_KEY_MOON)
+                    .semantics { contentDescription = astronomy }
+                    .clickable { state.navigate(RailDestination.Astronomy) },
+            )
+        },
     ) {
-        val time = remember(day, state.current) {
-            Time.fromMillisecondsSince1970(Clock.System.now().toEpochMilliseconds() + (day - state.current) * dayMillis)
-        }
-        val astronomy = stringResource(Res.string.astronomy)
-        CalendarMoon(
-            time, state.location[0] < 0,
-            Modifier.padding(end = 8.dp).size(20.dp).screenBounds(SHARED_CONTENT_KEY_MOON)
-                .semantics { contentDescription = astronomy }
-                .clickable { state.navigate(RailDestination.Astronomy) },
-        )
-    }
-    CalendarsFlow(
-        state.calendarOrder.filter { it != skip }, day, false, numeral,
-        AbstractDate::monthName, AbstractDate::numeric, AbstractDate::numeric, share::shareText,
-    )
-    Spacer(Modifier.height(4.dp))
-    CalendarProgress(day, skip ?: state.mainCalendar, state.weekStart, numeral, ": ", expanded)
-    if (skip != null) Spacer(Modifier.height(8.dp))
-    if (skip != null) ExpandArrow(expanded, Modifier.size(20.dp), MaterialTheme.colorScheme.primary)
-    if (skip == null) {
-        if (state.zodiac) CalendarZodiac(state)
-        IconButton(onClick = { state.expanded = !state.expanded }) {
-            ExpandArrow(expanded, Modifier.size(20.dp), MaterialTheme.colorScheme.primary, stringResource(Res.string.date_details))
-        }
+        CalendarZodiac(state, expanded)
     }
 }
 

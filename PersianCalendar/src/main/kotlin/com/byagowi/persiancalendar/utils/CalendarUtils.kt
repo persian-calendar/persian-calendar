@@ -17,7 +17,6 @@ import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.DeviceEventInterval
-import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.title
@@ -44,7 +43,6 @@ import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.global.yearAwareMonthsNames
 import com.byagowi.persiancalendar.shared.R
 import io.github.persiancalendar.calendar.AbstractDate
-import io.github.persiancalendar.calendar.PersianDate
 import java.util.Date
 import java.util.GregorianCalendar
 import java.util.Locale
@@ -141,10 +139,6 @@ fun getA11yDaySummary(
         if (isMoonInScorpio(jdn)) append(resources.getString(R.string.moon_in_scorpio))
     }
 }
-
-// Before 1304 different month names and lengths, and different animal year names were in use
-// Every year events are excepted, not clean but unlikely be noticed
-val PersianDate.isOldEra get() = year < 1304 && year != EventsRepository.EVERY_YEAR
 
 /** Keep the wall clock in this calendar's zone, including across offset changes. */
 internal fun GregorianCalendar.millisOn(day: Jdn): Long {

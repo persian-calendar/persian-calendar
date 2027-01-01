@@ -6,10 +6,7 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -22,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.semantics.contentDescription
@@ -34,7 +30,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.byagowi.persiancalendar.PREF_CALENDARS_PRIORITY_OPENED_ONCE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MOON
@@ -53,11 +48,9 @@ import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.global.weekStart
-import com.byagowi.persiancalendar.persianDelimiter
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
-import com.byagowi.persiancalendar.shared.generated.resources.days_distance
 import com.byagowi.persiancalendar.shared.generated.resources.iran_time
 import com.byagowi.persiancalendar.shared.generated.resources.moon_enters_scorpio
 import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio_constellation
@@ -69,10 +62,8 @@ import com.byagowi.persiancalendar.ui.astronomy.Tithi
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.calendar.TabEditButton
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
-import com.byagowi.persiancalendar.utils.HistoricalPersianDate
 import com.byagowi.persiancalendar.utils.MoonInScorpioState
 import com.byagowi.persiancalendar.utils.calculateDaysDifference
-import com.byagowi.persiancalendar.utils.formatAsSeleucidAndYazdegerdDate
 import com.byagowi.persiancalendar.utils.formatDate
 import com.byagowi.persiancalendar.utils.generateYearName
 import com.byagowi.persiancalendar.utils.getA11yDaySummary
@@ -102,8 +93,28 @@ fun SharedTransitionScope.CalendarsOverview(
 ) {
     val resources = LocalResources.current
     val isToday = today == jdn
-    Column(
-        modifier.semantics {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    CalendarOverview(
+        jdn, today, selectedCalendar, shownCalendars, weekStart, numeral, spacedColon,
+        weekday = if (isToday && isForcedIranTimeEnabled) language.inParentheses.format(
+            jdn.weekDay.title, stringResource(Res.string.iran_time),
+        ) else jdn.weekDay.title,
+        isExpanded = isExpanded,
+        alwaysShowMoon = language.alwaysNeedMoonState,
+        astronomicalExtras = isAstronomicalExtraFeaturesEnabled,
+        persian = language.isPersian,
+        ancientEvents = eventsRepository.iranAncient,
+        monthName = { it.monthName },
+        linearDate = { it.toLinearDate() },
+        formatDate = { formatDate(it) },
+        copyDate = { text ->
+            ClipData.newPlainText("date", text)?.let { entry ->
+                scope.launch { clipboard.setClipEntry(entry.toClipEntry()) }
+            }
+        },
+        distance = { calculateDaysDifference(resources, jdn, today, selectedCalendar) },
+        modifier = modifier.semantics {
             if (isTalkBackEnabled) this.contentDescription = getA11yDaySummary(
                 resources,
                 jdn,
@@ -114,26 +125,18 @@ fun SharedTransitionScope.CalendarsOverview(
                 withTitle = true,
             )
         },
-    ) {
-        Box(Modifier.fillMaxWidth()) {
-            CalendarWeekday(
-                weekday = if (isToday && isForcedIranTimeEnabled) language.inParentheses.format(
-                    jdn.weekDay.title,
-                    stringResource(Res.string.iran_time),
-                ) else jdn.weekDay.title,
-                showMoon = isExpanded || language.alwaysNeedMoonState,
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp),
-            ) {
-                MoonView(
-                    jdn = jdn,
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .semantics { this.hideFromAccessibility() }
-                        .clickable { navigateToAstronomy(jdn) }
-                        .size(20.dp)
-                        .screenBounds(SHARED_CONTENT_KEY_MOON),
-                )
-            }
+        moon = {
+            MoonView(
+                jdn = jdn,
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .semantics { this.hideFromAccessibility() }
+                    .clickable { navigateToAstronomy(jdn) }
+                    .size(20.dp)
+                    .screenBounds(SHARED_CONTENT_KEY_MOON),
+            )
+        },
+        edit = {
             val context = LocalContext.current
             TabEditButton(
                 action = navigateToCalendarsPrioritySettings,
@@ -142,32 +145,42 @@ fun SharedTransitionScope.CalendarsOverview(
                     PREF_MAIN_CALENDAR_KEY !in context.preferences && PREF_CALENDARS_PRIORITY_OPENED_ONCE !in context.preferences
                 },
             )
-        }
-        val clipboard = LocalClipboard.current
-        val scope = rememberCoroutineScope()
-        CalendarsFlow(
-            shownCalendars, jdn, isExpanded && isAstronomicalExtraFeaturesEnabled, numeral,
-            monthName = { it.monthName },
-            linearDate = { it.toLinearDate() },
-            formatDate = { formatDate(it) },
-        ) { text ->
-            val entry = ClipData.newPlainText("date", text) ?: return@CalendarsFlow
-            scope.launch { clipboard.setClipEntry(entry.toClipEntry()) }
-        }
-        Spacer(Modifier.height(4.dp))
+        },
+        lunar = {
+            AnimatedVisibility(
+                isExpanded && (isAstronomicalExtraFeaturesEnabled || language.isNepali),
+            ) {
+                val time = jdn.toAstronomyTime(hourOfDay = 12)
+                val lunarAge = LunarAge.fromDegrees(eclipticGeoMoon(time).lon - sunPosition(time).elon)
+                val phase = lunarAge.toPhase()
+                val exactTime = remember(jdn) {
+                    val targetDegrees = when (phase) {
+                        LunarAge.Phase.NEW_MOON -> 0.0
+                        LunarAge.Phase.FIRST_QUARTER -> 90.0
+                        LunarAge.Phase.FULL_MOON -> 180.0
+                        LunarAge.Phase.THIRD_QUARTER -> 270.0
+                        else -> return@remember ""
+                    }
+                    runCatching {
+                        searchMoonAgeTime(jdn, targetDegrees)?.let {
+                            spacedColon + it.toFormattedString()
+                        }
+                    }.onFailure(logException).getOrNull().orEmpty()
+                }
+                val coordinates = coordinates
+                val moonName = stringResource(phase.title)
+                AutoSizedBodyText(
+                    if (language.isNepali) {
+                        phase.emoji(coordinates) + " " + jdn.toNepaliDate().monthName + " " + moonName +
+                                " ~" + Tithi.tithiName(time.toMillisecondsSince1970())
+                    } else {
+                        phase.emoji(coordinates) + " " + moonName + exactTime
+                    },
+                )
+            }
 
-        val date = jdn on selectedCalendar
-
-        AnimatedVisibility(!isToday) {
-            AutoSizedBodyText(
-                listOf(
-                    stringResource(Res.string.days_distance),
-                    spacedColon,
-                    calculateDaysDifference(resources, jdn, today, selectedCalendar),
-                ).joinToString(""),
-            )
-        }
-
+        },
+    ) {
         val moonInScorpioState = if (showMoonInScorpio) moonInScorpioState(jdn) else null
         AnimatedVisibility(moonInScorpioState != null) {
             val text = when (moonInScorpioState) {
@@ -243,68 +256,5 @@ fun SharedTransitionScope.CalendarsOverview(
                 contentDescriptionOverride = zodiacString + spacedColon + zodiacTitle,
             )
         }
-
-        if (language.isPersian) {
-            val enableExtra =
-                eventsRepository.iranAncient || (isAstronomicalExtraFeaturesEnabled && isExpanded)
-            AnimatedVisibility(enableExtra || persianDate.isOldEra) {
-                val historicalPersianDate = HistoricalPersianDate(persianDate)
-                AutoSizedBodyText(
-                    historicalPersianDate.jalaliName + persianDelimiter + historicalPersianDate.fasliDayName,
-//                            + run {
-//                        historicalPersianDate.extraTitle?.let { " ($it)" }.orEmpty()
-//                    },
-                )
-            }
-//            AnimatedVisibility(enableExtra && BuildConfig.DEVELOPMENT) {
-//                AutoSizedBodyText(alternativeEpochs(persianDate))
-//            }
-            AnimatedVisibility(enableExtra) {
-                AutoSizedBodyText(formatAsSeleucidAndYazdegerdDate(jdn))
-            }
-        }
-
-        AnimatedVisibility(
-            isExpanded && (isAstronomicalExtraFeaturesEnabled || language.isNepali),
-        ) {
-            val time = jdn.toAstronomyTime(hourOfDay = 12)
-            val lunarAge = LunarAge.fromDegrees(eclipticGeoMoon(time).lon - sunPosition(time).elon)
-            val phase = lunarAge.toPhase()
-            val exactTime = remember(jdn) {
-                val targetDegrees = when (phase) {
-                    LunarAge.Phase.NEW_MOON -> 0.0
-                    LunarAge.Phase.FIRST_QUARTER -> 90.0
-                    LunarAge.Phase.FULL_MOON -> 180.0
-                    LunarAge.Phase.THIRD_QUARTER -> 270.0
-                    else -> return@remember ""
-                }
-                runCatching {
-                    searchMoonAgeTime(jdn, targetDegrees)?.let {
-                        spacedColon + it.toFormattedString()
-                    }
-                }.onFailure(logException).getOrNull().orEmpty()
-            }
-            val coordinates = coordinates
-            val moonName = stringResource(phase.title)
-            AutoSizedBodyText(
-                if (language.isNepali) {
-                    phase.emoji(coordinates) + " " + jdn.toNepaliDate().monthName + " " + moonName +
-                            " ~" + Tithi.tithiName(time.toMillisecondsSince1970())
-                } else {
-                    phase.emoji(coordinates) + " " + moonName + exactTime
-                },
-            )
-        }
-
-        CalendarProgress(jdn, selectedCalendar, weekStart, numeral, spacedColon, isExpanded)
-
-        Spacer(Modifier.height(8.dp))
-        ExpandArrow(
-            modifier = Modifier
-                .size(with(LocalDensity.current) { 20.sp.toDp() })
-                .align(Alignment.CenterHorizontally),
-            isExpanded = isExpanded,
-            tint = MaterialTheme.colorScheme.primary,
-        )
     }
 }
