@@ -21,15 +21,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.PREF_SHOW_QIBLA_IN_COMPASS
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.showQibla
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.ui.FixStatusBarIconsColor
+import com.byagowi.persiancalendar.ui.booleanPreference
 import com.byagowi.persiancalendar.ui.common.DatePickerDialog
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
@@ -108,7 +109,7 @@ fun SharedTransitionScope.MapScreen(
                             .calculateTopPadding() + (16 + mapMenuHeight + 16).dp,
                 ),
         ) { Box(Modifier.fillMaxSize()) }
-        val kaaba = coordinates != null && displayLocation && showQibla
+        val kaaba = coordinates != null && displayLocation && booleanPreference(PREF_SHOW_QIBLA_IN_COMPASS, true)
         MapViewport(
             mapDraw, showGlobeView, stringResource(Res.string.map),
             onTap = { point ->

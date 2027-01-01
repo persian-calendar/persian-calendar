@@ -36,6 +36,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.byagowi.persiancalendar.BuildConfig
+import com.byagowi.persiancalendar.DEFAULT_TRUE_NORTH_IN_COMPASS
 import com.byagowi.persiancalendar.PREF_SHOW_QIBLA_IN_COMPASS
 import com.byagowi.persiancalendar.PREF_TRUE_NORTH_IN_COMPASS
 import com.byagowi.persiancalendar.R
@@ -48,8 +49,6 @@ import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
-import com.byagowi.persiancalendar.global.showQibla
-import com.byagowi.persiancalendar.global.showTrueNorth
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calibrate_compass_summary
 import com.byagowi.persiancalendar.shared.generated.resources.compass
@@ -59,6 +58,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.north
 import com.byagowi.persiancalendar.shared.generated.resources.qibla
 import com.byagowi.persiancalendar.shared.generated.resources.south
 import com.byagowi.persiancalendar.shared.generated.resources.west
+import com.byagowi.persiancalendar.ui.booleanPreference
 import com.byagowi.persiancalendar.ui.common.AngleDisplay
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
@@ -90,6 +90,7 @@ fun SharedTransitionScope.CompassScreen(
     now: Long,
     modifier: Modifier = Modifier,
 ) {
+    val showTrueNorth = booleanPreference(PREF_TRUE_NORTH_IN_COMPASS, DEFAULT_TRUE_NORTH_IN_COMPASS)
     val context = LocalContext.current
     val orientation =
         remember(LocalConfiguration.current) {
@@ -151,7 +152,7 @@ fun SharedTransitionScope.CompassScreen(
                 formatCoordinateISO6709(latitude, longitude, elevation.takeIf { it != 0.0 })
             },
         trueNorth = showTrueNorth,
-        qibla = showQibla,
+        qibla = booleanPreference(PREF_SHOW_QIBLA_IN_COMPASS, true),
         onTrueNorthChange = { context.preferences.edit { putBoolean(PREF_TRUE_NORTH_IN_COMPASS, it) } },
         onQiblaChange = { context.preferences.edit { putBoolean(PREF_SHOW_QIBLA_IN_COMPASS, it) } },
         traditionalDay =
@@ -178,7 +179,7 @@ fun SharedTransitionScope.CompassScreen(
                 NavigationOpenNavigationRailIcon(openNavigationRail)
         },
         surface = { surfaceModifier, content -> ScreenSurface(surfaceModifier) { content() } },
-        angleDisplay = { Angle(angle, declination.value) },
+        angleDisplay = { Angle(angle, if (showTrueNorth) declination.value else 0f) },
         heading = { angle.floatValue },
         declination = declination.value,
         bearing = qiblaHeading,
@@ -349,7 +350,7 @@ private fun Angle(angle: MutableFloatState, declination: Float) {
     val currentDeclination by rememberUpdatedState(declination)
     val angleToDisplay by remember {
         derivedStateOf {
-            compassDegrees(angle.floatValue + if (showTrueNorth) currentDeclination else 0f)
+            compassDegrees(angle.floatValue + currentDeclination)
         }
     }
     ChangesHapticFeedback { angleToDisplay }

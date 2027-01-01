@@ -7,10 +7,13 @@ import android.os.Bundle
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.annotation.CallSuper
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import androidx.lifecycle.Lifecycle
@@ -173,3 +176,11 @@ abstract class BaseActivity : ComponentActivity(),
 
 private val preferencesUpdateToken_ = mutableIntStateOf(0)
 val preferencesUpdateToken by preferencesUpdateToken_
+
+@Composable
+internal fun booleanPreference(key: String, default: Boolean): Boolean {
+    val context = LocalContext.current
+    return remember(context, preferencesUpdateToken, key, default) {
+        context.preferences.getBoolean(key, default)
+    }
+}
