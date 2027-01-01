@@ -1,17 +1,12 @@
 package com.byagowi.persiancalendar.ui.converter
 
 import android.icu.util.ChineseCalendar
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,8 +20,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.coerceAtLeast
-import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.PREF_CALCULATOR_INPUT
 import com.byagowi.persiancalendar.entities.Calendar
@@ -35,6 +28,7 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
 import com.byagowi.persiancalendar.global.isGradient
+import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedColon
@@ -43,7 +37,6 @@ import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.equivalent_to
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
-import com.byagowi.persiancalendar.ui.common.CalendarPicker
 import com.byagowi.persiancalendar.ui.common.CalendarsOverview
 import com.byagowi.persiancalendar.ui.common.DatePicker
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
@@ -59,11 +52,9 @@ import com.byagowi.persiancalendar.utils.calculateDaysDifference
 import com.byagowi.persiancalendar.utils.dayTitleSummary
 import com.byagowi.persiancalendar.utils.formatDate
 import com.byagowi.persiancalendar.utils.preferences
-import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
 import java.util.TimeZone
-import kotlin.math.abs
-import kotlin.time.Duration.Companion.milliseconds
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedTransitionScope.ConverterScreen(
@@ -154,63 +145,32 @@ private fun TimeZones(
     onResetActionChange: (() -> Unit) -> Unit,
     onResetButtonVisibilityChange: (Boolean) -> Unit,
 ) {
-    var firstTimeZone by rememberSaveable { mutableStateOf<TimeZone?>(TimeZone.getDefault()) }
-    val utc = TimeZone.getTimeZone("UTC")
-    var secondTimeZone by rememberSaveable { mutableStateOf<TimeZone?>(utc) }
-    val clock = rememberSaveable { mutableLongStateOf(System.currentTimeMillis()) }
-    onResetButtonVisibilityChange(
-        timeZonesNeedReset(clock.longValue, System.currentTimeMillis(), firstTimeZone != TimeZone.getDefault() || secondTimeZone != utc),
-    )
-    LaunchedEffect(key1 = Unit) {
-        onShareActionChange { shareFacilitator ->
-            shareFacilitator.shareText(
-                listOf(firstTimeZone, secondTimeZone).joinToString("\n") { timeZone ->
-                    timeZone?.displayName.orEmpty() + ": " + Clock(
-                        GregorianCalendar(timeZone).also {
-                            it.timeInMillis = clock.longValue
-                        },
-                    ).toBasicFormatString()
-                },
-            )
-        }
-        onResetActionChange {
-            firstTimeZone = TimeZone.getDefault()
-            secondTimeZone = utc
-            clock.longValue = System.currentTimeMillis()
-        }
-    }
+    val view = LocalView.current
     val zones = remember {
-        TimeZone.getAvailableIDs().orEmpty().map(TimeZone::getTimeZone).sortedBy { it.rawOffset }
+        TimeZone.getAvailableIDs().orEmpty().map(TimeZone::getTimeZone).sortedBy { it.rawOffset }.map { it.id }
     }
-    val difference = run {
-        val distance =
-            (secondTimeZone?.getOffset(clock.longValue)
-                ?: 0).milliseconds - (firstTimeZone?.getOffset(clock.longValue)
-                ?: 0).milliseconds
-        Clock(abs(distance.inWholeMinutes / 60.0)).asRemainingTime(LocalResources.current)
-    }
-
-    @Composable
-    fun FirstTimeZoneClock(timeZoneModifier: Modifier = Modifier) = TimeZoneClock(
-        timeZone = firstTimeZone,
-        onTimeZoneChange = { firstTimeZone = it },
-        clock = clock,
-        zones = zones,
-        pendingConfirms = pendingConfirms,
-        modifier = timeZoneModifier,
+    TimeZoneConverter(
+        zones, TimeZone.getDefault()?.id ?: "UTC", numeral, isLandscape(), pendingConfirms,
+        offsetMinutes = { id, millis -> (TimeZone.getTimeZone(id)?.getOffset(millis) ?: 0) / 60_000 },
+        formatDifference = { Clock(it / 60.0).asRemainingTime(LocalResources.current) },
+        formatZone = { id, millis, _ ->
+            val zone = TimeZone.getTimeZone(id)
+            (zone?.displayName ?: id) + ": " + Clock(GregorianCalendar(zone).also { it.timeInMillis = millis }).toBasicFormatString()
+        },
+        updateActions = { changed, reset, share ->
+            onResetButtonVisibilityChange(changed)
+            onResetActionChange(reset)
+            onShareActionChange(share)
+        },
+        feedback = { view.performHapticFeedbackVirtualKey() },
+        setTime = { id, millis, _, after ->
+            GregorianCalendar(TimeZone.getTimeZone(id)).apply {
+                timeInMillis = millis
+                set(GregorianCalendar.HOUR_OF_DAY, after / 60)
+                set(GregorianCalendar.MINUTE, after % 60)
+            }.timeInMillis
+        },
     )
-
-    @Composable
-    fun SecondTimeZoneClock(timeZoneModifier: Modifier = Modifier) = TimeZoneClock(
-        timeZone = secondTimeZone,
-        onTimeZoneChange = { secondTimeZone = it },
-        clock = clock,
-        zones = zones,
-        pendingConfirms = pendingConfirms,
-        modifier = timeZoneModifier,
-    )
-
-    TimeZonePanes(isLandscape(), difference, { FirstTimeZoneClock(it) }, { SecondTimeZoneClock(it) })
 }
 
 @Composable
@@ -284,115 +244,41 @@ private fun SharedTransitionScope.ConverterAndDistance(
         }
     }
 
-    @Composable
-    fun DaysDistanceSecondPart() {
-        Column {
-            TextWithSlideAnimation(
-                text = calculateDaysDifference(
-                    resources = LocalResources.current,
-                    jdn = selectedDate,
-                    baseJdn = secondSelectedDate,
-                    calendar = calendar,
-                ),
-            )
+    val calendarsList = enabledCalendarsWithDefault
+    if (calendar !in calendarsList) calendar = mainCalendar
+    val view = LocalView.current
+    DateConversion(
+        calendar, calendarsList, { calendar = it; view.performHapticFeedbackVirtualKey() },
+        selectedDate, secondSelectedDate, today, screenMode == ConverterScreenMode.DISTANCE,
+        isLandscape(), isGradient,
+        distanceLabel = { calculateDaysDifference(resources, selectedDate, secondSelectedDate, calendar) },
+        datePicker = { second ->
             DatePicker(
                 today = today,
                 calendar = calendar,
-                value = secondSelectedDate,
+                value = if (second) secondSelectedDate else selectedDate,
                 pendingConfirms = pendingConfirms,
-                onValueChange = { secondSelectedDate = it },
+                onValueChange = { if (second) secondSelectedDate = it else selectedDate = it },
             )
-        }
-    }
-
-    val calendarsList = enabledCalendarsWithDefault
-    if (calendar !in calendarsList) calendar = mainCalendar
-    var isExpanded by rememberSaveable { mutableStateOf(true) }
-
-    @Composable
-    fun CalendarsOverview(calendarsOverviewModifier: Modifier = Modifier) = CalendarsOverview(
-        modifier = calendarsOverviewModifier,
-        jdn = selectedDate,
-        today = today,
-        selectedCalendar = calendar,
-        shownCalendars = calendarsList - calendar,
-        isExpanded = isExpanded,
-        navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
-        navigateToAstronomy = navigateToAstronomy,
-    )
-
-    Column(modifier.padding(horizontal = 24.dp)) {
-        ConverterPanes(
-            landscape = isLandscape(),
-            distance = screenMode == ConverterScreenMode.DISTANCE,
-            isGradient = isGradient,
-            toggleExpanded = { isExpanded = !isExpanded },
-            controls = {
-                CalendarPicker(
-                    value = calendar,
-                    items = calendarsList,
-                    backgroundColor = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                ) { calendar = it }
-                DatePicker(
-                    today = today,
-                    calendar = calendar,
-                    value = selectedDate,
-                    pendingConfirms = pendingConfirms,
-                    onValueChange = { selectedDate = it },
-                )
-            },
-            overview = { CalendarsOverview(it) },
-            distancePicker = { DaysDistanceSecondPart() },
-        )
-
-        AnimatedVisibility(
-            isAstronomicalExtraFeaturesEnabled && screenMode == ConverterScreenMode.DISTANCE && !(secondSelectedDate == selectedDate && selectedDate == today),
-        ) {
+        },
+        overview = { overviewModifier, expanded ->
+            CalendarsOverview(
+                modifier = overviewModifier, jdn = selectedDate, today = today, selectedCalendar = calendar,
+                shownCalendars = calendarsList - calendar, isExpanded = expanded,
+                navigateToCalendarsPrioritySettings = navigateToCalendarsPrioritySettings,
+                navigateToAstronomy = navigateToAstronomy,
+            )
+        },
+        modifier = modifier,
+        shortName = language.betterToUseShortCalendarName,
+        compatibility = if (!isAstronomicalExtraFeaturesEnabled) null else ({
             val isPersian = calendar == Calendar.SHAMSI
             val zodiacs = listOf(selectedDate, secondSelectedDate).map {
                 if (isPersian) ChineseZodiac.fromPersianCalendar(it.toPersianDate())
                 else ChineseZodiac.fromChineseCalendar(ChineseCalendar(it.toGregorianCalendar().time)[ChineseCalendar.YEAR])
             }
-            TextWithSlideAnimation(
-                @Suppress("SimplifiableCallChain") zodiacs.map { it.format(true, isPersian) }
-                    .joinToString(spacedComma) + spacedColon + stringResource((zodiacs[0] compatibilityWith zodiacs[1]).title),
-            )
-        }
-    }
-}
-
-@Composable
-private fun TimeZoneClock(
-    timeZone: TimeZone?,
-    onTimeZoneChange: (TimeZone) -> Unit,
-    clock: MutableLongState,
-    zones: List<TimeZone>,
-    pendingConfirms: SnapshotStateList<() -> Unit>,
-    modifier: Modifier = Modifier,
-) {
-    val view = LocalView.current
-    val time = GregorianCalendar(timeZone).also { it.timeInMillis = clock.longValue }
-    fun setTime(field: Int, value: Int) {
-        view.performHapticFeedbackVirtualKey()
-        time.timeInMillis = clock.longValue
-        time[field] = value
-        clock.longValue = time.timeInMillis
-    }
-    TimeZoneWheels(
-        numeral = numeral,
-        zoneCount = zones.size,
-        selected = zones.indexOf(timeZone).coerceAtLeast(0),
-        zoneLabel = { timeZoneLabel(zones[it].id, zones[it].getOffset(clock.longValue) / 60_000) },
-        hour = time[GregorianCalendar.HOUR_OF_DAY],
-        minute = time[GregorianCalendar.MINUTE],
-        onZone = {
-            view.performHapticFeedbackVirtualKey()
-            onTimeZoneChange(zones[it])
-        },
-        onHour = { setTime(GregorianCalendar.HOUR_OF_DAY, it) },
-        onMinute = { setTime(GregorianCalendar.MINUTE, it) },
-        pendingConfirms = pendingConfirms,
-        modifier = modifier,
+            zodiacs.map { it.format(true, isPersian) }.joinToString(spacedComma) +
+                spacedColon + stringResource((zodiacs[0] compatibilityWith zodiacs[1]).title)
+        }),
     )
 }

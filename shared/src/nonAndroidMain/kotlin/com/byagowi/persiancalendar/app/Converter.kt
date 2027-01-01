@@ -4,53 +4,37 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.shared.ShareFacilitator
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.accept
-import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.days
 import com.byagowi.persiancalendar.shared.generated.resources.n_hours_minutes
-import com.byagowi.persiancalendar.ui.common.AppDialog
-import com.byagowi.persiancalendar.ui.common.CalendarPickerContent
+import com.byagowi.persiancalendar.ui.common.CalendarDateDialog
 import com.byagowi.persiancalendar.ui.common.DatePickerContent
 import com.byagowi.persiancalendar.ui.converter.ConverterContent
-import com.byagowi.persiancalendar.ui.converter.ConverterPanes
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
-import com.byagowi.persiancalendar.ui.converter.TextWithSlideAnimation
-import com.byagowi.persiancalendar.ui.converter.TimeZonePanes
-import com.byagowi.persiancalendar.ui.converter.TimeZoneWheels
-import com.byagowi.persiancalendar.ui.converter.timeZoneLabel
-import com.byagowi.persiancalendar.ui.converter.timeZonesNeedReset
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
+import com.byagowi.persiancalendar.ui.converter.DateConversion
+import com.byagowi.persiancalendar.ui.converter.TimeZoneConverter
 import kotlin.math.abs
 import kotlin.time.Clock
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun CalendarState.distanceLabel(): String {
@@ -85,31 +69,20 @@ fun DateDialog(
     close: () -> Unit = { state.picking = false },
     select: (Jdn) -> Unit = { state.selected = it },
 ) {
-    var day by remember { mutableStateOf(initial) }
-    val pending = remember { mutableStateListOf<() -> Unit>() }
-    AppDialog(
-        onDismissRequest = close,
-        title = { Text(day.label(state.mainCalendar)) },
-        confirmButton = {
-            val focusManager = LocalFocusManager.current
-            TextButton({
-                focusManager.clearFocus()
-                select(day)
-                close()
-            }) { Text(stringResource(Res.string.accept)) }
+    CalendarDateDialog(
+        initial, close, state.current, state.mainCalendar, state.calendarOrder, numeral, isGradient = true,
+        distance = { day, _ ->
+            val days = abs(day - state.current)
+            ": " + pluralStringResource(Res.plurals.days, days, days.num())
         },
-        dismissButton = { TextButton(close) { Text(stringResource(Res.string.cancel)) } },
-    ) {
-        Column(Modifier.padding(horizontal = 24.dp)) {
-            DateWheels(state, state.mainCalendar, day, pending) { day = it }
-        }
-    }
+        wheels = { calendar, day, pending, change -> DateWheels(state, calendar, day, pending, change) },
+        onSuccess = select,
+    )
 }
 
 @Composable
 fun Converter(state: CalendarState) {
     val size = LocalWindowInfo.current.containerDpSize
-    var expanded by remember { mutableStateOf(true) }
     val mode = state.mode
     val landscape = size.width > size.height
     var visible by remember(mode) { mutableStateOf(false) }
@@ -164,35 +137,23 @@ fun Converter(state: CalendarState) {
                 onCapacityChange = { fits = it },
                 timeZones = { active -> TimeZones(state, landscape, active) },
                 dates = {
-                    val controls: @Composable () -> Unit = {
-                        CalendarPickerContent(
-                            value = state.calendar,
-                            items = state.calendarOrder,
-                            onValueChange = { state.calendar = it },
-                            backgroundColor = MaterialTheme.colorScheme.surface,
-                            isGradient = true,
-                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                        )
-                        DateWheels(state, state.calendar, state.selected, state.converterConfirms) { state.selected = it }
-                    }
-                    Column(Modifier.padding(horizontal = 24.dp)) {
-                        ConverterPanes(
-                            landscape = landscape,
-                            distance = mode == ConverterScreenMode.DISTANCE,
-                            isGradient = true,
-                            toggleExpanded = { expanded = !expanded },
-                            controls = controls,
-                            overview = { modifier ->
-                                Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                                    DateDetails(state, state.calendar, expanded)
-                                }
-                            },
-                            distancePicker = {
-                                TextWithSlideAnimation(state.distanceLabel())
-                                DateWheels(state, state.calendar, state.otherDay, state.converterConfirms) { state.otherDay = it }
-                            },
-                        )
-                    }
+                    DateConversion(
+                        state.calendar, state.calendarOrder, { state.calendar = it },
+                        state.selected, state.otherDay, state.current, mode == ConverterScreenMode.DISTANCE,
+                        landscape, isGradient = true,
+                        distanceLabel = { state.distanceLabel() },
+                        datePicker = { second ->
+                            val day = if (second) state.otherDay else state.selected
+                            DateWheels(state, state.calendar, day, state.converterConfirms) {
+                                if (second) state.otherDay = it else state.selected = it
+                            }
+                        },
+                        overview = { modifier, expanded ->
+                            Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                DateDetails(state, state.calendar, expanded)
+                            }
+                        },
+                    )
                 },
             )
         }
@@ -201,51 +162,24 @@ fun Converter(state: CalendarState) {
 
 @Composable
 private fun TimeZones(state: CalendarState, landscape: Boolean, active: Boolean) {
-    var millis by remember { mutableLongStateOf(Clock.System.now().toEpochMilliseconds()) }
+    val local = remember { localZone() }
     val zones = remember {
-        val now = millis.toDouble()
-        (zones().split(",") + listOf("UTC", localZone())).distinct()
+        val now = Clock.System.now().toEpochMilliseconds().toDouble()
+        (zones().split(",") + listOf("UTC", local)).distinct()
             .associateWith { offsetMinutes(it, now) }.entries.sortedBy { it.value }.map { it.key }
     }
-    val defaults = remember { listOf(zones.indexOf(localZone()), zones.indexOf("UTC")) }
-    val selected = remember { mutableStateListOf(defaults[0], defaults[1]) }
-    val offsets = remember(millis) { mutableMapOf<Int, Int>() }
-    fun offset(index: Int) = offsets.getOrPut(index) { offsetMinutes(zones[index], millis.toDouble()) }
-    fun Int.pad() = toString().padStart(2, '0')
-
-    @Composable
-    fun Wheels(which: Int, modifier: Modifier) {
-        val index = selected[which]
-        val minutes = (millis / 60000 + offset(index)).mod(1440)
-        TimeZoneWheels(
-            numeral, zones.size, index,
-            zoneLabel = { timeZoneLabel(zones[it], offset(it)) },
-            hour = minutes / 60, minute = minutes % 60,
-            onZone = { selected[which] = it },
-            onHour = { millis += (it - minutes / 60) * 3600000L },
-            onMinute = { millis += (it - minutes % 60) * 60000L },
-            pendingConfirms = state.converterConfirms,
-            modifier = modifier,
-        )
-    }
-    val difference = abs(offset(selected[0]) - offset(selected[1]))
-    val text = stringResource(Res.string.n_hours_minutes, (difference / 60).num(), (difference % 60).num())
-    val summary = selected.joinToString("\n") {
-        val minutes = (millis / 60000 + offset(it)).mod(1440)
-        "${zones[it]}: ${minutes / 60}:${(minutes % 60).pad()}".num()
-    }
-    val reset = remember {
-        {
-            selected[0] = defaults[0]
-            selected[1] = defaults[1]
-            millis = Clock.System.now().toEpochMilliseconds()
-        }
-    }
-    val share = remember(summary) { { facilitator: ShareFacilitator -> facilitator.shareText(summary) } }
-    val changed = timeZonesNeedReset(millis, Clock.System.now().toEpochMilliseconds(), selected != defaults)
-    if (active) SideEffect {
-        state.resetConverter = if (changed) reset else null
-        state.shareConverter = share
-    }
-    TimeZonePanes(landscape, text, { Wheels(0, it) }, { Wheels(1, it) })
+    TimeZoneConverter(
+        zones, local, numeral, landscape, state.converterConfirms,
+        offsetMinutes = { zone, millis -> offsetMinutes(zone, millis.toDouble()) },
+        formatDifference = { stringResource(Res.string.n_hours_minutes, (it / 60).num(), (it % 60).num()) },
+        formatZone = { zone, _, minutes ->
+            "$zone: ${minutes / 60}:${(minutes % 60).toString().padStart(2, '0')}".num()
+        },
+        updateActions = { changed, reset, share ->
+            if (active) {
+                state.resetConverter = if (changed) reset else null
+                state.shareConverter = share
+            }
+        },
+    )
 }
