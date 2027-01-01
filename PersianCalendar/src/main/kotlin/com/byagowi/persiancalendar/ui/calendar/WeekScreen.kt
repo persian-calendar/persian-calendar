@@ -125,6 +125,7 @@ import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.global.coordinates
+import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.isTalkBackEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
@@ -269,6 +270,7 @@ fun SharedTransitionScope.WeekScreen(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             floatingActionButton = {
                 AppFloatingActionButton(
+                    isGradient = isGradient,
                     onClick = addAction,
                     modifier = Modifier
                         .renderInSharedTransitionScopeOverlay()

@@ -40,6 +40,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.set_location
 import com.byagowi.persiancalendar.shared.generated.resources.show_sun_and_moon_path_in_24_hours
 import com.byagowi.persiancalendar.ui.RailDestination
 import com.byagowi.persiancalendar.ui.common.AppIconButton
+import com.byagowi.persiancalendar.ui.common.StopButton
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
 import com.byagowi.persiancalendar.ui.compass.CompassCanvas
 import com.byagowi.persiancalendar.ui.compass.CompassContent

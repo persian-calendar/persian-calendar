@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -91,6 +90,7 @@ import com.byagowi.persiancalendar.ui.calendar.CalendarEventsRow
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
 import com.byagowi.persiancalendar.ui.calendar.description
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
+import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.AppModesDropDown
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
@@ -279,7 +279,7 @@ private fun WeekHours(state: CalendarState, singleDay: Boolean, tall: Boolean) {
             HoursGrid(state, first, days, Modifier.fillMaxWidth().weight(1f), fullScreen = true)
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
-        FloatingActionButton({ state.noteHour = 9 }, Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 16.dp)) {
+        AppFloatingActionButton({ state.noteHour = 9 }, Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 16.dp)) {
             Icon(addIcon, stringResource(Res.string.add_event))
         }
     }

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -52,7 +51,9 @@ import com.byagowi.persiancalendar.shared.generated.resources.level
 import com.byagowi.persiancalendar.shared.generated.resources.navigate_up
 import com.byagowi.persiancalendar.shared.generated.resources.no_sensor
 import com.byagowi.persiancalendar.shared.generated.resources.ruler
+import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
 import com.byagowi.persiancalendar.ui.common.AppIconButton
+import com.byagowi.persiancalendar.ui.common.StopButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.fullscreenExitIcon
 import com.byagowi.persiancalendar.ui.level.LevelActions
@@ -121,7 +122,7 @@ internal fun Level(onBack: () -> Unit) {
             }
         }
         Bubble(tilt)
-        if (fullscreen) FloatingActionButton(
+        if (fullscreen) AppFloatingActionButton(
             onClick = { fullscreen = false },
             modifier = Modifier.align(Alignment.TopCenter).padding(top = 72.dp),
         ) { Icon(fullscreenExitIcon, stringResource(Res.string.exit_full_screen)) }

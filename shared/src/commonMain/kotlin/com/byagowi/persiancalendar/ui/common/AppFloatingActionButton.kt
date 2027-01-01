@@ -6,13 +6,13 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.ui.theme.animateColor
 
 @Composable
 fun AppFloatingActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isGradient: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val containerColor = FloatingActionButtonDefaults.containerColor

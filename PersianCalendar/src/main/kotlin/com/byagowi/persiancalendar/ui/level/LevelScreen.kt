@@ -45,6 +45,7 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_COMPASS
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_LEVEL
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_STOP
+import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.exit_full_screen
@@ -143,7 +144,7 @@ fun SharedTransitionScope.LevelScreen(
                         animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                         boundsTransform = appBoundsTransform,
                     ),
-                ) { StopButton(isStopped) { isStopped = it } }
+                ) { StopButton(isStopped, isGradient = isGradient) { isStopped = it } }
             }
         }
     }
@@ -203,7 +204,7 @@ private fun ShrinkingFloatingActionButton(
         enter = scaleIn(),
         exit = scaleOut(),
     ) {
-        AppFloatingActionButton(onClick = action) {
+        AppFloatingActionButton(onClick = action, isGradient = isGradient) {
             var showLabel by rememberSaveable { mutableStateOf(true) }
             Row(
                 Modifier.padding(horizontal = if (showLabel) 16.dp else 0.dp),

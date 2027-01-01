@@ -24,10 +24,12 @@ import org.jetbrains.compose.resources.stringResource
 fun StopButton(
     isStopped: Boolean,
     modifier: Modifier = Modifier,
+    isGradient: Boolean = true,
     onIsStoppedChange: (Boolean) -> Unit,
 ) {
     val contentDescription = stringResource(if (isStopped) Res.string.resume else Res.string.stop)
     AppFloatingActionButton(
+        isGradient = isGradient,
         modifier = modifier.semantics { this.contentDescription = contentDescription },
         onClick = { onIsStoppedChange(!isStopped) },
     ) {

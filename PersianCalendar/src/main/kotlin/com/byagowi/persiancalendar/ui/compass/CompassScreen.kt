@@ -57,6 +57,7 @@ import com.byagowi.persiancalendar.entities.kaabaLocation
 import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
+import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.showQibla
 import com.byagowi.persiancalendar.global.showTrueNorth
@@ -259,7 +260,7 @@ fun SharedTransitionScope.CompassScreen(
                             animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                             boundsTransform = appBoundsTransform,
                         ),
-                    ) { StopButton(isStopped) { isStopped = it } }
+                    ) { StopButton(isStopped, isGradient = isGradient) { isStopped = it } }
                 },
             ) {
                 Box(

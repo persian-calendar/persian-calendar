@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,12 +28,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.dseg7classicminibolditalicsubset
-import com.byagowi.persiancalendar.shared.generated.resources.resume
-import com.byagowi.persiancalendar.shared.generated.resources.stop
-import com.byagowi.persiancalendar.ui.icons.material.filled.playArrowIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.stopIcon
 import org.jetbrains.compose.resources.Font
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.atan2
@@ -61,16 +54,6 @@ internal fun rememberOrientation(stopped: Boolean): DeviceOrientation? {
         onDispose { remove?.invoke() }
     }
     return reading
-}
-
-@Composable
-internal fun StopButton(isStopped: Boolean, onIsStoppedChange: (Boolean) -> Unit) {
-    FloatingActionButton(onClick = { onIsStoppedChange(!isStopped) }) {
-        Icon(
-            if (isStopped) playArrowIcon else stopIcon,
-            stringResource(if (isStopped) Res.string.resume else Res.string.stop),
-        )
-    }
 }
 
 @Composable

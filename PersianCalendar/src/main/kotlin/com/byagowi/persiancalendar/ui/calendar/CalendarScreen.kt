@@ -163,6 +163,7 @@ import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.eventsRepository
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
+import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.isNotifyDate
 import com.byagowi.persiancalendar.global.isShowDeviceCalendarEvents
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
@@ -632,6 +633,7 @@ fun SharedTransitionScope.CalendarScreen(
                 exit = scaleOut(),
             ) {
                 AppFloatingActionButton(
+                    isGradient = isGradient,
                     onClick = {
                         if (!isButtonsMode || ((isTalkBackEnabled || !isShowDeviceCalendarEvents) && !isAddEventBoxEnabled)) {
                             addEvent(AddEventData.fromJdn(selectedDay))
