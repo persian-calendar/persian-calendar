@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -45,7 +44,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -134,7 +132,6 @@ import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.showUnsupportedActionToast
 import com.byagowi.persiancalendar.utils.supportsDynamicIcon
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -192,58 +189,41 @@ fun SharedTransitionScope.SettingsScreen(
                 initialPage = initialTab.ordinal,
                 pageCount = SettingsTab.entries::size,
             )
-            val coroutineScope = rememberCoroutineScope()
-
             val listStates = SettingsTab.entries.map { rememberLazyListState() }
             val fold = rememberSeparatingFold()
-            val expanded = fold != null || useSettingsPanes()
-            val selectTab: (Int) -> Unit = { index ->
-                coroutineScope.launch {
-                    if (expanded) pagerState.scrollToPage(index)
-                    else pagerState.animateScrollToPage(index)
-                }
-            }
-
-            @Composable
-            fun Options() {
-                ScreenSurface {
-                    val disableStickyHeader = isTalkBackEnabled || customImageName != null
-                    HorizontalPager(state = pagerState) { index ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .windowInsetsPadding(
-                                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-                                ),
-                        ) {
-                            val listState = listStates[index]
-                            LazyColumn(
-                                state = listState,
-                                contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding()),
-                            ) {
-                                SettingsTab.entries[index].content(
-                                    this@LazyColumn,
-                                    listState,
-                                    disableStickyHeader,
-                                    destination,
-                                    destinationItem,
-                                    navigateToMap,
-                                    deviceEventsCache,
-                                )
-                            }
-                            ScrollShadow(listState)
-                        }
+            val disableStickyHeader = isTalkBackEnabled || customImageName != null
+            SettingsPager(
+                categories = SettingsTab.categories,
+                state = pagerState,
+                landscape = isLandscape(),
+                expanded = fold != null || useSettingsPanes(),
+                panes = { select, options -> SettingsPanes(fold, pagerState, select, options) },
+                surface = { options -> ScreenSurface { options() } },
+            ) { index ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
+                        ),
+                ) {
+                    val listState = listStates[index]
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding()),
+                    ) {
+                        SettingsTab.entries[index].content(
+                            this@LazyColumn,
+                            listState,
+                            disableStickyHeader,
+                            destination,
+                            destinationItem,
+                            navigateToMap,
+                            deviceEventsCache,
+                        )
                     }
+                    ScrollShadow(listState)
                 }
-            }
-
-            if (expanded) SettingsPanes(
-                fold = fold,
-                pagerState = pagerState,
-                selectTab = selectTab,
-            ) { Options() } else {
-                SettingsTabs(SettingsTab.categories, pagerState.currentPage, isLandscape(), selectTab)
-                Options()
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.app
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
@@ -13,15 +14,88 @@ import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.use
 import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.athan
 import com.byagowi.persiancalendar.shared.generated.resources.day_view
+import com.byagowi.persiancalendar.shared.generated.resources.location
+import com.byagowi.persiancalendar.shared.generated.resources.spaced_and
 import com.byagowi.persiancalendar.shared.generated.resources.week_view
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimeGrid
+import com.byagowi.persiancalendar.ui.common.CalendarProgress
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.jetbrains.compose.resources.stringResource
 
 class CalendarLayoutTest {
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
+    fun calendarProgressExpandsAndCollapsesVertically() {
+        val state = CalendarState()
+        val expanded = mutableStateOf(false)
+        ImageComposeScene(500, 300) {
+            Column {
+                CalendarProgress(state.selected, state.mainCalendar, state.weekStart, numeral, ": ", expanded.value)
+            }
+        }.use { scene ->
+            var frame = 0L
+            fun render() = List(50) {
+                scene.render(frame++ * 16_000_000L).close()
+                scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(false) }.firstOrNull { node ->
+                    node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.endsWith(" / 7") }
+                }?.boundsInRoot
+            }.filterNotNull()
+            render()
+            expanded.value = true
+            val opening = render()
+            val full = opening.last()
+            expanded.value = false
+            for (frames in listOf(opening, render())) {
+                val partial = frames.filter { it.height > 0 && it.height < full.height }
+                assertTrue(partial.isNotEmpty())
+                partial.forEach {
+                    assertEquals(full.left, it.left)
+                    assertEquals(full.right, it.right)
+                }
+            }
+        }
+    }
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
+    fun settingsSlidesHorizontallyOnCompactScreensAndVerticallyInSplitView() {
+        for (width in listOf(500, 1000)) {
+            val state = CalendarState()
+            state.updateRoute("settings")
+            var title = ""
+            var incoming = ""
+            ImageComposeScene(width, 700) {
+                incoming = stringResource(Res.string.location)
+                title = incoming + stringResource(Res.string.spaced_and) +
+                    stringResource(Res.string.athan)
+                CalendarApp(state)
+            }.use { scene ->
+                var frame = 0L
+                fun render(count: Int) = repeat(count) { scene.render(frame++ * 16_000_000L).close() }
+                render(25)
+                fun label(text: String) = scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(mergingEnabled = true) }
+                    .first { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == text } }
+                val point = label(title).boundsInRoot.center
+                scene.sendPointerEvent(PointerEventType.Press, point, timeMillis = frame * 16, type = PointerType.Touch)
+                scene.sendPointerEvent(PointerEventType.Release, point, timeMillis = ++frame * 16, type = PointerType.Touch)
+                render(5)
+                assertEquals(width == 1000, state.locationSettings)
+                val entering = label(incoming).boundsInRoot
+                render(60)
+                assertTrue(state.locationSettings)
+                val settled = label(incoming).boundsInRoot
+                if (width == 1000) {
+                    assertEquals(settled.left, entering.left)
+                    assertTrue(entering.top > settled.top)
+                }
+            }
+        }
+    }
+
     @OptIn(ExperimentalComposeUiApi::class)
     @Test
     fun weekAndDaySwitchInPlaceWithoutChangingSelection() {

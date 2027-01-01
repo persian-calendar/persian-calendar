@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -240,7 +241,7 @@ internal fun CalendarGrid(
 }
 
 @Composable
-fun DateDetails(state: CalendarState, skip: Calendar? = null, expanded: Boolean = state.expanded) {
+fun ColumnScope.DateDetails(state: CalendarState, skip: Calendar? = null, expanded: Boolean = state.expanded) {
     val day = state.selected
     val share = ShareFacilitator.create(stringResource(Res.string.calendar))
     CalendarWeekday(

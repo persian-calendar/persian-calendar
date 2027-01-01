@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.app
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -20,8 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,8 +57,8 @@ import com.byagowi.persiancalendar.shared.generated.resources.gps_location
 import com.byagowi.persiancalendar.shared.generated.resources.gps_location_help
 import com.byagowi.persiancalendar.shared.generated.resources.hide_prayer_times
 import com.byagowi.persiancalendar.shared.generated.resources.high_latitudes_method
-import com.byagowi.persiancalendar.shared.generated.resources.hour_note
 import com.byagowi.persiancalendar.shared.generated.resources.hijri_offset
+import com.byagowi.persiancalendar.shared.generated.resources.hour_note
 import com.byagowi.persiancalendar.shared.generated.resources.isha
 import com.byagowi.persiancalendar.shared.generated.resources.language
 import com.byagowi.persiancalendar.shared.generated.resources.latitude
@@ -90,13 +92,13 @@ import com.byagowi.persiancalendar.shared.generated.resources.week_start
 import com.byagowi.persiancalendar.ui.settings.SettingsCategories
 import com.byagowi.persiancalendar.ui.settings.SettingsCategory
 import com.byagowi.persiancalendar.ui.settings.SettingsChoice
-import com.byagowi.persiancalendar.ui.settings.SettingsMultiChoice
 import com.byagowi.persiancalendar.ui.settings.SettingsGroup
 import com.byagowi.persiancalendar.ui.settings.SettingsLayout
+import com.byagowi.persiancalendar.ui.settings.SettingsMultiChoice
+import com.byagowi.persiancalendar.ui.settings.SettingsPager
 import com.byagowi.persiancalendar.ui.settings.SettingsSectionLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsSplitLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitchRow
-import com.byagowi.persiancalendar.ui.settings.SettingsTabs
 import com.byagowi.persiancalendar.ui.settings.useSettingsPanes
 import com.byagowi.persiancalendar.utils.prayerHourLabel
 import com.byagowi.persiancalendar.utils.prayerTimesAt
@@ -150,22 +152,24 @@ private val categories = listOf(SettingsCategory.InterfaceCalendar, SettingsCate
 @Composable
 fun Settings(state: CalendarState) {
     val size = LocalWindowInfo.current.containerDpSize
-    val index = if (state.locationSettings) 1 else 0
-    val select: (Int) -> Unit = { state.locationSettings = it == 1 }
-    @Composable
-    fun Options() {
-        Panel(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize().verticalScroll(key(index) { rememberScrollState() })) {
-                if (state.locationSettings) LocationSettings(state) else InterfaceSettings(state)
-            }
+    val pager = rememberPagerState(initialPage = if (state.locationSettings) 1 else 0) { categories.size }
+    LaunchedEffect(pager.settledPage) { state.locationSettings = pager.settledPage == 1 }
+    SettingsPager(
+        categories = categories,
+        state = pager,
+        landscape = size.width > size.height,
+        expanded = useSettingsPanes(),
+        panes = { select, options ->
+            SettingsSplitLayout(
+                categories = { SettingsCategories(categories, pager.currentPage, select) },
+                options = options,
+            )
+        },
+        surface = { options -> Panel(Modifier.fillMaxSize()) { options() } },
+    ) { index ->
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            if (index == 1) LocationSettings(state) else InterfaceSettings(state)
         }
-    }
-    if (useSettingsPanes()) SettingsSplitLayout(
-        categories = { SettingsCategories(categories, index, select) },
-        options = { Options() },
-    ) else Column(Modifier.fillMaxSize()) {
-        SettingsTabs(categories, index, size.width > size.height, select)
-        Options()
     }
 }
 
@@ -179,11 +183,13 @@ private fun InterfaceSettings(state: CalendarState) {
             "light" to stringResource(Res.string.theme_light),
         ), change = state::setAppearance)
         SettingsChoice(stringResource(Res.string.language), state.language, languages, change = state::selectLanguage)
-        if (state.language == "fa") Option(
-            stringResource(Res.string.english_months), stringResource(Res.string.english_month_examples), englishMonths,
-        ) {
-            englishMonths = it
-            setItem("englishMonths", it.toString())
+        AnimatedVisibility(state.language == "fa") {
+            Option(
+                stringResource(Res.string.english_months), stringResource(Res.string.english_month_examples), englishMonths,
+            ) {
+                englishMonths = it
+                setItem("englishMonths", it.toString())
+            }
         }
         Option(stringResource(Res.string.native_digits), stringResource(Res.string.enable_native_digits), numeral == Numeral.PERSIAN) {
             numeral = if (it) Numeral.PERSIAN else Numeral.ARABIC
@@ -223,10 +229,12 @@ private fun InterfaceSettings(state: CalendarState) {
             state.zodiac = it
             setItem("zodiac", it.toString())
         }
-        if (state.zodiac) Option(stringResource(Res.string.moon_in_scorpio),
-            stringResource(Res.string.show_moon_in_scorpio_summary), state.scorpio) {
-            state.scorpio = it
-            setItem("scorpio", it.toString())
+        AnimatedVisibility(state.zodiac) {
+            Option(stringResource(Res.string.moon_in_scorpio),
+                stringResource(Res.string.show_moon_in_scorpio_summary), state.scorpio) {
+                state.scorpio = it
+                setItem("scorpio", it.toString())
+            }
         }
         SettingsChoice(stringResource(Res.string.hijri_offset), state.hijriOffset, (-2..2).associateWith { it.num() }) {
             state.hijriOffset = it
@@ -339,9 +347,11 @@ private fun LocationSettings(state: CalendarState) {
             state.highLatitudes = it
             setItem("high", it.name)
         }
-        if (!state.method.isJafari) Option(stringResource(Res.string.asr_hanafi_juristic), null, state.hanafi) {
-            state.hanafi = it
-            setItem("hanafi", it.toString())
+        AnimatedVisibility(!state.method.isJafari) {
+            Option(stringResource(Res.string.asr_hanafi_juristic), null, state.hanafi) {
+                state.hanafi = it
+                setItem("hanafi", it.toString())
+            }
         }
         val sunset = stringResource(Res.string.sunset)
         val sunrise = stringResource(Res.string.sunrise)
