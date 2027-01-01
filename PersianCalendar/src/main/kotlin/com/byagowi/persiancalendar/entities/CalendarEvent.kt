@@ -2,6 +2,7 @@ package com.byagowi.persiancalendar.entities
 
 import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.global.language
+import com.byagowi.persiancalendar.utils.calendar
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.calendar.CivilDate
 import io.github.persiancalendar.calendar.IslamicDate
@@ -47,6 +48,14 @@ sealed class CalendarEvent<T : AbstractDate>(
         val start get() = interval.start
         val end get() = interval.end
         val isAllDay get() = interval.isAllDay
+    }
+
+    fun searchDate(today: Jdn, selectedMonthOffset: Int): Jdn {
+        if (date.year != -1) return Jdn(date)
+        val calendar = date.calendar
+        val selectedMonth = calendar.getMonthStartFromMonthsDistance(today, selectedMonthOffset)
+        val year = if (date.month < selectedMonth.month) selectedMonth.year + 1 else selectedMonth.year
+        return Jdn(calendar, year, date.month, date.dayOfMonth)
     }
 
     val oneLinerTitleWithTime

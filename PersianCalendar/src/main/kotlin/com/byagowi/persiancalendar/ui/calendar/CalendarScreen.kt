@@ -186,7 +186,6 @@ import com.byagowi.persiancalendar.ui.utils.rememberSeparatingFold
 import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
 import com.byagowi.persiancalendar.utils.AddEventData
 import com.byagowi.persiancalendar.utils.addEvent
-import com.byagowi.persiancalendar.utils.calendar
 import com.byagowi.persiancalendar.utils.getEnabledAlarms
 import com.byagowi.persiancalendar.utils.hasAnyWidgetUpdateRecently
 import com.byagowi.persiancalendar.utils.logException
@@ -508,21 +507,7 @@ fun SharedTransitionScope.CalendarScreen(
                         },
                         personalResults = { deviceCalendarEventsCache.rememberDeviceCalendarSearch(it, today).data },
                     ) { event ->
-                        val date = event.date
-                        val calendar = date.calendar
-                        val jdn = Jdn(
-                            calendar = calendar,
-                            year = date.year.takeIf { it != -1 } ?: run {
-                                val selectedMonth = calendar.getMonthStartFromMonthsDistance(
-                                    baseJdn = today,
-                                    monthsDistance = selectedMonthOffset,
-                                )
-                                selectedMonth.year + if (date.month < selectedMonth.month) 1 else 0
-                            },
-                            month = date.month,
-                            day = date.dayOfMonth,
-                        )
-                        bringDay(jdn, true, true)
+                        bringDay(event.searchDate(today, selectedMonthOffset), true, true)
                     } else Toolbar(
                         openNavigationRail = openNavigationRail,
                         swipeUpActions = swipeUpActions,

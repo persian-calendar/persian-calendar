@@ -27,6 +27,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class EventsTest {
     @Test
+    fun searchUsesTheSelectedMonthOnlyForAnnualEvents() {
+        val today = Jdn(PersianDate(1402, 12, 20))
+        fun event(year: Int) = CalendarEvent.PersianCalendarEvent(
+            "", false, PersianDate(year, 1, 1), null, emptyMap(),
+        )
+        assertEquals(Jdn(PersianDate(1403, 1, 1)), event(-1).searchDate(today, 0))
+        assertEquals(Jdn(PersianDate(1403, 1, 1)), event(-1).searchDate(today, 1))
+        assertEquals(Jdn(PersianDate(1404, 1, 1)), event(-1).searchDate(today, 2))
+        assertEquals(Jdn(PersianDate(1400, 1, 1)), event(1400).searchDate(today, 2))
+    }
+
+    @Test
     fun recurringEventYearsFollowDigitChanges() {
         val context = checkNotNull(ApplicationProvider.getApplicationContext<Context>())
         val preferences = context.preferences
