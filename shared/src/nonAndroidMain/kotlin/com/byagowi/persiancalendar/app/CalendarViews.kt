@@ -53,15 +53,13 @@ import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.day
-import com.byagowi.persiancalendar.shared.generated.resources.next_x
-import com.byagowi.persiancalendar.shared.generated.resources.previous_x
 import com.byagowi.persiancalendar.shared.generated.resources.print
 import com.byagowi.persiancalendar.shared.generated.resources.view_source
-import com.byagowi.persiancalendar.shared.generated.resources.year
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventCard
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventSource
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventsRow
 import com.byagowi.persiancalendar.ui.calendar.CalendarHeading
+import com.byagowi.persiancalendar.ui.calendar.CalendarToolbarTitle
 import com.byagowi.persiancalendar.ui.calendar.DayEventList
 import com.byagowi.persiancalendar.ui.calendar.ScheduleScreenContent
 import com.byagowi.persiancalendar.ui.calendar.WeekScreenContent
@@ -70,20 +68,18 @@ import com.byagowi.persiancalendar.ui.calendar.description
 import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreenContent
 import com.byagowi.persiancalendar.ui.calendar.reports.MonthlyPrayerReport
 import com.byagowi.persiancalendar.ui.calendar.reports.PrayerReportDialog
+import com.byagowi.persiancalendar.ui.calendar.yearview.YearActions
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearDay
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearMonth
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearScreenContent
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearViewCommand
+import com.byagowi.persiancalendar.ui.calendar.yearview.yearSubtitle
+import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewIsInYearSelection
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewLazyListState
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewOffset
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
-import com.byagowi.persiancalendar.ui.common.AppIconButton
-import com.byagowi.persiancalendar.ui.common.AppModesDropDown
 import com.byagowi.persiancalendar.ui.common.NavigationArrow
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
-import com.byagowi.persiancalendar.ui.common.TodayActionButton
-import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowDownIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowUpIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -135,25 +131,24 @@ private fun Year(state: CalendarState) {
     val list = yearViewLazyListState(state.current, offset, calendar)
     val scale = remember { mutableFloatStateOf(1f) }
     val scope = rememberCoroutineScope()
-    fun jump(command: YearViewCommand) {
-        scope.launch { command.execute(list, scale) }
-    }
     AppTopBar(
         navigationIcon = { NavigationArrow(1f, action = close) },
         title = {
-            Box {
-                AppModesDropDown(
-                    value = calendar,
-                    onValueChange = { calendar = it },
-                    items = state.calendarOrder.associateWith { stringResource(it.title) },
-                )
-            }
+            val yearOffset = yearViewOffset(list)
+            val selecting = yearViewIsInYearSelection(scale)
+            val secondary = if (calendar != state.mainCalendar) state.mainCalendar
+            else state.calendarOrder.getOrNull(1).takeIf { state.calendarOptions.secondary }
+            CalendarToolbarTitle(
+                title = "",
+                subtitle = yearSubtitle(state.current, calendar, secondary, numeral, yearOffset, selecting),
+                mainCalendar = state.mainCalendar, yearViewCalendar = calendar,
+                enabledCalendarsWithDefault = state.calendarOrder,
+                onYearViewCalendarChange = { calendar = it ?: state.mainCalendar },
+                isYearView = true, yearViewIsInYearSelection = selecting, useFullNames = state.rtl,
+            ) { scope.launch { YearViewCommand.ToggleYearSelection.execute(list, scale) } }
         },
         actions = {
-            TodayActionButton(yearViewOffset(list) != 0) { jump(YearViewCommand.TodayMonth) }
-            val unit = stringResource(Res.string.year)
-            AppIconButton(keyboardArrowDownIcon, stringResource(Res.string.next_x, unit)) { jump(YearViewCommand.NextMonth) }
-            AppIconButton(keyboardArrowUpIcon, stringResource(Res.string.previous_x, unit)) { jump(YearViewCommand.PreviousMonth) }
+            YearActions(true, list, scale) { calendar = state.mainCalendar }
         },
     )
     BoxWithConstraints(Modifier.fillMaxSize()) {

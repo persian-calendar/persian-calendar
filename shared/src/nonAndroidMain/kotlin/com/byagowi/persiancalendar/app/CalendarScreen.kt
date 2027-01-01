@@ -2,9 +2,6 @@ package com.byagowi.persiancalendar.app
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -67,6 +64,7 @@ import com.byagowi.persiancalendar.ui.calendar.HourGrid
 import com.byagowi.persiancalendar.ui.calendar.HourNoteDialog
 import com.byagowi.persiancalendar.ui.calendar.SelectedDayEvents
 import com.byagowi.persiancalendar.ui.calendar.WeekPage
+import com.byagowi.persiancalendar.ui.calendar.calendarEdgeSwipe
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.CalendarMonthPager
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.DayDecoration
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.MonthColors
@@ -78,13 +76,13 @@ import com.byagowi.persiancalendar.ui.calendar.calendarpager.homeCalendarPagerSi
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.monthArrows
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pageForMonthsDistance
 import com.byagowi.persiancalendar.ui.calendar.defaultCellHeight
+import com.byagowi.persiancalendar.ui.calendar.detectSwipe
 import com.byagowi.persiancalendar.ui.calendar.initialHour
 import com.byagowi.persiancalendar.ui.common.CalendarOverview
 import com.byagowi.persiancalendar.ui.common.screenBounds
 import com.byagowi.persiancalendar.ui.utils.useCalendarPanes
 import io.github.cosinekitty.astronomy.Time
 import io.github.persiancalendar.calendar.AbstractDate
-import kotlin.math.abs
 import kotlin.time.Clock
 import org.jetbrains.compose.resources.stringResource
 
@@ -139,22 +137,13 @@ internal fun CalendarGrid(
     weekArrows: PageArrowAction? = null,
 ) {
     val weekMode = weekStartDay != null
-    val threshold = with(androidx.compose.ui.platform.LocalDensity.current) { 60.dp.toPx() }
-    var vertical by remember { mutableFloatStateOf(0f) }
-    BoxWithConstraints(
-        modifier.draggable(
-            state = rememberDraggableState { vertical += it },
-            orientation = Orientation.Vertical,
-            enabled = verticalSwipe,
-            onDragStarted = { vertical = 0f },
-            onDragStopped = {
-                if (abs(vertical) > threshold) {
-                    if (weekMode) state.closePage()
-                    else state.calendarOptions.swipe(state, vertical < 0)
-                }
-            },
-        ),
-    ) {
+    val swipe = if (!verticalSwipe) Modifier else Modifier.detectSwipe {
+        { up ->
+            if (weekMode) state.closePage()
+            else state.calendarOptions.swipe(state, up)
+        }
+    }
+    BoxWithConstraints(modifier.then(swipe)) {
         if (maxWidth <= 96.dp) return@BoxWithConstraints
         val primary = darkColors.primary
         val cell = if (weekSize != null) weekSize.height / 2
@@ -289,6 +278,7 @@ private fun Agenda(state: CalendarState, modifier: Modifier, wide: Boolean) {
         CalendarAgenda(
             tabs, state.detailTab, { state.detailTab = it }, day, state.current, numeral,
             { state.calendarOptions.shifts?.title(it) }, 80.dp, scroll,
+            onSwipe = { state.calendarOptions.swipe(state, it) },
         ) { tab ->
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 when (tab) {
@@ -366,6 +356,9 @@ internal fun HoursGrid(
             local.mod(Jdn.dayMillis) / 3_600_000f,
             formatMinutes = { hourLabel(it / 60.0) },
             describeCell = { day, hour -> day.label(state.mainCalendar) + spacedComma + "$hour:00".num() },
+            scrollableModifier = if (page != null) Modifier else Modifier.calendarEdgeSwipe(scroll) {
+                state.calendarOptions.swipe(state, it)
+            },
             timedEvents = timed,
             eventTitle = { it.title },
             eventColor = { MaterialTheme.colorScheme.primary },

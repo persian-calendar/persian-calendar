@@ -1,18 +1,12 @@
 package com.byagowi.persiancalendar.app
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.entities.Calendar
@@ -22,17 +16,15 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.month_pray_times
 import com.byagowi.persiancalendar.shared.generated.resources.planetary_hours
 import com.byagowi.persiancalendar.shared.generated.resources.shift_work_settings
-import com.byagowi.persiancalendar.shared.generated.resources.year_view
 import com.byagowi.persiancalendar.ui.astronomy.SkyAction
-import com.byagowi.persiancalendar.ui.calendar.CalendarHeading
 import com.byagowi.persiancalendar.ui.calendar.CalendarMenuItems
 import com.byagowi.persiancalendar.ui.calendar.CalendarSwipe
+import com.byagowi.persiancalendar.ui.calendar.CalendarToolbarTitle
 import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
 import kotlin.time.Clock
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 
 enum class CalendarView(val title: StringResource, val page: String? = null) {
     Shifts(Res.string.shift_work_settings),
@@ -78,17 +70,11 @@ class CalendarOptions {
 internal fun CalendarTitle(state: CalendarState) {
     val date = state.selected on state.mainCalendar
     val secondary = state.calendarOrder.getOrNull(1).takeIf { state.calendarOptions.secondary }
-    Column(
-        Modifier.clickable(onClickLabel = stringResource(Res.string.year_view)) {
-            state.openCalendarView(CalendarView.YearView)
-        }.widthIn(max = 160.dp).padding(horizontal = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        CalendarHeading(
-            title = if (secondary == null) date.monthName() else "${date.monthName()} ${date.year.num()}",
-            subtitle = if (secondary == null) date.year.num() else state.secondaryTitle(secondary),
-        )
-    }
+    CalendarToolbarTitle(
+        title = if (secondary == null) date.monthName() else "${date.monthName()} ${date.year.num()}",
+        subtitle = if (secondary == null) date.year.num() else state.secondaryTitle(secondary),
+        modifier = Modifier.widthIn(max = 160.dp).padding(horizontal = 12.dp),
+    ) { state.openCalendarView(CalendarView.YearView) }
 }
 
 private fun CalendarState.secondaryTitle(secondary: Calendar): String {

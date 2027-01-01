@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -43,6 +44,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,9 +52,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_DAYS_SCREEN_ICON
@@ -61,9 +65,13 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.add_event
+import com.byagowi.persiancalendar.shared.generated.resources.search_in_events
 import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
+import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.ScrollShadow
+import com.byagowi.persiancalendar.ui.common.TodayActionButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.addIcon
+import com.byagowi.persiancalendar.ui.icons.material.filled.searchIcon
 import com.byagowi.persiancalendar.ui.theme.animateColor
 import com.byagowi.persiancalendar.ui.theme.noTransitionSpec
 import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
@@ -127,6 +135,12 @@ fun CalendarPanes(
     }
 }
 
+fun Modifier.calendarEdgeSwipe(scroll: ScrollState, swipe: (Boolean) -> Unit): Modifier = detectSwipe {
+    val atTop = scroll.value == 0
+    val atEnd = scroll.value == scroll.maxValue
+    { up: Boolean -> if ((up && atEnd) || (!up && atTop)) swipe(up) }
+}
+
 @Composable
 fun CalendarAgenda(
     tabs: List<DetailsTab>,
@@ -138,11 +152,23 @@ fun CalendarAgenda(
     workTitle: (Jdn) -> String?,
     bottomPadding: Dp,
     headerScroll: ScrollState? = null,
-    gestures: (ScrollState) -> Modifier = { Modifier },
+    onSwipe: (Boolean) -> Unit,
     content: @Composable ColumnScope.(DetailsTab) -> Unit,
 ) {
+    val current by rememberUpdatedState(selected)
+    val swipe by rememberUpdatedState(onSwipe)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    fun gestures(scroll: ScrollState): Modifier {
+        val vertical = Modifier.calendarEdgeSwipe(scroll) { swipe(it) }
+        if (headerScroll == null || tabs.size < 2) return vertical
+        return vertical.detectHorizontalSwipe(key1 = tabs) {
+            { left ->
+                onSelect(current?.let { tabs[(tabs.indexOf(it) + if (left xor rtl) 1 else -1).mod(tabs.size)] })
+            }
+        }
+    }
     if (headerScroll == null) {
-        CalendarDetailPager(tabs, selected, onSelect, gestures) { tab ->
+        CalendarDetailPager(tabs, selected, onSelect, ::gestures) { tab ->
             if (tab == DetailsTab.Events) {
                 Spacer(Modifier.height(16.dp))
                 ShiftSummary(today, day, numeral, workTitle)
@@ -276,4 +302,22 @@ fun SharedTransitionScope.WeekModeTransition(
 @Composable
 fun CalendarSearchBar(searching: Boolean, content: @Composable (Boolean) -> Unit) {
     Crossfade(searching, content = content)
+}
+
+@Composable
+fun RowScope.CalendarActions(
+    showToday: Boolean,
+    today: () -> Unit,
+    search: () -> Unit,
+    visible: Boolean = true,
+    todayShortcut: String? = null,
+    content: @Composable () -> Unit,
+) {
+    AnimatedVisibility(visible) {
+        TodayActionButton(showToday, shortcut = todayShortcut, onClick = today)
+    }
+    AnimatedVisibility(visible) {
+        AppIconButton(searchIcon, stringResource(Res.string.search_in_events), shortcut = "Ctrl+F", onClick = search)
+    }
+    AnimatedVisibility(visible) { content() }
 }

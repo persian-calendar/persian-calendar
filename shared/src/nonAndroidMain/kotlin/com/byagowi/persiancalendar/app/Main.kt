@@ -61,24 +61,21 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.about_license_title
 import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_ui
 import com.byagowi.persiancalendar.shared.generated.resources.noto_naskh_arabic_ui_bold
-import com.byagowi.persiancalendar.shared.generated.resources.search_in_events
 import com.byagowi.persiancalendar.ui.AppScaffold
 import com.byagowi.persiancalendar.ui.NavigationRailHeader
 import com.byagowi.persiancalendar.ui.RailDestination
 import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
 import com.byagowi.persiancalendar.ui.astronomy.SkyAction
+import com.byagowi.persiancalendar.ui.calendar.CalendarActions
 import com.byagowi.persiancalendar.ui.calendar.CalendarSearchBar
 import com.byagowi.persiancalendar.ui.calendar.DetailsTab
 import com.byagowi.persiancalendar.ui.common.AnimatedScreenSurface
-import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.LocalScreenTransitions
 import com.byagowi.persiancalendar.ui.common.NavigationArrow
 import com.byagowi.persiancalendar.ui.common.ShareActionButton
-import com.byagowi.persiancalendar.ui.common.TodayActionButton
 import com.byagowi.persiancalendar.ui.converter.ConverterActions
 import com.byagowi.persiancalendar.ui.converter.ConverterModePicker
 import com.byagowi.persiancalendar.ui.converter.ConverterScreenMode
-import com.byagowi.persiancalendar.ui.icons.material.filled.searchIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.styledTypography
@@ -468,14 +465,12 @@ private fun Destination(
 
 @Composable
 private fun RowScope.HeaderActions(state: CalendarState, screen: RailDestination) {
-    TodayActionButton(state.selected != state.current && screen == RailDestination.Calendar) {
-        state.selected = state.current
-    }
     if (screen == RailDestination.Calendar) {
-        AppIconButton(searchIcon, stringResource(Res.string.search_in_events), shortcut = "Ctrl+F") {
-            state.openSearch(keyboard = false)
-        }
-        CalendarMenu(state)
+        CalendarActions(
+            showToday = state.selected != state.current,
+            today = { state.selected = state.current },
+            search = { state.openSearch(keyboard = false) },
+        ) { CalendarMenu(state) }
     } else if (screen == RailDestination.Converter) {
         val share = ShareFacilitator.create(stringResource(state.mode.titleRes))
         val reset = state.resetConverter

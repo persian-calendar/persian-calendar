@@ -69,6 +69,7 @@ class CalendarLayoutTest {
         }
     }
 
+    @OptIn(ExperimentalComposeUiApi::class)
     @Test
     fun yearViewOpensTheChosenMonth() {
         val state = CalendarState()

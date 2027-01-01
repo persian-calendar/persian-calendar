@@ -17,10 +17,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -47,15 +45,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
@@ -66,7 +61,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -100,8 +94,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.text.lerp
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -154,20 +146,12 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.ask_calendar_permission
 import com.byagowi.persiancalendar.shared.generated.resources.ask_user_to_set_location
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
-import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.close
-import com.byagowi.persiancalendar.shared.generated.resources.day_view
 import com.byagowi.persiancalendar.shared.generated.resources.enable_exact_alarm_permission
 import com.byagowi.persiancalendar.shared.generated.resources.enable_notification
 import com.byagowi.persiancalendar.shared.generated.resources.events
 import com.byagowi.persiancalendar.shared.generated.resources.exempt_from_battery_optimizations
 import com.byagowi.persiancalendar.shared.generated.resources.more
-import com.byagowi.persiancalendar.shared.generated.resources.next_x
-import com.byagowi.persiancalendar.shared.generated.resources.previous_x
-import com.byagowi.persiancalendar.shared.generated.resources.search_in_events
-import com.byagowi.persiancalendar.shared.generated.resources.select_year
-import com.byagowi.persiancalendar.shared.generated.resources.year
-import com.byagowi.persiancalendar.shared.generated.resources.year_view
 import com.byagowi.persiancalendar.shared.generated.resources.yes
 import com.byagowi.persiancalendar.ui.astronomy.PlanetaryHoursDialog
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.CalendarPager
@@ -179,22 +163,17 @@ import com.byagowi.persiancalendar.ui.calendar.reports.MonthPrayerTimes
 import com.byagowi.persiancalendar.ui.calendar.shiftwork.ShiftWorkDialog
 import com.byagowi.persiancalendar.ui.calendar.times.TimesTab
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearView
+import com.byagowi.persiancalendar.ui.calendar.yearview.YearActions
 import com.byagowi.persiancalendar.ui.calendar.yearview.YearViewCommand
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewIsInYearSelection
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewLazyListState
 import com.byagowi.persiancalendar.ui.calendar.yearview.yearViewOffset
-import com.byagowi.persiancalendar.ui.common.AppIconButton
-import com.byagowi.persiancalendar.ui.common.AppModesDropDown
 import com.byagowi.persiancalendar.ui.common.AskForCalendarPermissionDialog
 import com.byagowi.persiancalendar.ui.common.CalendarsOverview
 import com.byagowi.persiancalendar.ui.common.DatePickerDialog
 import com.byagowi.persiancalendar.ui.common.NavigationMenuArrow
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
 import com.byagowi.persiancalendar.ui.common.ThreeDotsDropdownMenu
-import com.byagowi.persiancalendar.ui.common.TodayActionButton
-import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowDownIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.keyboardArrowUpIcon
-import com.byagowi.persiancalendar.ui.icons.material.filled.searchIcon
 import com.byagowi.persiancalendar.ui.theme.AppTopBar
 import com.byagowi.persiancalendar.ui.utils.FoldPanes
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
@@ -213,7 +192,7 @@ import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.millisOn
 import com.byagowi.persiancalendar.utils.monthFormatForSecondaryCalendar
 import com.byagowi.persiancalendar.utils.monthName
-import com.byagowi.persiancalendar.ui.calendar.yearview.otherCalendarFormat
+import com.byagowi.persiancalendar.ui.calendar.yearview.yearSubtitle
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.requestExactAlarmAccess
 import com.byagowi.persiancalendar.utils.viewEvent
@@ -878,42 +857,16 @@ private fun Details(
             scrollState.animateScrollTo(initialScroll)
         }
 
-        val selectedTab by rememberUpdatedState(selectedTab)
-
-        val horizontalSwipeModifier = Modifier.detectHorizontalSwipe {
-            { isLeft ->
-                onSelectedTabChange(
-                    selectedTab?.let {
-                        tabs.keys.toList().getOrNull(
-                            (tabs.keys.indexOf(it) + if (isLeft xor isRtl) 1 else -1).mod(tabs.size),
-                        )
-                    },
-                )
-            }
-        }
-
-        fun Modifier.verticalSwipeModifier(scrollState: ScrollState): Modifier {
-            return this.detectSwipe {
-                val wasAtTop = scrollState.value == 0
-                val wasAtEnd = scrollState.value == scrollState.maxValue
-                { isUp: Boolean ->
-                    when {
-                        isUp && wasAtEnd -> swipeUpActions[preferredSwipeUpAction]
-                        !isUp && wasAtTop -> swipeDownActions[preferredSwipeDownAction]
-                        else -> null
-                    }?.invoke()
-                }
-            }
+        fun swipe(up: Boolean) {
+            if (up) swipeUpActions[preferredSwipeUpAction]?.invoke()
+            else swipeDownActions[preferredSwipeDownAction]?.invoke()
         }
 
         val tabList = tabs.keys.toList()
         if (!isButtonsMode) CalendarAgenda(
             tabList, selectedTab, onSelectedTabChange, selectedDay, today, numeral,
             shiftWorkSettings::workTitle, fabPlaceholderHeight ?: 0.dp,
-            gestures = { scroll ->
-                Modifier.verticalSwipeModifier(scroll)
-                    .then(if (tabs.size > 1) Modifier else horizontalSwipeModifier)
-            },
+            onSwipe = ::swipe,
         ) { tab ->
             tabs[tab]?.invoke(readEventsWithEquinox(selectedDay, dayDeviceEvents), isDayEventsLoading)
         } else DaysView(
@@ -939,17 +892,7 @@ private fun Details(
             scale = scale,
             initialScroll = initialScroll,
             cellHeight = cellHeight,
-            scrollableModifier = Modifier.detectSwipe {
-                val wasAtTop = scrollState.value == 0
-                val wasAtEnd = scrollState.value == scrollState.maxValue
-                { isUp: Boolean ->
-                    when {
-                        isUp && wasAtEnd -> swipeUpActions[preferredSwipeUpAction]
-                        !isUp && wasAtTop -> swipeDownActions[preferredSwipeDownAction]
-                        else -> null
-                    }?.invoke()
-                }
-            },
+            scrollableModifier = Modifier.calendarEdgeSwipe(scrollState, ::swipe),
             numeral = numeral,
         ) { appointments, headerScrollState, onHasContentChange ->
             val shiftWorkTitle = shiftWorkSettings.workTitle(selectedDay)
@@ -958,7 +901,7 @@ private fun Details(
             CalendarAgenda(
                 tabList, selectedTab, onSelectedTabChange, selectedDay, today, numeral,
                 shiftWorkSettings::workTitle, fabPlaceholderHeight ?: 0.dp, headerScrollState,
-                gestures = { Modifier.verticalSwipeModifier(it).then(horizontalSwipeModifier) },
+                onSwipe = ::swipe,
             ) { tab -> tabs[tab]?.invoke(appointments, isDayEventsLoading) }
         }
     }
@@ -1158,25 +1101,12 @@ private fun SharedTransitionScope.Toolbar(
                 val secondaryCalendar =
                     yearViewCalendar.takeIf { it != mainCalendar } ?: secondaryCalendar
                 if (isYearView && yearViewCalendar != null) {
-                    title = stringResource(
-                        if (yearViewIsInYearSelection) Res.string.select_year
-                        else Res.string.year_view,
-                    )
-                    subtitle = if (!isTalkBackEnabled && run {
-                            yearViewOffset == 0 || yearViewIsInYearSelection
-                        }) "" else {
-                        val yearViewYear = (today on yearViewCalendar).year + yearViewOffset
-                        val formattedYear = numeral.format(yearViewYear)
-                        if (yearViewCalendar != mainCalendar) {
-                            val mainCalendarTitle =
-                                otherCalendarFormat(yearViewYear, yearViewCalendar, mainCalendar, numeral)
-                            language.inParentheses.format(formattedYear, mainCalendarTitle)
-                        } else if (secondaryCalendar == null) formattedYear else {
-                            val secondaryTitle =
-                                otherCalendarFormat(yearViewYear, mainCalendar, secondaryCalendar, numeral)
-                            language.inParentheses.format(formattedYear, secondaryTitle)
-                        }
-                    }
+                    title = ""
+                    subtitle = yearSubtitle(
+                        today, yearViewCalendar,
+                        if (yearViewCalendar != mainCalendar) mainCalendar else secondaryCalendar,
+                        numeral, yearViewOffset, yearViewIsInYearSelection, isTalkBackEnabled,
+                    ) { year, range -> language.inParentheses.format(year, range) }
                 } else if (secondaryCalendar == null) {
                     val selectedDate = selectedDay on mainCalendar
                     title = if (isCalendarPagerVisible) selectedMonth.monthName else {
@@ -1215,88 +1145,28 @@ private fun SharedTransitionScope.Toolbar(
                     }
                 }
             }
-            Column(
-                Modifier
-                    .clickable(
-                        indication = null,
-                        interactionSource = null,
-                        onClickLabel = stringResource(
-                            when {
-                                canToggleCalendarPager -> Res.string.day_view
-                                isYearView && !yearViewIsInYearSelection -> Res.string.select_year
-                                else -> Res.string.year_view
-                            },
-                        ),
-                    ) {
-                        if (canToggleCalendarPager) {
-                            toggleCalendarPager()
-                        } else if (isYearView) coroutineScope.launch {
-                            YearViewCommand.ToggleYearSelection.execute(
-                                yearViewLazyListState,
-                                yearViewScale,
-                            )
-                        } else {
-                            onYearViewCalendarChange(mainCalendar)
-                            onIsYearViewChange(true)
-                        }
-                    }
-                    .then(
-                        // Toolbar height might not exist if screen rotated while being in year view
-                        if (isYearView && hasToolbarHeight) Modifier.fillMaxSize() else Modifier,
-                    ),
-                verticalArrangement = Arrangement.Center,
+            CalendarToolbarTitle(
+                title, subtitle,
+                mainCalendar = mainCalendar,
+                secondaryCalendar = secondaryCalendar,
+                yearViewCalendar = yearViewCalendar,
+                enabledCalendarsWithDefault = enabledCalendarsWithDefault,
+                onYearViewCalendarChange = onYearViewCalendarChange,
+                isYearView = isYearView,
+                yearViewIsInYearSelection = yearViewIsInYearSelection,
+                canToggleCalendarPager = canToggleCalendarPager,
+                isTalkBackEnabled = isTalkBackEnabled,
+                hasToolbarHeight = hasToolbarHeight,
+                useFullNames = language.isArabicScript,
+                backFraction = { backButtonFraction.floatValue },
+                onHapticFeedback = LocalHapticFeedback.current::performLongPress,
             ) {
-                val density = LocalDensity.current
-                if (isYearView) AppModesDropDown(
-                    value = yearViewCalendar ?: mainCalendar,
-                    onValueChange = onYearViewCalendarChange,
-                    onHapticFeedback = LocalHapticFeedback.current::performLongPress,
-                    items = enabledCalendarsWithDefault.associateWith {
-                        stringResource(
-                            if (language.isArabicScript && density.fontScale == 1f) {
-                                it.title
-                            } else it.shortTitle,
-                        )
-                    },
-                    small = subtitle.isNotEmpty(),
-                    modifier = Modifier.graphicsLayer {
-                        alpha = backButtonFraction.floatValue.coerceIn(0f, 1f)
-                    },
-                )
-                CalendarHeading(if (isYearView) null else title, subtitle) { subtitle ->
-                    val fraction by animateFloatAsState(if (isYearView) 1f else 0f)
-                    val subtitleStyle = lerp(
-                        start = MaterialTheme.typography.titleMedium,
-                        stop = MaterialTheme.typography.titleLarge,
-                        fraction = fraction,
-                    )
-                    Text(
-                        if (isTalkBackEnabled && isYearView) "$subtitle ${
-                            stringResource(Res.string.year_view)
-                        }"
-                        else subtitle,
-                        style = subtitleStyle,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        autoSize = if (isYearView) null else TextAutoSize.StepBased(
-                            minFontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                            maxFontSize = subtitleStyle.fontSize,
-                        ),
-                        modifier = if (isYearView) Modifier else when (yearViewCalendar) {
-                            null, mainCalendar, secondaryCalendar -> Modifier
-                            else -> Modifier
-                                .clip(MaterialTheme.shapes.extraLarge)
-                                .background(LocalContentColor.current.copy(alpha = .175f))
-                                .clickable(
-                                    onClickLabel = buildString {
-                                        append(stringResource(Res.string.cancel))
-                                        append(" ")
-                                        append(stringResource(Res.string.year_view))
-                                    },
-                                ) { onYearViewCalendarChange(null) }
-                                .padding(horizontal = 8.dp)
-                        },
-                    )
+                if (canToggleCalendarPager) toggleCalendarPager()
+                else if (isYearView) coroutineScope.launch {
+                    YearViewCommand.ToggleYearSelection.execute(yearViewLazyListState, yearViewScale)
+                } else {
+                    onYearViewCalendarChange(mainCalendar)
+                    onIsYearViewChange(true)
                 }
             }
         },
@@ -1317,64 +1187,21 @@ private fun SharedTransitionScope.Toolbar(
             )
         },
         actions = {
-            AnimatedVisibility(visible = isYearView) {
-                TodayActionButton(visible = yearViewOffset != 0 && !yearViewIsInYearSelection) {
-                    onYearViewCalendarChange(mainCalendar)
-                    coroutineScope.launch {
-                        YearViewCommand.TodayMonth.execute(
-                            yearViewLazyListState,
-                            yearViewScale,
-                        )
-                    }
-                }
+            YearActions(isYearView, yearViewLazyListState, yearViewScale) {
+                onYearViewCalendarChange(mainCalendar)
             }
-            AnimatedVisibility(visible = isYearView && !yearViewIsInYearSelection) {
-                AppIconButton(
-                    icon = keyboardArrowDownIcon,
-                    title = stringResource(Res.string.next_x, stringResource(Res.string.year)),
-                ) {
-                    coroutineScope.launch {
-                        YearViewCommand.NextMonth.execute(
-                            yearViewLazyListState,
-                            yearViewScale,
-                        )
-                    }
-                }
-            }
-            AnimatedVisibility(isYearView && !yearViewIsInYearSelection) {
-                AppIconButton(
-                    icon = keyboardArrowUpIcon,
-                    title = stringResource(Res.string.previous_x, stringResource(Res.string.year)),
-                ) {
-                    coroutineScope.launch {
-                        YearViewCommand.PreviousMonth.execute(
-                            yearViewLazyListState,
-                            yearViewScale,
-                        )
-                    }
-                }
-            }
-
-            AnimatedVisibility(!isYearView) {
-                TodayActionButton(
-                    visible = selectedMonthOffset != 0 || isHighlighted || isAddEventBoxEnabled,
-                    shortcut = if (isAddEventBoxEnabled) null else "Ctrl+T",
-                ) {
+            CalendarActions(
+                showToday = selectedMonthOffset != 0 || isHighlighted || isAddEventBoxEnabled,
+                today = {
                     if (isAddEventBoxEnabled) onAddEventBoxEnabledChange(false) else {
                         onYearViewCalendarChange(null)
                         bringDay(today, false, false)
                     }
-                }
-            }
-            AnimatedVisibility(!isYearView) {
-                AppIconButton(
-                    icon = searchIcon,
-                    title = stringResource(Res.string.search_in_events),
-                    shortcut = "Ctrl+F",
-                    onClick = openSearch,
-                )
-            }
-            AnimatedVisibility(!isYearView) {
+                },
+                search = openSearch,
+                visible = !isYearView,
+                todayShortcut = if (isAddEventBoxEnabled) null else "Ctrl+T",
+            ) {
                 Menu(
                     selectedDay = selectedDay,
                     selectedMonthOffset = selectedMonthOffset,
