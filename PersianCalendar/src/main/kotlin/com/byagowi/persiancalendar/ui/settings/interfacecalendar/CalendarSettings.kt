@@ -67,12 +67,9 @@ import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
-import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.showMoonInScorpio
-import com.byagowi.persiancalendar.global.weekEnds
-import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.close
@@ -81,6 +78,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.events_summary
 import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events_summary
+import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.about.EnableInDeviceCalendar
 import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.common.AppDialog
@@ -116,6 +114,7 @@ fun CalendarSettings(
     deviceEventsCache: DeviceCalendarEventsCache,
     modifier: Modifier = Modifier,
 ) {
+    val weekPreferences = LocalWeekPreferences.current
     Column(modifier = modifier) {
         val context = LocalContext.current
         val today = remember { Jdn.today() }
@@ -219,7 +218,7 @@ fun CalendarSettings(
             }
         }
         WeekSettings(
-            weekStart, weekEnds, title = { it.title },
+            weekPreferences.start, weekPreferences.weekends, title = { it.title },
             onStartChange = { day ->
                 context.preferences.edit { putString(PREF_WEEK_START, day.ordinal.toString()) }
             },
@@ -232,9 +231,10 @@ fun CalendarSettings(
 
 @Composable
 fun WeekOfYearSetting() {
+    val weekPreferences = LocalWeekPreferences.current
     val preferences = LocalContext.current.preferences
     val feedback = LocalHapticFeedback.current
-    WeekNumberPreference(isShowWeekOfYearEnabled, appSwitchColors()) {
+    WeekNumberPreference(weekPreferences.showWeekNumbers, appSwitchColors()) {
         feedback.performLongPress()
         preferences.edit { putBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, it) }
     }

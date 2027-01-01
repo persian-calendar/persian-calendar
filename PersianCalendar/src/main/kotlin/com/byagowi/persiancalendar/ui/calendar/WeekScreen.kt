@@ -48,8 +48,8 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.secondaryCalendar
-import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.daysTable
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
@@ -79,6 +79,7 @@ fun SharedTransitionScope.WeekScreen(
     now: Long,
     modifier: Modifier = Modifier,
 ) {
+    val weekPreferences = LocalWeekPreferences.current
     val isGradient = LocalAppearance.current.isGradient
     val snackbarHostState = remember { SnackbarHostState() }
     val addEvent = addEvent(deviceCalendarEventsCache::refresh, snackbarHostState)
@@ -97,7 +98,7 @@ fun SharedTransitionScope.WeekScreen(
     val swipes by rememberSwipePreferences()
     val landscape = isLandscape()
     WeekScreenContent(
-        initiallySelectedDay, today, weekStart, commandBringDay, navigateUp,
+        initiallySelectedDay, today, weekPreferences.start, commandBringDay, navigateUp,
         snackbarHostState, isGradient, !landscape && swipes.up == SwipeUpAction.WeekView,
         windowHeightPx,
         heading = { selectedDay, hasWeeksPager ->
@@ -169,7 +170,7 @@ fun SharedTransitionScope.WeekScreen(
                     isWeekMode = true,
                 )
             val start = mainCalendar.getMonthStartFromMonthsDistance(selected, 0)
-            val week = first.getWeekOfYear(Jdn(mainCalendar, start.year, 1, 1), weekStart)
+            val week = first.getWeekOfYear(Jdn(mainCalendar, start.year, 1, 1), weekPreferences.start)
             table(start, Jdn(start), deviceCalendarEventsCache.getDeviceEventsOfDays(first, 7).data, week, highlighted, selected)
         },
         modifier = modifier,
@@ -221,6 +222,7 @@ fun DaysView(
     modifier: Modifier = Modifier,
     content: (@Composable ColumnScope.(appointments: List<CalendarEvent<*>>, headerScrollState: ScrollState, onHasContentChange: (Boolean) -> Unit) -> Unit)? = null,
 ) {
+    val weekPreferences = LocalWeekPreferences.current
     val isTalkBackEnabled = touchExplorationEnabled()
     val density = LocalDensity.current
     val events =
@@ -333,7 +335,7 @@ fun DaysView(
                 ) { dayIndex, content ->
                     Column {
                         if (!hasWeekPager) {
-                            val weekDay = weekStart + dayIndex
+                            val weekDay = weekPreferences.start + dayIndex
                             val weekDayTitle = weekDay.title
                             Text(
                                 text = if (isLandscape()) weekDayTitle else weekDay.shortTitle,

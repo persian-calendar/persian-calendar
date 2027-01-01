@@ -3,19 +3,17 @@ package com.byagowi.persiancalendar.ui.calendar.reports
 import android.content.Context
 import androidx.annotation.CheckResult
 import com.byagowi.persiancalendar.EN_DASH
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.title
-import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.spacedColon
-import com.byagowi.persiancalendar.global.weekEnds
-import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.ui.utils.isRtl
 import com.byagowi.persiancalendar.utils.calendar
 import com.byagowi.persiancalendar.utils.createMonthEventsList
@@ -56,7 +54,7 @@ fun monthHtmlReport(
         meta(charset = "utf8")
         style {
             unsafe {
-                val calendarColumnsPercent = 100 / if (isShowWeekOfYearEnabled) 8 else 7
+                val calendarColumnsPercent = 100 / if (context.appSettings.week.showWeekNumbers) 8 else 7
                 +"""
 body { font-family: system-ui }
 td { vertical-align: top }
@@ -96,12 +94,13 @@ sup { font-size: x-small; position: absolute }
 }
 
 private fun DIV.generateMonthPage(context: Context, date: AbstractDate, deviceEvents: DeviceCalendarEventsStore) {
+    val week = context.appSettings.week
     val events = context.createMonthEventsList(date, deviceEvents)
 
     fun generateDayClasses(jdn: Jdn, weekEndsAsHoliday: Boolean): String {
         val dayEvents = events[jdn] ?: emptyList()
         return listOf(
-            "holiday" to ((jdn.weekDay in weekEnds && weekEndsAsHoliday) || dayEvents.any { it.isHoliday }),
+            "holiday" to ((jdn.weekDay in week.weekends && weekEndsAsHoliday) || dayEvents.any { it.isHoliday }),
             "hasEvents" to dayEvents.isNotEmpty(),
         ).filter { it.second }.joinToString(" ") { it.first }
     }
@@ -112,11 +111,11 @@ private fun DIV.generateMonthPage(context: Context, date: AbstractDate, deviceEv
     }
     table("calendar") {
         tr {
-            if (isShowWeekOfYearEnabled) th {}
-            repeat(7) { th { +(weekStart + it).title } }
+            if (week.showWeekNumbers) th {}
+            repeat(7) { th { +(week.start + it).title } }
         }
         val monthStartJdn = Jdn(date)
-        val fixedStartingWeekDay = monthStartJdn.weekDay - weekStart
+        val fixedStartingWeekDay = monthStartJdn.weekDay - week.start
         val startOfYearJdn = Jdn(date.calendar, date.year, 1, 1)
         (0..<6 * 7)
             .map {
@@ -127,8 +126,8 @@ private fun DIV.generateMonthPage(context: Context, date: AbstractDate, deviceEv
             .forEach { row ->
                 val firstJdnInWeek = row.firstNotNullOfOrNull { it?.second/*jdn*/ } ?: return@forEach
                 tr {
-                    if (isShowWeekOfYearEnabled) {
-                        val weekOfYear = firstJdnInWeek.getWeekOfYear(startOfYearJdn, weekStart)
+                    if (week.showWeekNumbers) {
+                        val weekOfYear = firstJdnInWeek.getWeekOfYear(startOfYearJdn, week.start)
                         th { sub { small { +numeral.format(weekOfYear) } } }
                     }
                     row.forEach { pair ->

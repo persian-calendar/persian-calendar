@@ -44,7 +44,6 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.global.spacedColon
-import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
@@ -54,6 +53,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio_co
 import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio_sign
 import com.byagowi.persiancalendar.shared.generated.resources.moon_leaves_scorpio
 import com.byagowi.persiancalendar.shared.generated.resources.solar_zodiac
+import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.astronomy.LunarAge
 import com.byagowi.persiancalendar.ui.astronomy.Tithi
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
@@ -90,13 +90,14 @@ fun SharedTransitionScope.CalendarsOverview(
     navigateToAstronomy: (Jdn) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val weekPreferences = LocalWeekPreferences.current
     val isTalkBackEnabled = touchExplorationEnabled()
     val context = LocalContext.current
     val isToday = today == jdn
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     CalendarOverview(
-        jdn, today, selectedCalendar, shownCalendars, weekStart, numeral, spacedColon,
+        jdn, today, selectedCalendar, shownCalendars, weekPreferences.start, numeral, spacedColon,
         weekday =
             if (isToday && isForcedIranTimeEnabled)
                 language.inParentheses.format(

@@ -109,7 +109,6 @@ import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.englishGregorianPersianMonths
 import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
-import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.loadLanguageResources
 import com.byagowi.persiancalendar.global.mainCalendar
@@ -118,8 +117,6 @@ import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.spacedComma
-import com.byagowi.persiancalendar.global.weekEnds
-import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.service.BroadcastReceivers
 import com.byagowi.persiancalendar.service.ScheduleRows
 import com.byagowi.persiancalendar.service.ScheduleWidgetService
@@ -692,6 +689,7 @@ fun updateMonthWidget(context: Context, widgetId: Int, command: Int): Job =
     }
 
 private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: Int): RemoteViews {
+    val week = context.appSettings.week
     val remoteViews = RemoteViews(context.packageName, R.layout.widget_month)
     remoteViews.setDirection(R.id.widget_month, context.resources)
     val today = Jdn.today()
@@ -733,7 +731,7 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
     }
 
     val monthStartJdn = Jdn(monthStartDate)
-    val startingWeekDay = monthStartJdn.weekDay - weekStart
+    val startingWeekDay = monthStartJdn.weekDay - week.start
     val monthLength = mainCalendar.getMonthLength(monthStartDate.year, monthStartDate.month)
     val daysRowsCount = ceil((monthLength + startingWeekDay) / 7f).toInt()
     remoteViews.setViewVisibility(
@@ -759,7 +757,7 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
 
     monthWidgetCells.forEachIndexed { i, id ->
         if (i < 7) {
-            val weekDay = weekStart + i
+            val weekDay = week.start + i
             remoteViews.setTextViewText(id, weekDay.shortTitle)
             val contentDescription =
                 context.getString(
@@ -782,7 +780,7 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
                     else -> R.layout.widget_month_day
                 }
             val dayView = RemoteViews(context.packageName, viewId)
-            if (day.weekDay in weekEnds || events.any { it.isHoliday })
+            if (day.weekDay in week.weekends || events.any { it.isHoliday })
                 dayView.setInt(
                     R.id.day_root,
                     "setBackgroundResource",
@@ -851,8 +849,8 @@ private fun createMonthRemoteViews(context: Context, size: DpSize?, widgetId: In
 
     run {
         val startOfYearJdn = Jdn(mainCalendar, monthStartDate.year, 1, 1)
-        val weekOfYearStart = monthStartJdn.getWeekOfYear(startOfYearJdn, weekStart)
-        val isShowWeekOfYearEnabled = isShowWeekOfYearEnabled
+        val weekOfYearStart = monthStartJdn.getWeekOfYear(startOfYearJdn, week.start)
+        val isShowWeekOfYearEnabled = week.showWeekNumbers
         if (isShowWeekOfYearEnabled)
             monthWidgetWeeks.drop(1).forEachIndexed { i, id ->
                 val weekNumber = numeral.format(weekOfYearStart + i)
@@ -1051,7 +1049,7 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
     val monthDeviceEvents = context.readMonthDeviceEvents(Jdn(baseDate))
     val isRtl =
         language.isLessKnownRtl || language.asSystemLocale().layoutDirection == View.LAYOUT_DIRECTION_RTL
-    val isShowWeekOfYearEnabled = isShowWeekOfYearEnabled
+    val isShowWeekOfYearEnabled = context.appSettings.week.showWeekNumbers
     val cellWidth = width / if (isShowWeekOfYearEnabled) 8f else 7f
     val cellHeight = height.toFloat() / 7f
     val cellRadius = min(cellWidth, cellHeight) / 2
@@ -1085,7 +1083,7 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
             today = today,
             deviceEvents = monthDeviceEvents,
             isRtl = isRtl,
-            isShowWeekOfYearEnabled = isShowWeekOfYearEnabled,
+            week = context.appSettings.week,
             selectedDay = null,
             setWeekNumberText =
                 if (size != null && widgets.dynamicColors)
@@ -1153,7 +1151,7 @@ fun createMonthViewRemoteViews(context: Context, size: DpSize?, today: Jdn): Rem
     remoteViews.setOnClickPendingIntent(R.id.image, launchAppIntent)
 
     val monthStart = Jdn(baseDate)
-    val weekStart = monthStart.weekDay - weekStart
+    val weekStart = monthStart.weekDay - context.appSettings.week.start
     val monthLength = baseDate.calendar.getMonthLength(baseDate.year, baseDate.month)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !widgets.dynamicColors) {
         monthWidgetCells.forEach { remoteViews.setTextViewText(it, "") }
@@ -1761,7 +1759,7 @@ fun createWeekViewRemoteViews(
         remoteViews.setTextViewTextSizeSp(weekDayNameViewId, 14 * scale)
         remoteViews.setTextViewTextSizeSp(weekDayNumberViewId, 14 * scale)
         val events = context.eventsRepository.getEvents(day, deviceEvents)
-        val isHoliday = events.any { it.isHoliday } || day.weekDay in weekEnds
+        val isHoliday = events.any { it.isHoliday } || day.weekDay in context.appSettings.week.weekends
 
         if (isHoliday) remoteViews.setTextColor(weekDayNumberViewId, holidaysColor)
 

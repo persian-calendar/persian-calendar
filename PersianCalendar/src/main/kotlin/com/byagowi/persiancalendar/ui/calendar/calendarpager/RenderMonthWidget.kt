@@ -12,13 +12,12 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendarNumeral
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.shiftWorkSettings
-import com.byagowi.persiancalendar.global.weekEnds
-import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.ui.calendar.DeviceEventDays
+import com.byagowi.persiancalendar.utils.WeekPreferences
 import com.byagowi.persiancalendar.utils.monthName
 import io.github.persiancalendar.calendar.AbstractDate
 
-fun renderMonthWidget(
+internal fun renderMonthWidget(
     secondaryCalendar: Calendar?,
     eventsRepository: EventsRepository,
     dayPainter: DayPainter,
@@ -28,7 +27,7 @@ fun renderMonthWidget(
     today: Jdn,
     deviceEvents: DeviceCalendarEventsStore,
     isRtl: Boolean,
-    isShowWeekOfYearEnabled: Boolean,
+    week: WeekPreferences,
     selectedDay: Jdn?,
     calendar: Calendar,
     setWeekNumberText: ((i: Int, text: String) -> Unit)? = null,
@@ -47,7 +46,7 @@ fun renderMonthWidget(
 
     canvas.also {
         repeat(7) { column ->
-            val xStart = cellWidth * if (isShowWeekOfYearEnabled) 1 else 0
+            val xStart = cellWidth * if (week.showWeekNumbers) 1 else 0
             it.withTranslation(
                 if (isRtl)
                     width - cellWidth * (column + 1) - xStart
@@ -55,7 +54,7 @@ fun renderMonthWidget(
                     cellWidth * column + xStart,
                 0f,
             ) {
-                val text = (weekStart + column).shortTitle
+                val text = (week.start + column).shortTitle
                 setText?.invoke(column, text, false) ?: dayPainter.setInitialOfWeekDay(text)
                 dayPainter.drawDay(this)
             }
@@ -64,7 +63,7 @@ fun renderMonthWidget(
         val rowsCount = 7
         repeat(rowsCount - 1) { row ->
             repeat(7) cell@{ column ->
-                val dayOffset = (column + row * 7) - (startingWeekDay - weekStart)
+                val dayOffset = (column + row * 7) - (startingWeekDay - week.start)
                 if (dayOffset !in monthRange) return@cell
                 val day = monthStartJdn + dayOffset
                 val events = eventsRepository.getEvents(day, deviceEvents)
@@ -72,7 +71,7 @@ fun renderMonthWidget(
 
                 val text = mainCalendarNumeral.format(dayOffset + 1)
                 val isHoliday =
-                    day.weekDay in weekEnds ||
+                    day.weekDay in week.weekends ||
                         events.any { it.isHoliday } ||
                         deviceEventDays?.holidays?.contains(day) == true
                 dayPainter.setDayOfMonthItem(
@@ -90,7 +89,7 @@ fun renderMonthWidget(
                 )
                 if (setText != null) setText((row + 1) * 7 + column, text, isHoliday)
 
-                val xStart = cellWidth * if (isShowWeekOfYearEnabled) 1 else 0
+                val xStart = cellWidth * if (week.showWeekNumbers) 1 else 0
                 it.withTranslation(
                     if (isRtl)
                         width - cellWidth * (column + 1) - xStart
@@ -100,11 +99,11 @@ fun renderMonthWidget(
                 ) { dayPainter.drawDay(this) }
             }
         }
-        if (isShowWeekOfYearEnabled) {
+        if (week.showWeekNumbers) {
             val startOfYearJdn = Jdn(calendar, baseDate.year, 1, 1)
-            val weekOfYearStart = monthStartJdn.getWeekOfYear(startOfYearJdn, weekStart)
+            val weekOfYearStart = monthStartJdn.getWeekOfYear(startOfYearJdn, week.start)
             val weeksCount =
-                (monthStartJdn + monthLength - 1).getWeekOfYear(startOfYearJdn, weekStart) -
+                (monthStartJdn + monthLength - 1).getWeekOfYear(startOfYearJdn, week.start) -
                     weekOfYearStart + 1
             (1..6).forEach { week ->
                 val weekNumber =

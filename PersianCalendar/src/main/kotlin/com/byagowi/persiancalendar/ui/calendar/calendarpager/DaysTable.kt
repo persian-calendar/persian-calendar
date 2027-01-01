@@ -22,7 +22,6 @@ import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
-import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.mainCalendarNumeral
@@ -30,9 +29,8 @@ import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.shiftWorkTitles
 import com.byagowi.persiancalendar.global.showMoonInScorpio
-import com.byagowi.persiancalendar.global.weekEnds
-import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.theme.appMonthColors
 import com.byagowi.persiancalendar.ui.theme.resolveFontFile
 import com.byagowi.persiancalendar.ui.touchExplorationEnabled
@@ -57,6 +55,7 @@ fun daysTable(
     deviceEvents: DeviceCalendarEventsStore, onlyWeek: Int?,
     isHighlighted: Boolean, selectedDay: Jdn,
 ) -> Unit {
+    val weekPreferences = LocalWeekPreferences.current
     val isBoldFont = LocalAppearance.current.isBoldFont
     val isTalkBackEnabled = touchExplorationEnabled()
     val density = LocalDensity.current
@@ -92,15 +91,15 @@ fun daysTable(
         mainCalendar = mainCalendar,
         mainCalendarNumeral = mainCalendarNumeral,
         numeral = numeral,
-        weekStart = weekStart,
-        weekEnds = weekEnds,
+        weekStart = weekPreferences.start,
+        weekEnds = weekPreferences.weekends,
         weekDayTitle = { it.title },
         shortTitle = { it.shortTitle },
         monthColors = monthColors,
         todayCircleWidth = todayCircleWidth,
         useLargeDigits = fontFile == null,
         isArabicScript = language.isArabicScript,
-        isShowWeekOfYearEnabled = isShowWeekOfYearEnabled,
+        isShowWeekOfYearEnabled = weekPreferences.showWeekNumbers,
         eventsKey = eventsRepository,
         suggestedPagerSize = suggestedPagerSize,
         addEvent = { addEvent(AddEventData.fromJdn(it)) },
@@ -115,7 +114,7 @@ fun daysTable(
                 remember(day, eventsRepository, deviceEvents) {
                     eventsRepository.getEvents(day, deviceEvents)
                 }
-            val isHoliday = events.any { it.isHoliday } || day.weekDay in weekEnds
+            val isHoliday = events.any { it.isHoliday } || day.weekDay in weekPreferences.weekends
             val dayPainter =
                 remember(
                     baseDayPainter,

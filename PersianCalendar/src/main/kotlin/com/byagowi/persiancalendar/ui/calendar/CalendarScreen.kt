@@ -120,7 +120,6 @@ import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
-import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
@@ -138,6 +137,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.exempt_from_batter
 import com.byagowi.persiancalendar.shared.generated.resources.more
 import com.byagowi.persiancalendar.shared.generated.resources.yes
 import com.byagowi.persiancalendar.ui.LocalAppearance
+import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.astronomy.PlanetaryHoursDialog
 import com.byagowi.persiancalendar.ui.booleanPreference
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.CalendarPager
@@ -1245,6 +1245,7 @@ private fun SharedTransitionScope.Menu(
     today: Jdn,
     now: Long,
 ) {
+    val weekPreferences = LocalWeekPreferences.current
     val coordinates = LocalContext.current.appSettings.location.coordinates
     val context = LocalContext.current
 
@@ -1322,7 +1323,7 @@ private fun SharedTransitionScope.Menu(
                         onClick = action,
                     )
                 },
-            weekNumbers = isShowWeekOfYearEnabled,
+            weekNumbers = weekPreferences.showWeekNumbers,
             calendars = if (isTalkBackEnabled) emptyList() else enabledCalendars,
             secondaryCalendar = secondaryCalendar,
             onWeekNumbersChange = {

@@ -15,7 +15,6 @@ import com.byagowi.persiancalendar.entities.EventsRepository
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.global.enabledCalendars
-import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.mainCalendarNumeral
@@ -23,8 +22,7 @@ import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.shiftWorkSettings
 import com.byagowi.persiancalendar.global.showMoonInScorpio
-import com.byagowi.persiancalendar.global.weekEnds
-import com.byagowi.persiancalendar.global.weekStart
+import com.byagowi.persiancalendar.ui.LocalWeekPreferences
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.theme.appMonthColors
@@ -53,6 +51,7 @@ fun YearView(
     modifier: Modifier = Modifier,
     selectMonth: (calendar: Calendar, monthsDistance: Int) -> Unit,
 ) {
+    val weekPreferences = LocalWeekPreferences.current
     val contents = LocalContext.current.appSettings.widgets.contents
     if (yearViewCalendar == null) onYearViewCalendarChange(mainCalendar)
     val calendar = yearViewCalendar ?: mainCalendar
@@ -76,7 +75,7 @@ fun YearView(
         modifier = modifier,
     ) { monthDate, yearDeviceEventDays ->
         YearMonth(
-            calendar, monthDate, today, selectedDay, weekStart, weekEnds, isShowWeekOfYearEnabled,
+            calendar, monthDate, today, selectedDay, weekPreferences.start, weekPreferences.weekends, weekPreferences.showWeekNumbers,
             mainCalendarNumeral, appMonthColors(), weekday = { it.shortTitle },
             useLargeDigits = useLargeDigits,
         ) { day ->

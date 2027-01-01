@@ -47,7 +47,6 @@ import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.utils.DeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.ShiftWorkSettings
-import com.byagowi.persiancalendar.utils.WeekPreferences
 import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.debugAssertNotNull
 import com.byagowi.persiancalendar.utils.debugLog
@@ -143,11 +142,6 @@ val mainCalendarNumeral
         }
 val secondaryCalendar
     get() = if (secondaryCalendarEnabled) enabledCalendars.getOrNull(1) else null
-
-private val weekPreferences = mutableStateOf(WeekPreferences(Language.FA.defaultWeekStart, emptySet(), false))
-val weekStart get() = weekPreferences.value.start
-val weekEnds get() = weekPreferences.value.weekends
-val isShowWeekOfYearEnabled get() = weekPreferences.value.showWeekNumbers
 
 private val deviceCalendarSettings_ = mutableStateOf(DeviceCalendarSettings())
 internal val deviceCalendarSettings by deviceCalendarSettings_
@@ -387,7 +381,7 @@ fun updateStoredPreference(context: Context) {
         }.getOrNull()
         .debugAssertNotNull
 
-    weekPreferences.value = preferences.readWeekPreferences(language)
+    context.appSettings.week = preferences.readWeekPreferences(language)
     deviceCalendarSettings_.value = preferences.readDeviceCalendarSettings()
 
     isAstronomicalExtraFeaturesEnabled_.value =

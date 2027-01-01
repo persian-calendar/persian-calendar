@@ -10,6 +10,7 @@ import androidx.core.app.ActivityCompat
 import com.byagowi.persiancalendar.EN_DASH
 import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.RLM
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.Clock
@@ -24,7 +25,6 @@ import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
-import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
@@ -34,8 +34,6 @@ import com.byagowi.persiancalendar.global.showMoonInScorpio
 import com.byagowi.persiancalendar.global.spacedAndInDates
 import com.byagowi.persiancalendar.global.spacedComma
 import com.byagowi.persiancalendar.global.spacedOr
-import com.byagowi.persiancalendar.global.weekEnds
-import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.global.yearAwareMonthsNames
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.ui.calendar.createSearchRegex
@@ -62,7 +60,7 @@ fun Context.getA11yDaySummary(
     withZodiac: Boolean,
     withOtherCalendars: Boolean,
     withTitle: Boolean,
-    withWeekOfYear: Boolean = isShowWeekOfYearEnabled,
+    withWeekOfYear: Boolean = appSettings.week.showWeekNumbers,
 ): String =
     buildString {
         if (isToday) appendLine(resources.getString(R.string.today))
@@ -119,7 +117,7 @@ fun Context.getA11yDaySummary(
 
         if (withWeekOfYear) {
             val startOfYearJdn = Jdn(mainCalendar, mainDate.year, 1, 1)
-            val weekOfYearStart = jdn.getWeekOfYear(startOfYearJdn, weekStart)
+            val weekOfYearStart = jdn.getWeekOfYear(startOfYearJdn, appSettings.week.start)
             appendLine()
             appendLine()
             append(
@@ -452,7 +450,7 @@ fun Context.calculateDaysDifference(
                     eventsRepository.calculateWorkDays(
                         if (baseJdn > jdn) jdn else baseJdn,
                         if (baseJdn > jdn) baseJdn else jdn,
-                        weekEnds,
+                        appSettings.week.weekends,
                     )
                 if (workDays == days || workDays == 0) return@run null
                 resources.getQuantityString(
