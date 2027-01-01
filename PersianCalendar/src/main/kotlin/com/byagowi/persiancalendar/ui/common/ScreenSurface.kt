@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.byagowi.persiancalendar.global.customImageName
+import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.theme.needsScreenSurfaceDragHandle
 import com.byagowi.persiancalendar.ui.utils.materialCornerExtraLargeTop
 
@@ -27,7 +27,7 @@ fun SharedTransitionScope.ScreenSurface(
         workaroundClipBug = workaroundClipBug,
         disableSharedContent = disableSharedContent,
         showHandle = mayNeedDragHandleToDivide && needsScreenSurfaceDragHandle(),
-        translucent = customImageName != null,
+        translucent = LocalAppearance.current.customImageName != null,
         drawBehindSurface = drawBehindSurface,
         content = content,
     )

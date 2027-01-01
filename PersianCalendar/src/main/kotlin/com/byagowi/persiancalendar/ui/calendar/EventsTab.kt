@@ -59,7 +59,6 @@ import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.generated.EventSource
 import com.byagowi.persiancalendar.global.holidayString
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
-import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
@@ -74,6 +73,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.seconds
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
 import com.byagowi.persiancalendar.shared.generated.resources.spring_equinox
 import com.byagowi.persiancalendar.shared.generated.resources.year
+import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.astronomy.ChineseZodiac
 import com.byagowi.persiancalendar.ui.astronomy.YearHoroscopeDialog
 import com.byagowi.persiancalendar.ui.common.RollingDigit
@@ -379,6 +379,7 @@ private fun EquinoxCountDownContent(
     event: CalendarEvent.EquinoxCalendarEvent,
     backgroundColor: Color,
 ) {
+    val isGradient = LocalAppearance.current.isGradient
     val isTalkBackEnabled = touchExplorationEnabled()
     var remainedTime = event.remainingMillis.milliseconds
     if (remainedTime !in Duration.ZERO..356.days) return

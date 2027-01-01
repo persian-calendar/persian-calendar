@@ -20,6 +20,9 @@ import com.byagowi.persiancalendar.PREF_SELECTED_LOCATION
 import com.byagowi.persiancalendar.PREF_SHOW_WEEK_OF_YEAR_NUMBER
 import com.byagowi.persiancalendar.PREF_SWIPE_DOWN_ACTION
 import com.byagowi.persiancalendar.PREF_SWIPE_UP_ACTION
+import com.byagowi.persiancalendar.PREF_SYSTEM_DARK_THEME
+import com.byagowi.persiancalendar.PREF_SYSTEM_LIGHT_THEME
+import com.byagowi.persiancalendar.PREF_THEME
 import com.byagowi.persiancalendar.PREF_WALLPAPER_ALTERNATIVE
 import com.byagowi.persiancalendar.PREF_WALLPAPER_AUTOMATIC
 import com.byagowi.persiancalendar.PREF_WALLPAPER_DARK
@@ -35,9 +38,11 @@ import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
 import com.byagowi.persiancalendar.ui.calendar.readSwipePreferences
+import com.byagowi.persiancalendar.ui.theme.Theme
 import com.byagowi.persiancalendar.utils.dreamNoise
 import com.byagowi.persiancalendar.utils.dynamicIconEnabled
 import com.byagowi.persiancalendar.utils.preferences
+import com.byagowi.persiancalendar.utils.readAppearance
 import com.byagowi.persiancalendar.utils.readLocation
 import com.byagowi.persiancalendar.utils.readPrayerSettings
 import com.byagowi.persiancalendar.utils.readWallpaperPreferences
@@ -134,6 +139,19 @@ class PreferenceLoadingTest {
         assertEquals(51.4, location.coordinates?.longitude)
         preferences.edit { putString(PREF_LONGITUDE, "0") }
         assertEquals(null, preferences.readLocation(Language.EN_US).coordinates)
+    }
+
+    @Test
+    fun invalidThemesAndRecursiveSystemChoicesFallBackIndependently() {
+        context.preferences.edit {
+            putString(PREF_THEME, "missing")
+            putString(PREF_SYSTEM_DARK_THEME, Theme.SYSTEM_DEFAULT.key)
+            putString(PREF_SYSTEM_LIGHT_THEME, Theme.BLACK.key)
+        }
+        val appearance = context.preferences.readAppearance()
+        assertEquals(Theme.SYSTEM_DEFAULT, appearance.theme)
+        assertEquals(Theme.DARK, appearance.systemDarkTheme)
+        assertEquals(Theme.BLACK, appearance.systemLightTheme)
     }
 
     @Test

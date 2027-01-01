@@ -5,11 +5,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import com.byagowi.persiancalendar.entities.Jdn
-import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.spacedColon
 import com.byagowi.persiancalendar.shared.generated.resources.today
+import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.utils.enabledCalendarsWithDefault
 import com.byagowi.persiancalendar.ui.utils.performHapticFeedbackVirtualKey
 import com.byagowi.persiancalendar.utils.calculateDaysDifference
@@ -22,6 +22,7 @@ fun DatePickerDialog(
     modifier: Modifier = Modifier,
     onSuccess: (jdn: Jdn) -> Unit,
 ) {
+    val isGradient = LocalAppearance.current.isGradient
     val view = LocalView.current
     CalendarDateDialog(
         initialJdn, onDismissRequest, today, mainCalendar, enabledCalendarsWithDefault, numeral, isGradient,

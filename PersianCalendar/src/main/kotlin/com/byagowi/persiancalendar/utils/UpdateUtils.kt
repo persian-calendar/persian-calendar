@@ -107,13 +107,11 @@ import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
 import com.byagowi.persiancalendar.global.alternativePersianMonthsInAzeri
 import com.byagowi.persiancalendar.global.clockIn24
-import com.byagowi.persiancalendar.global.customFontName
 import com.byagowi.persiancalendar.global.deviceCalendarSettings
 import com.byagowi.persiancalendar.global.easternGregorianArabicMonths
 import com.byagowi.persiancalendar.global.enabledCalendars
 import com.byagowi.persiancalendar.global.englishGregorianPersianMonths
 import com.byagowi.persiancalendar.global.englishWeekDaysInIranEnglish
-import com.byagowi.persiancalendar.global.isBoldFont
 import com.byagowi.persiancalendar.global.isCenterAlignWidgets
 import com.byagowi.persiancalendar.global.isForcedIranTimeEnabled
 import com.byagowi.persiancalendar.global.isShowWeekOfYearEnabled
@@ -159,6 +157,7 @@ import com.byagowi.persiancalendar.ui.utils.getDrawableOrFallback
 import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.ui.utils.isRtl
 import com.byagowi.persiancalendar.ui.utils.isSystemInDarkTheme
+import com.byagowi.persiancalendar.utils.appearance
 import io.github.persiancalendar.calendar.AbstractDate
 import io.github.persiancalendar.praytimes.Coordinates
 import io.github.persiancalendar.praytimes.PrayTimes
@@ -1936,8 +1935,8 @@ private fun updateNotification(
             whatToShowOnWidgets = whatToShowOnWidgets,
             spacedComma = spacedComma,
             language = language,
-            customFontName = customFontName,
-            isBoldFont = isBoldFont,
+            customFontName = context.appearance.customFontName,
+            isBoldFont = context.appearance.isBoldFont,
             numeral = numeral,
         )
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || // always update as complains in 8.3.0
@@ -2062,7 +2061,7 @@ private data class NotificationData(
                 createStatusIcon(
                     dayOfMonth = date.dayOfMonth,
                     customFontFile = customFontFile,
-                    isBoldFont = isBoldFont,
+                    isBoldFont = context.appearance.isBoldFont,
                     color = 0xFF929292.toInt(),
                     addShadow = true,
                 ),

@@ -44,12 +44,12 @@ import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
-import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.global.secondaryCalendar
 import com.byagowi.persiancalendar.global.weekStart
+import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.daysTable
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
@@ -79,6 +79,7 @@ fun SharedTransitionScope.WeekScreen(
     now: Long,
     modifier: Modifier = Modifier,
 ) {
+    val isGradient = LocalAppearance.current.isGradient
     val snackbarHostState = remember { SnackbarHostState() }
     val addEvent = addEvent(deviceCalendarEventsCache::refresh, snackbarHostState)
     val viewEvent = viewEvent(deviceCalendarEventsCache::refresh)

@@ -45,7 +45,6 @@ import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.kaabaLocation
 import com.byagowi.persiancalendar.global.isAstronomicalExtraFeaturesEnabled
-import com.byagowi.persiancalendar.global.isGradient
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.numeral
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -57,6 +56,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.north
 import com.byagowi.persiancalendar.shared.generated.resources.qibla
 import com.byagowi.persiancalendar.shared.generated.resources.south
 import com.byagowi.persiancalendar.shared.generated.resources.west
+import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.booleanPreference
 import com.byagowi.persiancalendar.ui.common.AngleDisplay
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
@@ -89,6 +89,7 @@ fun SharedTransitionScope.CompassScreen(
     now: Long,
     modifier: Modifier = Modifier,
 ) {
+    val isGradient = LocalAppearance.current.isGradient
     val showTrueNorth = booleanPreference(PREF_TRUE_NORTH_IN_COMPASS, DEFAULT_TRUE_NORTH_IN_COMPASS)
     val context = LocalContext.current
     val orientation =

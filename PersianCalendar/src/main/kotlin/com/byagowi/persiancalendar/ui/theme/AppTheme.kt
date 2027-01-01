@@ -60,16 +60,8 @@ import com.byagowi.persiancalendar.BuildConfig
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.STORED_FONT_NAME
 import com.byagowi.persiancalendar.STORED_IMAGE_NAME
-import com.byagowi.persiancalendar.global.customFontName
-import com.byagowi.persiancalendar.global.customImageName
-import com.byagowi.persiancalendar.global.isBoldFont
-import com.byagowi.persiancalendar.global.isCyberpunk
-import com.byagowi.persiancalendar.global.isGradient
-import com.byagowi.persiancalendar.global.isRedHolidays
 import com.byagowi.persiancalendar.global.language
-import com.byagowi.persiancalendar.global.systemDarkTheme
-import com.byagowi.persiancalendar.global.systemLightTheme
-import com.byagowi.persiancalendar.global.userSetTheme
+import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.MonthColors
 import com.byagowi.persiancalendar.ui.calendar.times.SunViewColors
 import com.byagowi.persiancalendar.ui.common.LocalDialogProperties
@@ -124,7 +116,7 @@ fun AppTheme(content: @Composable () -> Unit) {
                     // Don't move this upper to top of the chain so .clipToBounds can be applied to it
                     .background(appBackground()),
             ) {
-                val customImageName = customImageName
+                val customImageName = LocalAppearance.current.customImageName
                 if (customImageName != null) {
                     val bitmap =
                         remember(customImageName) {
@@ -163,6 +155,7 @@ fun resolveCustomFontPath(context: Context): File? =
 
 @Composable
 fun resolveFontFile(): File? {
+    val customFontName = LocalAppearance.current.customFontName
     if (customFontName == null) return null
     val context = LocalContext.current
     return remember(context, customFontName) { resolveCustomFontPath(context) }
@@ -170,20 +163,22 @@ fun resolveFontFile(): File? {
 
 @Composable
 fun resolveAndroidCustomTypeface(): Typeface? {
+    val appearance = LocalAppearance.current
     val fontFile = resolveFontFile()
-    return remember(fontFile, customFontName, isBoldFont) {
+    return remember(fontFile, appearance.customFontName, appearance.isBoldFont) {
         fontFile?.let(Typeface::createFromFile).let {
-            if (isBoldFont) Typeface.create(it, Typeface.BOLD) else it
+            if (appearance.isBoldFont) Typeface.create(it, Typeface.BOLD) else it
         }
     }
 }
 
 @Composable
 fun resolveTypography(): Typography {
+    val appearance = LocalAppearance.current
     val typography = MaterialTheme.typography
     val fontFile = resolveFontFile()
-    val font = remember(fontFile, customFontName) { fontFile?.let { FontFamily(Font(it)) } }
-    val bold = isBoldFont
+    val font = remember(fontFile, appearance.customFontName) { fontFile?.let { FontFamily(Font(it)) } }
+    val bold = appearance.isBoldFont
     return remember(typography, font, bold) { styledTypography(typography, font, bold) }
 }
 
@@ -191,13 +186,14 @@ fun resolveTypography(): Typography {
 @Composable
 @ReadOnlyComposable
 private fun effectiveTheme(): Theme {
+    val appearance = LocalAppearance.current
     val isSystemInDarkTheme = isSystemInDarkTheme()
     val context = LocalContext.current
-    if (userSetTheme != Theme.SYSTEM_DEFAULT) return userSetTheme
+    if (appearance.theme != Theme.SYSTEM_DEFAULT) return appearance.theme
     return if (isSystemInDarkTheme) {
-        if (isPowerSaveMode(context)) Theme.BLACK else systemDarkTheme
+        if (isPowerSaveMode(context)) Theme.BLACK else appearance.systemDarkTheme
     } else {
-        systemLightTheme
+        appearance.systemLightTheme
     }
 }
 
@@ -278,7 +274,7 @@ private fun appColorScheme(): ColorScheme {
 @Composable
 @ReadOnlyComposable
 private fun appShapes(): Shapes {
-    return if (BuildConfig.DEVELOPMENT && isCyberpunk)
+    return if (BuildConfig.DEVELOPMENT && LocalAppearance.current.isCyberpunk)
         Shapes(
             extraSmall = CutCornerShape(MaterialTheme.shapes.extraSmall.topStart),
             small = CutCornerShape(MaterialTheme.shapes.small.topStart),
@@ -295,7 +291,7 @@ private fun appShapes(): Shapes {
 fun needsScreenSurfaceDragHandle(): Boolean =
     when (effectiveTheme()) {
         Theme.BLACK -> true
-        Theme.MODERN -> !isGradient
+        Theme.MODERN -> !LocalAppearance.current.isGradient
         else -> false
     }
 
@@ -306,6 +302,7 @@ fun isDynamicGrayscale(): Boolean =
 
 @Composable
 private fun appBackground(): Brush {
+    val isGradient = LocalAppearance.current.isGradient
     val theme = effectiveTheme()
     val backgroundGradientStart by animateColor(
         if (!isGradient)
@@ -377,6 +374,7 @@ fun appSliderColor(): SliderColors {
 @Composable
 @ReadOnlyComposable
 fun appMonthColors(): MonthColors {
+    val isRedHolidays = LocalAppearance.current.isRedHolidays
     val isHighTextContrastEnabled = highTextContrastEnabled()
     val theme = effectiveTheme()
     val colorAppointments =

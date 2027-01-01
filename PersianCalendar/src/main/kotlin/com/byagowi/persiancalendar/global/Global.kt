@@ -12,7 +12,6 @@ import androidx.core.content.edit
 import com.byagowi.persiancalendar.DEFAULT_AM
 import com.byagowi.persiancalendar.DEFAULT_ASTRONOMICAL_FEATURES
 import com.byagowi.persiancalendar.DEFAULT_AZERI_ALTERNATIVE_PERSIAN_MONTHS
-import com.byagowi.persiancalendar.DEFAULT_BOLD_FONT
 import com.byagowi.persiancalendar.DEFAULT_CENTER_ALIGN_WIDGETS
 import com.byagowi.persiancalendar.DEFAULT_EASTERN_GREGORIAN_ARABIC_MONTHS
 import com.byagowi.persiancalendar.DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS
@@ -22,11 +21,8 @@ import com.byagowi.persiancalendar.DEFAULT_IRAN_TIME
 import com.byagowi.persiancalendar.DEFAULT_ISO8601_DATE_FORMAT
 import com.byagowi.persiancalendar.DEFAULT_NUMERICAL_DATE_PREFERRED
 import com.byagowi.persiancalendar.DEFAULT_PM
-import com.byagowi.persiancalendar.DEFAULT_RED_HOLIDAYS
 import com.byagowi.persiancalendar.DEFAULT_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.DEFAULT_SHOW_MOON_IN_SCORPIO
-import com.byagowi.persiancalendar.DEFAULT_THEME_CYBERPUNK
-import com.byagowi.persiancalendar.DEFAULT_THEME_GRADIENT
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_CLOCK
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_CUSTOMIZATIONS
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_IN_24
@@ -35,10 +31,7 @@ import com.byagowi.persiancalendar.IRAN_TIMEZONE_ID
 import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
 import com.byagowi.persiancalendar.PREF_ASTRONOMICAL_FEATURES
 import com.byagowi.persiancalendar.PREF_AZERI_ALTERNATIVE_PERSIAN_MONTHS
-import com.byagowi.persiancalendar.PREF_BOLD_FONT
 import com.byagowi.persiancalendar.PREF_CENTER_ALIGN_WIDGETS
-import com.byagowi.persiancalendar.PREF_CUSTOM_FONT_NAME
-import com.byagowi.persiancalendar.PREF_CUSTOM_IMAGE_NAME
 import com.byagowi.persiancalendar.PREF_EASTERN_GREGORIAN_ARABIC_MONTHS
 import com.byagowi.persiancalendar.PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS
 import com.byagowi.persiancalendar.PREF_ENGLISH_WEEKDAYS_IN_IRAN_ENGLISH
@@ -47,15 +40,9 @@ import com.byagowi.persiancalendar.PREF_ISO8601_DATE_FORMAT
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_NUMERICAL_DATE_PREFERRED
 import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
-import com.byagowi.persiancalendar.PREF_RED_HOLIDAYS
 import com.byagowi.persiancalendar.PREF_SECONDARY_CALENDAR_IN_TABLE
 import com.byagowi.persiancalendar.PREF_SHIFT_WORK_SETTING
 import com.byagowi.persiancalendar.PREF_SHOW_MOON_IN_SCORPIO
-import com.byagowi.persiancalendar.PREF_SYSTEM_DARK_THEME
-import com.byagowi.persiancalendar.PREF_SYSTEM_LIGHT_THEME
-import com.byagowi.persiancalendar.PREF_THEME
-import com.byagowi.persiancalendar.PREF_THEME_CYBERPUNK
-import com.byagowi.persiancalendar.PREF_THEME_GRADIENT
 import com.byagowi.persiancalendar.PREF_WHAT_TO_SHOW_WIDGETS
 import com.byagowi.persiancalendar.PREF_WIDGETS_PREFER_SYSTEM_COLORS
 import com.byagowi.persiancalendar.PREF_WIDGET_CLOCK
@@ -70,7 +57,6 @@ import com.byagowi.persiancalendar.entities.PrayTime
 import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.R
-import com.byagowi.persiancalendar.ui.theme.Theme
 import com.byagowi.persiancalendar.utils.DeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.ShiftWorkSettings
 import com.byagowi.persiancalendar.utils.WeekPreferences
@@ -82,6 +68,7 @@ import com.byagowi.persiancalendar.utils.localNumeralPreference
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.normalizeShiftTitles
 import com.byagowi.persiancalendar.utils.preferences
+import com.byagowi.persiancalendar.utils.readAppearance
 import com.byagowi.persiancalendar.utils.readDeviceCalendarSettings
 import com.byagowi.persiancalendar.utils.readLocation
 import com.byagowi.persiancalendar.utils.readPrayerSettings
@@ -144,33 +131,6 @@ private val language_ = mutableStateOf(Language.FA)
 val language by language_
 
 // Don't use this just to detect dark mode as it's invalid in system default
-private val userSetTheme_ = mutableStateOf(Theme.SYSTEM_DEFAULT)
-val userSetTheme by userSetTheme_
-
-private val systemDarkTheme_ = mutableStateOf(Theme.SYSTEM_DEFAULT)
-val systemDarkTheme by systemDarkTheme_
-
-private val systemLightTheme_ = mutableStateOf(Theme.SYSTEM_DEFAULT)
-val systemLightTheme by systemLightTheme_
-
-private val isGradient_ = mutableStateOf(DEFAULT_THEME_GRADIENT)
-val isGradient by isGradient_
-
-private val isCyberpunk_ = mutableStateOf(DEFAULT_THEME_CYBERPUNK)
-val isCyberpunk by isCyberpunk_
-
-private val isRedHolidays_ = mutableStateOf(DEFAULT_RED_HOLIDAYS)
-val isRedHolidays by isRedHolidays_
-
-private val isBoldFont_ = mutableStateOf(DEFAULT_BOLD_FONT)
-val isBoldFont by isBoldFont_
-
-private val customFontName_ = mutableStateOf<String?>(null)
-val customFontName by customFontName_
-
-private val customImageName_ = mutableStateOf<String?>(null)
-val customImageName by customImageName_
-
 private val englishGregorianPersianMonths_ =
     mutableStateOf(DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS)
 val englishGregorianPersianMonths by englishGregorianPersianMonths_
@@ -383,24 +343,8 @@ fun updateStoredPreference(context: Context) {
             ?: Language.getPreferredDefaultLanguage(context)
 
     language_.value = language
-    userSetTheme_.value = run {
-        val key = preferences.getString(PREF_THEME, null)
-        Theme.entries.find { it.key == key }
-    } ?: Theme.SYSTEM_DEFAULT
-    systemDarkTheme_.value = run {
-        val key = preferences.getString(PREF_SYSTEM_DARK_THEME, null)
-        Theme.entries.find { it.key == key }.takeIf { it != Theme.SYSTEM_DEFAULT }
-    } ?: Theme.DARK
-    systemLightTheme_.value = run {
-        val key = preferences.getString(PREF_SYSTEM_LIGHT_THEME, null)
-        Theme.entries.find { it.key == key }.takeIf { it != Theme.SYSTEM_DEFAULT }
-    } ?: Theme.LIGHT
-    isGradient_.value = preferences.getBoolean(PREF_THEME_GRADIENT, DEFAULT_THEME_GRADIENT)
-    isCyberpunk_.value = preferences.getBoolean(PREF_THEME_CYBERPUNK, DEFAULT_THEME_CYBERPUNK)
-    isRedHolidays_.value = preferences.getBoolean(PREF_RED_HOLIDAYS, DEFAULT_RED_HOLIDAYS)
-    isBoldFont_.value = preferences.getBoolean(PREF_BOLD_FONT, DEFAULT_BOLD_FONT)
-    customFontName_.value = preferences.getString(PREF_CUSTOM_FONT_NAME, null)
-    customImageName_.value = preferences.getString(PREF_CUSTOM_IMAGE_NAME, null)
+    val appearance = preferences.readAppearance()
+    context.appSettings.appearance = appearance
     englishGregorianPersianMonths_.value = language.isPersian &&
         preferences.getBoolean(
             PREF_ENGLISH_GREGORIAN_PERSIAN_MONTHS, DEFAULT_ENGLISH_GREGORIAN_PERSIAN_MONTHS,
@@ -422,7 +366,7 @@ fun updateStoredPreference(context: Context) {
             PREF_ISO8601_DATE_FORMAT, DEFAULT_ISO8601_DATE_FORMAT,
         )
 
-    prefersWidgetsDynamicColors_.value = userSetTheme.isDynamicColors &&
+    prefersWidgetsDynamicColors_.value = appearance.theme.isDynamicColors &&
         preferences.getBoolean(
             PREF_WIDGETS_PREFER_SYSTEM_COLORS,
             true,

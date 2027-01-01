@@ -44,9 +44,6 @@ import com.byagowi.persiancalendar.entities.Season
 import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.toGregorianCalendar
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.systemDarkTheme
-import com.byagowi.persiancalendar.global.systemLightTheme
-import com.byagowi.persiancalendar.global.userSetTheme
 import com.byagowi.persiancalendar.ui.about.AboutScreen
 import com.byagowi.persiancalendar.ui.about.DeviceInformationScreen
 import com.byagowi.persiancalendar.ui.about.LicensesScreen
@@ -108,13 +105,14 @@ fun App(
         shadow = { ScrollShadow(it) },
         header = {
             val context = LocalContext.current
-            NavigationRailHeader(now, userSetTheme.isDark) { isDark ->
-                val systemTheme = if (isDark) systemLightTheme else systemDarkTheme
+            val appearance = LocalAppearance.current
+            NavigationRailHeader(now, appearance.theme.isDark) { isDark ->
+                val systemTheme = if (isDark) appearance.systemLightTheme else appearance.systemDarkTheme
                 context.preferences.edit {
                     putString(PREF_THEME, systemTheme.key)
                     putString(
                         if (isDark) PREF_SYSTEM_DARK_THEME else PREF_SYSTEM_LIGHT_THEME,
-                        userSetTheme.key,
+                        appearance.theme.key,
                     )
                 }
             }

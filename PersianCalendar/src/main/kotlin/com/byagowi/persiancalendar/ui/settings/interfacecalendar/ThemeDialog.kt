@@ -48,14 +48,6 @@ import com.byagowi.persiancalendar.PREF_THEME
 import com.byagowi.persiancalendar.PREF_THEME_GRADIENT
 import com.byagowi.persiancalendar.STORED_FONT_NAME
 import com.byagowi.persiancalendar.STORED_IMAGE_NAME
-import com.byagowi.persiancalendar.global.customFontName
-import com.byagowi.persiancalendar.global.customImageName
-import com.byagowi.persiancalendar.global.isBoldFont
-import com.byagowi.persiancalendar.global.isGradient
-import com.byagowi.persiancalendar.global.isRedHolidays
-import com.byagowi.persiancalendar.global.systemDarkTheme
-import com.byagowi.persiancalendar.global.systemLightTheme
-import com.byagowi.persiancalendar.global.userSetTheme
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.bold_text
 import com.byagowi.persiancalendar.shared.generated.resources.color_gradient
@@ -66,6 +58,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.select_font_file
 import com.byagowi.persiancalendar.shared.generated.resources.system_theme_summary
 import com.byagowi.persiancalendar.shared.generated.resources.theme_dark
 import com.byagowi.persiancalendar.shared.generated.resources.theme_light
+import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.common.SwitchWithLabel
 import com.byagowi.persiancalendar.ui.icons.material.filled.deleteIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.imageIcon
@@ -90,13 +83,14 @@ fun ThemeDialog(
     modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
 ) {
+    val appearance = LocalAppearance.current
     val context = LocalContext.current
     val themesToCheck =
         run {
-            if (userSetTheme == Theme.SYSTEM_DEFAULT)
-                listOf(systemLightTheme, systemDarkTheme)
+            if (appearance.theme == Theme.SYSTEM_DEFAULT)
+                listOf(appearance.systemLightTheme, appearance.systemDarkTheme)
             else
-                listOf(userSetTheme)
+                listOf(appearance.theme)
         }
     val anyThemeHasGradient = themesToCheck.any { it.hasGradient }
     val anyThemeIsDynamicColors = themesToCheck.any { it.isDynamicColors }
@@ -107,8 +101,8 @@ fun ThemeDialog(
             .semantics { this.hideFromAccessibility() }
     val systemThemeOptions =
         listOf(
-            Triple(Res.string.theme_light, PREF_SYSTEM_LIGHT_THEME, systemLightTheme),
-            Triple(Res.string.theme_dark, PREF_SYSTEM_DARK_THEME, systemDarkTheme),
+            Triple(Res.string.theme_light, PREF_SYSTEM_LIGHT_THEME, appearance.systemLightTheme),
+            Triple(Res.string.theme_dark, PREF_SYSTEM_DARK_THEME, appearance.systemDarkTheme),
         )
     val systemSummary =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -118,7 +112,7 @@ fun ThemeDialog(
         }
     ThemePicker(
         options = Theme.entries.associateWith { stringResource(it.title) },
-        selected = userSetTheme,
+        selected = appearance.theme,
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         hasMore = anyThemeHasGradient || anyThemeIsDynamicColors,
@@ -143,7 +137,7 @@ fun ThemeDialog(
                                 when {
                                     disabledRadio -> invisible
                                     entry == Theme.SYSTEM_DEFAULT -> invisible
-                                    entry.isDark == userSetTheme.isDark -> invisible
+                                    entry.isDark == appearance.theme.isDark -> invisible
                                     else -> Modifier
                                 },
                         )
@@ -157,7 +151,7 @@ fun ThemeDialog(
             }
         },
         extras = { showMore ->
-            val isGradient = isGradient
+            val isGradient = appearance.isGradient
             AnimatedVisibility(
                 visible = (showMore || !isGradient) && anyThemeHasGradient,
                 modifier = Modifier.padding(horizontal = 24.dp),
@@ -167,7 +161,7 @@ fun ThemeDialog(
                     checked = isGradient,
                 ) { context.preferences.edit { putBoolean(PREF_THEME_GRADIENT, it) } }
             }
-            val isRedHolidays = isRedHolidays
+            val isRedHolidays = appearance.isRedHolidays
             AnimatedVisibility(
                 visible = (showMore || isRedHolidays) && anyThemeIsDynamicColors,
                 modifier = Modifier.padding(horizontal = 24.dp),
@@ -177,7 +171,7 @@ fun ThemeDialog(
                     checked = isRedHolidays,
                 ) { context.preferences.edit { putBoolean(PREF_RED_HOLIDAYS, it) } }
             }
-            val isBoldFont = isBoldFont
+            val isBoldFont = appearance.isBoldFont
             AnimatedVisibility(
                 visible = showMore || isBoldFont,
                 modifier = Modifier.padding(horizontal = 24.dp),
@@ -195,7 +189,7 @@ fun ThemeDialog(
         context.preferences.edit {
             putString(PREF_THEME, entry.key)
             // Consider returning to system default as some sort of theme reset
-            if (userSetTheme != Theme.SYSTEM_DEFAULT && entry == Theme.SYSTEM_DEFAULT) {
+            if (appearance.theme != Theme.SYSTEM_DEFAULT && entry == Theme.SYSTEM_DEFAULT) {
                 remove(PREF_SYSTEM_LIGHT_THEME)
                 remove(PREF_SYSTEM_DARK_THEME)
                 remove(PREF_RED_HOLIDAYS)
@@ -210,7 +204,7 @@ private fun ColumnScope.FontPicker(
     onDismissRequest: () -> Unit,
     showMore: Boolean,
 ) {
-    val customFontToken = customFontName
+    val customFontToken = LocalAppearance.current.customFontName
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val fontPicker =
@@ -312,7 +306,7 @@ internal fun imagePreferenceValue(name: String?) =
 @Composable
 private fun ColumnScope.ImagePicker(showMore: Boolean) {
     if (!BuildConfig.DEVELOPMENT) return
-    val customImageName = customImageName
+    val customImageName = LocalAppearance.current.customImageName
     val context = LocalContext.current
     val imagePicker =
         rememberLauncherForActivityResult(

@@ -62,8 +62,6 @@ import com.byagowi.persiancalendar.PREF_DYNAMIC_ICON_ENABLED
 import com.byagowi.persiancalendar.PREF_THEME_CYBERPUNK
 import com.byagowi.persiancalendar.R
 import com.byagowi.persiancalendar.appSettings
-import com.byagowi.persiancalendar.global.customImageName
-import com.byagowi.persiancalendar.global.isCyberpunk
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.service.PersianCalendarTileService
@@ -77,6 +75,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.dynamic_icon
 import com.byagowi.persiancalendar.shared.generated.resources.live_wallpaper_settings
 import com.byagowi.persiancalendar.shared.generated.resources.screensaver_settings
 import com.byagowi.persiancalendar.shared.generated.resources.settings
+import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.about.ColorSchemeDemoDialog
 import com.byagowi.persiancalendar.ui.about.ConverterDialog
 import com.byagowi.persiancalendar.ui.about.DynamicColorsDialog
@@ -180,7 +179,7 @@ fun SharedTransitionScope.SettingsScreen(
                     pageCount = SettingsTab.entries::size,
                 )
             val fold = rememberSeparatingFold()
-            val disableStickyHeader = isTalkBackEnabled || customImageName != null
+            val disableStickyHeader = isTalkBackEnabled || LocalAppearance.current.customImageName != null
             SettingsPage(
                 categories = SettingsCategory.entries,
                 state = pagerState,
@@ -330,7 +329,7 @@ private fun MenuItems(
     }
     AppDropdownMenuCheckableItem(
         text = { Text("Cyberpunk") },
-        isChecked = isCyberpunk,
+        isChecked = LocalAppearance.current.isCyberpunk,
         onValueChange = {
             context.preferences.edit { putBoolean(PREF_THEME_CYBERPUNK, it) }
             closeMenu()

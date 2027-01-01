@@ -36,7 +36,6 @@ import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.global.mainCalendar
 import com.byagowi.persiancalendar.global.numericalDatePreferred
 import com.byagowi.persiancalendar.global.prefersWidgetsDynamicColors
-import com.byagowi.persiancalendar.global.userSetTheme
 import com.byagowi.persiancalendar.global.whatToShowOnWidgets
 import com.byagowi.persiancalendar.global.widgetTransparency
 import com.byagowi.persiancalendar.shared.generated.resources.Res
@@ -63,6 +62,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.widget_customizati
 import com.byagowi.persiancalendar.shared.generated.resources.widget_customization_times_location
 import com.byagowi.persiancalendar.shared.generated.resources.widget_prefer_device_colors
 import com.byagowi.persiancalendar.shared.generated.resources.widget_text_color
+import com.byagowi.persiancalendar.ui.LocalAppearance
 import com.byagowi.persiancalendar.ui.settings.SettingsColor
 import com.byagowi.persiancalendar.ui.settings.SettingsMultiSelect
 import com.byagowi.persiancalendar.ui.settings.SettingsSlider
@@ -161,7 +161,7 @@ fun WidgetDynamicColorsGlobalSettings(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        if (userSetTheme.isDynamicColors)
+        if (LocalAppearance.current.theme.isDynamicColors)
             Box(
                 Modifier
                     .semantics(mergeDescendants = true) { this.hideFromAccessibility() }
