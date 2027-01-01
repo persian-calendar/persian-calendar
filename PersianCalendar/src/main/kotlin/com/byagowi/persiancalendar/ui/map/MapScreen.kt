@@ -3,42 +3,24 @@ package com.byagowi.persiancalendar.ui.map
 import android.widget.Toast
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue.Expanded
-import androidx.compose.material3.SheetValue.Hidden
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.applyCanvas
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.withScale
-import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.global.coordinates
 import com.byagowi.persiancalendar.global.language
@@ -49,14 +31,10 @@ import com.byagowi.persiancalendar.shared.generated.resources.map
 import com.byagowi.persiancalendar.shared.generated.resources.today
 import com.byagowi.persiancalendar.ui.FixStatusBarIconsColor
 import com.byagowi.persiancalendar.ui.common.DatePickerDialog
-import com.byagowi.persiancalendar.ui.common.MapTimeArrow
 import com.byagowi.persiancalendar.ui.common.NavigationNavigateUpIcon
 import com.byagowi.persiancalendar.ui.common.ScreenSurface
-import com.byagowi.persiancalendar.ui.map.MapLayerOptions
-import com.byagowi.persiancalendar.ui.map.MapTimeBar
 import com.byagowi.persiancalendar.ui.settings.locationathan.location.CoordinatesDialog
 import com.byagowi.persiancalendar.ui.settings.locationathan.location.GPSLocationDialog
-import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.millisOn
 import com.byagowi.persiancalendar.utils.shiftCalendarDays
 import com.byagowi.persiancalendar.utils.toCivilDate
@@ -64,10 +42,7 @@ import com.byagowi.persiancalendar.utils.toEarthPosition
 import com.byagowi.persiancalendar.utils.toGregorianCalendar
 import java.util.Date
 import kotlin.math.abs
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
@@ -82,179 +57,68 @@ fun SharedTransitionScope.MapScreen(
     val resources = LocalResources.current
     var mapDraw by remember(resources) { mutableStateOf(MapDraw(resources)) }
 
-    val timeInMillis = rememberSaveable { mutableLongStateOf(initialTime) }
-    var mapType by rememberSaveable { mutableStateOf(MapType.DAY_NIGHT) }
-    LaunchedEffect(resources, timeInMillis.longValue, mapType, language) {
-        val requestedTime = timeInMillis.longValue
-        val requestedType = mapType
-        // The displayed renderer stays untouched until a complete replacement is ready.
-        // withContext also prevents a canceled request from publishing a stale result.
-        mapDraw = withContext(Dispatchers.Default) {
-            MapDraw(resources).apply { updateMapAsync(requestedTime, requestedType) }
-        }
-    }
-
-    var displayLocation by rememberSaveable { mutableStateOf(true) }
-    var displayGrid by rememberSaveable { mutableStateOf(false) }
-    var isDirectPathMode by rememberSaveable { mutableStateOf(false) }
-    var markedCoordinates by rememberSaveable(coordinates) {
-        mutableStateOf(coordinates?.toEarthPosition())
-    }
-    var dialogInputCoordinates by rememberSaveable { mutableStateOf<EarthPosition?>(null) }
-    var directPathDestination by rememberSaveable { mutableStateOf<EarthPosition?>(null) }
-
-    LaunchedEffect(Unit) {
-        val interval = 1.minutes.inWholeMilliseconds
-        while (true) {
-            delay(timeMillis = interval)
-            timeInMillis.longValue += interval
-        }
-    }
-
-    var showGpsDialog by rememberSaveable { mutableStateOf(false) }
-    if (showGpsDialog) GPSLocationDialog { showGpsDialog = false }
-
-    var showGlobeView by rememberSaveable { mutableStateOf(false) }
-
-    var showCoordinatesDialog by rememberSaveable { mutableStateOf(false) }
     var saveCoordinates by rememberSaveable { mutableStateOf(fromSettings) }
-    if (showCoordinatesDialog) CoordinatesDialog(
-        inputCoordinates = dialogInputCoordinates?.toCoordinates(),
-        isFromMap = true,
-        onDismissRequest = { showCoordinatesDialog = false },
-        saveCoordinates = saveCoordinates,
-        toggleSaveCoordinates = { saveCoordinates = it },
-        notifyChange = {
-            markedCoordinates = it.toEarthPosition()
-            displayLocation = true
+    MapScreenContent(
+        initialTime, coordinates?.toEarthPosition(), numeral, navigateUp,
+        shiftDays = { millis, days -> millis.shiftCalendarDays(days) },
+        navigation = { back -> NavigationNavigateUpIcon { back() } },
+        datePicker = { millis, close, select ->
+            val current = Date(millis).toGregorianCalendar()
+            DatePickerDialog(
+                initialJdn = Jdn(current.toCivilDate()),
+                onDismissRequest = close,
+                today = today,
+            ) { select(current.millisOn(it)) }
         },
-    )
-
-    var showMapTypesDialog by rememberSaveable { mutableStateOf(false) }
-    if (showMapTypesDialog) @OptIn(ExperimentalMaterial3Api::class) ModalBottomSheet(
-        sheetState = rememberBottomSheetState(
-            initialValue = Hidden,
-            enabledValues = setOf(Hidden, Expanded),
-        ),
-        onDismissRequest = { showMapTypesDialog = false },
-    ) {
-        FixStatusBarIconsColor()
-        MapLayerOptions {
-            showMapTypesDialog = false
-            mapType = it
+        locationPicker = { point, close, mark ->
+            if (point == null) GPSLocationDialog { close() }
+            else CoordinatesDialog(
+                inputCoordinates = point.toCoordinates(),
+                isFromMap = true,
+                onDismissRequest = close,
+                saveCoordinates = saveCoordinates,
+                toggleSaveCoordinates = { saveCoordinates = it },
+                notifyChange = { mark(it.toEarthPosition()) },
+            )
+        },
+        modifier = modifier,
+        sheetAppearance = { FixStatusBarIconsColor() },
+    ) { frame, tap, closeGlobe ->
+        val [millis, mapType, showGlobeView, displayGrid, markedCoordinates, displayLocation, directPathDestination] = frame
+        LaunchedEffect(resources, millis, mapType, language) {
+            val requestedTime = millis
+            val requestedType = mapType
+            // The displayed renderer stays untouched until a complete replacement is ready.
+            // withContext also prevents a canceled request from publishing a stale result.
+            mapDraw = withContext(Dispatchers.Default) {
+                MapDraw(resources).apply { updateMapAsync(requestedTime, requestedType) }
+            }
         }
-    }
 
-    val context = LocalContext.current
-    val formattedTime = mapDraw.maskFormattedTime
-    Box(modifier = modifier) {
+        val context = LocalContext.current
         ScreenSurface(
             modifier = Modifier.padding(
                 top = WindowInsets.systemBars.asPaddingValues(LocalDensity.current)
                     .calculateTopPadding() + (16 + mapMenuHeight + 16).dp,
             ),
         ) { Box(Modifier.fillMaxSize()) }
-        val mapString = stringResource(Res.string.map)
-        val scale = rememberSaveable { mutableFloatStateOf(1f) }
-        val offsetX = rememberSaveable { mutableFloatStateOf(0f) }
-        val offsetY = rememberSaveable { mutableFloatStateOf(0f) }
-        if (!showGlobeView) MapLayerTransition(mapDraw) { mapDraw ->
-            WorldMapCanvas(
-                scale, offsetX, offsetY,
-                modifier = Modifier.semantics { this.contentDescription = mapString },
-                onTap = { coords ->
-                    if (abs(coords.latitude) < 2 && abs(coords.longitude) < 2 && displayGrid) {
-                        Toast.makeText(context, "Null Island!", Toast.LENGTH_SHORT)?.show()
-                    } else if (isDirectPathMode) directPathDestination = coords else {
-                        dialogInputCoordinates = coords
-                        showCoordinatesDialog = true
-                    }
-                },
-            ) { contentScale ->
-                mapDraw.drawKaaba = coordinates != null && displayLocation && showQibla
-                mapDraw.drawMap(this, contentScale, displayLocation, markedCoordinates, directPathDestination, displayGrid)
-            }
-        }
-    }
-
-    val globeTextureSize = 2048
-    if (showGlobeView) runCatching {
-        createBitmap(globeTextureSize, globeTextureSize)
-    }.onFailure(logException).onFailure {
-        showGlobeView = false
-    }.getOrNull()?.let { bitmap ->
-        mapDraw.drawKaaba = coordinates != null && displayLocation && showQibla
-        bitmap.applyCanvas {
-            val scale = globeTextureSize / 2f / mapDraw.mapHeight
-            withScale(x = scale, y = scale * 2) {
-                mapDraw.draw(
-                    canvas = this,
-                    scale = scale,
-                    displayLocation = displayLocation,
-                    coordinates = markedCoordinates,
-                    directPathDestination = directPathDestination,
-                    displayGrid = displayGrid,
-                )
-            }
-        }
-        GlobeView(bitmap) { showGlobeView = false }
-    }
-
-    Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-        MapToolbar(
-            showGlobeView, isDirectPathMode, displayGrid,
-            markedCoordinates != null && displayLocation, mapType != MapType.NONE,
-            onGlobe = { showGlobeView = !showGlobeView },
-            onDirect = {
-                if (markedCoordinates == null) showGpsDialog = true else {
-                    directPathDestination = directPathDestination.takeIf { !isDirectPathMode }
-                    isDirectPathMode = !isDirectPathMode
-                }
+        val kaaba = coordinates != null && displayLocation && showQibla
+        MapViewport(
+            mapDraw, showGlobeView, stringResource(Res.string.map),
+            onTap = { point ->
+                if (abs(point.latitude) < 2 && abs(point.longitude) < 2 && displayGrid) {
+                    Toast.makeText(context, "Null Island!", Toast.LENGTH_SHORT)?.show()
+                } else tap(point)
             },
-            onGrid = { displayGrid = !displayGrid },
-            onGps = { showGpsDialog = true },
-            onMarker = {
-                if (markedCoordinates == null) {
-                    showGpsDialog = true
-                } else displayLocation = !displayLocation
+            drawMap = { renderer, scale ->
+                renderer.drawKaaba = kaaba
+                renderer.drawMap(this, scale, displayLocation, markedCoordinates, directPathDestination, displayGrid)
             },
-            onLayers = {
-                if (mapType == MapType.NONE) {
-                    showMapTypesDialog = true
-                } else mapType = MapType.NONE
-            },
-            content = {
-                NavigationNavigateUpIcon {
-                    if (showGlobeView) showGlobeView = false else navigateUp()
-                }
-            },
-        )
-    }
+            // The legacy GL renderer expects a square texture.
+            textureHeight = 2048,
+            closeGlobe = closeGlobe,
+        ) { GlobeView(it.asAndroidBitmap()) { closeGlobe() } }
 
-    var showDatePickerDialog by rememberSaveable { mutableStateOf(false) }
-    if (showDatePickerDialog) {
-        val currentJdn = Jdn(Date(timeInMillis.longValue).toGregorianCalendar().toCivilDate())
-        DatePickerDialog(
-            initialJdn = currentJdn,
-            onDismissRequest = { showDatePickerDialog = false },
-            today = today,
-        ) { jdn ->
-            timeInMillis.longValue = Date(timeInMillis.longValue).toGregorianCalendar().millisOn(jdn)
-        }
-    }
-
-    Box(Modifier.fillMaxSize()) {
-            MapTimeBar(
-                formattedTime = formattedTime,
-                onPickDate = { showDatePickerDialog = true },
-                onReset = { timeInMillis.longValue = System.currentTimeMillis() },
-                modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding(),
-            ) { previous ->
-                MapTimeArrow(
-                    previous, mapType.isCrescentVisibility, numeral,
-                    shiftDays = { timeInMillis.longValue = timeInMillis.longValue.shiftCalendarDays(it) },
-                    shiftHours = { timeInMillis.longValue += it.hours.inWholeMilliseconds },
-                )
-            }
+        mapDraw.maskFormattedTime
     }
 }

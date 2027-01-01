@@ -1,9 +1,7 @@
 package com.byagowi.persiancalendar.app
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -18,22 +16,14 @@ import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.draw
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.scale
 import androidx.compose.ui.graphics.skiaShader
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.kaabaLocation
@@ -45,9 +35,8 @@ import com.byagowi.persiancalendar.ui.astronomy.AstronomyMode
 import com.byagowi.persiancalendar.ui.map.CrescentVisibilityMap
 import com.byagowi.persiancalendar.ui.map.GlobeCanvas
 import com.byagowi.persiancalendar.ui.map.MapLayer
-import com.byagowi.persiancalendar.ui.map.MapLayerTransition
 import com.byagowi.persiancalendar.ui.map.MapType
-import com.byagowi.persiancalendar.ui.map.WorldMapCanvas
+import com.byagowi.persiancalendar.ui.map.MapViewport
 import com.byagowi.persiancalendar.ui.map.drawWorldMap
 import com.byagowi.persiancalendar.ui.map.globeCanvasShader
 import com.byagowi.persiancalendar.ui.map.mapPoint
@@ -79,7 +68,7 @@ internal fun raster(row: (Int) -> (Int) -> Int): ImageBitmap {
 @Composable
 internal fun MapCanvas(
     layer: MapType, millis: Long, day: Jdn, globe: Boolean, grid: Boolean,
-    origin: EarthPosition?, marker: Boolean, target: EarthPosition?, onTap: (EarthPosition) -> Unit,
+    origin: EarthPosition?, marker: Boolean, target: EarthPosition?, onTap: (EarthPosition) -> Unit, closeGlobe: () -> Unit,
 ) {
     val sunIcon = painterResource(AstronomyMode.SUN.icon)
     val moonIcon = painterResource(AstronomyMode.MOON.icon)
@@ -131,29 +120,11 @@ internal fun MapCanvas(
             },
         )
     }
-    val zoom = remember { mutableFloatStateOf(1f) }
-    val dx = remember { mutableFloatStateOf(0f) }
-    val dy = remember { mutableFloatStateOf(0f) }
-    if (!globe) {
-        val name = distance ?: stringResource(Res.string.map)
-        MapLayerTransition(frame) { visible ->
-            WorldMapCanvas(zoom, dx, dy, onTap, Modifier.semantics { contentDescription = name }) {
-                drawMap(visible, it)
-            }
-        }
-        return
-    }
-
-    val density = LocalDensity.current
-    val texture = remember(frame, grid, origin, marker, target, sunIcon, moonIcon, kaaba, density) {
-        val image = ImageBitmap(2048, 1024)
-        val factor = image.width.toFloat() / worldMapWidth
-        CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(image), Size(2048f, 1024f)) {
-            scale(factor, pivot = Offset.Zero) { drawMap(frame, factor) }
-        }
-        image
-    }
-    Globe(texture)
+    MapViewport(
+        frame, globe, distance ?: stringResource(Res.string.map), onTap,
+        drawMap = { visible, scale -> drawMap(visible, scale) },
+        closeGlobe = closeGlobe,
+    ) { Globe(it) }
 }
 
 private val projection by lazy { RuntimeEffect.makeForShader(globeCanvasShader) }
