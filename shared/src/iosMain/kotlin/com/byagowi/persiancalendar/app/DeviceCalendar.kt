@@ -27,8 +27,14 @@ import platform.EventKit.EKEntityType.EKEntityTypeEvent
 import platform.EventKit.EKEvent
 import platform.EventKit.EKEventStore
 import platform.EventKit.EKEventStoreChangedNotification
+import platform.EventKitUI.EKEventEditViewAction
+import platform.EventKitUI.EKEventEditViewController
+import platform.EventKitUI.EKEventEditViewDelegateProtocol
 import platform.EventKitUI.EKEventViewController
+import platform.Foundation.NSCalendar
+import platform.Foundation.NSCalendarIdentifierGregorian
 import platform.Foundation.NSDate
+import platform.Foundation.NSDateComponents
 import platform.Foundation.NSError
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
@@ -39,6 +45,7 @@ import platform.Foundation.localTimeZone
 import platform.Foundation.timeIntervalSince1970
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UINavigationController
+import platform.darwin.NSObject
 
 private const val eventsKey = "deviceEvents"
 
@@ -54,6 +61,28 @@ private fun EKEventStore.requestAccess(result: (Boolean) -> Unit) {
     } else requestAccessToEntityType(EKEntityTypeEvent, completion = callback)
 }
 
+private class EventEditorDelegate(val refresh: () -> Unit) : NSObject(), EKEventEditViewDelegateProtocol {
+    override fun eventEditViewController(
+        controller: EKEventEditViewController,
+        didCompleteWithAction: EKEventEditViewAction,
+    ) {
+        controller.dismissViewControllerAnimated(true, completion = null)
+        refresh()
+    }
+}
+
+private fun Jdn.localDate(hour: Int): NSDate? {
+    val date = toCivilDate()
+    val calendar = NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian)
+    calendar.timeZone = NSTimeZone.localTimeZone
+    return calendar.dateFromComponents(NSDateComponents().apply {
+        year = date.year.toLong()
+        month = date.month.toLong()
+        day = date.dayOfMonth.toLong()
+        this.hour = hour.toLong()
+    })
+}
+
 @Composable
 internal fun DeviceCalendar(state: CalendarState) {
     val presenter = LocalUIViewController.current
@@ -65,7 +94,28 @@ internal fun DeviceCalendar(state: CalendarState) {
         setItem(eventsKey, enabled.toString())
         if (!enabled) state.deviceEvents = emptyMap()
     }
-    DisposableEffect(state) {
+    // EventKit holds its edit delegate weakly.
+    val editorDelegate = remember { EventEditorDelegate { refresh++ } }
+    DisposableEffect(state, presenter) {
+        state.createDeviceEvent = create@{ day, hour ->
+            if (!hasAccess()) {
+                enable(false)
+                denied = true
+                return@create
+            }
+            val start = day.localDate(hour ?: 0) ?: return@create
+            val end = if (hour == null) (day + 1).localDate(0) ?: return@create
+            else NSDate.dateWithTimeIntervalSince1970(start.timeIntervalSince1970 + 3600)
+            val draft = EKEvent.eventWithEventStore(store)
+            draft.startDate = start
+            draft.endDate = end
+            draft.allDay = hour == null
+            val editor = EKEventEditViewController()
+            editor.eventStore = store
+            editor.event = draft
+            editor.editViewDelegate = editorDelegate
+            presenter.presentViewController(editor, animated = true, completion = null)
+        }
         state.showDeviceEvents = getItem(eventsKey) == "true" && hasAccess()
         state.calendarAccess = { enabled ->
             if (!enabled || hasAccess()) enable(enabled)
@@ -84,6 +134,7 @@ internal fun DeviceCalendar(state: CalendarState) {
         onDispose {
             state.deviceEvents = emptyMap()
             state.calendarAccess = null
+            state.createDeviceEvent = null
             observers.forEach { center.removeObserver(it) }
         }
     }

@@ -20,6 +20,7 @@ internal fun CalendarState.handleKey(event: KeyEvent): Boolean {
     val key = when (event.key) {
         Key.Escape -> "Escape"
         Key.F -> "f"
+        Key.N -> "n"
         Key.W -> "w"
         Key.M -> "m"
         Key.Y -> "y"

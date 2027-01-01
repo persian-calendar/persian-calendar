@@ -31,6 +31,24 @@ import kotlin.test.assertTrue
 
 class DesktopTest {
     @Test
+    fun calendarEditorOnlyReceivesNewEventsWhenEnabled() {
+        val state = CalendarState()
+        val day = state.selected + 2
+        val drafts = mutableListOf<Pair<Jdn, Int?>>()
+        state.createDeviceEvent = { date, hour -> drafts.add(date to hour) }
+        state.addEvent(day)
+        assertEquals(day, state.selected)
+        assertEquals(9, state.noteHour)
+        assertTrue(drafts.isEmpty())
+        state.noteHour = null
+        state.showDeviceEvents = true
+        assertTrue(state.shortcut("n", command = false, modified = false))
+        state.addEvent(day + 1, 0)
+        assertEquals(listOf(day to null, (day + 1) to 0), drafts)
+        assertEquals(null, state.noteHour)
+    }
+
+    @Test
     fun timeZoneResetAllowsOneMinuteOfClockDrift() {
         assertFalse(timeZonesNeedReset(0, 60000, false))
         assertTrue(timeZonesNeedReset(0, 60001, false))

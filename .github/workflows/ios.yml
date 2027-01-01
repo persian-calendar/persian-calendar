@@ -1,0 +1,40 @@
+name: iOS simulator
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6.3.0
+        with:
+          java-version: 21
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v6.5.0
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          plutil -lint ios/Info.plist
+          xcodegen generate
+
+      - name: Build and launch on an available iPhone simulator
+        working-directory: ios
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          print(next(d["udid"] for devices in json.load(sys.stdin)["devices"].values()
+                     for d in devices if d["name"].startswith("iPhone")))')
+          xcodebuild test -project ios.xcodeproj -scheme ios -configuration Debug \
+            -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO

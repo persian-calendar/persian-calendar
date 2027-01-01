@@ -221,6 +221,15 @@ class CalendarState {
     )
     internal var calendarAccess by mutableStateOf<((Boolean) -> Unit)?>(null)
     internal var showDeviceEvents by mutableStateOf(false)
+    internal var createDeviceEvent: ((Jdn, Int?) -> Unit)? = null
+
+    internal fun addEvent(day: Jdn = selected, hour: Int? = null) {
+        selected = day
+        val create = createDeviceEvent
+        if (showDeviceEvents && create != null) create(day, hour)
+        else noteHour = hour ?: 9
+    }
+
     internal var deviceEvents by mutableStateOf<Map<Jdn, List<DeviceEvent>>>(emptyMap())
     var showNotes by mutableStateOf(getItem("showNotes") != "false")
     var expanded by mutableStateOf(false)
@@ -337,6 +346,7 @@ class CalendarState {
         }
         if (searching || command || modified) return false
         when (key) {
+            "n" -> addEvent()
             "w" -> openCalendarView(CalendarView.WeekView)
             "m" -> openCalendarView(CalendarView.MonthView)
             "y" -> openCalendarView(CalendarView.YearView)

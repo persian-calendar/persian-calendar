@@ -10,6 +10,10 @@ workflows:
         - 'gradle/actions@v6.5.0'
         - 'reactivecircus/android-emulator-runner@v2.38.0'
     '.github/workflows/dependabot-auto-merge.yml': []
+    '.github/workflows/ios.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-java@v6.3.0'
+        - 'gradle/actions@v6.5.0'
     '.github/workflows/nightly-build.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'

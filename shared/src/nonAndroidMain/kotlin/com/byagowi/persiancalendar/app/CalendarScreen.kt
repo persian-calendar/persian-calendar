@@ -196,7 +196,7 @@ internal fun CalendarGrid(state: CalendarState, modifier: Modifier, wide: Boolea
             dayDescription = { day, _ -> day.label(state.mainCalendar) },
             suggestedPagerSize = DpSize(maxWidth, cell.coerceAtLeast(32.dp) * if (weekMode) 2 else 7),
             isWeekMode = weekMode,
-            addEvent = { state.noteHour = 9 },
+            addEvent = { state.addEvent(it) },
             onWeekClick = {
                 state.selected = it
                 state.openCalendarView(CalendarView.WeekView)
@@ -322,8 +322,11 @@ internal fun HoursGrid(state: CalendarState, first: Jdn, count: Int, modifier: M
                     val day = first + column
                     VerticalDivider()
                     Column(Modifier.weight(1f).fillMaxHeight().clickable {
-                        state.selected = day
-                        state.noteHour = hour
+                        if (state.notes[day]?.get(hour).isNullOrBlank()) state.addEvent(day, hour)
+                        else {
+                            state.selected = day
+                            state.noteHour = hour
+                        }
                     }.semantics { contentDescription = day.label(state.mainCalendar) + spacedComma + "$hour:00".num() }) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Text(state.notes[day]?.get(hour).orEmpty(), Modifier.padding(horizontal = 8.dp), maxLines = 2)

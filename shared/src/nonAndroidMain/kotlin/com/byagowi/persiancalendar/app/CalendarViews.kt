@@ -279,7 +279,7 @@ private fun WeekHours(state: CalendarState, singleDay: Boolean, tall: Boolean) {
             HoursGrid(state, first, days, Modifier.fillMaxWidth().weight(1f), fullScreen = true)
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
-        AppFloatingActionButton({ state.noteHour = 9 }, Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 16.dp)) {
+        AppFloatingActionButton({ state.addEvent() }, Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 16.dp)) {
             Icon(addIcon, stringResource(Res.string.add_event))
         }
     }
@@ -437,7 +437,8 @@ private fun WeekEvents(
         eventTitle = { it.title },
         eventColor = { it.color },
         onEventClick = { column, entry ->
-            if (entry.hour != null) {
+            if (entry.device != null) entry.device.open()
+            else if (entry.hour != null) {
                 state.selected = start + column
                 state.noteHour = entry.hour
             } else scope.launch {
