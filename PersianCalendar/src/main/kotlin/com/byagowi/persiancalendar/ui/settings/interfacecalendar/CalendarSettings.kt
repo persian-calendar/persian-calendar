@@ -79,22 +79,20 @@ import com.byagowi.persiancalendar.global.weekEnds
 import com.byagowi.persiancalendar.global.weekStart
 import com.byagowi.persiancalendar.shared.R
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
-import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority_summary
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.events
 import com.byagowi.persiancalendar.shared.generated.resources.events_summary
 import com.byagowi.persiancalendar.shared.generated.resources.settings
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events_summary
-import com.byagowi.persiancalendar.shared.generated.resources.week_number
-import com.byagowi.persiancalendar.shared.generated.resources.week_number_summary
 import com.byagowi.persiancalendar.ui.about.EnableInDeviceCalendar
 import com.byagowi.persiancalendar.ui.calendar.DeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.common.AppDialog
 import com.byagowi.persiancalendar.ui.common.AskForCalendarPermissionDialog
 import com.byagowi.persiancalendar.ui.icons.material.filled.settingsIcon
 import com.byagowi.persiancalendar.ui.settings.AstronomySettings
+import com.byagowi.persiancalendar.ui.settings.CalendarOrderPreference
+import com.byagowi.persiancalendar.ui.settings.WeekNumberPreference
 import com.byagowi.persiancalendar.ui.settings.HijriOffsetChoice
 import com.byagowi.persiancalendar.ui.settings.SettingsClickable
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitch
@@ -173,11 +171,9 @@ fun CalendarSettings(
             }
         }
         Box(Modifier.highlightItem(destination == PREF_MAIN_CALENDAR_KEY)) {
-            SettingsClickable(
-                title = stringResource(Res.string.calendars_priority),
-                summary = stringResource(Res.string.calendars_priority_summary),
-                defaultOpen = destination == PREF_MAIN_CALENDAR_KEY,
-            ) { onDismissRequest -> CalendarPreferenceDialog(onDismissRequest = onDismissRequest) }
+            CalendarOrderPreference(defaultOpen = destination == PREF_MAIN_CALENDAR_KEY) {
+                CalendarPreferenceDialog(onDismissRequest = it)
+            }
         }
         WeekOfYearSetting()
         val feedback = LocalHapticFeedback.current
@@ -225,12 +221,12 @@ fun CalendarSettings(
 
 @Composable
 fun WeekOfYearSetting() {
-    SettingsSwitch(
-        key = PREF_SHOW_WEEK_OF_YEAR_NUMBER,
-        value = isShowWeekOfYearEnabled,
-        title = stringResource(Res.string.week_number),
-        summary = stringResource(Res.string.week_number_summary),
-    )
+    val preferences = LocalContext.current.preferences
+    val feedback = LocalHapticFeedback.current
+    WeekNumberPreference(isShowWeekOfYearEnabled, appSwitchColors()) {
+        feedback.performLongPress()
+        preferences.edit { putBoolean(PREF_SHOW_WEEK_OF_YEAR_NUMBER, it) }
+    }
 }
 
 @Composable

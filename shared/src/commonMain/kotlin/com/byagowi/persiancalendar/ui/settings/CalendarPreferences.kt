@@ -27,6 +27,8 @@ import com.byagowi.persiancalendar.entities.WeekDay
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.astronomical_info_summary
 import com.byagowi.persiancalendar.shared.generated.resources.astronomy
+import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
+import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority_summary
 import com.byagowi.persiancalendar.shared.generated.resources.hijri_offset
 import com.byagowi.persiancalendar.shared.generated.resources.hijri_offset_summary
 import com.byagowi.persiancalendar.shared.generated.resources.moon_in_scorpio
@@ -35,6 +37,8 @@ import com.byagowi.persiancalendar.shared.generated.resources.show_moon_in_scorp
 import com.byagowi.persiancalendar.shared.generated.resources.spaced_comma
 import com.byagowi.persiancalendar.shared.generated.resources.week_ends
 import com.byagowi.persiancalendar.shared.generated.resources.week_ends_summary
+import com.byagowi.persiancalendar.shared.generated.resources.week_number
+import com.byagowi.persiancalendar.shared.generated.resources.week_number_summary
 import com.byagowi.persiancalendar.shared.generated.resources.week_start
 import com.byagowi.persiancalendar.shared.generated.resources.week_start_summary
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
@@ -128,5 +132,30 @@ fun WeekSettings(
         options = options,
         dialogTitle = stringResource(Res.string.week_ends_summary),
         change = onWeekendsChange,
+    )
+}
+
+@Composable
+fun CalendarOrderPreference(
+    defaultOpen: Boolean = false,
+    content: @Composable (() -> Unit) -> Unit,
+) {
+    SettingsClickable(
+        title = stringResource(Res.string.calendars_priority),
+        summary = stringResource(Res.string.calendars_priority_summary),
+        defaultOpen = defaultOpen,
+        dialog = content,
+    )
+}
+
+@Composable
+fun WeekNumberPreference(
+    enabled: Boolean,
+    colors: SwitchColors = SwitchDefaults.colors(),
+    change: (Boolean) -> Unit,
+) {
+    SettingsSwitchRow(
+        stringResource(Res.string.week_number), stringResource(Res.string.week_number_summary),
+        enabled, change, colors = colors,
     )
 }

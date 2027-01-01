@@ -18,19 +18,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.generated.citiesStore
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.asr
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
-import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
-import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority_summary
 import com.byagowi.persiancalendar.shared.generated.resources.coordinates
 import com.byagowi.persiancalendar.shared.generated.resources.dhuhr
-import com.byagowi.persiancalendar.shared.generated.resources.enable_native_digits
-import com.byagowi.persiancalendar.shared.generated.resources.english_month_examples
-import com.byagowi.persiancalendar.shared.generated.resources.english_months
 import com.byagowi.persiancalendar.shared.generated.resources.events
 import com.byagowi.persiancalendar.shared.generated.resources.events_summary
 import com.byagowi.persiancalendar.shared.generated.resources.fajr
@@ -43,10 +39,8 @@ import com.byagowi.persiancalendar.shared.generated.resources.location
 import com.byagowi.persiancalendar.shared.generated.resources.longitude
 import com.byagowi.persiancalendar.shared.generated.resources.maghrib
 import com.byagowi.persiancalendar.shared.generated.resources.midnight
-import com.byagowi.persiancalendar.shared.generated.resources.native_digits
 import com.byagowi.persiancalendar.shared.generated.resources.prayer_athan
 import com.byagowi.persiancalendar.shared.generated.resources.search_city
-import com.byagowi.persiancalendar.shared.generated.resources.select_skin
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events
 import com.byagowi.persiancalendar.shared.generated.resources.show_device_calendar_events_summary
 import com.byagowi.persiancalendar.shared.generated.resources.sunrise
@@ -55,23 +49,25 @@ import com.byagowi.persiancalendar.shared.generated.resources.theme_dark
 import com.byagowi.persiancalendar.shared.generated.resources.theme_default
 import com.byagowi.persiancalendar.shared.generated.resources.theme_light
 import com.byagowi.persiancalendar.shared.generated.resources.utc_offset
-import com.byagowi.persiancalendar.shared.generated.resources.week_number
-import com.byagowi.persiancalendar.shared.generated.resources.week_number_summary
 import com.byagowi.persiancalendar.ui.settings.AstronomySettings
+import com.byagowi.persiancalendar.ui.settings.CalendarOrderPreference
 import com.byagowi.persiancalendar.ui.settings.CityPicker
 import com.byagowi.persiancalendar.ui.settings.CoordinateEditor
 import com.byagowi.persiancalendar.ui.settings.HijriOffsetChoice
+import com.byagowi.persiancalendar.ui.settings.InterfacePreferences
 import com.byagowi.persiancalendar.ui.settings.LocationPreferences
 import com.byagowi.persiancalendar.ui.settings.PrayerPreferences
 import com.byagowi.persiancalendar.ui.settings.SettingsCategories
 import com.byagowi.persiancalendar.ui.settings.SettingsCategory
-import com.byagowi.persiancalendar.ui.settings.SettingsChoice
 import com.byagowi.persiancalendar.ui.settings.SettingsClickable
 import com.byagowi.persiancalendar.ui.settings.SettingsPage
 import com.byagowi.persiancalendar.ui.settings.SettingsSplitLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitchRow
+import com.byagowi.persiancalendar.ui.settings.WeekNumberPreference
 import com.byagowi.persiancalendar.ui.settings.WeekSettings
 import com.byagowi.persiancalendar.ui.settings.interfacecalendar.EventTypesDialog
+import com.byagowi.persiancalendar.ui.settings.interfacecalendar.LanguagePicker
+import com.byagowi.persiancalendar.ui.settings.interfacecalendar.ThemePicker
 import com.byagowi.persiancalendar.ui.settings.interfacecalendar.calendarsorder.CalendarOrderDialog
 import com.byagowi.persiancalendar.ui.settings.useSettingsPanes
 import com.byagowi.persiancalendar.utils.prayerHourLabel
@@ -149,24 +145,28 @@ fun Settings(state: CalendarState) {
 
 @Composable
 private fun InterfaceSettings(state: CalendarState) {
-    SettingsChoice(stringResource(Res.string.select_skin), state.theme, mapOf(
+    val themes = mapOf(
         "system" to stringResource(Res.string.theme_default),
         "dark" to stringResource(Res.string.theme_dark),
         "light" to stringResource(Res.string.theme_light),
-    ), change = state::setAppearance)
-    SettingsChoice(stringResource(Res.string.language), state.language, languages, change = state::selectLanguage)
-    AnimatedVisibility(state.language == "fa") {
-        Option(
-            stringResource(Res.string.english_months), stringResource(Res.string.english_month_examples), englishMonths,
-        ) {
+    )
+    InterfacePreferences(
+        themeName = themes[state.theme],
+        languageName = languages[state.language],
+        persian = state.language == "fa",
+        englishMonths = englishMonths,
+        nativeDigits = numeral == Numeral.PERSIAN,
+        themeDialog = { ThemePicker(themes, state.theme, it, select = state::setAppearance) },
+        languageDialog = { LanguagePicker(languages, state.language, it, select = state::selectLanguage) },
+        changeMonths = {
             englishMonths = it
             setItem("englishMonths", it.toString())
-        }
-    }
-    Option(stringResource(Res.string.native_digits), stringResource(Res.string.enable_native_digits), numeral == Numeral.PERSIAN) {
-        numeral = if (it) Numeral.PERSIAN else Numeral.ARABIC
-        setItem("digits", it.toString())
-    }
+        },
+        changeDigits = {
+            numeral = if (it) Numeral.PERSIAN else Numeral.ARABIC
+            setItem("digits", it.toString())
+        },
+    )
 }
 
 @Composable
@@ -201,17 +201,14 @@ private fun CalendarSettings(state: CalendarState) {
         state.showNotes = it
         setItem("showNotes", it.toString())
     }
-    SettingsClickable(
-        title = stringResource(Res.string.calendars_priority),
-        summary = stringResource(Res.string.calendars_priority_summary),
-    ) { close ->
+    CalendarOrderPreference { close ->
         CalendarOrderDialog(state.calendarOrder, calendars, close) { order ->
             state.calendarOrder = order
             state.calendar = order.first()
             setItem("calendarOrder", order.joinToString(",") { it.name })
         }
     }
-    Option(stringResource(Res.string.week_number), stringResource(Res.string.week_number_summary), state.weekNumbers) {
+    WeekNumberPreference(state.weekNumbers) {
         state.weekNumbers = it
         setItem("weeks", it.toString())
     }
@@ -226,10 +223,12 @@ private fun CalendarSettings(state: CalendarState) {
             setItem("scorpio", it.toString())
         },
     )
-    HijriOffsetChoice(state.hijriOffset, numeral) {
-        state.hijriOffset = it
-        IslamicDate.islamicOffset = it
-        setItem("hijri", it.toString())
+    AnimatedVisibility(Calendar.ISLAMIC in state.calendarOrder) {
+        HijriOffsetChoice(state.hijriOffset, numeral) {
+            state.hijriOffset = it
+            IslamicDate.islamicOffset = it
+            setItem("hijri", it.toString())
+        }
     }
     WeekSettings(
         state.weekStart, state.weekends, title = { weekdays[it.ordinal] },
