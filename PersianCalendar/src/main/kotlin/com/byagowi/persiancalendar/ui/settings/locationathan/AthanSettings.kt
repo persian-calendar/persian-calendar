@@ -28,7 +28,6 @@ import com.byagowi.persiancalendar.PREF_HIGH_LATITUDES_METHOD
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.appSettings
-import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.service.invalidateAthanChannel
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.athan_alarm
@@ -126,7 +125,7 @@ fun AthanSettings(
                             onDismissRequest()
                         }
                         result = true
-                        updateStoredPreference(context)
+                        context.appSettings.reloadPreferences(context)
                     }
                 val athanNotificationPermissionText =
                     stringResource(Res.string.athan_notification_permission)

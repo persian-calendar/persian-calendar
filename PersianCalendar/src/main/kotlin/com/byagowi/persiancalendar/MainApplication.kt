@@ -11,8 +11,8 @@ import android.os.Bundle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.byagowi.persiancalendar.entities.EventCache
-import com.byagowi.persiancalendar.global.initGlobal
 import com.byagowi.persiancalendar.service.BroadcastReceivers
+import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.update
 import java.util.TimeZone
 
@@ -31,7 +31,7 @@ class MainApplication : Application() {
             registerActivityLifecycleCallbacks(DreamActivityGuard)
         }
         com.byagowi.persiancalendar.utils.isDebugBuild = BuildConfig.DEVELOPMENT
-        initGlobal(this) // mostly used for things should be provided in locale level
+        initializeCalendar(this)
         // The initial background update also schedules alarms for this process.
         update(this, true)
 
@@ -44,6 +44,18 @@ class MainApplication : Application() {
                 // addAction(Intent.ACTION_TIME_TICK)
             }
         registerReceiver(receiver, intentFilter)
+    }
+
+    internal fun initializeCalendar(context: Context) {
+        settings.reloadPreferences(context)
+        applyAppLanguage(context)
+        refreshEvents(context)
+        settings.refreshLanguageResources(context)
+        settings.normalizeShiftWork(context)
+    }
+
+    internal fun refreshEvents(context: Context) {
+        eventCache.refresh(context, settings.calendarText.language, settings.calendarText.numeral, settings.calendars.enabledCalendars)
     }
 
     private val receiver = BroadcastReceivers()

@@ -7,8 +7,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.byagowi.persiancalendar.CHANGE_DATE_TAG
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.DeviceEventInterval
-import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.utils.logException
 import com.byagowi.persiancalendar.utils.toCivilDate
 import com.byagowi.persiancalendar.utils.updateAndWait
@@ -22,7 +22,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
     override suspend fun doWork(): Result =
         coroutineScope {
             runCatching {
-                updateStoredPreference(applicationContext)
+                applicationContext.appSettings.reloadPreferences(applicationContext)
                 updateAndWait(applicationContext, true)
             }.onFailure(logException)
             // Replacing the current day-change work can cancel this worker. Finish its refresh first.

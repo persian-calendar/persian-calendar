@@ -41,7 +41,6 @@ import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.WeekDay
-import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.ui.calendar.SwipeDownAction
 import com.byagowi.persiancalendar.ui.calendar.SwipeUpAction
 import com.byagowi.persiancalendar.ui.calendar.readSwipePreferences
@@ -81,7 +80,7 @@ class PreferenceLoadingTest {
     }
 
     @After
-    fun restore() = updateStoredPreference(app)
+    fun restore() = app.appSettings.reloadPreferences(app)
 
     @Test
     fun screensaverSoundIsOptIn() {
@@ -227,10 +226,10 @@ class PreferenceLoadingTest {
             putString(PREF_HIGH_LATITUDES_METHOD, HighLatitudesMethod.AngleBased.name)
             putString(PREF_LATITUDE, "60")
         }
-        updateStoredPreference(context)
+        context.appSettings.reloadPreferences(context)
         assertEquals(HighLatitudesMethod.AngleBased, context.appSettings.prayerSettings.highLatitudes)
         context.preferences.edit { putString(PREF_LATITUDE, "35") }
-        updateStoredPreference(context)
+        context.appSettings.reloadPreferences(context)
         assertEquals(HighLatitudesMethod.NightMiddle, context.appSettings.prayerSettings.highLatitudes)
     }
 
@@ -243,7 +242,7 @@ class PreferenceLoadingTest {
         context.preferences.edit { putBoolean(PREF_DYNAMIC_ICON_ENABLED, true) }
         for (calendar in listOf(Calendar.NEPALI, Calendar.SHAMSI)) {
             context.preferences.edit { putString(PREF_MAIN_CALENDAR_KEY, calendar.name) }
-            updateStoredPreference(context)
+            context.appSettings.reloadPreferences(context)
             assertEquals(calendar == Calendar.SHAMSI, context.preferences.dynamicIconEnabled(context.appSettings.calendars.mainCalendar, context.calendarText.language))
         }
         assertEquals(false, supportsDynamicIcon(Calendar.GREGORIAN, Language.EN_US))

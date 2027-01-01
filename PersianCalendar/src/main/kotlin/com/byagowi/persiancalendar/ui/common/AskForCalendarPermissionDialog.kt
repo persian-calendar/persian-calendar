@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.PREF_SHOW_DEVICE_CALENDAR_EVENTS
-import com.byagowi.persiancalendar.global.updateStoredPreference
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.calendar_access
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
@@ -49,7 +49,7 @@ fun AskForCalendarPermissionDialog(
             ActivityResultContracts.RequestPermission(),
         ) { isGranted ->
             context.preferences.edit { putBoolean(PREF_SHOW_DEVICE_CALENDAR_EVENTS, isGranted) }
-            updateStoredPreference(context)
+            context.appSettings.reloadPreferences(context)
             setGranted(isGranted)
         }
 

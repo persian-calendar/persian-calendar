@@ -17,8 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalView
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.calendarApp
 import com.byagowi.persiancalendar.calendarTimeZone
-import com.byagowi.persiancalendar.global.initGlobal
 import com.byagowi.persiancalendar.ui.theme.AppTheme
 import com.byagowi.persiancalendar.ui.utils.initialDayFromIntent
 import com.byagowi.persiancalendar.ui.utils.isLight
@@ -76,7 +76,7 @@ class MainActivity : BaseActivity() {
             return finish()
         }
 
-        initGlobal(this)
+        calendarApp.initializeCalendar(this)
 
         startWorker(this)
 

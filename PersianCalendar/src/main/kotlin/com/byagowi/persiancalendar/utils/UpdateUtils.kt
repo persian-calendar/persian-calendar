@@ -102,7 +102,6 @@ import com.byagowi.persiancalendar.entities.get
 import com.byagowi.persiancalendar.entities.shortTitle
 import com.byagowi.persiancalendar.entities.title
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.loadLanguageResources
 import com.byagowi.persiancalendar.service.BroadcastReceivers
 import com.byagowi.persiancalendar.service.ScheduleRows
 import com.byagowi.persiancalendar.service.ScheduleWidgetService
@@ -235,7 +234,7 @@ private fun performUpdate(
     debugLog("UpdateUtils: update")
     applyAppLanguage(context)
     if (pastLanguage != language) {
-        loadLanguageResources(context)
+        context.appSettings.refreshLanguageResources(context)
         pastLanguage = language
     }
 

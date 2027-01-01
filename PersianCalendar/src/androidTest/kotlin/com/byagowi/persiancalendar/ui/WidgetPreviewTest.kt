@@ -24,12 +24,12 @@ import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.PREF_WIDGET_TEXT_SCALE
 import com.byagowi.persiancalendar.R
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.eventsRepository
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.service.ScheduleRows
 import com.byagowi.persiancalendar.service.maxInlineScheduleRows
 import com.byagowi.persiancalendar.ui.settings.widgetnotification.BaseWidgetConfigurationActivity
@@ -57,7 +57,7 @@ class WidgetPreviewTest {
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S_V2)
     fun scheduleCollectionsKeepRowsAndAdaptDayLabels() {
-        updateStoredPreference(context)
+        context.appSettings.reloadPreferences(context)
         val rows = ScheduleRows(context, Jdn.today(), DeviceCalendarEventsStore.empty())
         assertTrue(rows.count >= 3) // Today's header, first item and trailing spacer.
         for (size in scheduleSizes) {
@@ -76,7 +76,7 @@ class WidgetPreviewTest {
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S_V2)
     fun bothScheduleWidthsFitInOneUpdate() {
-        updateStoredPreference(context)
+        context.appSettings.reloadPreferences(context)
         val rows = ScheduleRows(context, Jdn.today(), DeviceCalendarEventsStore.empty())
         val views =
             RemoteViews(
@@ -123,7 +123,7 @@ class WidgetPreviewTest {
         val saved = context.preferences.all
 
         fun adapter(): Intent {
-            updateStoredPreference(context)
+            context.appSettings.reloadPreferences(context)
             return scheduleAdapterIntent(context, 3, widgetId)
         }
         val outcome =
@@ -155,7 +155,7 @@ class WidgetPreviewTest {
                 putString(key, saved[key] as? String)
             }
         }
-        updateStoredPreference(context)
+        context.appSettings.reloadPreferences(context)
         outcome.getOrThrow()
     }
 

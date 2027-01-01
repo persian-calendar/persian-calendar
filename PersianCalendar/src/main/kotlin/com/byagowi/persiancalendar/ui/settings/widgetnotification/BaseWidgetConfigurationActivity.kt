@@ -25,7 +25,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.edit
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_TEXT_SCALE
 import com.byagowi.persiancalendar.PREF_WIDGET_TEXT_SCALE
-import com.byagowi.persiancalendar.global.updateStoredPreference
+import com.byagowi.persiancalendar.appSettings
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.widget_text_size
 import com.byagowi.persiancalendar.ui.preferencesUpdateToken
@@ -45,7 +45,7 @@ abstract class BaseWidgetConfigurationActivity : BaseConfigurationActivity(
 
     override fun onAcceptClick() {
         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
-        updateStoredPreference(this)
+        appSettings.reloadPreferences(this)
         update(this, false)
         finish()
     }

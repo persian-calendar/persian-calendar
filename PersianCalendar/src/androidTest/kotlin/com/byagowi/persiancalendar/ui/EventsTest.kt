@@ -9,6 +9,8 @@ import com.byagowi.persiancalendar.PREF_HIJRI_OFFSET
 import com.byagowi.persiancalendar.PREF_HIJRI_OFFSET_SET_DATE
 import com.byagowi.persiancalendar.PREF_HOLIDAY_TYPES
 import com.byagowi.persiancalendar.PREF_LOCAL_NUMERAL
+import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarApp
 import com.byagowi.persiancalendar.entities.Calendar
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
@@ -18,8 +20,6 @@ import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.eventsRepository
-import com.byagowi.persiancalendar.global.configureCalendarsAndLoadEvents
-import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.putJdn
 import com.byagowi.persiancalendar.utils.readHijriOffset
@@ -101,8 +101,8 @@ class EventsTest {
         val localNumeral = preferences.all[PREF_LOCAL_NUMERAL] as? Boolean
 
         fun reload() {
-            updateStoredPreference(context)
-            configureCalendarsAndLoadEvents(context)
+            context.appSettings.reloadPreferences(context)
+            context.calendarApp.refreshEvents(context)
         }
         val result =
             runCatching {

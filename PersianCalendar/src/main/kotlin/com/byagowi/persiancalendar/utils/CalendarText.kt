@@ -4,9 +4,15 @@ import android.content.Context
 import android.content.res.Resources
 import com.byagowi.persiancalendar.DEFAULT_AM
 import com.byagowi.persiancalendar.DEFAULT_HOLIDAY
+import com.byagowi.persiancalendar.DEFAULT_ISO8601_DATE_FORMAT
+import com.byagowi.persiancalendar.DEFAULT_NUMERICAL_DATE_PREFERRED
 import com.byagowi.persiancalendar.DEFAULT_PM
 import com.byagowi.persiancalendar.DEFAULT_WIDGET_IN_24
 import com.byagowi.persiancalendar.MainApplication
+import com.byagowi.persiancalendar.PREF_APP_LANGUAGE
+import com.byagowi.persiancalendar.PREF_ISO8601_DATE_FORMAT
+import com.byagowi.persiancalendar.PREF_NUMERICAL_DATE_PREFERRED
+import com.byagowi.persiancalendar.PREF_WIDGET_IN_24
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.Numeral
 import com.byagowi.persiancalendar.entities.PrayTime
@@ -29,6 +35,24 @@ data class CalendarText(
     val spacedColon: String = ": ",
     val spacedComma: String = "، ",
 ) {
+    internal fun withPreferences(context: Context): CalendarText {
+        val preferences = context.preferences
+        val language = preferences.getString(PREF_APP_LANGUAGE, null)?.let(Language::valueOfLanguageCode)
+            ?: Language.getPreferredDefaultLanguage(context)
+        return copy(
+            language = language,
+            numeral = if (language.canHaveLocalNumeral && preferences.localNumeralPreference) {
+                language.preferredNumeral
+            } else {
+                Numeral.ARABIC
+            },
+            iso8601DateFormat = language == Language.EN_US &&
+                preferences.getBoolean(PREF_ISO8601_DATE_FORMAT, DEFAULT_ISO8601_DATE_FORMAT),
+            numericalDatePreferred = preferences.getBoolean(PREF_NUMERICAL_DATE_PREFERRED, DEFAULT_NUMERICAL_DATE_PREFERRED),
+            clockIn24 = preferences.getBoolean(PREF_WIDGET_IN_24, DEFAULT_WIDGET_IN_24),
+        )
+    }
+
     internal fun localized(resources: Resources) = copy(
         // Widget resources can temporarily reflect the system locale.
         am = if (language.isPersianOrDari) DEFAULT_AM else resources.getString(R.string.am),

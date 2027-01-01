@@ -288,8 +288,8 @@ class CalendarScreenTest {
 //                putBoolean(PREF_SECONDARY_CALENDAR_IN_TABLE, true)
 //            }
 //            composeTestRule.runOnUiThread {
-//                updateStoredPreference(context)
-//                loadLanguageResources(context.resources)
+//                context.appSettings.reloadPreferences(context)
+//                context.appSettings.refreshLanguageResources(context)
 //            }
 //
 //            val fixedToday = Jdn(Calendar.SHAMSI, 1405, 5, 7)
@@ -333,8 +333,8 @@ class CalendarScreenTest {
 //            }
 //        }
 //        composeTestRule.runOnUiThread {
-//            updateStoredPreference(context)
-//            loadLanguageResources(context.resources)
+//            context.appSettings.reloadPreferences(context)
+//            context.appSettings.refreshLanguageResources(context)
 //        }
 //        testResult.getOrThrow()
 //    }

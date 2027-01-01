@@ -34,12 +34,11 @@ import com.byagowi.persiancalendar.PREF_LAST_APP_VISIT_VERSION
 import com.byagowi.persiancalendar.PREF_MIDNIGHT_METHOD
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.PREF_WIDGET_TEXT_SCALE
+import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarApp
 import com.byagowi.persiancalendar.calendarTimeZone
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.today
-import com.byagowi.persiancalendar.global.configureCalendarsAndLoadEvents
-import com.byagowi.persiancalendar.global.loadLanguageResources
-import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.utils.applyAppLanguage
 import com.byagowi.persiancalendar.utils.applyLanguageToConfiguration
 import com.byagowi.persiancalendar.utils.calendarText
@@ -112,9 +111,9 @@ abstract class BaseActivity : ComponentActivity(),
             }
         }
 
-        updateStoredPreference(this)
+        appSettings.reloadPreferences(this)
         if (key == PREF_APP_LANGUAGE) applyAppLanguage(this)
-        configureCalendarsAndLoadEvents(this)
+        calendarApp.refreshEvents(this)
 
         if (when (key) {
                 PREF_APP_LANGUAGE -> true
@@ -126,7 +125,7 @@ abstract class BaseActivity : ComponentActivity(),
                 else -> false
             }
         )
-            loadLanguageResources(this)
+            appSettings.refreshLanguageResources(this)
 
         update(this, true)
     }

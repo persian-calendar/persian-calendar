@@ -15,10 +15,10 @@ import com.byagowi.persiancalendar.PREF_OTHER_CALENDARS_KEY
 import com.byagowi.persiancalendar.PREF_PRAY_TIME_METHOD
 import com.byagowi.persiancalendar.PREF_WEEK_ENDS
 import com.byagowi.persiancalendar.PREF_WEEK_START
+import com.byagowi.persiancalendar.appSettings
+import com.byagowi.persiancalendar.calendarApp
 import com.byagowi.persiancalendar.entities.Language
 import com.byagowi.persiancalendar.entities.eventsRepository
-import com.byagowi.persiancalendar.global.configureCalendarsAndLoadEvents
-import com.byagowi.persiancalendar.global.updateStoredPreference
 import com.byagowi.persiancalendar.ui.calendar.rememberDeviceCalendarEventsCache
 import com.byagowi.persiancalendar.ui.settings.SettingsScreen
 import com.byagowi.persiancalendar.ui.settings.SettingsTab
@@ -56,11 +56,11 @@ class SettingsLanguageSwitchCrashTest {
         fun setLanguage(language: Language) {
             composeTestRule.runOnUiThread {
                 context.preferences.saveLanguage(language)
-                updateStoredPreference(context)
-                configureCalendarsAndLoadEvents(context)
+                context.appSettings.reloadPreferences(context)
+                context.calendarApp.refreshEvents(context)
                 // Compare before Android delivers any pending locale configuration change.
                 val current = context.eventsRepository
-                configureCalendarsAndLoadEvents(context)
+                context.calendarApp.refreshEvents(context)
                 assertSame(current, context.eventsRepository)
             }
             composeTestRule.waitForIdle()
@@ -94,8 +94,8 @@ class SettingsLanguageSwitchCrashTest {
                 putStringSet(PREF_HOLIDAY_TYPES, holidays)
                 putStringSet(PREF_WEEK_ENDS, weekEnds)
             }
-            updateStoredPreference(context)
-            configureCalendarsAndLoadEvents(context)
+            context.appSettings.reloadPreferences(context)
+            context.calendarApp.refreshEvents(context)
         }
         outcome.getOrThrow()
     }
