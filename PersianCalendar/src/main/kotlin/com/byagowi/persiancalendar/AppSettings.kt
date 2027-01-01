@@ -90,7 +90,7 @@ internal class AppSettings {
         calendarNames = preferences.readCalendarNames(language)
         widgets = preferences.readWidgetPreferences(activeAppearance.theme)
         forceIranTime = language.showIranTimeOption && preferences.getBoolean(PREF_IRAN_TIME, DEFAULT_IRAN_TIME) &&
-            TimeZone.getDefault().id != IRAN_TIMEZONE_ID
+            TimeZone.getDefault()?.id != IRAN_TIMEZONE_ID
         location = preferences.readLocation(language)
         prayerSettings = preferences.readPrayerSettings(language, location.coordinates)
         calendars = preferences.readCalendars(language, numeral)
