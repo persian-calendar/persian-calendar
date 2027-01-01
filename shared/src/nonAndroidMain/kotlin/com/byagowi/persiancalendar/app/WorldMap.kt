@@ -28,10 +28,8 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.destination
 import com.byagowi.persiancalendar.shared.generated.resources.layers
-import com.byagowi.persiancalendar.shared.generated.resources.navigate_up
-import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.MapTimeArrow
-import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
+import com.byagowi.persiancalendar.ui.common.NavigationArrow
 import com.byagowi.persiancalendar.ui.map.MapLayerOptions
 import com.byagowi.persiancalendar.ui.map.MapTimeBar
 import com.byagowi.persiancalendar.ui.map.MapToolbar
@@ -96,7 +94,7 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
             onMarker = { if (start == null) editing = here else marker = !marker },
             onLayers = { layers = true },
             content = {
-                AppIconButton(arrowBackIcon, stringResource(Res.string.navigate_up)) {
+                NavigationArrow(1f) {
                     if (globe) globe = false else state.closePage()
                 }
             },

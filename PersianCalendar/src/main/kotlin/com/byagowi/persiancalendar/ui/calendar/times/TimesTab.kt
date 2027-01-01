@@ -19,7 +19,6 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import com.byagowi.persiancalendar.EXPANDED_TIME_STATE_KEY
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MOON
 import com.byagowi.persiancalendar.entities.Jdn
@@ -29,9 +28,9 @@ import com.byagowi.persiancalendar.global.cityName
 import com.byagowi.persiancalendar.global.language
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimesPanel
 import com.byagowi.persiancalendar.ui.common.MoonView
+import com.byagowi.persiancalendar.ui.common.screenBounds
 import com.byagowi.persiancalendar.ui.theme.appSunViewColors
 import com.byagowi.persiancalendar.ui.theme.resolveAndroidCustomTypeface
-import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.utils.calculatePrayTimes
 import com.byagowi.persiancalendar.utils.preferences
 import com.byagowi.persiancalendar.utils.titleStringRes
@@ -107,13 +106,7 @@ private fun SharedTransitionScope.AstronomicalOverview(
                 .size(70.dp)
                 .align(Alignment.Center)
                 .semantics { this.hideFromAccessibility() }
-                .sharedBounds(
-                    sharedContentState = rememberSharedContentState(
-                        key = SHARED_CONTENT_KEY_MOON,
-                    ),
-                    animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                    boundsTransform = appBoundsTransform,
-                )
+                .screenBounds(SHARED_CONTENT_KEY_MOON)
                 .clickable(
                     indication = ripple(bounded = false),
                     interactionSource = null,

@@ -42,10 +42,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.enable_sensor
-import com.byagowi.persiancalendar.shared.generated.resources.navigate_up
 import com.byagowi.persiancalendar.shared.generated.resources.no_sensor
-import com.byagowi.persiancalendar.ui.common.AppIconButton
-import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
+import com.byagowi.persiancalendar.ui.common.NavigationArrow
 import com.byagowi.persiancalendar.ui.level.LevelFeedback
 import com.byagowi.persiancalendar.ui.level.LevelScreenContent
 import com.byagowi.persiancalendar.ui.level.LevelTilt
@@ -89,7 +87,7 @@ internal fun Level(onBack: () -> Unit) {
             numeral = numeral,
             openCompass = onBack,
             navigationIcon = {
-                AppIconButton(arrowBackIcon, stringResource(Res.string.navigate_up), onClick = onBack)
+                NavigationArrow(1f, action = onBack)
             },
             showTwoAngles = sensor != null && tilt.second != null,
             angles = { showTwo ->

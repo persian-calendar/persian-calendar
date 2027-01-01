@@ -3,6 +3,7 @@ package com.byagowi.persiancalendar.ui.calendar
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -52,12 +53,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_DAYS_SCREEN_ICON
+import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_DAYS_SCREEN_SURFACE_CONTENT
 import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.add_event
 import com.byagowi.persiancalendar.ui.common.AppFloatingActionButton
 import com.byagowi.persiancalendar.ui.common.ScrollShadow
 import com.byagowi.persiancalendar.ui.icons.material.filled.addIcon
 import com.byagowi.persiancalendar.ui.theme.animateColor
+import com.byagowi.persiancalendar.ui.theme.noTransitionSpec
+import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -213,4 +218,26 @@ fun CalendarDetailPager(
             }
         }
     }
+}
+
+@Composable
+fun SharedTransitionScope.WeekModeTransition(
+    week: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable (week: Boolean, toggle: Modifier, days: Modifier) -> Unit,
+) {
+    AnimatedContent(week, modifier, transitionSpec = noTransitionSpec) { showWeek ->
+        @Composable
+        fun bounds(key: String) = Modifier.sharedBounds(
+            sharedContentState = rememberSharedContentState(key),
+            animatedVisibilityScope = this@AnimatedContent,
+            boundsTransform = appBoundsTransform,
+        )
+        content(showWeek, bounds(SHARED_CONTENT_KEY_DAYS_SCREEN_ICON), bounds(SHARED_CONTENT_KEY_DAYS_SCREEN_SURFACE_CONTENT))
+    }
+}
+
+@Composable
+fun CalendarSearchBar(searching: Boolean, content: @Composable (Boolean) -> Unit) {
+    Crossfade(searching, content = content)
 }

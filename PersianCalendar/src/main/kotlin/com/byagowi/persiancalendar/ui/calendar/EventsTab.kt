@@ -1,6 +1,5 @@
 package com.byagowi.persiancalendar.ui.calendar
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -102,9 +101,6 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.openInNewIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.settingsIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.yardIcon
 import com.byagowi.persiancalendar.ui.icons.wikipediaIcon
-import com.byagowi.persiancalendar.ui.theme.animateColor
-import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
-import com.byagowi.persiancalendar.ui.theme.noTransitionSpec
 import com.byagowi.persiancalendar.ui.utils.isLight
 import com.byagowi.persiancalendar.utils.HistoricalPersianDate
 import com.byagowi.persiancalendar.utils.calendar
@@ -114,12 +110,6 @@ import com.byagowi.persiancalendar.utils.monthName
 import com.byagowi.persiancalendar.utils.toGregorianCalendar
 import io.github.persiancalendar.calendar.PersianDate
 import io.github.persiancalendar.equinox.Equinox
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import java.util.Date
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -127,6 +117,12 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 @ReadOnlyComposable
@@ -174,19 +170,13 @@ fun DayEvents(
         verticalArrangement = Arrangement.spacedBy((if (compact) 4 else 8).dp),
     ) {
         events.forEach { event ->
-            val backgroundColor by animateColor(eventColor(event))
-            AnimatedContent(
-                targetState = event.title.let { title ->
-                    (event as? CalendarEvent.DeviceCalendarEvent)?.time?.let { "$title\n$it" }
-                        ?: title
+            EventTransition(
+                title = event.title.let { title ->
+                    (event as? CalendarEvent.DeviceCalendarEvent)?.time?.let { "$title\n$it" } ?: title
                 },
-                transitionSpec = {
-                    when (event) {
-                        is CalendarEvent.EquinoxCalendarEvent -> noTransitionSpec
-                        else -> appCrossfadeSpec
-                    }()
-                },
-            ) { title ->
+                color = eventColor(event),
+                animateTitle = event !is CalendarEvent.EquinoxCalendarEvent,
+            ) { title, backgroundColor ->
                 val titleDirection = title.directionality ?: LocalLayoutDirection.current
                 val originalLayoutDirection = LocalLayoutDirection.current
                 CompositionLocalProvider(LocalLayoutDirection provides titleDirection) {

@@ -14,7 +14,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
@@ -519,7 +518,7 @@ fun SharedTransitionScope.CalendarScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             var toolbarHeight by remember { mutableStateOf(0.dp) }
-            Crossfade(targetState = isInSearch) { isInSearchValue ->
+            CalendarSearchBar(isInSearch) { isInSearchValue ->
                 Box(
                     modifier = (if (isInSearchValue || isYearView) {
                         if (toolbarHeight > 0.dp) {

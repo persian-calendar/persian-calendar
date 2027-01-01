@@ -5,7 +5,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
@@ -111,8 +110,6 @@ import androidx.core.util.lruCache
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.byagowi.persiancalendar.EN_DASH
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_DAYS_SCREEN_ICON
-import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_DAYS_SCREEN_SURFACE_CONTENT
 import com.byagowi.persiancalendar.entities.CalendarEvent
 import com.byagowi.persiancalendar.entities.Clock
 import com.byagowi.persiancalendar.entities.DeviceCalendarEventsStore
@@ -152,10 +149,8 @@ import com.byagowi.persiancalendar.ui.icons.material.filled.calendarViewDayIcon
 import com.byagowi.persiancalendar.ui.icons.material.filled.calendarViewWeekIcon
 import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
 import com.byagowi.persiancalendar.ui.theme.appTopAppBarColors
-import com.byagowi.persiancalendar.ui.theme.noTransitionSpec
 import com.byagowi.persiancalendar.ui.utils.AppBlendAlpha
 import com.byagowi.persiancalendar.ui.utils.SmallShapeCornerSize
-import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import com.byagowi.persiancalendar.ui.utils.isLandscape
 import com.byagowi.persiancalendar.utils.AddEventData
@@ -167,12 +162,12 @@ import com.byagowi.persiancalendar.utils.getEnabledAlarms
 import com.byagowi.persiancalendar.utils.monthName
 import com.byagowi.persiancalendar.utils.toCivilDate
 import com.byagowi.persiancalendar.utils.viewEvent
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import java.util.GregorianCalendar
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedTransitionScope.WeekScreen(
@@ -258,11 +253,7 @@ fun SharedTransitionScope.WeekScreen(
         LocalActivity.current?.windowManager?.currentWindowMetrics?.bounds?.height()
     } else null
 
-    AnimatedContent(
-        isWeekView,
-        transitionSpec = noTransitionSpec,
-        modifier = modifier,
-    ) { isWeekViewState ->
+    WeekModeTransition(isWeekView, modifier) { isWeekViewState, toggleModifier, daysModifier ->
         Scaffold(
             containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -321,12 +312,7 @@ fun SharedTransitionScope.WeekScreen(
                                 )
                             }
 
-                            Crossfade(targetState = title) { state ->
-                                Text(state, style = MaterialTheme.typography.titleLarge)
-                            }
-                            Crossfade(targetState = subtitle) { state ->
-                                Text(state, style = MaterialTheme.typography.titleMedium)
-                            }
+                            CalendarHeading(title, subtitle)
                         }
                     },
                     colors = appTopAppBarColors(),
@@ -351,13 +337,7 @@ fun SharedTransitionScope.WeekScreen(
                                     dayPagerState.scrollToPage(pages.dayPage(selectedDay))
                                 }
                             },
-                            modifier = Modifier.sharedBounds(
-                                sharedContentState = rememberSharedContentState(
-                                    key = SHARED_CONTENT_KEY_DAYS_SCREEN_ICON,
-                                ),
-                                animatedVisibilityScope = this@AnimatedContent,
-                                boundsTransform = appBoundsTransform,
-                            ),
+                            modifier = toggleModifier,
                         ) {
                             val title = if (isWeekView) stringResource(Res.string.day_view)
                             else stringResource(Res.string.week_view)
@@ -449,13 +429,7 @@ fun SharedTransitionScope.WeekScreen(
                                 disableSharedContent = initiallySelectedDay - pageWeekStart !in 0..<7,
                             ) {
                                 DaysView(
-                                    modifier = if (weekPagerState.currentPage == page) Modifier.sharedBounds(
-                                        sharedContentState = rememberSharedContentState(
-                                            key = SHARED_CONTENT_KEY_DAYS_SCREEN_SURFACE_CONTENT,
-                                        ),
-                                        animatedVisibilityScope = this@AnimatedContent,
-                                        boundsTransform = appBoundsTransform,
-                                    ) else Modifier,
+                                    modifier = if (weekPagerState.currentPage == page) daysModifier else Modifier,
                                     scrollableModifier = Modifier,
                                     bottomPadding = fabPlaceholderHeight ?: 0.dp,
                                     onAddActionChange = {
@@ -487,13 +461,7 @@ fun SharedTransitionScope.WeekScreen(
 
                     if (!isWeekViewState) ScreenSurface(mayNeedDragHandleToDivide = !isLandscape) {
                         HorizontalPager(
-                            modifier = Modifier.sharedBounds(
-                                sharedContentState = rememberSharedContentState(
-                                    key = SHARED_CONTENT_KEY_DAYS_SCREEN_SURFACE_CONTENT,
-                                ),
-                                animatedVisibilityScope = this@AnimatedContent,
-                                boundsTransform = appBoundsTransform,
-                            ).skipZeroWidthPager(),
+                            modifier = daysModifier.skipZeroWidthPager(),
                             state = dayPagerState,
                             verticalAlignment = Alignment.Top,
                         ) { page ->

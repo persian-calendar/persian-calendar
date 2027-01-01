@@ -99,7 +99,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CalendarScreen(state: CalendarState) {
-    if (state.calendarPage != null) return CalendarViews(state)
     val wide = LocalWindowInfo.current.containerDpSize.useCalendarPanes
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Let the grid scroll out of the way when a short window cannot fit the tabs and their content.

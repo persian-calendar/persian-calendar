@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.ui.calendar
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -38,7 +39,22 @@ import com.byagowi.persiancalendar.shared.generated.resources.personal_calendar
 import com.byagowi.persiancalendar.shared.generated.resources.tehran_university
 import com.byagowi.persiancalendar.shared.generated.resources.view_source
 import com.byagowi.persiancalendar.ui.theme.animateColor
+import com.byagowi.persiancalendar.ui.theme.appCrossfadeSpec
+import com.byagowi.persiancalendar.ui.theme.noTransitionSpec
 import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun EventTransition(
+    title: String,
+    color: Color,
+    animateTitle: Boolean = true,
+    content: @Composable (String, Color) -> Unit,
+) {
+    val background by animateColor(color)
+    AnimatedContent(title, transitionSpec = if (animateTitle) appCrossfadeSpec else noTransitionSpec) {
+        content(it, background)
+    }
+}
 
 @Composable
 fun CalendarEventCard(

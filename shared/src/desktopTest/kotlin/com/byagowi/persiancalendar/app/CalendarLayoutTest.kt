@@ -12,12 +12,46 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.use
+import com.byagowi.persiancalendar.shared.generated.resources.Res
+import com.byagowi.persiancalendar.shared.generated.resources.day_view
+import com.byagowi.persiancalendar.shared.generated.resources.week_view
 import com.byagowi.persiancalendar.ui.calendar.PrayerTimeGrid
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.jetbrains.compose.resources.stringResource
 
 class CalendarLayoutTest {
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
+    fun weekAndDaySwitchInPlaceWithoutChangingSelection() {
+        val state = CalendarState()
+        val day = state.selected
+        state.openCalendarView(CalendarView.WeekView)
+        var week = ""
+        var single = ""
+        ImageComposeScene(540, 540) {
+            single = stringResource(Res.string.day_view)
+            week = stringResource(Res.string.week_view)
+            CalendarApp(state)
+        }.use { scene ->
+            var frame = 0L
+            fun settle() = repeat(50) { scene.render(frame++ * 16_000_000L).close() }
+            fun button(title: String) = scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(true) }
+                .first { title in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+            settle()
+            for (title in listOf(single, week)) {
+                val point = button(title).boundsInRoot.center
+                scene.sendPointerEvent(PointerEventType.Press, point, timeMillis = frame * 16, type = PointerType.Touch)
+                scene.sendPointerEvent(PointerEventType.Release, point, timeMillis = ++frame * 16, type = PointerType.Touch)
+                settle()
+            }
+            assertTrue(button(single).boundsInRoot.width > 0)
+            assertEquals(day, state.selected)
+            assertEquals(CalendarView.WeekView, state.calendarPage)
+        }
+    }
+
     @OptIn(ExperimentalComposeUiApi::class)
     @Test
     fun navigationKeepsTheOutgoingScreenOnlyDuringTheTransition() {
@@ -44,6 +78,8 @@ class CalendarLayoutTest {
                 render(45)
             }
             assertTrue(hasCalendarTabs())
+            // Let the spring on the returning calendar surface settle before disposing the scene.
+            render(90)
         }
     }
 

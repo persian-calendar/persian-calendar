@@ -35,7 +35,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import com.byagowi.persiancalendar.PREF_CALENDARS_PRIORITY_OPENED_ONCE
 import com.byagowi.persiancalendar.PREF_MAIN_CALENDAR_KEY
 import com.byagowi.persiancalendar.SHARED_CONTENT_KEY_MOON
@@ -69,7 +68,6 @@ import com.byagowi.persiancalendar.ui.astronomy.LunarAge
 import com.byagowi.persiancalendar.ui.astronomy.Tithi
 import com.byagowi.persiancalendar.ui.astronomy.Zodiac
 import com.byagowi.persiancalendar.ui.calendar.TabEditButton
-import com.byagowi.persiancalendar.ui.utils.appBoundsTransform
 import com.byagowi.persiancalendar.ui.utils.appContentSizeAnimationSpec
 import com.byagowi.persiancalendar.utils.HistoricalPersianDate
 import com.byagowi.persiancalendar.utils.MoonInScorpioState
@@ -133,13 +131,7 @@ fun SharedTransitionScope.CalendarsOverview(
                         .semantics { this.hideFromAccessibility() }
                         .clickable { navigateToAstronomy(jdn) }
                         .size(20.dp)
-                        .sharedBounds(
-                            sharedContentState = rememberSharedContentState(
-                                key = SHARED_CONTENT_KEY_MOON,
-                            ),
-                            animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-                            boundsTransform = appBoundsTransform,
-                        ),
+                        .screenBounds(SHARED_CONTENT_KEY_MOON),
                 )
             }
             val context = LocalContext.current

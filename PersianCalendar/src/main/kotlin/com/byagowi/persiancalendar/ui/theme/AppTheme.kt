@@ -6,12 +6,6 @@ import android.graphics.Typeface
 import android.os.PowerManager
 import android.view.View
 import androidx.browser.customtabs.CustomTabsIntent
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -275,10 +269,6 @@ fun needsScreenSurfaceDragHandle(): Boolean = when (effectiveTheme()) {
     Theme.MODERN -> !isGradient
     else -> false
 }
-
-// This works better than (Enter|Exit)Transition.None in days screen switches for some reason
-private val noTransition = fadeIn(snap()) togetherWith fadeOut(snap())
-val noTransitionSpec: AnimatedContentTransitionScope<*>.() -> ContentTransform = { noTransition }
 
 @Composable
 @ReadOnlyComposable

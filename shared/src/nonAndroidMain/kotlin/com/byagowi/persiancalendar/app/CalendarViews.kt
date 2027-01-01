@@ -1,5 +1,6 @@
 package com.byagowi.persiancalendar.app
 
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -85,13 +86,17 @@ import com.byagowi.persiancalendar.ui.calendar.AddEventButton
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventCard
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventSource
 import com.byagowi.persiancalendar.ui.calendar.CalendarEventsRow
+import com.byagowi.persiancalendar.ui.calendar.CalendarHeading
+import com.byagowi.persiancalendar.ui.calendar.EventTransition
 import com.byagowi.persiancalendar.ui.calendar.ScheduleScreenContent
+import com.byagowi.persiancalendar.ui.calendar.WeekModeTransition
 import com.byagowi.persiancalendar.ui.calendar.calendarpager.pagerArrowSizeAndPadding
 import com.byagowi.persiancalendar.ui.calendar.description
 import com.byagowi.persiancalendar.ui.calendar.monthview.MonthScreenContent
 import com.byagowi.persiancalendar.ui.common.AppDropdownMenuItem
 import com.byagowi.persiancalendar.ui.common.AppIconButton
 import com.byagowi.persiancalendar.ui.common.AppModesDropDown
+import com.byagowi.persiancalendar.ui.common.NavigationArrow
 import com.byagowi.persiancalendar.ui.common.OverflowMenu
 import com.byagowi.persiancalendar.ui.common.TodayActionButton
 import com.byagowi.persiancalendar.ui.icons.material.filled.arrowBackIcon
@@ -109,26 +114,64 @@ import org.jetbrains.compose.resources.stringResource
 private const val middle = 5000
 
 @Composable
-internal fun CalendarViews(state: CalendarState) {
-    val view = state.calendarPage ?: return
+internal fun CalendarViews(state: CalendarState, view: CalendarView) {
     val close = state::closePage
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = close)
     if (view == CalendarView.Schedule) return Schedule(state)
-    val isWeek = view == CalendarView.WeekView
     if (view == CalendarView.MonthView) return Month(state)
-    val isYear = view == CalendarView.YearView
-    var singleDay by remember { mutableStateOf(false) }
+    if (view == CalendarView.WeekView) return Week(state)
+    Year(state)
+}
+
+@Composable
+private fun Week(state: CalendarState) {
+    var week by remember { mutableStateOf(true) }
+    val tall = LocalWindowInfo.current.containerDpSize.height > 600.dp
+    SharedTransitionLayout(Modifier.fillMaxSize()) {
+        WeekModeTransition(week) { showWeek, toggle, days ->
+            val date = state.selected on state.mainCalendar
+            Column(Modifier.fillMaxSize()) {
+                AppTopBar(
+                    navigationIcon = {
+                        NavigationArrow(1f, action = state::closePage)
+                    },
+                    title = {
+                        val title = stringResource(CalendarView.WeekView.title)
+                        Column(Modifier.fillMaxWidth().semantics { contentDescription = title }.clickable {
+                            if (showWeek) state.closePage() else week = true
+                        }) { CalendarHeading(date.monthName(), date.year.num()) }
+                    },
+                    actions = {
+                        TodayActionButton(state.selected != state.current) { state.selected = state.current }
+                        if (!tall) {
+                            val unit = stringResource(if (showWeek) Res.string.week else Res.string.day)
+                            val step = if (showWeek) 7 else 1
+                            AppIconButton(keyboardArrowLeftIcon, stringResource(Res.string.previous_x, unit)) { state.selected -= step }
+                            AppIconButton(keyboardArrowRightIcon, stringResource(Res.string.next_x, unit)) { state.selected += step }
+                        }
+                        AppIconButton(
+                            if (showWeek) calendarViewDayIcon else calendarViewWeekIcon,
+                            stringResource(if (showWeek) Res.string.day_view else Res.string.week_view),
+                            modifier = toggle,
+                        ) { week = !week }
+                    },
+                )
+                if (tall) CalendarGrid(state, Modifier.fillMaxWidth(), wide = false, weekMode = true)
+                WeekHours(state, !showWeek, tall, days)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Year(state: CalendarState) {
+    val close = state::closePage
     var calendar by remember { mutableStateOf(state.mainCalendar) }
     var origin by remember { mutableStateOf(state.selected) }
     val list = rememberLazyListState(middle)
     val scope = rememberCoroutineScope()
     val index = list.firstVisibleItemIndex
-    val focus = when {
-        isYear -> Jdn(calendar, (origin on calendar).year + index - middle, 1, 1)
-        else -> state.selected
-    }
-    val date = focus on calendar
-    val tall = LocalWindowInfo.current.containerDpSize.height > 600.dp
+    val visibleYear = (origin on calendar).year + index - middle
     fun select(day: Jdn) {
         state.selected = day
         close()
@@ -136,98 +179,57 @@ internal fun CalendarViews(state: CalendarState) {
     fun jump(to: Int) {
         scope.launch { list.animateScrollToItem(to.coerceIn(0, middle * 2 - 1)) }
     }
-    fun reset(day: Jdn) {
-        origin = day
-        scope.launch { list.scrollToItem(middle) }
-    }
     AppTopBar(
-        navigationIcon = { AppIconButton(arrowBackIcon, stringResource(Res.string.close), onClick = close) },
+        navigationIcon = { NavigationArrow(1f, action = close) },
         title = {
-            val title = stringResource(view.title)
-            if (isYear) Box {
+            Box {
                 AppModesDropDown(
                     value = calendar,
                     onValueChange = { calendar = it },
                     items = state.calendarOrder.associateWith { stringResource(it.title) },
                 )
-            } else Column(Modifier.fillMaxWidth().semantics { contentDescription = title }.clickable {
-                if (singleDay) singleDay = false else close()
-            }) {
-                Text(date.monthName(), style = MaterialTheme.typography.titleLarge)
-                Text(date.year.num(), style = MaterialTheme.typography.titleMedium)
             }
         },
         actions = {
-            val showToday = when {
-                isYear -> date.year != (state.current on calendar).year
-                else -> focus != state.current
+            TodayActionButton(visibleYear != (state.current on calendar).year) {
+                origin = state.current
+                scope.launch { list.scrollToItem(middle) }
             }
-            TodayActionButton(showToday) {
-                when {
-                    isWeek -> state.selected = state.current
-                    else -> reset(state.current)
-                }
-            }
-            val unit = stringResource(when {
-                isYear -> Res.string.year
-                singleDay -> Res.string.day
-                else -> Res.string.week
-            })
-            when {
-                isWeek -> {
-                    if (!tall) {
-                        AppIconButton(keyboardArrowLeftIcon, stringResource(Res.string.previous_x, unit)) { state.selected -= if (singleDay) 1 else 7 }
-                        AppIconButton(keyboardArrowRightIcon, stringResource(Res.string.next_x, unit)) { state.selected += if (singleDay) 1 else 7 }
-                    }
-                    AppIconButton(
-                        if (singleDay) calendarViewWeekIcon else calendarViewDayIcon,
-                        stringResource(if (singleDay) Res.string.week_view else Res.string.day_view),
-                    ) { singleDay = !singleDay }
-                }
-                isYear -> {
-                    AppIconButton(keyboardArrowDownIcon, stringResource(Res.string.next_x, unit)) { jump(index + 1) }
-                    AppIconButton(keyboardArrowUpIcon, stringResource(Res.string.previous_x, unit)) { jump(index - 1) }
-                }
-
-            }
+            val unit = stringResource(Res.string.year)
+            AppIconButton(keyboardArrowDownIcon, stringResource(Res.string.next_x, unit)) { jump(index + 1) }
+            AppIconButton(keyboardArrowUpIcon, stringResource(Res.string.previous_x, unit)) { jump(index - 1) }
         },
     )
-    when {
-        isWeek -> {
-            if (tall) CalendarGrid(state, Modifier.fillMaxWidth(), wide = false, weekMode = true)
-            WeekHours(state, singleDay, tall)
-        }
-        isYear -> BoxWithConstraints(Modifier.fillMaxSize()) {
-            val landscape = maxWidth > maxHeight
-            val rows = if (landscape) 3 else 4
-            val columns = 12 / rows
-            val height = maxOf(136.dp, (maxHeight - 24.dp) / rows)
-            val cell = minOf((maxWidth / columns - 8.dp) / if (state.weekNumbers) 8 else 7, (height - 24.dp) / 7, 25.dp)
-                .coerceAtLeast(1.dp)
-            LazyColumn(state = list) {
-                items(middle * 2) { year ->
-                    repeat(rows) { row ->
-                        Row(Modifier.fillMaxWidth().height(height)) {
-                            repeat(columns) { column ->
-                                val start = Jdn(calendar, (origin on calendar).year + year - middle, row * columns + column + 1, 1)
-                                MiniMonth(state, calendar, start, cell, Modifier.weight(1f), ::select)
-                            }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val landscape = maxWidth > maxHeight
+        val rows = if (landscape) 3 else 4
+        val columns = 12 / rows
+        val height = maxOf(136.dp, (maxHeight - 24.dp) / rows)
+        val cell = minOf((maxWidth / columns - 8.dp) / if (state.weekNumbers) 8 else 7, (height - 24.dp) / 7, 25.dp)
+            .coerceAtLeast(1.dp)
+        LazyColumn(state = list) {
+            items(middle * 2) { year ->
+                repeat(rows) { row ->
+                    Row(Modifier.fillMaxWidth().height(height)) {
+                        repeat(columns) { column ->
+                            val start = Jdn(calendar, (origin on calendar).year + year - middle, row * columns + column + 1, 1)
+                            MiniMonth(state, calendar, start, cell, Modifier.weight(1f), ::select)
                         }
                     }
-                    Spacer(Modifier.height(24.dp))
                 }
+                Spacer(Modifier.height(24.dp))
             }
         }
     }
 }
 
 @Composable
-private fun WeekHours(state: CalendarState, singleDay: Boolean, tall: Boolean) {
+private fun WeekHours(state: CalendarState, singleDay: Boolean, tall: Boolean, modifier: Modifier) {
     val first = if (singleDay) state.selected else state.selected - (state.selected.weekDay - state.weekStart)
     val days = if (singleDay) 1 else 7
     Box(Modifier.fillMaxSize()) {
         val snackbar = remember { SnackbarHostState() }
-        Panel(Modifier.fillMaxSize()) {
+        Panel(modifier.fillMaxSize()) {
             WeekEvents(state, first, days, snackbar, showDayNames = !tall)
             HoursGrid(state, first, days, Modifier.fillMaxWidth().weight(1f), fullScreen = true)
         }
@@ -286,11 +288,11 @@ internal fun CalendarState.entries(day: Jdn, includeNotes: Boolean): List<Entry>
 @Composable
 internal fun CalendarState.EventCards(day: Jdn, events: List<Entry>, modifier: Modifier, compact: Boolean) {
     val scope = rememberCoroutineScope()
-    key(day) {
-        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)) {
-            events.forEach { event ->
-                val tooltip = rememberTooltipState(isPersistent = true)
-                CalendarEventCard(event.title, event.color, compact, onClick = {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)) {
+        events.forEach { event ->
+            EventTransition(event.title, event.color) { label, background ->
+                val tooltip = key(day, event.title) { rememberTooltipState(isPersistent = true) }
+                CalendarEventCard(label, background, compact, onClick = {
                     when {
                         event.device != null -> event.device.open()
                         event.hour != null -> {
@@ -337,8 +339,9 @@ internal fun CalendarState.EventCards(day: Jdn, events: List<Entry>, modifier: M
 }
 
 @Composable
-private fun VisibleEvents(state: CalendarState, day: Jdn) {
-    if (!state.showDeviceEvents) return
+private fun VisibleEvents(state: CalendarState, view: CalendarView, day: Jdn) {
+    // The outgoing screen stays composed while its exit animation runs.
+    if (!state.showDeviceEvents || state.calendarPage != view) return
     DisposableEffect(state, day) {
         state.visibleEventsDay = day
         onDispose { state.visibleEventsDay = null }
@@ -361,10 +364,10 @@ private fun Schedule(state: CalendarState) {
             state.selected = it
             state.closePage()
         },
-        preload = { start, count -> VisibleEvents(state, start + count / 2) },
+        preload = { start, count -> VisibleEvents(state, CalendarView.Schedule, start + count / 2) },
         eventsFor = { state.entries(it, includeNotes = true) },
         eventCards = { day, events, padding -> state.EventCards(day, events, padding, compact = true) },
-        navigationIcon = { AppIconButton(arrowBackIcon, stringResource(Res.string.close), onClick = state::closePage) },
+        navigationIcon = { NavigationArrow(1f, action = state::closePage) },
         menu = { OverflowMenu(content = it) },
         datePicker = { day, close, select -> DateDialog(state, day, close, select) },
         surface = { padding, content -> Panel(padding.fillMaxSize()) { Box(Modifier.fillMaxSize(), content = content) } },
@@ -445,13 +448,13 @@ private fun Month(state: CalendarState) {
         monthColors = calendarMonthColors(state),
         todayCircleWidth = 2.dp,
         isLandscape = size.width > size.height,
-        navigationIcon = { AppIconButton(arrowBackIcon, stringResource(Res.string.close), onClick = state::closePage) },
+        navigationIcon = { NavigationArrow(1f, action = state::closePage) },
         select = {
             state.selected = it
             state.closePage()
         },
         dayDescription = { it.label(state.mainCalendar) },
-        preload = { VisibleEvents(state, it) },
+        preload = { VisibleEvents(state, CalendarView.MonthView, it) },
         weekEvents = { start -> List(7) { state.entries(start + it, includeNotes = true) } },
         eventTitle = { it.title },
         eventColor = { it.color },
