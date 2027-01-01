@@ -17,6 +17,7 @@ targets:
       - ios
     settings:
       base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_FILE: ios/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.byagowi.persiancalendar.ios
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)

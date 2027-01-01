@@ -44,6 +44,8 @@ jobs:
           cp -R ios-device/Build/Products/Release-iphoneos/ios.app Payload/
           app=Payload/ios.app
           test "$(plutil -extract CFBundleSupportedPlatforms.0 raw "$app/Info.plist")" = iPhoneOS
+          test "$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")" = AppIcon
+          test -s "$app/Assets.car"
           xcrun lipo "$app/ios" -verify_arch arm64
           test ! -e "$app/embedded.mobileprovision"
           zip -qry PersianCalendar.ipa Payload
