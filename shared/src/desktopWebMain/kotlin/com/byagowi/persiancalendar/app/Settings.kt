@@ -44,7 +44,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.athan
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
-import com.byagowi.persiancalendar.shared.generated.resources.choose_city
+import com.byagowi.persiancalendar.shared.generated.resources.coordinates
 import com.byagowi.persiancalendar.shared.generated.resources.dhuhr
 import com.byagowi.persiancalendar.shared.generated.resources.enable_native_digits
 import com.byagowi.persiancalendar.shared.generated.resources.english_month_examples
@@ -52,12 +52,17 @@ import com.byagowi.persiancalendar.shared.generated.resources.english_months
 import com.byagowi.persiancalendar.shared.generated.resources.events
 import com.byagowi.persiancalendar.shared.generated.resources.events_summary
 import com.byagowi.persiancalendar.shared.generated.resources.fajr
+import com.byagowi.persiancalendar.shared.generated.resources.gps_failed
+import com.byagowi.persiancalendar.shared.generated.resources.gps_location
+import com.byagowi.persiancalendar.shared.generated.resources.gps_location_help
+import com.byagowi.persiancalendar.shared.generated.resources.hide_prayer_times
 import com.byagowi.persiancalendar.shared.generated.resources.high_latitudes_method
 import com.byagowi.persiancalendar.shared.generated.resources.hijri_offset
 import com.byagowi.persiancalendar.shared.generated.resources.isha
 import com.byagowi.persiancalendar.shared.generated.resources.language
 import com.byagowi.persiancalendar.shared.generated.resources.latitude
 import com.byagowi.persiancalendar.shared.generated.resources.location
+import com.byagowi.persiancalendar.shared.generated.resources.location_help
 import com.byagowi.persiancalendar.shared.generated.resources.longitude
 import com.byagowi.persiancalendar.shared.generated.resources.maghrib
 import com.byagowi.persiancalendar.shared.generated.resources.map_only
@@ -285,43 +290,76 @@ private fun InterfaceSettings(state: CalendarState) {
 @Composable
 private fun LocationSettings(state: CalendarState) {
     SettingsSectionLayout(Res.string.location)
-    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val fields = remember { state.location.map { it.toString() }.toMutableStateList() }
-        var picking by remember { mutableStateOf(false) }
-        TextButton({ picking = true }) { Text(stringResource(Res.string.choose_city)) }
-        if (picking) {
-            var query by remember { mutableStateOf("") }
-            val cities = remember(query) {
-                citiesStore.values.filter {
-                    it.key != "CUSTOM" && (query in it.fa || it.en.contains(query, true) ||
-                        query in it.localizedName(state.language))
-                }
-            }
-            AlertDialog(
-                onDismissRequest = { picking = false },
-                title = { TextField(query, { query = it }, singleLine = true, label = { Text(stringResource(Res.string.search_city)) }) },
-                text = {
-                    LazyColumn {
-                        items(cities) { city ->
-                            val country = when (state.language) {
-                                "fa" -> city.countryFa
-                                "ar" -> city.countryAr
-                                "ckb" -> city.countryCkb
-                                else -> city.countryEn
-                            }.ifBlank { city.countryEn }
-                            Text(city.localizedName(state.language) + spacedComma + country, Modifier.fillMaxWidth().clickable {
-                                fields[0] = city.coordinates.latitude.toString()
-                                fields[1] = city.coordinates.longitude.toString()
-                                if (city.countryCode == "ir") fields[2] = "3.5"
-                                picking = false
-                            }.padding(vertical = 10.dp))
-                        }
-                    }
+    var picking by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<List<Double>?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    SettingsGroup {
+        if (isBrowser) {
+            var locating by remember { mutableStateOf(false) }
+            SettingsLayout(
+                stringResource(Res.string.gps_location), stringResource(Res.string.gps_location_help),
+                Modifier.clickable(enabled = !locating) {
+                    locating = true
+                    locate({ lat, lon ->
+                        locating = false
+                        editing = listOf(lat, lon, state.location[2])
+                    }, {
+                        locating = false
+                        failed = true
+                        editing = state.location
+                    })
                 },
-                confirmButton = { TextButton({ picking = false }) { Text(stringResource(Res.string.cancel)) } },
             )
         }
-        LocationFields(state, fields)
+        SettingsLayout(
+            stringResource(Res.string.location), stringResource(Res.string.location_help),
+            Modifier.clickable { picking = true },
+        )
+        SettingsLayout(
+            stringResource(Res.string.coordinates),
+            state.cityName ?: state.savedLocation?.take(2)?.joinToString(spacedComma) { it.num() },
+            Modifier.clickable { editing = state.location },
+        )
+        if (state.savedLocation != null) {
+            SettingsLayout(stringResource(Res.string.hide_prayer_times), null, Modifier.clickable {
+                keys.forEach(::removeItem)
+                state.savedLocation = null
+            })
+        }
+    }
+    if (picking) {
+        var query by remember { mutableStateOf("") }
+        val cities = remember(query) {
+            citiesStore.values.filter {
+                it.key != "CUSTOM" && (query in it.fa || it.en.contains(query, true) ||
+                    query in it.localizedName(state.language))
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { picking = false },
+            title = { TextField(query, { query = it }, singleLine = true, label = { Text(stringResource(Res.string.search_city)) }) },
+            text = {
+                LazyColumn {
+                    items(cities) { city ->
+                        val country = when (state.language) {
+                            "fa" -> city.countryFa
+                            "ar" -> city.countryAr
+                            "ckb" -> city.countryCkb
+                            else -> city.countryEn
+                        }.ifBlank { city.countryEn }
+                        Text(city.localizedName(state.language) + spacedComma + country, Modifier.fillMaxWidth().clickable {
+                            val zone = if (city.countryCode.equals("ir", ignoreCase = true)) 3.5 else state.location[2]
+                            state.saveLocation(listOf(city.coordinates.latitude, city.coordinates.longitude, zone))
+                            picking = false
+                        }.padding(vertical = 10.dp))
+                    }
+                }
+            },
+            confirmButton = { TextButton({ picking = false }) { Text(stringResource(Res.string.cancel)) } },
+        )
+    }
+    editing?.let { location ->
+        LocationDialog(state, location, failed, close = { editing = null; failed = false })
     }
     SettingsSectionLayout(Res.string.athan)
     SettingsGroup {
@@ -357,14 +395,42 @@ private fun LocationSettings(state: CalendarState) {
             setItem("midnight", it.name)
         }
     }
-    Text(prayerTimes(state), Modifier.padding(24.dp))
+    if (state.savedLocation != null) Text(prayerTimes(state), Modifier.padding(24.dp))
+}
+
+private fun CalendarState.saveLocation(values: List<Double>) {
+    savedLocation = values
+    values.forEachIndexed { i, v -> setItem(keys[i], v.toString()) }
 }
 
 @Composable
-internal fun LocationFields(
+internal fun LocationDialog(
+    state: CalendarState,
+    location: List<Double>,
+    gpsFailed: Boolean,
+    close: () -> Unit,
+    mark: ((Double, Double) -> Unit)? = null,
+) {
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(stringResource(if (mark == null) Res.string.coordinates else Res.string.location)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (gpsFailed) Text(stringResource(Res.string.gps_failed))
+                val fields = remember(location) { location.map { it.toString() }.toMutableStateList() }
+                LocationFields(state, fields, close, mark)
+            }
+        },
+        confirmButton = { TextButton(close) { Text(stringResource(Res.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun LocationFields(
     state: CalendarState,
     fields: MutableList<String>,
-    mark: ((Double, Double) -> Unit)? = null,
+    close: () -> Unit,
+    mark: ((Double, Double) -> Unit)?,
 ) {
     val values = fields.mapIndexed { i, text ->
         numeral.parseDouble(text)?.takeIf { it in -limits[i]..limits[i] }
@@ -376,14 +442,19 @@ internal fun LocationFields(
             label = { Text(label) }, isError = values[index] == null, singleLine = true)
     }
     Button(onClick = {
-        state.savedLocation = values.filterNotNull()
-        state.location.forEachIndexed { i, v -> setItem(keys[i], v.toString()) }
+        state.saveLocation(values.filterNotNull())
         mark?.invoke(state.location[0], state.location[1])
+        close()
     }, enabled = null !in values) { Text(stringResource(Res.string.save_location)) }
     if (mark != null) {
         val lat = values[0]
         val lon = values[1]
-        TextButton({ if (lat != null && lon != null) mark(lat, lon) }, enabled = lat != null && lon != null) {
+        TextButton({
+            if (lat != null && lon != null) {
+                mark(lat, lon)
+                close()
+            }
+        }, enabled = lat != null && lon != null) {
             Text(stringResource(Res.string.map_only))
         }
     }

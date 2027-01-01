@@ -1,15 +1,12 @@
 package com.byagowi.persiancalendar.app
 
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -24,7 +21,6 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -32,15 +28,12 @@ import com.byagowi.persiancalendar.entities.EarthPosition
 import com.byagowi.persiancalendar.entities.Jdn
 import com.byagowi.persiancalendar.entities.Jdn.Companion.dayMillis
 import com.byagowi.persiancalendar.shared.generated.resources.Res
-import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.close
 import com.byagowi.persiancalendar.shared.generated.resources.day
 import com.byagowi.persiancalendar.shared.generated.resources.days
 import com.byagowi.persiancalendar.shared.generated.resources.destination
-import com.byagowi.persiancalendar.shared.generated.resources.gps_failed
 import com.byagowi.persiancalendar.shared.generated.resources.hours
 import com.byagowi.persiancalendar.shared.generated.resources.layers
-import com.byagowi.persiancalendar.shared.generated.resources.location
 import com.byagowi.persiancalendar.shared.generated.resources.navigate_up
 import com.byagowi.persiancalendar.shared.generated.resources.next_x
 import com.byagowi.persiancalendar.shared.generated.resources.previous_x
@@ -167,23 +160,9 @@ internal fun WorldMap(state: CalendarState, initial: Long, offset: Long) {
     )
     editing?.let { point ->
         val close = { editing = null; gpsFailed = false }
-        AlertDialog(
-            onDismissRequest = close,
-            title = { Text(stringResource(Res.string.location)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (gpsFailed) Text(stringResource(Res.string.gps_failed))
-                    val fields = remember(point) {
-                        listOf(point.latitude, point.longitude, state.location[2]).map { it.toString() }.toMutableStateList()
-                    }
-                    LocationFields(state, fields) { lat, lon ->
-                        origin = EarthPosition(lat, lon)
-                        marker = true
-                        close()
-                    }
-                }
-            },
-            confirmButton = { TextButton(close) { Text(stringResource(Res.string.cancel)) } },
-        )
+        LocationDialog(state, listOf(point.latitude, point.longitude, state.location[2]), gpsFailed, close) { lat, lon ->
+            origin = EarthPosition(lat, lon)
+            marker = true
+        }
     }
 }
