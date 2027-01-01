@@ -3,6 +3,7 @@
 import java.awt.Image
 import java.awt.image.BufferedImage
 import java.security.MessageDigest
+import java.util.Base64
 import javax.imageio.ImageIO
 import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec
 import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenPlugin
@@ -69,18 +70,19 @@ tasks.named("wasmJsBrowserDistribution") {
               if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error)
             </script>
         """.trimIndent()))
-        val assets = dir.walkTopDown().filter { it.isFile && it.extension !in listOf("map", "txt") }
-            .map { it.relativeTo(dir).invariantSeparatorsPath }.filter { it != "sw.js" }.sorted().toList()
-        // Keep the active cache intact until the new worker and its assets are ready.
         val digest = MessageDigest.getInstance("SHA-256")
+        val assets = dir.walkTopDown().filter { it.isFile && it.extension !in listOf("map", "txt") }
+            .map { it.relativeTo(dir).invariantSeparatorsPath }.filter { it != "sw.js" }.sorted()
+            .associateWith { path ->
+                Base64.getEncoder().encodeToString(digest.digest(dir.resolve(path).readBytes()))
+            }
+        val manifest = groovy.json.JsonOutput.toJson(assets)
+        // Keep the active cache intact until the new worker and its assets are ready.
         digest.update(worker.readBytes())
-        for (path in assets) {
-            digest.update(path.toByteArray())
-            digest.update(dir.resolve(path).readBytes())
-        }
+        digest.update(manifest.toByteArray())
         dir.resolve("sw.js").writeText(
             "const revision = '${digest.digest().toHexString()}'\n" +
-                "const assets = ${groovy.json.JsonOutput.toJson(assets)}\n" + worker.readText(),
+                "const assets = $manifest\n" + worker.readText(),
         )
     }
 }

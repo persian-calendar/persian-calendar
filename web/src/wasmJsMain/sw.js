@@ -1,25 +1,27 @@
 // Gradle supplies revision and assets from the production distribution.
 const prefix = "persian-calendar:" + self.registration.scope + ":"
 const cacheName = prefix + revision
-const urls = new Set(assets.map(path => new URL(path, self.registration.scope).href))
+const hashes = new Map(Object.entries(assets).map(([path, hash]) => [new URL(path, self.registration.scope).href, hash]))
 
 self.addEventListener("install", event => {
     event.waitUntil((async () => {
         const cache = await caches.open(cacheName)
-        const pending = new Set(urls)
-        // Webpack includes the content hash in each Wasm filename.
+        const pending = new Map(hashes)
         for (const key of await caches.keys()) {
             if (!key.startsWith(prefix) || key === cacheName) continue
-            for (const url of pending) {
-                if (!/\/[0-9a-f]{20}\.wasm$/.test(url)) continue
+            for (const [url, hash] of pending) {
                 const hit = await caches.match(url, { cacheName: key })
-                if (hit) {
+                if (!hit) continue
+                const digest = await crypto.subtle.digest("SHA-256", await hit.clone().arrayBuffer())
+                if (btoa(String.fromCharCode(...new Uint8Array(digest))) === hash) {
                     await cache.put(url, hit)
                     pending.delete(url)
                 }
             }
         }
-        await cache.addAll([...pending].map(url => new Request(url, { cache: "reload" })))
+        await cache.addAll([...pending].map(([url, hash]) =>
+            new Request(url, { cache: "reload", integrity: "sha256-" + hash })
+        ))
     })())
 })
 
@@ -40,6 +42,6 @@ self.addEventListener("fetch", event => {
         url.search = ""
         if (url.href === self.registration.scope) url.pathname += "index.html"
     }
-    if (!urls.has(url.href)) return
+    if (!hashes.has(url.href)) return
     event.respondWith(caches.match(url.href, { cacheName }).then(hit => hit || fetch(event.request)))
 })

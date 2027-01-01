@@ -25,8 +25,9 @@ Visit it online once and let the service worker finish caching the calendar, fon
 and translations. Use the browser's Install option or Add to Home Screen to open
 it in a standalone window. The calendar also works offline in a browser tab.
 Updates download in the background and take effect after you close all calendar
-tabs and windows and reopen the app. Updates reuse cached Wasm binaries whose
-content hashes are unchanged. Development builds skip worker registration.
+tabs and windows and reopen the app. Updates reuse cached assets that match the
+new build's SHA-256 hashes and download only changed or missing files.
+Development builds skip worker registration.
 
 With Playwright and Chromium available to Node, run `node web/smoke.cjs` while the server
 is running. Set `$env:BROWSER_CHANNEL = "msedge"` to use installed Edge.
