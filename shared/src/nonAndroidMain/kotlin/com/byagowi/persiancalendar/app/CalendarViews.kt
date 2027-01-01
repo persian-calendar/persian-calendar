@@ -167,7 +167,7 @@ private fun Year(state: CalendarState) {
             },
             yearEvents = {},
         ) { date, _ ->
-            val secondary = state.calendarOrder[1].takeIf { state.calendarOptions.secondary }
+            val secondary = state.calendarOrder.getOrNull(1).takeIf { state.calendarOptions.secondary }
             YearMonth(
                 calendar, date, state.current, state.selected, state.weekStart, state.weekends,
                 state.weekNumbers, numeral, calendarMonthColors(state), weekday = { shortWeekdays[it.ordinal] },

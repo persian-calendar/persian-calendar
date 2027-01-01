@@ -77,7 +77,7 @@ class CalendarOptions {
 @Composable
 internal fun CalendarTitle(state: CalendarState) {
     val date = state.selected on state.mainCalendar
-    val secondary = state.calendarOrder[1].takeIf { state.calendarOptions.secondary }
+    val secondary = state.calendarOrder.getOrNull(1).takeIf { state.calendarOptions.secondary }
     Column(
         Modifier.clickable(onClickLabel = stringResource(Res.string.year_view)) {
             state.openCalendarView(CalendarView.YearView)
@@ -127,7 +127,7 @@ internal fun CalendarMenu(state: CalendarState) {
             swipeDown = downViews.map(::swipe),
             weekNumbers = state.weekNumbers,
             calendars = state.calendarOrder,
-            secondaryCalendar = state.calendarOrder[1].takeIf { options.secondary },
+            secondaryCalendar = state.calendarOrder.getOrNull(1).takeIf { options.secondary },
             onWeekNumbersChange = {
                 state.weekNumbers = it
                 setItem("weeks", it.toString())

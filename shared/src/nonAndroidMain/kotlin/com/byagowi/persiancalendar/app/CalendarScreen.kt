@@ -164,7 +164,7 @@ internal fun CalendarGrid(
         val measurer = rememberTextMeasurer(cacheSize = 48)
         val content = LocalContentColor.current
         val style = MaterialTheme.typography.bodySmall.copy(color = content.copy(alpha = .7f))
-        val secondary = state.calendarOrder[1].takeIf { options.secondary }
+        val secondary = state.calendarOrder.getOrNull(1).takeIf { options.secondary }
         val digits = if (numeral.isArabic) numeral else secondary?.preferredNumeral ?: Numeral.ARABIC
         val calendar = state.mainCalendar
         var anchor by remember(calendar) { mutableStateOf(state.selected) }

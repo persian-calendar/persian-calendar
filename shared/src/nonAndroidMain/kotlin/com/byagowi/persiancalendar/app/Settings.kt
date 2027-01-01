@@ -35,6 +35,7 @@ import com.byagowi.persiancalendar.shared.generated.resources.Res
 import com.byagowi.persiancalendar.shared.generated.resources.asr
 import com.byagowi.persiancalendar.shared.generated.resources.calendar
 import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority
+import com.byagowi.persiancalendar.shared.generated.resources.calendars_priority_summary
 import com.byagowi.persiancalendar.shared.generated.resources.cancel
 import com.byagowi.persiancalendar.shared.generated.resources.coordinates
 import com.byagowi.persiancalendar.shared.generated.resources.dhuhr
@@ -80,12 +81,14 @@ import com.byagowi.persiancalendar.ui.settings.PrayerPreferences
 import com.byagowi.persiancalendar.ui.settings.SettingsCategories
 import com.byagowi.persiancalendar.ui.settings.SettingsCategory
 import com.byagowi.persiancalendar.ui.settings.SettingsChoice
+import com.byagowi.persiancalendar.ui.settings.SettingsClickable
 import com.byagowi.persiancalendar.ui.settings.SettingsLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsMultiChoice
 import com.byagowi.persiancalendar.ui.settings.SettingsPage
 import com.byagowi.persiancalendar.ui.settings.SettingsSplitLayout
 import com.byagowi.persiancalendar.ui.settings.SettingsSwitchRow
 import com.byagowi.persiancalendar.ui.settings.WeekSettings
+import com.byagowi.persiancalendar.ui.settings.interfacecalendar.calendarsorder.CalendarOrderDialog
 import com.byagowi.persiancalendar.ui.settings.useSettingsPanes
 import com.byagowi.persiancalendar.utils.prayerHourLabel
 import com.byagowi.persiancalendar.utils.prayerTimesAt
@@ -201,15 +204,15 @@ private fun CalendarSettings(state: CalendarState) {
         state.showNotes = it
         setItem("showNotes", it.toString())
     }
-    SettingsChoice(stringResource(Res.string.calendars_priority), state.calendarOrder,
-        calendars.flatMap { first ->
-            val rest = calendars - first
-            listOf(listOf(first) + rest, listOf(first) + rest.reversed())
-        }.associateWith { order -> order.map { stringResource(it.title) }.joinToString(spacedComma) },
-    ) { order ->
-        state.calendarOrder = order
-        state.calendar = order.first()
-        setItem("calendarOrder", order.joinToString(",") { it.name })
+    SettingsClickable(
+        title = stringResource(Res.string.calendars_priority),
+        summary = stringResource(Res.string.calendars_priority_summary),
+    ) { close ->
+        CalendarOrderDialog(state.calendarOrder, calendars, close) { order ->
+            state.calendarOrder = order
+            state.calendar = order.first()
+            setItem("calendarOrder", order.joinToString(",") { it.name })
+        }
     }
     Option(stringResource(Res.string.week_number), stringResource(Res.string.week_number_summary), state.weekNumbers) {
         state.weekNumbers = it

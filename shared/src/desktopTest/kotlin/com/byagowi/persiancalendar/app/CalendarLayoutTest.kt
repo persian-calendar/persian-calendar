@@ -56,6 +56,20 @@ class CalendarLayoutTest {
 
     @OptIn(ExperimentalComposeUiApi::class)
     @Test
+    fun singleCalendarCanOpenMonthAndWeekViews() {
+        val state = CalendarState().apply { calendarOrder = listOf(mainCalendar) }
+        ImageComposeScene(540, 800) { CalendarApp(state) }.use { scene ->
+            var frame = 0L
+            repeat(3) { step ->
+                if (step == 1) state.openCalendarView(CalendarView.MonthView)
+                if (step == 2) state.openCalendarView(CalendarView.WeekView)
+                repeat(40) { scene.render(frame++ * 16_000_000L).close() }
+            }
+            assertEquals(listOf(state.mainCalendar), state.calendarOrder)
+        }
+    }
+
+    @Test
     fun yearViewOpensTheChosenMonth() {
         val state = CalendarState()
         val calendar = state.mainCalendar

@@ -242,7 +242,7 @@ class CalendarState {
     var calendarOrder by mutableStateOf(
         getItem("calendarOrder")?.split(",")?.mapNotNull { name ->
             calendars.find { it.name == name }
-        }?.takeIf { it.size == calendars.size && it.containsAll(calendars) } ?: calendars,
+        }?.takeIf { it.isNotEmpty() && it.distinct().size == it.size } ?: calendars,
     )
     val mainCalendar get() = calendarOrder.first()
     var calendar by mutableStateOf(mainCalendar)
